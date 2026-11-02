@@ -1,0 +1,64 @@
+name: Import complete verified project
+on:
+  push:
+    paths:
+      - '.github/workflows/import-complete-project.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Verify and expand exact local snapshot
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, zipfile
+          from pathlib import Path, PurePosixPath
+          root = Path.cwd()
+          transport = [{"path":"import-part-01.zip","bytes":17794464,"sha256":"c69d9a0051e239c4180cfda57764d1bd48602fcbdfe3fd60bc0392c225c80ce5","chunks":["codex-import-01-000.bin","codex-import-01-001.bin","codex-import-01-002.bin","codex-import-01-003.bin","codex-import-01-004.bin","codex-import-01-005.bin","codex-import-01-006.bin","codex-import-01-007.bin","codex-import-01-008.bin","codex-import-01-009.bin"]},{"path":"import-part-02.zip","bytes":20708904,"sha256":"e699d690457b9d48dbf42aa6945dcc9dd120af88204605433322fccdf44f2252","chunks":["codex-import-02-000.bin","codex-import-02-001.bin","codex-import-02-002.bin","codex-import-02-003.bin","codex-import-02-004.bin","codex-import-02-005.bin","codex-import-02-006.bin","codex-import-02-007.bin","codex-import-02-008.bin","codex-import-02-009.bin","codex-import-02-010.bin","codex-import-02-011.bin"]},{"path":"import-part-03.zip","bytes":13573859,"sha256":"6ade18bf2b9cebb9b0bd56ddbd49a36cfd2d1e70df67a4d6d80ad4c1616b012d","chunks":["codex-import-03-000.bin","codex-import-03-001.bin","codex-import-03-002.bin","codex-import-03-003.bin","codex-import-03-004.bin","codex-import-03-005.bin","codex-import-03-006.bin","codex-import-03-007.bin"]},{"path":"import-part-04.zip","bytes":18337804,"sha256":"cd61f939bd7300fec738ff5b0ed214f45b71f75c34520232f71b6936729dbcd2","chunks":["codex-import-04-000.bin","codex-import-04-001.bin","codex-import-04-002.bin","codex-import-04-003.bin","codex-import-04-004.bin","codex-import-04-005.bin","codex-import-04-006.bin","codex-import-04-007.bin","codex-import-04-008.bin","codex-import-04-009.bin","codex-import-04-010.bin"]},{"path":"import-part-05.zip","bytes":16032069,"sha256":"2d28aa2c18b94e717ab58751e8a7ed9de2db0dedc1cd22a4e1fa488cc6fecb12","chunks":["codex-import-05-000.bin","codex-import-05-001.bin","codex-import-05-002.bin","codex-import-05-003.bin","codex-import-05-004.bin","codex-import-05-005.bin","codex-import-05-006.bin","codex-import-05-007.bin","codex-import-05-008.bin"]}]
+          for part in transport:
+              data = b''.join((root / name).read_bytes() for name in part['chunks'])
+              assert len(data) == part['bytes']
+              assert hashlib.sha256(data).hexdigest() == part['sha256']
+              (root / part['path']).write_bytes(data)
+          with zipfile.ZipFile('import-part-01.zip') as archive:
+              manifest = json.loads(archive.read('.codex-import/manifest.json'))
+          expected = {row['path']: row for row in manifest['files']}
+          assert len(expected) == manifest['file_count'] == 1063
+          seen = set()
+          for part in manifest['parts']:
+              assert part.startswith('import-part-') and '/' not in part
+              with zipfile.ZipFile(part) as archive:
+                  for item in archive.infolist():
+                      name = item.filename
+                      if name == '.codex-import/manifest.json':
+                          continue
+                      assert name in expected and name not in seen, name
+                      path = PurePosixPath(name)
+                      assert not path.is_absolute() and '..' not in path.parts, name
+                      target = root.joinpath(*path.parts)
+                      assert target.resolve().is_relative_to(root)
+                      data = archive.read(item)
+                      row = expected[name]
+                      assert len(data) == row['bytes'], name
+                      assert hashlib.sha256(data).hexdigest() == row['sha256'], name
+                      assert hashlib.sha1(('blob '+str(len(data))+'\0').encode()+data).hexdigest() == row['git_sha'], name
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_bytes(data)
+                      seen.add(name)
+          assert seen == set(expected)
+          for part in manifest['parts']:
+              (root / part).unlink()
+          for part in transport:
+              for name in part['chunks']:
+                  (root / name).unlink()
+          print('VERIFIED: 1063 project files; all SHA256 and Git blob hashes match.')
+          PY
+          git config user.name "olala95"
+          git config user.email "216874286+olala95@users.noreply.github.com"
+          git add --all
+          git commit -m "docs: import complete verified project archive (1063 files)"
+          git push origin HEAD:main
