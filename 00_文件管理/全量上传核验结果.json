@@ -8,5 +8,14 @@
   "broken_links": [],
   "credential_pattern_findings": [],
   "status": "PASS",
-  "upload_status": "PREPARED_NOT_UPLOADED"
+  "upload_status": "VERIFIED",
+  "repository": "https://github.com/olala95/allgongnengyixue",
+  "branch": "main",
+  "remote_verified_snapshot": "c4a1af3443b40704960094a70e9b9f7f0c0bb8ee",
+  "remote_files_verified": 1063,
+  "remote_missing_files": [],
+  "remote_blob_mismatches": [],
+  "temporary_transport_files_removed": true,
+  "import_verification_run": "https://github.com/olala95/allgongnengyixue/actions/runs/41462823697",
+  "receipt_note": "远端全量快照逐文件比对通过后写入此记录；生成的核验记录本身不参与全量清单的自引用指纹计算。"
 }
