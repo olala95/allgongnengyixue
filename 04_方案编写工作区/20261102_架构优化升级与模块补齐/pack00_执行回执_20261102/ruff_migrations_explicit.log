@@ -1,0 +1,8 @@
+
+error: unexpected argument '--include' found
+
+  tip: a similar argument exists: '--exclude'
+
+Usage: ruff.exe check --no-cache --exclude <FILE_PATTERN> [FILES]...
+
+For more information, try '--help'.

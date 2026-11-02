@@ -1,0 +1,43 @@
+{
+  "missing_evidence": "缺证据",
+  "partial_workflow": {
+    "effective": "PASS",
+    "layers": 1,
+    "release": "HOLD"
+  },
+  "dependency_blocked": "HOLD",
+  "restored_status": "NOT_RUN",
+  "route_release": [
+    [
+      "HOLD"
+    ],
+    [
+      "HOLD"
+    ],
+    [
+      "HOLD"
+    ],
+    [
+      "HOLD"
+    ],
+    [
+      "HOLD"
+    ],
+    [
+      "HOLD"
+    ],
+    [
+      "HOLD"
+    ],
+    [
+      "HOLD"
+    ],
+    [
+      "HOLD"
+    ],
+    [
+      "HOLD"
+    ]
+  ],
+  "renderer": "Artifact renderer failed in read-only V0.1 probe; native Excel PDF fallback required."
+}

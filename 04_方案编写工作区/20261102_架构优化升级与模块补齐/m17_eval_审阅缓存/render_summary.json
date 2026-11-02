@@ -1,0 +1,44 @@
+{
+  "eval": {
+    "pages": 12,
+    "changed": [],
+    "sparse": []
+  },
+  "manual": {
+    "pages": 15,
+    "changed": [],
+    "sparse": []
+  },
+  "xlsx_单任务DoD": {
+    "pages": 2,
+    "changed": [
+      2
+    ],
+    "sparse": []
+  },
+  "xlsx_模块开发包": {
+    "pages": 2,
+    "changed": [],
+    "sparse": []
+  },
+  "xlsx_独立断言": {
+    "pages": 3,
+    "changed": [],
+    "sparse": []
+  },
+  "xlsx_用例映射": {
+    "pages": 6,
+    "changed": [],
+    "sparse": []
+  },
+  "xlsx_阶段路线": {
+    "pages": 1,
+    "changed": [],
+    "sparse": []
+  },
+  "xlsx_验收台账": {
+    "pages": 5,
+    "changed": [],
+    "sparse": []
+  }
+}

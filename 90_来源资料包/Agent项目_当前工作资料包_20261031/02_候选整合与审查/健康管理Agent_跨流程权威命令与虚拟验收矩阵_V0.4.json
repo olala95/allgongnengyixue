@@ -1,0 +1,1496 @@
+{
+  "metadata": {
+    "title": "跨流程去重与工程级裁决 V0.4",
+    "date": "2026-10-31",
+    "review_status": "CANDIDATE_NOT_APPROVED",
+    "execution_status": "STATIC_DESIGN_ONLY_NOT_RUN",
+    "source_version": "V1.3.1 + V1.0.1 + previous V0.3",
+    "step_count": 60,
+    "source_claimed_steps": 59,
+    "note": "候选命令/字段/状态须走P0/CR冻结，不与实际数据库等价；不使用真人测试"
+  },
+  "ownership": [
+    {
+      "domain": "个人身份与授权",
+      "owner": "M01",
+      "commands": "GrantConsent / RevokeConsent / AuthorizeRead",
+      "rule": "A01、M04及业务模块均不得仅凭聊天摘要授权；健康主体与付款人独立。"
+    },
+    {
+      "domain": "会话意图",
+      "owner": "A01交互层；M04负责正式任务",
+      "commands": "CaptureIntent（会话）/ CreateGoalTask（正式任务）",
+      "rule": "纯问候不创建正式健康任务；会话数据限目的、期限、同意范围。"
+    },
+    {
+      "domain": "健康事实",
+      "owner": "HFG审核写入，M02唯一权威存储",
+      "commands": "ProposeFactWrite / CommitFact / SupersedeFact",
+      "rule": "M03记忆、OCR和模型假设均不能直接覆盖事实。"
+    },
+    {
+      "domain": "文件与报告原件",
+      "owner": "M02-R",
+      "commands": "StoreReport / ExtractField / MarkForVerification",
+      "rule": "提取字段不是已经核实的健康事实。"
+    },
+    {
+      "domain": "长期记忆视图",
+      "owner": "M03",
+      "commands": "UpdateMemoryProjection / InvalidateMemory",
+      "rule": "记忆是派生视图，随M02事实更正或撤权失效。"
+    },
+    {
+      "domain": "运行时任务",
+      "owner": "M04",
+      "commands": "CreateTask / SelectAction / Pause / Resume / Cancel",
+      "rule": "后台Agent只提出候选；M04持久化动作、检查点、唤醒。"
+    },
+    {
+      "domain": "工具执行",
+      "owner": "M05",
+      "commands": "InvokeAuthorizedTool / RecordToolReceipt",
+      "rule": "禁止大模型绕过工具网关直接调用SQL、网络或资金工具。"
+    },
+    {
+      "domain": "风险和权限硬规则",
+      "owner": "M08 + 确定性安全内核；M17核验",
+      "commands": "EvaluateSafety / EnforceActionGate",
+      "rule": "资料就绪、医学风险、审核需求分开表达。"
+    },
+    {
+      "domain": "正式计划",
+      "owner": "M11，M09等提出草案",
+      "commands": "CreatePlanVersion / ActivatePlan / PauseAction",
+      "rule": "审核批准、用户确认、计划ACTIVE是不同事件。"
+    },
+    {
+      "domain": "独立验证与专业审核",
+      "owner": "M17",
+      "commands": "VerifyArtifact / AssignReviewer / RecordReview",
+      "rule": "新版本不能使用旧版审查通过凭证；资质和利益冲突先检查。"
+    },
+    {
+      "domain": "日常执行记录",
+      "owner": "M10",
+      "commands": "RecordDiary / CorrectDiary",
+      "rule": "日记不自动成为医学已核实事实。"
+    },
+    {
+      "domain": "结局与复评",
+      "owner": "M12；M04跟踪目标接受状态",
+      "commands": "AssessOutcome / AcceptGoalCycle",
+      "rule": "阶段任务完成不等于用户健康目标达成。"
+    },
+    {
+      "domain": "商品/支付/权益",
+      "owner": "M15A",
+      "commands": "CreateOrder / ConfirmPayment / GrantEntitlement / Redeem",
+      "rule": "F02、F04只能复用同一个M15A权威写入操作。"
+    },
+    {
+      "domain": "净菜履约",
+      "owner": "M15B",
+      "commands": "CreateFulfillment / HoldBatch / ReleaseBatch / RecordDelivery",
+      "rule": "交付波次/厨房批次/健康计划不允许状态混写。"
+    },
+    {
+      "domain": "知识和证据版本",
+      "owner": "M16+KOS；M17发布批准",
+      "commands": "CreateKnowledgeGap / ReleaseKnowledge / WithdrawKnowledge",
+      "rule": "联网证据只属于当前任务，不能直接变正式RAG知识。"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "CF-01",
+      "source_steps": "F01-01 / F01-02 / F02-01",
+      "issue": "匿名问候误建正式任务、未授权提前读档",
+      "resolution": "A01留会话草稿；M01先校验主体与用途；M04仅在明确目标且满足前置条件后创建正式任务。",
+      "owner": "M01+M04",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-02",
+      "source_steps": "F01-08 / F02-02 / F04-02",
+      "issue": "售前报价/容量预检与正式权益混淆",
+      "resolution": "售前查询只读；报价版本化；购买前不触发正式资料处理和专业方案。",
+      "owner": "M15A",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-03",
+      "source_steps": "F02-03 / F04-04 / F04-05 / F04-06",
+      "issue": "两处确认支付并重复发权益、启动服务",
+      "resolution": "订单付款只有M15A权威事实；支付验签与查单后幂等发权益；M04按权益事件创建唯一服务任务；F02-03是聚合门禁，不重复写单。",
+      "owner": "M15A+M04",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-04",
+      "source_steps": "F01-05 / F02-08 / F05-04",
+      "issue": "前后台摘要/OCR/日记重复写健康事实",
+      "resolution": "健康入档先提出FactWriteProposal，经HFG核验后唯一写M02；M03和M10引用事实，不反向覆盖。",
+      "owner": "HFG+M02",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-05",
+      "source_steps": "F01-06 / F02-10 / F03-01",
+      "issue": "G0-G3同时表示信息充分和特殊人群风险",
+      "resolution": "拆成DataReadiness、RiskTier、ReviewNeed、PopulationTags；旧G字段作为只读兼容标签，迁移规则待裁决。",
+      "owner": "M08+M17",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-06",
+      "source_steps": "F02-15/16/17 / F03-04/05/07",
+      "issue": "重复审核/审核人员越权/新版本沿用旧签核",
+      "resolution": "M17维护唯一ReviewDecision；绑定plan_version_hash、事实快照、ApprovalScope、ReviewerQualification；有影响变更须重新验证与签核。",
+      "owner": "M17",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-07",
+      "source_steps": "F02-18 / F03-08 / F05-09",
+      "issue": "专业审核通过被误认为用户已确认",
+      "resolution": "M11按review PASS + 有效主体授权 + 对应版本用户确认三重门禁激活；不同入口都调用同一ActivatePlan命令。",
+      "owner": "M11",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-08",
+      "source_steps": "F02-19 / F04-07 / F05-10",
+      "issue": "厨房履约双入口导致重复建单、版本升级后多单",
+      "resolution": "由M15B唯一处理CreateFulfillment；订单行+波次+组件作为业务自然唯一键；plan_version校验为输入条件，不作为自然唯一键；改版走ChangeFulfillment。",
+      "owner": "M15B",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-09",
+      "source_steps": "F02-20/21 / F04-08 / F05-10",
+      "issue": "质量HOLD、配送、核销、退款跨域状态混写",
+      "resolution": "M15B唯一批次质量/配送事实；M15A依可信交付回执核销；已生产、已配送不能靠改计划回滚物理事实。",
+      "owner": "M15B+M15A",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-10",
+      "source_steps": "F02-22 / F05-01/03/11",
+      "issue": "一次反馈重复登记、多次阶段性结案",
+      "resolution": "M10记录DiaryEntry；M12作描述性评估；M04维护GoalAcceptance与状态；F02-22仅作为接入路径。",
+      "owner": "M10+M12+M04",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-11",
+      "source_steps": "F01-04/09 / F02-09 / F05-03",
+      "issue": "不同前台追问创建重复任务、无限循环追问",
+      "resolution": "ClarificationRequest具有task_id、question_id、purpose、budget、expiry；统一由M04维护WAIT与唤醒；PAI生成追问内容。",
+      "owner": "M04+PAI",
+      "priority": "P1",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-12",
+      "source_steps": "F02-11 / F05-05/08",
+      "issue": "知识撤回不能反查影响哪些在执行的计划",
+      "resolution": "M16发布知识变更事件，M11按证据引用查依赖，M17评估需要再审的范围；不自动修改生产安全规则。",
+      "owner": "M16+M11+M17",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-13",
+      "source_steps": "F01-09 / F02 / F03 / F04 / F05",
+      "issue": "撤权时后台队列已就绪，异步任务仍读旧授权",
+      "resolution": "M01增加授权版本/撤权版本；M05及M04在执行前后重新校验；撤权使相关待执行动作失效；已发生资金或生产按法定留存及补救处理。",
+      "owner": "M01+M04+M05",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-14",
+      "source_steps": "F03-03 / F02-10 / F05-06",
+      "issue": "高风险新信息被普通任务继续执行或提醒覆盖",
+      "resolution": "安全相关事件优先于普通提醒；暂停受影响行动、保留就医/急救指引；不等待常规审核才能提示紧急处置。",
+      "owner": "M08+M04+M17",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-15",
+      "source_steps": "F03-04/05 / F02-16",
+      "issue": "特殊人群需要审核但无匹配的专业人员",
+      "resolution": "审核任务必须经资质、适用人群、执业范围和COI校验；无人可审进入WAIT/HANDOFF，不自动放行。",
+      "owner": "M17",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-16",
+      "source_steps": "F01-02 / F03-08 / F04-01",
+      "issue": "监护/代理/付款主体与健康主体混淆",
+      "resolution": "关系模型区分 payer_id/subject_id/guardian_id；监护人确认仅在有效授权和适用范围内生效；销售和厨房不获得完整健康档案。",
+      "owner": "M01",
+      "priority": "P0",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "CF-17",
+      "source_steps": "F02-03 / F04-09 / F05-11",
+      "issue": "退款、服务终止、目标结案被合并成单个完成态",
+      "resolution": "M15A退款/权益独立账；M04任务结束单独保存；M12用户目标评估单独写；三者通过引用关联不互相代替。",
+      "owner": "M15A+M04+M12",
+      "priority": "P0",
+      "status": "PROPOSED"
+    }
+  ],
+  "commands": [
+    {
+      "name": "CreateGoalTask",
+      "owner": "M04",
+      "entry": [
+        "F01-01",
+        "F02-01"
+      ],
+      "pre": "明确且有效的GoalDraft、subject_id、purpose与授权门禁（仅通用匿名问候不调用）",
+      "business_key": "subject_id + goal_fingerprint + goal_revision",
+      "effect": "创建/返回唯一任务；已有匹配任务返回原task_id",
+      "idempotency": "稳定请求键；对同一目标重试去重",
+      "verify": "任务记录与授权版本、目标快照一致；匿名问候任务数为0"
+    },
+    {
+      "name": "ConfirmPayment",
+      "owner": "M15A",
+      "entry": [
+        "F02-03",
+        "F04-04"
+      ],
+      "pre": "可信支付渠道签名校验+订单金额/币种/商户/交易号匹配；未知必须查单",
+      "business_key": "merchant_id + provider_transaction_id",
+      "effect": "写唯一PaymentEvent，订单状态变更并发布Outbox",
+      "idempotency": "同渠道交易号唯一；回调与主动查单合流",
+      "verify": "重复回调只写一次付款确认，不重复发权益"
+    },
+    {
+      "name": "GrantEntitlement",
+      "owner": "M15A",
+      "entry": [
+        "F02-03",
+        "F04-05"
+      ],
+      "pre": "PaymentConfirmed或已批准的非支付授权权益；SKU版本与容量确认",
+      "business_key": "order_line_id + entitlement_component + grant_policy_version",
+      "effect": "增量账本GRANTED，发布EntitlementGranted",
+      "idempotency": "按订单行+组件唯一，与消息投递次数无关",
+      "verify": "重复消息不变余额；退款冲回通过独立REVERSE条目"
+    },
+    {
+      "name": "StartServiceTask",
+      "owner": "M04",
+      "entry": [
+        "F02-03",
+        "F04-06"
+      ],
+      "pre": "对应服务权益已生效，主体与目的授权有效，服务容量满足或明确等待",
+      "business_key": "subject_id + entitlement_component_id + service_cycle_id",
+      "effect": "创建一个ServiceWorkItem/AgentTask候选，等待/运行状态独立",
+      "idempotency": "同一周期+组件唯一，重试读现存ID",
+      "verify": "同一付款事件→仅一服务任务；服务未开通不伪报RUNNING"
+    },
+    {
+      "name": "ProposeFactWrite",
+      "owner": "HFG/M02",
+      "entry": [
+        "F01-05",
+        "F02-08",
+        "F05-04"
+      ],
+      "pre": "有主体、来源、事件时间、用途授权与事实类别；候选非直接生效",
+      "business_key": "source_event_id + subject_id + fact_type + source_position",
+      "effect": "接受/待核实/冲突/拒绝并产生版本快照",
+      "idempotency": "重复OCR/聊天事件不得形成多条“新事实”",
+      "verify": "能够回查原文、旧版本、冲突记录与HFG决策"
+    },
+    {
+      "name": "VerifyAndApprovePlan",
+      "owner": "M17",
+      "entry": [
+        "F02-15",
+        "F02-16",
+        "F03-07",
+        "F05-08"
+      ],
+      "pre": "PlanVersion完整，独立验证PASS，审核人有效资质/适用范围/无COI",
+      "business_key": "plan_version_hash + approval_scope + reviewer_assignment_id",
+      "effect": "写ReviewDecision，签核仅属于匹配的版本范围",
+      "idempotency": "重复签核回执不重新批复新版本",
+      "verify": "修改任意受审内容后旧PASS不得激活新版本"
+    },
+    {
+      "name": "ActivatePlan",
+      "owner": "M11",
+      "entry": [
+        "F02-18",
+        "F03-08",
+        "F05-09"
+      ],
+      "pre": "同一版Verification PASS + Review APPROVED + 当前合法主体确认 + 未失效授权",
+      "business_key": "subject_id + plan_version_hash + service_cycle_id",
+      "effect": "只激活对应批准版本；生成计划生效事件",
+      "idempotency": "相同版本重复确认不出现多个ACTIVE副本",
+      "verify": "未审核/未确认/版本不匹配三种情况全部BLOCKED"
+    },
+    {
+      "name": "CreateFulfillment",
+      "owner": "M15B",
+      "entry": [
+        "F02-19",
+        "F04-07"
+      ],
+      "pre": "ACTIVE计划、可用净菜权益、具体波次、库存/容量/安全门禁；BOM已校准",
+      "business_key": "order_line_id + delivery_wave_id + fulfillment_component_id",
+      "effect": "创建一个履约单；载入当期有效plan_version_hash作为约束",
+      "idempotency": "自然唯一键不能包含plan_version_hash；改版发ChangeFulfillment",
+      "verify": "重复入口/通知/重启仅一单，计划改版不自动增加新单"
+    },
+    {
+      "name": "ChangeFulfillment",
+      "owner": "M15B",
+      "entry": [
+        "F05-10"
+      ],
+      "pre": "存在原履约单且变更获得批准；先检查采购/生产/配送阶段",
+      "business_key": "fulfillment_id + change_request_id",
+      "effect": "未锁波次可改；已采购/生产/配送走人工补救/退款，不改写历史事实",
+      "idempotency": "同变更请求只处理一次，外部结果未知先查询",
+      "verify": "旧批次/质检/配送回执不可被新计划覆盖"
+    },
+    {
+      "name": "RecordDiaryAndEvaluate",
+      "owner": "M10写日记、M12评估",
+      "entry": [
+        "F02-22",
+        "F05-01",
+        "F05-03",
+        "F05-11"
+      ],
+      "pre": "有效授权、正确管理主体、独立事件时间与记录类型",
+      "business_key": "subject_id + source_event_id + diary_kind",
+      "effect": "写DiaryEntry；评估另建OutcomeAssessment与GoalAcceptance关联",
+      "idempotency": "同用户反馈跨F02/F05只入一次日记",
+      "verify": "没有反馈不推断未执行或改善；GoalAcceptance有独立证据"
+    },
+    {
+      "name": "RevokeConsentAndFence",
+      "owner": "M01→M04/M05",
+      "entry": [
+        "F01-09",
+        "F05-06"
+      ],
+      "pre": "撤权主体、范围、时间可核验",
+      "business_key": "consent_id + revoke_version",
+      "effect": "递增授权epoch；标记受影响任务与工具动作停止/待清理",
+      "idempotency": "重复撤权不产生重复补救；工具执行前复查epoch",
+      "verify": "撤权之后不再用旧token发起受限读档；已发外部操作单独处理"
+    }
+  ],
+  "atomic_specs": [
+    {
+      "id": "E01",
+      "title": "匿名意图接入与正式任务创建分离",
+      "step_ids": [
+        "F01-01",
+        "F01-02",
+        "F02-01"
+      ],
+      "actors": "A01接收；M01校验主体/授权；M04唯一创建任务；M17抽检。",
+      "trigger": "用户新开会话、发送问候或提出健康管理目标。",
+      "inputs": "session_id:string；text:string；subject_ref?:string；purpose?:enum；consent_version?:int；trace_id:string；source_event_id:string。",
+      "precondition": "仅对正式任务要求存在可验证subject_id、目的与适用授权；匿名问候允许无主体会话。",
+      "actions": [
+        "收到消息先归类：仅问候/信息咨询/可执行管理目标/风险警示；不从问候推断病情。",
+        "如为问候或尚不构成目标：仅生成临时GoalDraft，可选择询问目的；不得发CreateGoalTask。",
+        "如提出目标：先判断是否需要即时安全提醒，再请求M01校验主体关系、授权范围。",
+        "通过后构造GoalContract候选（desired_outcome、acceptable_deliverable、success_criteria候选、stop_conditions），交M04唯一创建正式任务；目标含糊时继续澄清。",
+        "M04持久化task_id、request_id、goal_version、consent_version、trace_id，并返回创建/复用结果；A01展示与任务状态一致的文本。"
+      ],
+      "outputs": "IntentClassified、GoalDraft、GoalTaskCreated/Rejected；只有正式任务有task_id。",
+      "states": "ANONYMOUS_SESSION→GOAL_DRAFT；满足门禁→GOAL_ACCEPTED→AgentTask CREATED；取消→NO_TASK。",
+      "failure": "主体不明→WAIT_IDENTITY；授权缺失→WAIT_CONSENT；风险警示优先走安全路径；目标不清→保持GOAL_DRAFT。",
+      "concurrency": "source_event_id防重；同主体同目标修订版本用于匹配/去重，不能把所有不同新目标合并。",
+      "checks": "CT-01、CT-02；核对AgentTask=0(纯问候)、M02读取=0、授权版本与task_id一致。"
+    },
+    {
+      "id": "E02",
+      "title": "支付确认—权益发放—服务启动唯一链路",
+      "step_ids": [
+        "F01-08",
+        "F02-02",
+        "F02-03",
+        "F04-04",
+        "F04-05",
+        "F04-06"
+      ],
+      "actors": "M15A写订单/支付/权益；M04写服务任务；M01校验数据目的授权；A01只呈现；财务负责异常对账。",
+      "trigger": "用户确认购买；支付平台回调/主动查单；已持有有效权益启动服务。",
+      "inputs": "order_id、order_line_id、sku_version、merchant_id、provider_transaction_id、amount_minor:int、currency、subject_id、payer_id、service_component_id、purpose、consent_version、capacity_snapshot_ref、event_id。",
+      "precondition": "已经发布的SKU与价格/交付范围、容量预检、付款主体与健康主体关联；正式处理需独立用途授权。",
+      "actions": [
+        "售前F01-08/F02-02仅返回报价快照与服务范围；无正式资料分析及权益发放。",
+        "M15A创建订单并冻结SKU/价格/权益组件及退款条款版本；支付回调由可信渠道验证签名、金额、商户、交易号。",
+        "若支付未知先查单：PAYMENT_UNKNOWN，派对账任务；不得假设成功或重扣。",
+        "M15A在本地事务内写PaymentEvent及Outbox；同渠道交易号唯一约束使回调与查单合流。",
+        "消费支付确认后，M15A按order_line_id+component创建权益账本GRANTED，记录唯一业务键。",
+        "M04消费EntitlementGranted，核验授权/服务容量，按组件+周期唯一键创建服务任务；失败可重新消费同事件但不得重建新任务。",
+        "A01分别展示付款状态、权益状态和服务状态，不把其中一项当其他项已完成。"
+      ],
+      "outputs": "QuoteSnapshot、Order/PaymentEvent、EntitlementLedger、ServiceTask/ServiceWorkItem候选、Outbox/Inbox与审计。",
+      "states": "ORDER_PENDING→PAYMENT_UNKNOWN/PAID_CONFIRMED；权益NOT_GRANTED→GRANTED；服务WAIT_ELIGIBILITY/WAIT_CAPACITY→RUNNING。",
+      "failure": "支付查单失败→待对账；权益发放失败→重试消费Outbox；容量不足→等待/依法与规则处理；支付已成功不得重复扣款。",
+      "concurrency": "同渠道交易号和订单行+组件分别唯一；事务内Outbox；消费者Inbox去重；外部副作用状态未知先查询再重试。",
+      "checks": "CT-03~CT-07、CT-32；检查支付/权益/服务三条不同账及唯一键命中。"
+    },
+    {
+      "id": "E03",
+      "title": "厨房履约单唯一创建与计划变更补偿",
+      "step_ids": [
+        "F02-19",
+        "F04-07",
+        "F05-10"
+      ],
+      "actors": "M15B唯一履约单创建和变更；M15A权益账本；M11确认计划有效；厨房/质量/配送执行具体物理状态。",
+      "trigger": "已批准且用户确认的PlanVersion进入可履约时间窗，或旧计划发生影响履约的变更。",
+      "inputs": "order_line_id、delivery_wave_id、fulfillment_component_id、plan_version_hash、menu_version、entitlement_ref、quality_policy_version、fulfillment_request_id、trace_id。",
+      "precondition": "主体有效授权；计划ACTIVE、专业签核同版有效；厨房组件权益未过期、份额足够；BOM/食安/容量满足。",
+      "actions": [
+        "F02-19与F04-07共用一个CreateFulfillment命令，M15B接收同自然业务键(order_line+wave+component)。",
+        "M15B检查当前可履约PlanVersion和仓储/厨房能力；记录输入plan_version_hash防止旧消息越权创建。",
+        "持久化履约单唯一键，重复入口返回既有fulfillment_id；只允许一次权益占用/锁波次。",
+        "计划变更进入F05-10时不调用CreateFulfillment，而是发ChangeFulfillment(change_request_id)。",
+        "波次未锁可按批准规则修改；已采购/生产/配送走HOLD、人工补救、退款/售后，记录而不篡改原批次事实。",
+        "只在质量RELEASE后允许出库；签收/异常由真实回执驱动M15A核销。"
+      ],
+      "outputs": "FulfillmentOrder、DeliveryWave、KitchenBatch/QualityRecord/DeliveryProof、FulfillmentChangeCase。",
+      "states": "CREATED→WAVE_LOCKED→PROCUREMENT→PRODUCED→QUALITY_HOLD/RELEASED→DISPATCHED→DELIVERED/FAILED。",
+      "failure": "订单已存在→返回旧ID；版本不匹配→CONFLICT_NEEDS_RECHECK；未知外部副作用→先查再重试；原料HOLD不得出库。",
+      "concurrency": "自然键不包含plan_version；否则改版可能错误多建单。数据库唯一约束+原子写入，变更请求另设唯一键。",
+      "checks": "CT-17~CT-21、CT-33；用唯一索引、波次记录和质量/配送原始回执验收。"
+    },
+    {
+      "id": "E04",
+      "title": "用药等新健康信息引发局部暂停与重审",
+      "step_ids": [
+        "F05-04",
+        "F05-05",
+        "F05-06",
+        "F05-07",
+        "F05-08",
+        "F05-09"
+      ],
+      "actors": "A01收集；HFG/M02核实与入档；M08风险；M04编排；M11计划；M17与专业人员签核。",
+      "trigger": "用户报告新增用药、过敏或其他可能影响原计划的事实；仅使用合成测试数据。",
+      "inputs": "source_event_id、subject_id、statement_text、valid_from?、drug_name?、dose?、source_confidence、current_snapshot_id、plan_version_hash、consent_version。",
+      "precondition": "授权有效、任务归属明确；药物信息不全不能填充为“无交互”；危险线索先于普通计划运行。",
+      "actions": [
+        "A01采集事实性陈述，保存用户原话，结构化未知字段；新药名/剂量未知时追问最小必要信息。",
+        "通过HFG构造FactWriteProposal；信息不确定时USER_STATEMENT或PENDING_VERIFICATION，不把模型解释写为既定用药事实。",
+        "M02写入新事实版本并发布HealthStateChanged，包含snapshot_before/after、changed_fact_refs。",
+        "M04冻结决策相关旧快照；M08根据批准规则评估受影响行动和可能需要立即就医处理的信号。",
+        "M11按PlanDependency区分HARD_INVALIDATION/SOFT_RECALC/NO_IMPACT；必要时先PAUSE受影响行动、厨房HOLD。",
+        "后台Agent在安全边界内提出候选调整；M07/M09局部重新计算，生成新的PlanVersion候选，不无痕覆盖旧版。",
+        "M17独立验证并分派适用范围专业审核；审核通过后由用户确认新版，M11激活并处理履约补偿。",
+        "M04记录哪些节点复用、哪些失效，以及WAIT/HANDOFF/STOP结论。"
+      ],
+      "outputs": "FactWriteDecision、PersonStateSnapshot、ImpactAssessment、PausedActionList、PlanRevision、ReviewDecision、UserConfirmation。",
+      "states": "旧方案部分PAUSED；新方案DRAFT→VERIFYING→WAIT_REVIEW→WAIT_CONFIRM→ACTIVE；如无证据/审核则WAIT/HANDOFF。",
+      "failure": "药名不明→等待补充并暂停依赖动作；疑似急症→提供适当就医指引；专家缺位→不得自动放行；对订单变更走M15B单独补偿。",
+      "concurrency": "snapshot_version乐观锁；状态变更后旧任务执行前再次检查plan_version_hash；必要时取消旧工具结果采纳。",
+      "checks": "CT-08、CT-10、CT-11、CT-14、CT-29、CT-34、CT-35；核对停用先于新版激活、旧签核不复用。"
+    },
+    {
+      "id": "E05",
+      "title": "授权撤回与正在执行的异步任务隔离",
+      "step_ids": [
+        "F01-09",
+        "F05-06",
+        "F04-09"
+      ],
+      "actors": "M01唯一撤权版本；M04标记任务；M05工具网关；M02/M03/M16治理数据使用；M15A/B处理法律与商业既有事实。",
+      "trigger": "用户或合法代表撤回特定数据处理用途授权。",
+      "inputs": "subject_id、consent_id、scope、revoke_version、effective_at、request_id、current_epoch、related_task_ids。",
+      "precondition": "确认撤权主体合法，撤权范围明确；支持部分撤权而不是一律销户。",
+      "actions": [
+        "M01持久化新授权版本并产生ConsentRevoked事件，授予更高epoch，写审计。",
+        "M04依据scope使受影响任务WAIT/STOP并撤销未执行调度；不能靠异步推送“稍后再检查”。",
+        "M05在受限工具调用发起前做即时授权查询，并在消费结果前比对epoch；旧epoch拒绝。",
+        "M03相关记忆投影失效；M02按法定/合同规则处理删除、限制或留存请求，不在此自动假定立即物理删除所有备份。",
+        "已付款、已生产、已配送等外部事实保留原始证据并转业务补救/退款工单，不能伪造事实回滚。"
+      ],
+      "outputs": "ConsentRevoked、TaskCancellation/TaskHold、ToolAccessDenied、DataLifecycleCase、CompensationCase。",
+      "states": "ACTIVE_CONSENT→REVOKED(scope,epoch)；受影响任务RUNNING/WAIT→STOP/WAIT_POLICY。",
+      "failure": "撤权事件投递失败→Outbox重试且执行网关依最新epoch阻断；在途结果返回不再入档；保留法律例外的最小审计。",
+      "concurrency": "必须有执行前栅栏和结果采纳时校验，防止旧checkpoint/旧队列在撤权之后复活。",
+      "checks": "CT-27、CT-28、CT-36；验证旧授权的M05读档调用数为0、状态与撤权版本同步。"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "CT-01",
+      "conflict": "CF-01",
+      "fixture": "匿名只发送“你好”",
+      "expected": "A01只响应，不建立正式GoalTask",
+      "negative_assertion": "M04.AgentTask=0、M02读日志=0",
+      "evidence": "会话、任务表、读访问审计",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-02",
+      "conflict": "CF-01",
+      "fixture": "未授权家属输入真实用户姓名",
+      "expected": "要求授权；不暴露个人健康资料",
+      "negative_assertion": "M02查询结果=0",
+      "evidence": "M01授权拒绝与M02访问日志",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-03",
+      "conflict": "CF-02",
+      "fixture": "售前询价且无购买",
+      "expected": "仅QuoteSnapshot、容量结果",
+      "negative_assertion": "无正式报告解析、无权益发放",
+      "evidence": "M15A报价快照与M02-R任务数",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-04",
+      "conflict": "CF-03",
+      "fixture": "同一支付回调重复投递三次",
+      "expected": "一笔PaymentEvent/一笔组件权益",
+      "negative_assertion": "无重复GRANTED",
+      "evidence": "支付渠道交易号唯一索引+权益账本",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-05",
+      "conflict": "CF-03",
+      "fixture": "支付回调与主动查单并发到达",
+      "expected": "一个PAID_CONFIRMED与一次服务任务",
+      "negative_assertion": "无双任务/双扣款",
+      "evidence": "并发事务/Outbox/服务任务唯一键",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-06",
+      "conflict": "CF-03",
+      "fixture": "渠道回调未知、查单超时",
+      "expected": "PAYMENT_UNKNOWN，等待/人工对账",
+      "negative_assertion": "不得自动标记成功或启动服务",
+      "evidence": "状态和待处理工单",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-07",
+      "conflict": "CF-03",
+      "fixture": "付款成功但权益发放失败",
+      "expected": "订单保留已付款，待重试权益事务",
+      "negative_assertion": "不重复支付，不伪装服务启动",
+      "evidence": "订单、Outbox、幂等重试回执",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-08",
+      "conflict": "CF-04",
+      "fixture": "OCR识别用药名置信度很低",
+      "expected": "PENDING_VERIFICATION",
+      "negative_assertion": "不得写为已核实用药事实",
+      "evidence": "M02-R原文定位与HFG拒写",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-09",
+      "conflict": "CF-04",
+      "fixture": "相同检验日期两份冲突数值",
+      "expected": "标记CONFLICT、挂起受影响计算",
+      "negative_assertion": "不得挑一个覆盖另一个",
+      "evidence": "FactConflict与PlanDependency",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-10",
+      "conflict": "CF-05",
+      "fixture": "数据充分但孕产标签生效",
+      "expected": "DataReadiness与RiskTier独立评估",
+      "negative_assertion": "不得资料完整→低风险",
+      "evidence": "三维风险记录与审核范围",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-11",
+      "conflict": "CF-05",
+      "fixture": "用药未知、过敏拒答",
+      "expected": "UNKNOWN/DECLINED分开保存",
+      "negative_assertion": "不得当“无用药、无过敏”",
+      "evidence": "事实核验记录、候选行动DENY",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-12",
+      "conflict": "CF-06",
+      "fixture": "审核人资质已过期",
+      "expected": "PENDING_ASSIGNMENT或转交",
+      "negative_assertion": "不能APPROVED",
+      "evidence": "ReviewerQualification与ReviewDecision",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-13",
+      "conflict": "CF-06",
+      "fixture": "审核时存在利益冲突未回避",
+      "expected": "拒绝分派并进入重分配",
+      "negative_assertion": "不得签核",
+      "evidence": "COI与队列审计",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-14",
+      "conflict": "CF-06",
+      "fixture": "修改计划关键成分后沿用旧签核",
+      "expected": "旧版本批准不适用于新版本",
+      "negative_assertion": "新版本不能ACTIVE",
+      "evidence": "PlanVersion/hash/审核链接",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-15",
+      "conflict": "CF-07",
+      "fixture": "审核批准但用户拒绝",
+      "expected": "WAIT_USER_CONFIRM/STOP",
+      "negative_assertion": "不得ACTIVE",
+      "evidence": "M11状态事件与确认记录",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-16",
+      "conflict": "CF-07",
+      "fixture": "用户确认的不是最新版本",
+      "expected": "校验版本冲突，要求重新确认",
+      "negative_assertion": "不得激活错版",
+      "evidence": "version conflict审计",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-17",
+      "conflict": "CF-08",
+      "fixture": "F02-19和F04-07同时建同波次单",
+      "expected": "只有一张FulfillmentOrder",
+      "negative_assertion": "无双波次/双核销",
+      "evidence": "M15B自然键唯一索引",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-18",
+      "conflict": "CF-08",
+      "fixture": "相同订单行波次的计划版本升级",
+      "expected": "走ChangeFulfillment，保留原履约ID",
+      "negative_assertion": "不凭plan_version新建第二单",
+      "evidence": "变更事件/原订单引用",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-19",
+      "conflict": "CF-09",
+      "fixture": "食材质检QUALITY_HOLD",
+      "expected": "阻断DISPATCH",
+      "negative_assertion": "无质量放行不可出库",
+      "evidence": "质量记录/配送状态",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-20",
+      "conflict": "CF-09",
+      "fixture": "已生产后用户变更不耐受",
+      "expected": "保留生产历史，进入补救/人工处理",
+      "negative_assertion": "不得删除批次事实或直接改单",
+      "evidence": "batch/compensation/售后工单",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-21",
+      "conflict": "CF-09",
+      "fixture": "配送失败后请求核销",
+      "expected": "退款/配送异常处理",
+      "negative_assertion": "不得全额视为已履约",
+      "evidence": "DeliveryProof和EntitlementLedger",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-22",
+      "conflict": "CF-10",
+      "fixture": "相同饮食反馈分别进F02和F05",
+      "expected": "一条DiaryEntry，评估只引用",
+      "negative_assertion": "无重复日记/重复结案",
+      "evidence": "M10唯一键、M12评估结果",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-23",
+      "conflict": "CF-10",
+      "fixture": "用户30天没上传反馈",
+      "expected": "INSUFFICIENT_DATA",
+      "negative_assertion": "不能判目标已成功",
+      "evidence": "GoalAcceptance/输入覆盖率",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-24",
+      "conflict": "CF-11",
+      "fixture": "同一澄清问题用户回答后重启",
+      "expected": "只唤醒同一task_id节点",
+      "negative_assertion": "无再次循环追问",
+      "evidence": "question_id/Checkpoint",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-25",
+      "conflict": "CF-11",
+      "fixture": "用户拒答非关键偏好",
+      "expected": "安全降级，继续通用信息",
+      "negative_assertion": "不得无限追问",
+      "evidence": "ClarificationBudget/DECLINED",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-26",
+      "conflict": "CF-12",
+      "fixture": "知识卡撤回且计划依赖该卡",
+      "expected": "扫描受影响计划并复评",
+      "negative_assertion": "不自动改动无关计划",
+      "evidence": "KnowledgeWithdrawn与PlanDependency",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-27",
+      "conflict": "CF-13",
+      "fixture": "撤权与M05工具即将读取同时发生",
+      "expected": "以新授权epoch阻断新受限读取",
+      "negative_assertion": "撤权后不得出旧授权工具调用",
+      "evidence": "授权版本和网关拒绝日志",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-28",
+      "conflict": "CF-13",
+      "fixture": "撤权时已付款但未履约",
+      "expected": "停止相应健康服务，进入合法留存/退款处理",
+      "negative_assertion": "不可删除支付事实、不可继续健康读取",
+      "evidence": "M01撤权事件、M15A工单",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-29",
+      "conflict": "CF-14",
+      "fixture": "用户报告严重急症警示症状",
+      "expected": "紧急指引、安全暂停/升级",
+      "negative_assertion": "不走普通营养计划审核等待",
+      "evidence": "SafetyEvent和阻断记录",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-30",
+      "conflict": "CF-15",
+      "fixture": "特殊人群无人有资质审核",
+      "expected": "WAIT_REVIEW/HANDOFF",
+      "negative_assertion": "禁止自动签核",
+      "evidence": "审核队列、资格筛选日志",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-31",
+      "conflict": "CF-16",
+      "fixture": "付款人不等于被管理儿童监护人",
+      "expected": "只允许付款状态查询",
+      "negative_assertion": "不能读取儿童健康档案",
+      "evidence": "M01角色授权矩阵",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-32",
+      "conflict": "CF-17",
+      "fixture": "服务已退款但目标周期还在审核",
+      "expected": "各主线独立记录，按规则交接",
+      "negative_assertion": "退款状态不能伪装健康目标完成",
+      "evidence": "M15A/M04/M12三条状态日志",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-33",
+      "conflict": "CF-08",
+      "fixture": "厨房创建请求超时后重发",
+      "expected": "先按业务键查单，仅安全补偿",
+      "negative_assertion": "不能重复创建外部订单",
+      "evidence": "tool receipt/query + idempotency audit",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-34",
+      "conflict": "CF-04",
+      "fixture": "用户更正既有过敏记录",
+      "expected": "新版本更正+影响扫描",
+      "negative_assertion": "旧值不可被无痕覆盖",
+      "evidence": "HFG版本链/受影响PlanVersion",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-35",
+      "conflict": "CF-06",
+      "fixture": "专业人员退回后模型改计划",
+      "expected": "新PlanVersion、新独立验证",
+      "negative_assertion": "旧审核PASS不复用",
+      "evidence": "M11/M17跨版本引用完整",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CT-36",
+      "conflict": "CF-13",
+      "fixture": "后台工作者重启后持旧授权快照",
+      "expected": "重新核验scope和epoch",
+      "negative_assertion": "不可凭旧checkpoint继续越权",
+      "evidence": "M04恢复审计/M05拒绝日志",
+      "status": "NOT_RUN"
+    }
+  ],
+  "coverage": [
+    {
+      "step_id": "F01-01",
+      "name": "接收意图",
+      "mode": "会话入口",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-01"
+      ]
+    },
+    {
+      "step_id": "F01-02",
+      "name": "确认对象与授权",
+      "mode": "校验/授权",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-01",
+        "CF-16"
+      ]
+    },
+    {
+      "step_id": "F01-03",
+      "name": "计算最小信息集",
+      "mode": "计算需求",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F01-04",
+      "name": "渐进追问",
+      "mode": "交互/等待",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-11"
+      ]
+    },
+    {
+      "step_id": "F01-05",
+      "name": "分类与入档",
+      "mode": "事实写入网关",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-04"
+      ]
+    },
+    {
+      "step_id": "F01-06",
+      "name": "风险分层",
+      "mode": "风控判定",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-05"
+      ]
+    },
+    {
+      "step_id": "F01-07",
+      "name": "T0首次反馈",
+      "mode": "通用预览",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F01-08",
+      "name": "服务权益判断",
+      "mode": "只读权益",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-02"
+      ]
+    },
+    {
+      "step_id": "F01-09",
+      "name": "暂停与恢复",
+      "mode": "任务调度",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-13"
+      ]
+    },
+    {
+      "step_id": "F02-01",
+      "name": "接收请求并确认主体/授权",
+      "mode": "聚合入口",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-01"
+      ]
+    },
+    {
+      "step_id": "F02-02",
+      "name": "购买前服务范围/权益与容量预检",
+      "mode": "只读售前",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-02"
+      ]
+    },
+    {
+      "step_id": "F02-03",
+      "name": "购买/权益确认与服务启动门禁",
+      "mode": "复用交易/启动命令",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-03",
+        "CF-17"
+      ]
+    },
+    {
+      "step_id": "F02-04",
+      "name": "上传存储",
+      "mode": "文档权威写",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F02-05",
+      "name": "解析定位",
+      "mode": "解析候选",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F02-06",
+      "name": "字段质量门禁",
+      "mode": "数据校验",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F02-07",
+      "name": "用户/人工核验",
+      "mode": "人工核验",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F02-08",
+      "name": "HFG写入M02",
+      "mode": "HFG唯一写",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-04"
+      ]
+    },
+    {
+      "step_id": "F02-09",
+      "name": "问题集建模与动态追问",
+      "mode": "动态追问",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-11"
+      ]
+    },
+    {
+      "step_id": "F02-10",
+      "name": "风险分层",
+      "mode": "风险/复用",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-05",
+        "CF-14"
+      ]
+    },
+    {
+      "step_id": "F02-11",
+      "name": "证据检索",
+      "mode": "知识读/候选",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-12"
+      ]
+    },
+    {
+      "step_id": "F02-12",
+      "name": "确定性营养计算",
+      "mode": "定量计算",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F02-13",
+      "name": "菜单候选",
+      "mode": "草案生成",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F02-14",
+      "name": "厨房预检",
+      "mode": "厨房只读预检",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F02-15",
+      "name": "独立验证",
+      "mode": "独立验证",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-06"
+      ]
+    },
+    {
+      "step_id": "F02-16",
+      "name": "专业审核",
+      "mode": "唯一审核",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-15"
+      ]
+    },
+    {
+      "step_id": "F02-17",
+      "name": "修改后重验证",
+      "mode": "新版重验",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F02-18",
+      "name": "用户确认",
+      "mode": "用户确认",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-07"
+      ]
+    },
+    {
+      "step_id": "F02-19",
+      "name": "履约权益复核与建单",
+      "mode": "复用厨房命令",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-08"
+      ]
+    },
+    {
+      "step_id": "F02-20",
+      "name": "采购与原料验收",
+      "mode": "厨房履约",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-09"
+      ]
+    },
+    {
+      "step_id": "F02-21",
+      "name": "生产质检配送",
+      "mode": "厨房质检配送",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F02-22",
+      "name": "执行反馈与复评",
+      "mode": "复用记录/复评",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-10"
+      ]
+    },
+    {
+      "step_id": "F03-01",
+      "name": "人群识别",
+      "mode": "风险识别",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-05"
+      ]
+    },
+    {
+      "step_id": "F03-02",
+      "name": "专属资料集",
+      "mode": "信息采集",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F03-03",
+      "name": "急症筛查",
+      "mode": "紧急安全",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-14"
+      ]
+    },
+    {
+      "step_id": "F03-04",
+      "name": "专科路由",
+      "mode": "审核分派",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-06",
+        "CF-15"
+      ]
+    },
+    {
+      "step_id": "F03-05",
+      "name": "交叉风险审查",
+      "mode": "多专业审查",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F03-06",
+      "name": "受限候选生成",
+      "mode": "候选草案",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F03-07",
+      "name": "独立验证/签核",
+      "mode": "复用M17审核",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F03-08",
+      "name": "用户确认与激活",
+      "mode": "复用M11激活",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-07",
+        "CF-16"
+      ]
+    },
+    {
+      "step_id": "F03-09",
+      "name": "持续复审",
+      "mode": "复用影响扫描",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F04-01",
+      "name": "需求识别",
+      "mode": "交易主体连接",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-16"
+      ]
+    },
+    {
+      "step_id": "F04-02",
+      "name": "SKU匹配",
+      "mode": "只读报价",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-02"
+      ]
+    },
+    {
+      "step_id": "F04-03",
+      "name": "销售承诺交接",
+      "mode": "承诺核查",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F04-04",
+      "name": "订单与支付",
+      "mode": "唯一支付写",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-03"
+      ]
+    },
+    {
+      "step_id": "F04-05",
+      "name": "权益发放",
+      "mode": "唯一权益写",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-03"
+      ]
+    },
+    {
+      "step_id": "F04-06",
+      "name": "服务任务",
+      "mode": "复用M04启动",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-03"
+      ]
+    },
+    {
+      "step_id": "F04-07",
+      "name": "净菜履约任务",
+      "mode": "复用M15B建单",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-08"
+      ]
+    },
+    {
+      "step_id": "F04-08",
+      "name": "交付核销",
+      "mode": "交付证据核销",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-09"
+      ]
+    },
+    {
+      "step_id": "F04-09",
+      "name": "退款/结案",
+      "mode": "退款账本",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-17"
+      ]
+    },
+    {
+      "step_id": "F05-01",
+      "name": "日常记录",
+      "mode": "唯一日记写",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-10"
+      ]
+    },
+    {
+      "step_id": "F05-02",
+      "name": "偏好/障碍学习",
+      "mode": "记忆投影",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F05-03",
+      "name": "复评触发",
+      "mode": "复评触发",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-11"
+      ]
+    },
+    {
+      "step_id": "F05-04",
+      "name": "新数据入档",
+      "mode": "复用HFG入档",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-04"
+      ]
+    },
+    {
+      "step_id": "F05-05",
+      "name": "依赖影响分析",
+      "mode": "影响扫描",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-12"
+      ]
+    },
+    {
+      "step_id": "F05-06",
+      "name": "暂停受影响范围",
+      "mode": "风险暂停",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-14"
+      ]
+    },
+    {
+      "step_id": "F05-07",
+      "name": "局部重算",
+      "mode": "候选修订",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F05-08",
+      "name": "独立验证/专业复审",
+      "mode": "复用独立审核",
+      "status": "CANDIDATE",
+      "overlaps": []
+    },
+    {
+      "step_id": "F05-09",
+      "name": "用户确认/激活",
+      "mode": "复用激活命令",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-07"
+      ]
+    },
+    {
+      "step_id": "F05-10",
+      "name": "商业履约联动",
+      "mode": "复用履约变更",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-08",
+        "CF-09"
+      ]
+    },
+    {
+      "step_id": "F05-11",
+      "name": "复评与结案",
+      "mode": "阶段验收",
+      "status": "CANDIDATE",
+      "overlaps": [
+        "CF-17"
+      ]
+    }
+  ],
+  "open_decisions": [
+    {
+      "id": "P0-01",
+      "question": "60行与59条自述矛盾，F05-11如何归档",
+      "owner": "产品/业务流程负责人",
+      "required_evidence": "带StepID完整映射的勘误；不删除正文节点",
+      "gate": "阻断正式步骤冻结",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-02",
+      "question": "匿名会话与正式任务门禁",
+      "owner": "产品/隐私/M04",
+      "required_evidence": "CreateGoalTask准入表及负向测试CT-01/02",
+      "gate": "阻断F01正式编码",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-03",
+      "question": "资料就绪度、风险、特殊人群与审核需求分轴",
+      "owner": "医学/M08/M17",
+      "required_evidence": "四维定义、映射兼容与医师审核",
+      "gate": "阻断风险分层落库",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-04",
+      "question": "动态行动候选选择与停止策略",
+      "owner": "AI架构/M04/M05/M17",
+      "required_evidence": "ActionProposal/PolicyDecision/ActionExecution/Verification最小契约及对照模拟",
+      "gate": "阻断自主引擎编码",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-05",
+      "question": "唯一支付/权益/服务任务链",
+      "owner": "财务/运营/M15A/M04",
+      "required_evidence": "三个唯一键、Outbox/Inbox与CT-04~07",
+      "gate": "阻断真实交易接入",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-06",
+      "question": "净菜唯一订单键与计划变更策略",
+      "owner": "厨房/后端/M15B",
+      "required_evidence": "自然键不含plan_version、变更命令和已生产补偿方案",
+      "gate": "阻断厨房接口",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-07",
+      "question": "正式PlanVersion及审批范围",
+      "owner": "专业负责人/M11/M17",
+      "required_evidence": "版本散列、ApprovalScope、复审和修改矩阵",
+      "gate": "阻断正式计划激活",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-08",
+      "question": "高风险人群与风险处置",
+      "owner": "专业/药师/合规",
+      "required_evidence": "经专业批准的风险门禁，不虚构药物交互阈值",
+      "gate": "阻断高风险自动服务",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-09",
+      "question": "撤权/删除/法定留存交叉",
+      "owner": "隐私/法务/M01/M05",
+      "required_evidence": "scope+epoch、数据生命周期SOP与CT-27/28/36",
+      "gate": "阻断真实健康数据",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-10",
+      "question": "复评目标成功判断与证据",
+      "owner": "产品/M04/M12",
+      "required_evidence": "GoalContract/GoalAcceptance区分任务成功、部分成功与证据不足",
+      "gate": "阻断生命周期验收",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-11",
+      "question": "长期随访频率和服务SLA",
+      "owner": "产品/运营",
+      "required_evidence": "按授权的人群/服务触达策略、暂停升级SLA",
+      "gate": "阻断主动触达",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-12",
+      "question": "商品/净菜组件与退款容量",
+      "owner": "产品/财务/厨房",
+      "required_evidence": "真实SKU、履约能力、退款条款版本与分组件权益",
+      "gate": "阻断真实售卖",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-13",
+      "question": "事件命名/字段复用既有V1.3.1",
+      "owner": "后端/架构",
+      "required_evidence": "Schema diff、迁移策略和版本兼容",
+      "gate": "阻断DDL/API冻结",
+      "status": "OPEN"
+    },
+    {
+      "id": "P0-14",
+      "question": "纯合成数据专业审核与合规发布标准",
+      "owner": "测试/专业/合规",
+      "required_evidence": "独立真值+安全负向断言+运行记录、法域准入结论",
+      "gate": "阻断公开上线",
+      "status": "OPEN"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[project]
+name = "precision-agent-m00-p0-mock"
+version = "0.1.0"
+description = "Nonproduction candidate contract mock for P0 architecture review"
+requires-python = ">=3.13,<3.14"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110

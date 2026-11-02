@@ -1,0 +1,82 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- D:\功能医学agent\99_审阅缓存\code_workspace_dev03\.venv-pack00\Scripts\python.exe
+rootdir: D:\功能医学agent\99_审阅缓存\code_workspace_dev03\M00_DEV03_project
+configfile: pyproject.toml
+testpaths: backend/tests
+plugins: anyio-4.16.0
+collecting ... collected 56 items / 7 deselected / 49 selected
+
+backend/tests/test_dev02_scaffold.py::test_only_allowed_environments_start[local] PASSED [  2%]
+backend/tests/test_dev02_scaffold.py::test_only_allowed_environments_start[test] PASSED [  4%]
+backend/tests/test_dev02_scaffold.py::test_staging_production_fail_closed[staging] PASSED [  6%]
+backend/tests/test_dev02_scaffold.py::test_staging_production_fail_closed[production] PASSED [  8%]
+backend/tests/test_dev02_scaffold.py::test_settings_reject_unexpected_value PASSED [ 10%]
+backend/tests/test_dev02_scaffold.py::test_settings_reject_unsafe_metadata[service_name-has spaces] PASSED [ 12%]
+backend/tests/test_dev02_scaffold.py::test_settings_reject_unsafe_metadata[service_name-name\nsecret] PASSED [ 14%]
+backend/tests/test_dev02_scaffold.py::test_settings_reject_unsafe_metadata[build_version-bad\\version] PASSED [ 16%]
+backend/tests/test_dev02_scaffold.py::test_no_env_file_automatically_loaded PASSED [ 18%]
+Timeout (0:00:10)!
+Thread 0x00007aa8 (most recent call first):
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\socket.py", line 295 in accept
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\socket.py", line 627 in _fallback_socketpair
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\asyncio\proactor_events.py", line 784 in _make_self_pipe
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\asyncio\proactor_events.py", line 637 in __init__
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\asyncio\windows_events.py", line 316 in __init__
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\asyncio\events.py", line 734 in new_event_loop
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\asyncio\events.py", line 837 in new_event_loop
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 137 in _lazy_init
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\asyncio\runners.py", line 58 in __enter__
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\anyio\_backends\_asyncio.py", line 2620 in run
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\anyio\_core\_eventloop.py", line 83 in run
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\anyio\from_thread.py", line 639 in run_blocking_portal
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 994 in run
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1043 in _bootstrap_inner
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 1014 in _bootstrap
+
+Thread 0x0000651c (most recent call first):
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\threading.py", line 359 in wait
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 451 in result
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\anyio\from_thread.py", line 655 in start_blocking_portal
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 141 in __enter__
+  File "C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 530 in enter_context
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\starlette\testclient.py", line 671 in __enter__
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\M00_DEV03_project\backend\tests\conftest.py", line 17 in client
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\fixtures.py", line 1067 in call_fixture_func
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\fixtures.py", line 1407 in pytest_fixture_setup
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\fixtures.py", line 1301 in execute
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\fixtures.py", line 797 in _get_active_fixturedef
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\fixtures.py", line 701 in getfixturevalue
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\fixtures.py", line 877 in _fillfixtures
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\python.py", line 1801 in setup
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\runner.py", line 536 in setup
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\runner.py", line 170 in pytest_runtest_setup
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\runner.py", line 250 in <lambda>
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\runner.py", line 361 in from_call
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\runner.py", line 249 in call_and_report
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\runner.py", line 132 in runtestprotocol
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\main.py", line 411 in pytest_runtestloop
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\main.py", line 387 in _main
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\main.py", line 333 in wrap_session
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\main.py", line 380 in pytest_cmdline_main
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\config\__init__.py", line 262 in _main
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\_pytest\config\__init__.py", line 286 in _console_main
+  File "D:\\u529f\u80fd\u533b\u5b66agent\99_\u5ba1\u9605\u7f13\u5b58\code_workspace_dev03\.venv-pack00\Lib\site-packages\pytest\__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+backend/tests/test_dev02_scaffold.py::test_live_returns_200_and_headers 

@@ -1,0 +1,283 @@
+{
+  "baseline_release_ref": "ARCH-20261102-V1.4-CANDIDATE",
+  "contract_version": "1.4.0-candidate.2",
+  "status": "PROPOSED_NOT_APPROVED",
+  "sources": {
+    "CR-FACT01-032": "OPEN_NOT_APPROVED",
+    "CR-M01-033": "OPEN_NOT_APPROVED"
+  },
+  "models": [
+    "AccountRef",
+    "ActionExecutionContract",
+    "ActorRef",
+    "AdherenceBarrierAssessment",
+    "BaselineObservation",
+    "ClinicalHypothesis",
+    "DeliveryEligibilityRequest",
+    "FactVersion",
+    "FreshnessPolicy",
+    "HealthPlanVersion",
+    "HumanIdentity",
+    "InvestigationItem",
+    "K1ProductionGuardEvidence",
+    "L1PromptBudget",
+    "LongitudinalChangeReceipt",
+    "LongitudinalChangeRequest",
+    "M03PersonProfileProjection",
+    "M03ProjectedField",
+    "M03TrendPoint",
+    "M03TrendRequest",
+    "M03TrendSummary",
+    "M04PathwayHypothesisProposal",
+    "M07CalculationReceipt",
+    "M07CalculationRequest",
+    "M07CookingProfile",
+    "M07DerivedValueProposal",
+    "M07FactOperand",
+    "M07FoodNutritionCatalog",
+    "M07NutrientPer100g",
+    "M07PathwayRatioReceipt",
+    "M07RetentionFactor",
+    "M08ActionEvidencePrecondition",
+    "M08DSSIRule",
+    "M08Exposure",
+    "M08FactEvidence",
+    "M08FreshnessRule",
+    "M08Medication",
+    "M08MetricChangeRule",
+    "M08NutrientIntake",
+    "M08NutrientULBound",
+    "M08OrganBoundary",
+    "M08RedFlagRule",
+    "M08ReviewAttestation",
+    "M08RuleEvaluationReceipt",
+    "M08RuleEvaluationRequest",
+    "M08RuleMatch",
+    "M08RuleRelease",
+    "M08SafetySignal",
+    "M08SpecialPopulationGate",
+    "M09ContainerLayout",
+    "M09ContainerSlot",
+    "M09FoodCandidate",
+    "M09InfeasibilityCertificate",
+    "M09MealShareConstraint",
+    "M09NutrientConstraint",
+    "M09NutrientTotal",
+    "M09SolutionLine",
+    "M11DomainSection",
+    "M11GoalVersion",
+    "M11UserConfirmation",
+    "M16CanonicalChunk",
+    "M16KGEdge",
+    "M16KGNode",
+    "M16KnowledgeRelease",
+    "M16PathQuery",
+    "M16QuarantineEntry",
+    "M16RetrievalHit",
+    "M16RetrievalReceipt",
+    "M16RetrievalRequest",
+    "M17TechAssertion",
+    "NextBestInvestigationOrder",
+    "OutboundPrompt",
+    "PhysiologicalContext",
+    "PrincipalRef",
+    "ProfessionalReviewDecision",
+    "PublicIntent",
+    "ReviewRoutingRequest",
+    "ReviewWorkItem",
+    "RouterInput",
+    "RuntimeBudget",
+    "SBARReviewCard",
+    "SamplingTimingRequirement",
+    "ServiceIdentity",
+    "SolverRequest",
+    "SolverSolution",
+    "SourceTier",
+    "SubjectRef",
+    "T1ActivationEvidence",
+    "TechVerificationReceipt",
+    "TelemetryAggregateProposal",
+    "TelemetryBatch",
+    "TelemetryPoint",
+    "Tier2BConfirmation",
+    "TrustedContext"
+  ],
+  "field_mapping": "identity_field_crosswalk.json",
+  "ownership": "ownership_registry.json",
+  "sql_scope": "new fm_v14_synthetic_* DB and fm_v14 schema only",
+  "files": [
+    {
+      "path": "core_contracts.schema.json",
+      "bytes": 273042,
+      "sha256": "0002e28f20841b1baedeca8466a56741cb749514699422b71add752369bb971a"
+    },
+    {
+      "path": "core_contracts.sql",
+      "bytes": 170846,
+      "sha256": "d61da120ce35f851dced54ca0dda3de54498d47360d2789ba04bb40bdfd9dda0"
+    },
+    {
+      "path": "core_schemas.py",
+      "bytes": 89464,
+      "sha256": "61df99f0280655c14437546bb41e52e48e6d9ff3b42e7c3769077ec821c75d91"
+    },
+    {
+      "path": "deep_patch_extensions.fragment.sql",
+      "bytes": 6541,
+      "sha256": "51fa4232127b3dc6eb38512418c3142c96029107b25e38d442faea904263a36b"
+    },
+    {
+      "path": "deep_patch_field_crosswalk.json",
+      "bytes": 2291,
+      "sha256": "bb6e8dd6a22875d9c0e1105475e9bc32b9671a0c4333d4684851c79197ffab0b"
+    },
+    {
+      "path": "deep_patch_models.py",
+      "bytes": 15449,
+      "sha256": "03830b52566d4fcb12c1ed72181cf42c686d0299095a42fb0defb93f2571bc6a"
+    },
+    {
+      "path": "deep_patch_reference.py",
+      "bytes": 11260,
+      "sha256": "86bd978d446cf74cfce33cb9b5837959c160eb1bbd2b84daab2e68e7cb42fc88"
+    },
+    {
+      "path": "generate_contracts.py",
+      "bytes": 2924,
+      "sha256": "02f186aa33c5058c1b3f275dcfc2eac312811bf52c1ccb885f7a6407347055f7"
+    },
+    {
+      "path": "identity_field_crosswalk.json",
+      "bytes": 5755,
+      "sha256": "4cdc56f33822190e70bc9e6185e9dedbe29ca0da6b8d9c57dd0742cfc76ee346"
+    },
+    {
+      "path": "m03_projection_field_map.json",
+      "bytes": 4262,
+      "sha256": "e06d1af4b04d7657f3ec03e17902860685080e1f8777d04433798bf59330f6cc"
+    },
+    {
+      "path": "m07_m09_m11_m17_reference.py",
+      "bytes": 20908,
+      "sha256": "ded90049f6f7de10698d5173b6d69d423356389d6577904f63825f47e6d6a315"
+    },
+    {
+      "path": "m08_reference_evaluator.py",
+      "bytes": 20324,
+      "sha256": "8942ae7f80b5d20a361aa32e2a1ea343da59e679704c3e487f8ef3b854b89531"
+    },
+    {
+      "path": "m08_synthetic_seed_rules.json",
+      "bytes": 54524,
+      "sha256": "d54dad79bcd48211f66b9a4da63e9fbaf5ee2ee43db62e0d304da6466fde3558"
+    },
+    {
+      "path": "m08_synthetic_seed_rules.sql",
+      "bytes": 98148,
+      "sha256": "91bbd275424af0b7b902b43c4dfc1775d49713ae9a6340ec501e0cfcbf38e5ed"
+    },
+    {
+      "path": "m16_m03_reference.py",
+      "bytes": 9005,
+      "sha256": "b41fee34d216f202bd35258b12b65601b72b8befc24f454525b8d8e9ba95feb6"
+    },
+    {
+      "path": "m16_recursive_path_contract.sql",
+      "bytes": 3273,
+      "sha256": "2a02098e4c13f92f047337bd893222a6510ad214631d6eb38cc446dce1928e6e"
+    },
+    {
+      "path": "m16_retrieval_extensions.sql",
+      "bytes": 4607,
+      "sha256": "7e658364f59bf6ef047f364b800bc527439333cc9b1b284cbbe8deb5fa9528d9"
+    },
+    {
+      "path": "m16_synthetic_pathway_seed.json",
+      "bytes": 246856,
+      "sha256": "03e22ffb0b01b2728a01d9c35e7176c9c887e958e09b1a756d51b4ca16a8e9c6"
+    },
+    {
+      "path": "ownership_registry.json",
+      "bytes": 38595,
+      "sha256": "ae4d92a415f97b949de08f28d61b1021cf51d99f70dbdd56bd688eacdad6f5b9"
+    },
+    {
+      "path": "policy_candidates.json",
+      "bytes": 1911,
+      "sha256": "5a41e9c92f43a3d989f254abb5149eb3d1189f85637847299d0ab03a5c0c5d9d"
+    },
+    {
+      "path": "README_契约使用与隔离运行.md",
+      "bytes": 5845,
+      "sha256": "5b8d13d3675871512f4c7381cb82d0e22c32baea1c1b25c5e40951fa6b4f659d"
+    },
+    {
+      "path": "requirements-candidate.txt",
+      "bytes": 18,
+      "sha256": "57996aa5148e218646a38d798e6d36adb9cc4d4d162a3efc652bb08318245643"
+    },
+    {
+      "path": "retrieval_extensions.sql",
+      "bytes": 2327,
+      "sha256": "35d552ed032f5aac5409f58cd5edc03d3818b9493f6f9b76fd87fbdb90d1eb9d"
+    }
+  ],
+  "module_additions": {
+    "M08": {
+      "version": "M08-1.0-candidate.1",
+      "status": "S1_NOT_APPROVED",
+      "synthetic_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "production_enabled": false,
+      "tables": [
+        "m08_rule_releases",
+        "m08_rule_registry",
+        "m08_release_seals",
+        "m08_release_revocations",
+        "m08_red_flag_rules",
+        "m08_special_population_gates",
+        "m08_dssi_rules",
+        "m08_nutrient_ul_bounds",
+        "m08_action_evidence_preconditions",
+        "m08_metric_change_rules",
+        "m08_freshness_rules",
+        "m08_eval_receipts",
+        "m08_eval_receipt_facts",
+        "m08_m02_freshness_bindings"
+      ]
+    },
+    "M16": {
+      "version": "M16-1.0-candidate.1",
+      "status": "S1_NOT_APPROVED",
+      "production_enabled": false
+    },
+    "M03": {
+      "version": "M03-1.0-candidate.1",
+      "status": "S1_NOT_APPROVED",
+      "authority": "READ_PROJECTION_ONLY"
+    },
+    "M07": {
+      "version": "M07-1.0-candidate.1",
+      "status": "S1_NOT_APPROVED",
+      "production_enabled": false
+    },
+    "M09": {
+      "version": "M09-1.0-candidate.1",
+      "status": "S1_NOT_APPROVED",
+      "production_enabled": false
+    },
+    "M11": {
+      "version": "M11-1.0-candidate.1",
+      "status": "S1_NOT_APPROVED",
+      "production_enabled": false
+    },
+    "M17": {
+      "version": "M17-1.0-candidate.1",
+      "status": "S1_NOT_APPROVED",
+      "production_enabled": false
+    }
+  },
+  "deep_patch_revision": "SEVEN-DEEP-PATCHES-20261102",
+  "deep_patch_models": "deep_patch_models.py",
+  "deep_patch_reference": "deep_patch_reference.py",
+  "deep_patch_validation": "../deep_patches_验证结果.json"
+}

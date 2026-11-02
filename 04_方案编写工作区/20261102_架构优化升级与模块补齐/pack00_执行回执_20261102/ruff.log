@@ -1,0 +1,140 @@
+F401 [*] `sqlalchemy.ForeignKey` imported but unused
+ --> backend\src\nutrition_agent\models.py:5:63
+  |
+3 | from datetime import datetime
+4 | from uuid import UUID, uuid4
+5 | from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Index, Integer, MetaData, PrimaryKeyConstraint, String, Uniqu…
+  |                                                               ^^^^^^^^^^
+6 | from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
+7 | from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+  |
+help: Remove unused import
+  |
+4 | from uuid import UUID, uuid4
+  - from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Index, Integer, MetaData, PrimaryKeyConstraint, String, UniqueConstraint, func
+5 + from sqlalchemy import BigInteger, CheckConstraint, DateTime, Index, Integer, MetaData, String, UniqueConstraint, func
+6 | from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
+  |
+
+F401 [*] `sqlalchemy.PrimaryKeyConstraint` imported but unused
+ --> backend\src\nutrition_agent\models.py:5:101
+  |
+3 | from datetime import datetime
+4 | from uuid import UUID, uuid4
+5 | from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Index, Integer, MetaData, PrimaryKeyConstraint, String, Uniqu…
+  |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+6 | from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
+7 | from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+  |
+help: Remove unused import
+  |
+4 | from uuid import UUID, uuid4
+  - from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Index, Integer, MetaData, PrimaryKeyConstraint, String, UniqueConstraint, func
+5 + from sqlalchemy import BigInteger, CheckConstraint, DateTime, Index, Integer, MetaData, String, UniqueConstraint, func
+6 | from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
+  |
+
+F841 [*] Local variable `exc` is assigned to but never used
+  --> backend\src\nutrition_agent\settings.py:38:33
+   |
+36 |             try:
+37 |                 url = make_url(self.database_url.get_secret_value())
+38 |             except Exception as exc:
+   |                                 ^^^
+39 |                 raise ValueError("PN_DATABASE_URL is not a valid SQLAlchemy URL") from None
+40 |             if url.drivername != "postgresql+psycopg" or not url.database or not url.username or not url.host:
+   |
+help: Remove assignment to unused variable `exc`
+   |
+37 |                 url = make_url(self.database_url.get_secret_value())
+   -             except Exception as exc:
+38 +             except Exception:
+39 |                 raise ValueError("PN_DATABASE_URL is not a valid SQLAlchemy URL") from None
+   |
+
+F401 [*] `sqlalchemy.orm.sessionmaker` imported but unused
+  --> backend\tests\test_dev03_database.py:14:28
+   |
+12 | from sqlalchemy import Column, Integer, MetaData, Table, create_engine, insert, select
+13 | from sqlalchemy.exc import OperationalError
+14 | from sqlalchemy.orm import sessionmaker
+   |                            ^^^^^^^^^^^^
+15 |
+16 | from nutrition_agent.db import DBCheck, check_database, create_db_engine, make_session_factory, transaction_scope
+   |
+help: Remove unused import: `sqlalchemy.orm.sessionmaker`
+   |
+13 | from sqlalchemy.exc import OperationalError
+   - from sqlalchemy.orm import sessionmaker
+14 |
+   |
+
+F401 [*] `sqlalchemy.select` imported but unused
+ --> backend\tests\test_dev03_pg_integration.py:7:30
+  |
+6 | import pytest
+7 | from sqlalchemy import text, select
+  |                              ^^^^^^
+8 | from sqlalchemy.exc import IntegrityError
+9 | from nutrition_agent.db import check_database, create_db_engine, make_session_factory, transaction_scope
+  |
+help: Remove unused import: `sqlalchemy.select`
+  |
+6 | import pytest
+  - from sqlalchemy import text, select
+7 + from sqlalchemy import text
+8 | from sqlalchemy.exc import IntegrityError
+  |
+
+E713 [*] Test for membership should be `not in`
+  --> backend\tests\test_dev03_pg_integration.py:17:12
+   |
+15 | @pytest.fixture(scope="module")
+16 | def pg_engine():
+17 |     if not os.getenv("PN_DB_ENABLED", "false").lower() in {"true", "1", "yes"} or not os.getenv("PN_DATABASE_URL"):
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |         pytest.skip("real PostgreSQL disabled; no DB env provided")
+19 |     pytest.importorskip("psycopg")
+   |
+help: Convert to `not in`
+   |
+16 | def pg_engine():
+   -     if not os.getenv("PN_DB_ENABLED", "false").lower() in {"true", "1", "yes"} or not os.getenv("PN_DATABASE_URL"):
+17 +     if os.getenv("PN_DB_ENABLED", "false").lower() not in {"true", "1", "yes"} or not os.getenv("PN_DATABASE_URL"):
+18 |         pytest.skip("real PostgreSQL disabled; no DB env provided")
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> backend\tests\test_dev03_pg_integration.py:38:23
+   |
+36 | def test_atomic_commit_persists_pg_outbox_and_idempotency(pg_engine):
+37 |     factory = make_session_factory(pg_engine)
+38 |     uid = str(uuid4()); event_id=uuid4()
+   |                       ^
+39 |     with transaction_scope(factory) as s:
+40 |         s.add(IdempotencyRecord(scope="test" + uid, key="k1", request_hash="a" * 64, state="STARTED"))
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> backend\tests\test_dev03_pg_integration.py:80:44
+   |
+79 | def test_pg_inbox_composite_key_dedup(pg_engine):
+80 |     factory=make_session_factory(pg_engine); event_id=uuid4(); consumer="test-"+str(uuid4())
+   |                                            ^
+81 |     with transaction_scope(factory) as s:
+82 |         s.add(InboxReceipt(consumer_name=consumer, event_id=event_id))
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> backend\tests\test_dev03_pg_integration.py:80:62
+   |
+79 | def test_pg_inbox_composite_key_dedup(pg_engine):
+80 |     factory=make_session_factory(pg_engine); event_id=uuid4(); consumer="test-"+str(uuid4())
+   |                                                              ^
+81 |     with transaction_scope(factory) as s:
+82 |         s.add(InboxReceipt(consumer_name=consumer, event_id=event_id))
+   |
+
+Found 9 errors.
+[*] 6 fixable with `--fix`.
+

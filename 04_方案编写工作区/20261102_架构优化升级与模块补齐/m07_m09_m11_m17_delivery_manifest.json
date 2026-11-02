@@ -1,0 +1,126 @@
+{
+  "baseline_release_ref": "ARCH-20261102-V1.4-CANDIDATE",
+  "status": "S1_NOT_APPROVED",
+  "files": [
+    {
+      "path": "07_M07确定性营养计算与M09多目标配餐运筹求解器工程规格_V1.0候选版.docx",
+      "bytes": 54625,
+      "sha256": "4c4f233e8c10b5cd8cae72468292dde51a77fc900c623451aeb3c289224e4a13"
+    },
+    {
+      "path": "07_M07确定性营养计算与M09多目标配餐运筹求解器工程规格_V1.0候选版.md",
+      "bytes": 26841,
+      "sha256": "4fcecc3421bb042caa14478314df4e8db287d8cec872226899c43d63e251678b"
+    },
+    {
+      "path": "08_M11正式健康计划版本与M17专业审核双侧闭环工程规格_V1.0候选版.docx",
+      "bytes": 52197,
+      "sha256": "47540650a2c6efb26ee19523f3eb0a3d2ac2d305782b7598057e22914e7960c1"
+    },
+    {
+      "path": "08_M11正式健康计划版本与M17专业审核双侧闭环工程规格_V1.0候选版.md",
+      "bytes": 24429,
+      "sha256": "04117cbd03f0cded9369237ffa5613e9bd9d81daf18a7dabe25a25e134ca4967"
+    },
+    {
+      "path": "add_m07_m09_m11_m17_sql.py",
+      "bytes": 47770,
+      "sha256": "aef1f67c76c45d510c431ad1acf2af6f19a82d0a087c54a52b96e47c6e2042f5"
+    },
+    {
+      "path": "build_m07_m09_m11_m17_documents.py",
+      "bytes": 54861,
+      "sha256": "feb9ec99f3a34d77548c8690547e824ebf210c0f7e04793fe69c25327696e163"
+    },
+    {
+      "path": "verify_m07_m09_m11_m17_delivery.py",
+      "bytes": 6133,
+      "sha256": "66915d079d81f47c5f411f217c55de9f096ae38c674aaa9f136a4cce439b63e7"
+    },
+    {
+      "path": "finalize_m07_m09_m11_m17_evidence.py",
+      "bytes": 3681,
+      "sha256": "5112c4032e0e5c58005e276b97116d25632033bcb0f1653681a356def8271524"
+    },
+    {
+      "path": "render_m07_m09_m11_m17_word.ps1",
+      "bytes": 1052,
+      "sha256": "719207ca70ced83a9310b6d625f2b040e85ef3baa81ea561b3fe048207f79e20"
+    },
+    {
+      "path": "render_m07_m09_m11_m17_pages.py",
+      "bytes": 966,
+      "sha256": "a43a2e2e989bf4962c4fd3b750c028c00c3891d4bf5cbe189612436a3ed8f6ee"
+    },
+    {
+      "path": "README_M07_M09_M11_M17交付与运行说明.md",
+      "bytes": 2748,
+      "sha256": "8bccbae857cc0f6bc7d0606841d16225d1abe6a7449ef05c18b323a684cb2ab7"
+    },
+    {
+      "path": "m07_m09_m11_m17_原件起始指纹.json",
+      "bytes": 42755,
+      "sha256": "62cfe5fdbb81916092ccdb7b27655761588ed04fcbb081a83f5e5829e3c5d932"
+    },
+    {
+      "path": "m07_m09_m11_m17_原件保护核验.json",
+      "bytes": 79667,
+      "sha256": "f8c5657bb9ccb08039721d596609c0e6fe8a2565bcb218f9874d06ba104bb882"
+    },
+    {
+      "path": "m07_m09_m11_m17_验证结果.json",
+      "bytes": 5818,
+      "sha256": "55fdfb52e6b85284822d7e26694b43172e4acec0668769d2016519400d54cb82"
+    },
+    {
+      "path": "验证记录与待审批事项.md",
+      "bytes": 11284,
+      "sha256": "2ea3fcaebcb40e74b7a39a371aeda070245ad27e6b678b3459253b1056e7fe9c"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\core_contracts.sql",
+      "bytes": 156638,
+      "sha256": "f971963374585d639e95c857f069471d383aea8c495205f889e9d1fb1b7525c6"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\core_schemas.py",
+      "bytes": 80996,
+      "sha256": "3e63a67da96f96051d277f089584c47d501a41ebd4d94e5064bdd2f775a40874"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\core_contracts.schema.json",
+      "bytes": 226273,
+      "sha256": "9a2d86d185da4dec5fa1c7fe89778ef1a656c08ce3ceb668e8a796dcd69ba08f"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\ownership_registry.json",
+      "bytes": 37789,
+      "sha256": "95e86478ed2ee6276babc2bc445f90985166b92eb810ac743ad0733c865e39b8"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\contract_manifest.json",
+      "bytes": 7197,
+      "sha256": "4f1cc3ab41caa6e1fb9ea3ada5cfebdbb9b6828e192f205c55dba817ed902a72"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\m07_m09_m11_m17_reference.py",
+      "bytes": 20908,
+      "sha256": "ded90049f6f7de10698d5173b6d69d423356389d6577904f63825f47e6d6a315"
+    },
+    {
+      "path": "tests\\test_m07_m09_m11_m17_contracts.py",
+      "bytes": 19533,
+      "sha256": "b8dd2f10dfb7b90d9d55665e1a8c8d5a59a91f093deb7aa930f6151953822e49"
+    },
+    {
+      "path": "tests\\pg16_m07_m09_m11_m17_regression.sql",
+      "bytes": 3631,
+      "sha256": "f8df6f4dad9c341290bf210fffcdbafea966215d413042630dcfdf2c9e09c16a"
+    },
+    {
+      "path": "tests\\m07_m09_m11_m17_test_results.txt",
+      "bytes": 32389,
+      "sha256": "daee43a18e6984273669bd1255122e70d84746911555b673e2a040cbd21bafba"
+    }
+  ]
+}

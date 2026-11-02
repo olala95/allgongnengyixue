@@ -1,0 +1,24 @@
+# Keep project review records and previews in the full repository.
+# Exclude only reproducible local dependencies and runtime caches.
+.venv/
+.venv-*/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+pycache/
+
+# Local credentials and editor/runtime caches
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+node_modules/
+.DS_Store
+Thumbs.db
+~$*
+*.tmp

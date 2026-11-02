@@ -1,0 +1,23 @@
+name: M00 DEV-02 sandbox CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install candidate development dependencies
+        run: python -m pip install -e '.[dev]'
+      - name: Syntax
+        run: python -m compileall -q backend/src scripts
+      - name: Lint
+        run: python -m ruff check backend/src backend/tests scripts
+      - name: Read-only candidate contract
+        run: python scripts/check_contract.py
+      - name: Unit and API skeleton tests
+        run: python -m pytest -q

@@ -1,0 +1,147 @@
+SOURCE: D:\功能医学agent\M01_总体架构审查与集成验收报告_V1.0.docx
+[B1] M01 总体架构审查与跨模块集成验收方案
+[B2] AUTH01–AUTH04｜静态审查 · 冲突裁决 · 合成E2E · Codex修复顺序
+[B3] V1.0  ·  2026-11-01  ·  候选工程审查 / 非PG16实测
+[B4] 一、结论与审查边界
+[B5] 结论：DOCUMENT_REVIEWED / NOT_APPROVED。AUTH01—AUTH04四份Codex开发包已完成文档层静态核验，但未检查用户真实代码仓库、未运行真实PG16迁移或并发测试、未进行CI及实际跨模块E2E；不能宣称模块开发完毕或产品可发布。
+[B6] 本轮基于四个原始ZIP的JSON Schema、候选DDL、状态机、接口与事件说明，共登记30项问题和待签核设计事项：P0 24项、P1 6项。部分是已可复核的字段契约差异，部分是尚待裁决的安全/时序问题，不能一概当作真实漏洞。
+[B7] 原有233项验收（41/56/62/74）全部保留ID，新增加48项跨模块验收，合计281项纳入管理；所有新增测试初始NOT_RUN。
+[B8] 二、六个最优先处理的问题
+[B9] AUTH01 TrustedPrincipal Schema未强制ACCOUNT已认证时提供account_ref和受信提供者状态；必须收紧结构和服务端信任边界。
+[B10] AUTH02 EvidenceAttestation、Guardian、Relationship与Organization的API字段和SQL列存在确认的差异；必须先冻结字段映射再生成ORM/迁移。
+[B11] AUTH03 PolicyRelease Schema与DDL命名不一致，且匿名PUBLIC入口与AccessCheck必填字段需要分别定义合法路径。
+[B12] AUTH03 ConsumerGuard要在实际读取/写入/外部副作用提交点重新校验当前版本和最小字段范围，不能复用旧ALLOW。
+[B13] AUTH03/02事件到AUTH04 NormalizedSourceChange需要可信Envelope和完整映射；不同来源的source_version不能直接大小比较。
+[B14] 旧Consent表、M00事件/审计Schema以及备份恢复外部签名墓碑账本尚未获真实PG16证据和审批，阻断直接生产迁移或上线。
+[B15] 三、模块权威与目标调用链
+[B16 R1] 模块 | 权威内容 | 不得做
+[B16 R2] AUTH01 | 账户、主体基础标识、受信会话 | 不授予健康读取
+[B16 R3] AUTH02 | 关系、监护、组织、角色资格 | 不能把资格变成ALLOW
+[B16 R4] AUTH03 | Consent、Policy、AccessDecision、ConsumerGuard | 不拥有健康事实
+[B16 R5] AUTH04 | 撤权失效传播、Ack、恢复协调 | 不能直接删M02事实
+[B16 R6] M02/HFG | 健康事实唯一主库与写入门禁 | 不自建身份授权
+[B16 R7] M00 | 事务、事件、Worker、审计备份底座 | 不重实现M01
+[B17] 可信链：不可信请求→AUTH01可信Principal→AUTH02资格证据→AUTH03 Consent/Policy→M02资源Owner核对→AccessDecision→消费端ConsumerGuard→由资源Owner执行动作。
+[B18] 四、问题优先级与分类
+[B19] CONFIRMED_CONTRACT_GAP / CONFIRMED_SCHEMA_DDL_DRIFT：当前候选文档层已可确认的Schema缺口或字段命名差异。OPEN_DESIGN_DECISION：需要Owner批准的契约/状态/竞态方案。OPEN_RUNTIME_DEPENDENCY：必须连接明确可销毁的合成PG16和真实仓库后才能裁决。
+[B20] P0：优先阻断项
+[B21] M01-REV-001　TrustedPrincipal缺强制身份交叉字段约束
+[B22] 来源：AUTH01/03_CONTRACTS/trusted-principal.schema.json: ACCOUNT/ AUTHENTICATED不要求account_ref、provider_verified=true、有效session_ref
+[B23] 处理：增加conditional schema +服务端可信Provider认证；验证ACCOUNT/authenticated/account_ref/session/version/expiry的不可变约束　｜Owner：AUTH01｜CR-01
+[B24] M01-REV-002　AccountRef/ActorRef/PrincipalRef统一映射尚未冻结
+[B25] 来源：AUTH01/trusted-principal.schema.json；AUTH02/eligibility-evidence.response.schema.json；AUTH03/access-check-request.schema.json
+[B26] 处理：批准ActorRef=认证AccountRef的映射和service actor规则；禁止客户端覆盖；定义anonymous/public路径　｜Owner：M01 ARCH｜CR-01
+[B27] M01-REV-003　AUTH02证据版本字段Schema与DDL不一致
+[B28] 来源：AUTH02/evidence-attestation.schema.json: verification_version；AUTH02/ddl-candidate.sql: attestation_version
+[B29] 处理：选择一个权威字段并同步Schema/ORM/DDL/迁移/用例，历史版本只增不倒退　｜Owner：AUTH02｜CR-02
+[B30] M01-REV-004　AUTH02组织核验字段在DDL缺失
+[B31] 来源：AUTH02/organization.schema.json: required verification_state；AUTH02/ddl-candidate.sql: m01_organizations仅有org_state
+[B32] 处理：明确verification_state与org_state的独立语义或删除重复字段；补DDL/视图映射和测试　｜Owner：AUTH02｜CR-02
+[B33] M01-REV-005　AUTH02监护资格字段名称/版本不一致
+[B34] 来源：AUTH02/guardian-qualification.schema.json: guardian_account_ref, qualification_status, version；ddl-candidate.sql: guardian_account_id, qualification_state, qualification_version
+[B35] 处理：统一规范字段与列映射；增加状态及版本roundtrip测试；不通过字符串推断监护资格　｜Owner：AUTH02｜CR-02
+[B36] M01-REV-006　AUTH02关系记录缺少Schema必需的evaluated_at存储列
+[B37] 来源：AUTH02/relationship-record.schema.json: status,relation_version,evaluated_at；ddl-candidate.sql: relationship_state,relationship_version，无evaluated_at
+[B38] 处理：明确评估时点是查询实时生成或持久化字段，映射status/version，新增Schema-DB对账用例　｜Owner：AUTH02｜CR-02
+[B39] M01-REV-007　AUTH03策略发布契约与物理表命名未对齐
+[B40] 来源：AUTH03/policy-release.schema.json: release_ref,release_state,applicability_scope；ddl-proposal.sql: release_id,state,applicability_scope_ref
+[B41] 处理：冻结应用模型↔物理表显式映射；建立approved/active时序约束与PG16迁移回归　｜Owner：AUTH03｜CR-03
+[B42] M01-REV-008　匿名PUBLIC T0入口与AccessCheck必填请求不匹配
+[B43] 来源：AUTH03/deterministic-evaluator.md允许PUBLIC T0；access-check-request.schema.json却必填principal_ref/session_ref/actor_ref/subject_ref与policy版本
+[B44] 处理：为PUBLIC T0单独定义可信公共请求Schema/registry，严禁公共API兼容健康事实访问　｜Owner：AUTH03｜CR-04
+[B45] M01-REV-009　客户端策略版本/资源归属字段有信任边界歧义
+[B46] 来源：AUTH03/access-check-request.schema.json要求policy_release_ref/version、resource_owner_subject_ref、data_classification；deterministic-evaluator.md声明客户端仅意图
+[B47] 处理：拆分untrusted intent与trusted evaluated context，全部关键字段从服务端Port解析，原请求字段只作对比　｜Owner：AUTH03｜CR-04
+[B48] M01-REV-010　ConsumerGuard绑定字段不足且部分版本可缺失
+[B49] 来源：AUTH03/access-consumer-guard.schema.json: expected_consent_version/eligibility_version可选，无required obligations/allowed_fields或resource_version；AUTH04/inflight-revoke-and-race.md要求提交前重验
+[B50] 处理：强制执行点重新解析当前策略、授权、资格、资源与obligations；不接受无凭据的缓存ALLOW　｜Owner：AUTH03｜CR-05
+[B51] M01-REV-011　跨源版本与AUTH04 barrier_version的顺序域未冻结
+[B52] 来源：AUTH02/evidence_version、AUTH03/consent_version、AUTH04/source-change-event.schema.json及propagation-run.schema.json采用barrier_version
+[B53] 处理：以(source_type,source_ref)作单调域；全局barrier另建可验证epoch/ledger水位，写清比较/冲突规则　｜Owner：AUTH03/AUTH04｜CR-06
+[B54] M01-REV-012　AUTH03 Consent事件到AUTH04事件规范缺完整冻结映射
+[B55] 来源：AUTH03/consent-changed-event.schema.json仅consent_ref、subject_ref、版本、范围；AUTH04/source-change-event.schema.json另需change_ref,event_id,schema_version,producer,correlation_id
+[B56] 处理：定义从M00 Envelope+AUTH03 payload生成SourceChange的字段级映射及原件校验、缺失拒绝处理　｜Owner：AUTH03/AUTH04｜CR-07
+[B57] M01-REV-013　AUTH02资格变更事件到AUTH04缺受信主体解析策略
+[B58] 来源：AUTH02/identity-relationship-event.schema.json只有entity_ref/entity_kind/entity_version/change_kind；AUTH04/source-change-event.schema.json要求subject_ref,source_type,source_ref
+[B59] 处理：定义受信Lookup/快照与扇出规则、组织/角色影响主体计算，禁止根据用户输入关联　｜Owner：AUTH02/AUTH04｜CR-07
+[B60] M01-REV-014　历史同意/授权表与新Consent权威尚未裁决
+[B61] 来源：AUTH03/current-schema-inventory.md指出Slice0 m01_consents/m01_subject_grants候选存在，迁移路线A/B/C待批准
+[B62] 处理：读真实PG16/Alembic heads、选择唯一权威和兼容迁移，旧记录默认不可升级为ALLOW　｜Owner：AUTH03/DB｜CR-08
+[B63] M01-REV-015　M00事件唯一键和顺序语义会影响所有撤权传播
+[B64] 来源：M00总体审查 M00-REV-003/005；AUTH03/transaction-and-event-boundaries.md；AUTH04/propagation-state-machine.md
+[B65] 处理：先批准DEV04事件stream版本/订阅者激活/回填规则，撤权采用一致的topic/cursor/幂等Key　｜Owner：DEV04/AUTH04｜CR-09
+[B66] M01-REV-016　审计事件Schema/存储碰撞未关闭
+[B67] 来源：M00总体审查 M00-REV-002/008；AUTH03/migration-options-and-rollback.md要求批准AuditPort
+[B68] 处理：先裁决m00_audit_events兼容和AppendRequest/StoredRecord区分；失败必须fail-closed或可靠Outbox　｜Owner：DEV06/M01｜CR-09
+[B69] M01-REV-017　账号/监护/组织资格失效的即时拦截与异步传播界限
+[B70] 来源：AUTH02/eligibility-evidence.response.schema.json；AUTH03/deterministic-evaluator.md；AUTH04/session-and-token-invalidation.md
+[B71] 处理：AUTH03执行点用权威源校验即时阻断；AUTH04异步清理缓存/会话/任务；写明最长延迟与故障关闭　｜Owner：AUTH02/AUTH03/AUTH04｜CR-05
+[B72] M01-REV-018　授权撤回与已在途副作用的提交线性化边界
+[B73] 来源：AUTH04/inflight-revoke-and-race.md；AUTH03/decision-gates-and-races.md；M05工具Receipt未正式实现
+[B74] 处理：设计DB commit fence/CAS、M05外部副作用前的最终Guard及UNKNOWN reconciliation，不夸大可撤回性　｜Owner：AUTH03/AUTH04/M05｜CR-10
+[B75] M01-REV-019　ACK_NOOP/HOLD/EXTERNAL_UNKNOWN的CLOSED判定不够可执行
+[B76] 来源：AUTH04/consumer-ack.schema.json；propagation-state-machine.md称批准例外才能CLOSED
+[B77] 处理：定义逐消费者Action×ACK状态闭合矩阵；EXTERNAL_UNKNOWN不得计为真实清理成功；HOLD需正式例外审批　｜Owner：AUTH04｜CR-11
+[B78] M01-REV-020　新增消费者注册、回填与撤权水位契约未落地
+[B79] 来源：AUTH04/propagation-state-machine.md提activation cursor/backfill；consumer_set_version在propagation-run.schema.json
+[B80] 处理：冻结consumer capability registry、加入/退出激活点和historical replay verify，缺回填hold　｜Owner：AUTH04｜CR-11
+[B81] M01-REV-021　独立墓碑账本仅为候选，没有受控提供者与运行证据
+[B82] 来源：AUTH04/restore-tombstone-protocol.md；tombstone-ledger-entry.schema.json；DEV06 backup Runbook
+[B83] 处理：批准独立信任域/签名/保留/高水位来源，隔离PG16恢复后重放验证再readiness　｜Owner：AUTH04/DEV06/M02｜CR-12
+[B84] M01-REV-022　撤权/删除/更正/法律保留四种语义须进一步分流
+[B85] 来源：AUTH04/deletion-vs-withdrawal.md；deletion-decision-ref.schema.json；M02/HFG Owner
+[B86] 处理：按DecisionType、purpose、scope、target、retention exception分别执行；不能由AUTH04自行删除M02事实　｜Owner：AUTH04/M02｜CR-12
+[B87] M01-REV-023　绑定与认证身份摘要轮换对等价匹配有风险
+[B88] 来源：AUTH01/04_DATA/schema-inventory-and-migration.md: 唯一(provider_code,provider_subject_digest) + provider_key_version
+[B89] 处理：定义dual-key迁移、唯一性验证、Provider不可伪造subject ID与人工冲突处理，禁止自动新建账号绕过　｜Owner：AUTH01｜CR-13
+[B90] M01-REV-024　组织医护访问的就诊/工单委派凭据未冻结
+[B91] 来源：AUTH02/role-binding.schema.json及eligibility-evidence.response.schema.json；AUTH03/deterministic-evaluator.md要求assignment/scope
+[B92] 处理：明确work assignment/subject-grant/role-binding/Consent多层交集，提供基于合成工单的否决用例　｜Owner：AUTH02/AUTH03/M17｜CR-14
+[B93] P1：统一与运营项
+[B94] M01-REV-025　数据分类枚举未跨模块统一
+[B95] 来源：AUTH03/access-check-request.schema.json: PERSONAL/SENSITIVE_HEALTH；DEV06/data-classification-and-redaction.md: CONFIDENTIAL/SENSITIVE_PERSONAL
+[B96] 处理：选择中心classification registry，增加明确映射和unknown最高风险处理，不能自动降级　｜Owner：AUTH03/DEV06｜CR-15
+[B97] M01-REV-026　Consent记录版本与访问决策回执持久化边界需收敛
+[B98] 来源：AUTH03/consent-record.schema.json；ddl-proposal.sql decision_receipts；access-decision.schema.json
+[B99] 处理：定义临时Decision、最小Receipt、AuditRef三个对象以及保留期、字段白名单、幂等　｜Owner：AUTH03/DEV06｜CR-15
+[B100] M01-REV-027　授权与传播任务缺可量化的产品级SLO/死信升级目标
+[B101] 来源：AUTH04/stalled-propagation.md；DEV06/health-slo-alerts.md阈值TBD
+[B102] 处理：经Owner批准SLO、容量、超时、回填水位和故障恢复期限；未批准不声称达标　｜Owner：AUTH04/DEV06｜CR-16
+[B103] M01-REV-028　四包原验收CSV列结构不同需统一追溯
+[B104] 来源：AUTH01~04/acceptance-matrix.csv；列名分别为8/10/11/11列且AUTH03使用ID等字段名
+[B105] 处理：新增只读normalize映射，保留原ID/原文/状态；跨模块验收独立编号，不修改原文件　｜Owner：M01 QA｜CR-16
+[B106] M01-REV-029　匿名到登录绑定后的既有会话与候选数据归属未闭环
+[B107] 来源：AUTH01/trusted-principal.schema.json；PAI零信息启动；AUTH03/public T0
+[B108] 处理：明确pre-auth临时会话不可写健康事实；登录后显式确认并走HFG候选写入；禁止自动迁移信任　｜Owner：AUTH01/AUTH03/M02｜CR-04
+[B109] M01-REV-030　角色/资格证据失效后历史决策查询与审计说明需最小披露
+[B110] 来源：AUTH02/eligibility-evidence.response.schema.json；AUTH03/access-decision.schema.json internal_reason_codes；DEV06 Audit
+[B111] 处理：public generic code与internal secure audit严格分离，审计查询本身授权留痕　｜Owner：AUTH03/DEV06｜CR-15
+[B112] 五、分层工程放行门禁
+[B113 R1] Gate | 放行条件 | 当前状态
+[B113 R2] G0 | 当前真实仓库、Alembic、PG16 Schema只读核实 | NOT_RUN
+[B113 R3] G1 | M00关键冲突裁决+真实PG16/CI平台验收 | BLOCKED
+[B113 R4] G2 | M01当前切片P0 CR/ADR批准 | PENDING_APPROVAL
+[B113 R5] G3 | AUTH01身份/主体真实PG16+安全验收 | NOT_RUN
+[B113 R6] G4 | AUTH02关系/监护/角色真实PG16+契约验收 | NOT_RUN
+[B113 R7] G5 | AUTH03授权决策、Guard、审计原子性验收 | NOT_RUN
+[B113 R8] G6 | AUTH04传播/回填/恢复演练验收 | NOT_RUN
+[B113 R9] G7 | 原233项+新48项合成回归与独立复核 | NOT_RUN
+[B113 R10] G8 | M02/HFG及后续M04/M05真实模块适配 | DEFERRED_GATE
+[B113 R11] G9 | 安全/数据/法务/运维发布审批 | NOT_READY
+[B114] 六、跨包验收与取证要求
+[B115] 48项新集成测试覆盖：认证主体与健康主体分离8项；关系监护与机构角色10项；Consent与Policy12项；撤权传播与幂等12项；备份恢复与健康事实6项。Excel已包含逐项前置/操作/断言/Owner/依赖/优先级。原233项按原ID只读映射，避免重复计数。
+[B116] PASS需要代码SHA、命令/退出码、真实PG16版本及migration head、事务/事件/数据断言、CI Run ID和复核记录；SKIP/BLOCKED/NOT_RUN均不得计为PASS。
+[B117] 测试必须使用虚构家庭、虚拟医护、虚构健康记录/组织与合成事件；严禁真实用户试验、真实报告和去标识化真实用户资料。
+[B118] M02/M04/M05尚未正式接入时仅可标注Mock/CONTRACT_VERIFIED，不得声称正式业务端到端验证通过。
+[B119] 七、建议Codex执行顺序
+[B120] R00 只读基线与30项问题复核
+[B121] R01 TrustedPrincipal + ActorRef/Session可信映射
+[B122] R02 AUTH02资格Schema与DDL映射
+[B123] R03 AUTH03策略、匿名入口和最小回执
+[B124] R04 ConsumerGuard与提交点竞态
+[B125] R05 AUTH02/03事件Normalization+DEV04顺序
+[B126] R06 AUTH04传播/ACK/消费者回填
+[B127] R07 外部墓碑/隔离恢复
+[B128] R08 原233+跨包48集成回归与独立复核
+[B129] 八、发布裁决
+[B130] 当前放行结论：HOLD IMPLEMENTATION / HOLD PRODUCTION。允许生成版本化CR/ADR、Mock与已批准的合成契约测试；待M00 PG16、授权/恢复P0设计签核和真实测试后，逐切片执行。产品ready在M01/M02/M04/M05必要业务能力尚未正式验证前不得提前返回200。

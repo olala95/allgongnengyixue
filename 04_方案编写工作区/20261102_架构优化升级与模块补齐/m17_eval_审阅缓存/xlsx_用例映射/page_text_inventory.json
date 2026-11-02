@@ -1,0 +1,38 @@
+[
+  {
+    "page": 1,
+    "chars": 2844,
+    "head": "原用例与当前契约追溯\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n来源族 原ID 用例名称 目标Pack 原期望或对应断言",
+    "tail": "_AND_REVIEW NOT_RUN\r\n90_来源资料包\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理\r\nAgent_F01原子动作契约与合成验收用例_V0.5.json"
+  },
+  {
+    "page": 2,
+    "chars": 2884,
+    "head": "原用例与当前契约追溯\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n来源族 原ID 用例名称 目标Pack 原期望或对应断言",
+    "tail": "_AND_REVIEW NOT_RUN\r\n90_来源资料包\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理\r\nAgent_F01原子动作契约与合成验收用例_V0.5.json"
+  },
+  {
+    "page": 3,
+    "chars": 2900,
+    "head": "原用例与当前契约追溯\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n来源族 原ID 用例名称 目标Pack 原期望或对应断言",
+    "tail": "_AND_REVIEW NOT_RUN\r\n90_来源资料包\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理\r\nAgent_F01原子动作契约与合成验收用例_V0.5.json"
+  },
+  {
+    "page": 4,
+    "chars": 1719,
+    "head": "原用例与当前契约追溯\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n来源族 原ID 用例名称 目标Pack 原期望或对应断言",
+    "tail": "M04-UPG-014 撤权与出站竞态 7 原ID按09号规格映射 REQUIRES_EXECUTABLE_ADAPTER NOT_RUN 03_M04复杂度三级路由与核心自主运行PEV架构设计_V1.1候选版.docx"
+  },
+  {
+    "page": 5,
+    "chars": 1388,
+    "head": "原用例与当前契约追溯\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n来源族 原ID 用例名称 目标Pack 原期望或对应断言",
+    "tail": "主运行PEV架构设计_V1.1候选版.docx AUTH 04_M00_M01_双侧架构与F01逐章节联动修订条款.md\r\nSAFE 04_M08确定性医疗安全规则与DSSI相互作用引擎工程规格_V1.0候选版.docx"
+  },
+  {
+    "page": 6,
+    "chars": 462,
+    "head": "原用例与当前契约追溯\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n来源族 原ID 用例名称 目标Pack 原期望或对应断言",
+    "tail": "03 M00-DEV03-AT_Codex正式任务书_V1.0.docx DEV04 M00-DEV04_工程任务书与验收规格_V1.0.docx DEV05 M00-DEV05_工程任务书与验收规格_V1.0.docx"
+  }
+]

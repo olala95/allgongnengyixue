@@ -1,0 +1,9 @@
+.................................................sssssss                 [100%]
+=========================== short test summary info ============================
+SKIPPED [1] backend/tests/test_dev03_pg_integration.py:30: real PostgreSQL disabled; no DB env provided
+SKIPPED [1] backend/tests/test_dev03_pg_integration.py:36: real PostgreSQL disabled; no DB env provided
+SKIPPED [1] backend/tests/test_dev03_pg_integration.py:52: real PostgreSQL disabled; no DB env provided
+SKIPPED [1] backend/tests/test_dev03_pg_integration.py:64: real PostgreSQL disabled; no DB env provided
+SKIPPED [1] backend/tests/test_dev03_pg_integration.py:79: real PostgreSQL disabled; no DB env provided
+SKIPPED [1] backend/tests/test_dev03_pg_integration.py:93: real PostgreSQL disabled; no DB env provided
+SKIPPED [1] backend/tests/test_dev03_pg_integration.py:101: real PostgreSQL disabled; no DB env provided

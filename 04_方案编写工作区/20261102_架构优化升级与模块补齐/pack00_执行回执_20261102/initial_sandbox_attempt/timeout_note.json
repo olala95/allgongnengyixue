@@ -1,0 +1,1 @@
+{"command": "python -m pytest -q -m not pg", "timeout_seconds": 120, "process_exit_code": null, "status": "TIMEOUT_IN_RESTRICTED_EXECUTION", "followup": "Retry offline checks outside restricted process sandbox with DB disabled; preserve source hashes"}

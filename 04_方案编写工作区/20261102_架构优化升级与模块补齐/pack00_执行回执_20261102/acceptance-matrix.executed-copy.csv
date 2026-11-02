@@ -1,0 +1,22 @@
+﻿ID,类别,验收断言,环境,状态,证据路径/CI,验收人,备注
+DEV03-AT-01,DEV03-AT,正式业务 API 仍默认阻断,HTTP/contract,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+DEV03-AT-02,DEV03-AT,数据库默认关闭且 staging/prod 保护,unit,PASS,pack00_execution_receipt.json,待独立核验,仅对应L0离线单元／负向检查；不表示真实PG或独立放行
+DEV03-AT-03,DEV03-AT,连接凭据与错误不泄露,negative/log,PASS,pack00_execution_receipt.json,待独立核验,仅对应L0离线单元／负向检查；不表示真实PG或独立放行
+DEV03-AT-04,DEV03-AT,事务提交/回滚正确,PG16,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+DEV03-AT-05,DEV03-AT,ORM与实际DDL结构一致,PG16,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+DEV03-AT-06,DEV03-AT,DB关闭时拒绝迁移,unit,PASS,pack00_execution_receipt.json,待独立核验,仅对应L0离线单元／负向检查；不表示真实PG或独立放行
+DEV03-AT-07,DEV03-AT,readiness缺关键依赖时503,HTTP,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+DEV03-AT-08,DEV03-AT,真实 SELECT 1 + PG16版本,PG16,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+DEV03-AT-09,DEV03-AT,upgrade head + 表/索引检查,PG16,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+DEV03-AT-10,DEV03-AT,一次性库 downgrade/re-upgrade,CI,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+DEV03-AT-11,DEV03-AT,收集到的 PG 集成测试100%PASS，0 SKIP,PG16,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+DEV03-AT-12,DEV03-AT,连接池、fail-closed和退出释放,PG16,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+DEV03-AT-13,DEV03-AT,Ruff静态检查通过,local+CI,FAIL,pack00_execution_receipt.json,待独立核验,本地Ruff9项失败；CI仍NOT_RUN
+DEV03-AT-14,DEV03-AT,CI绿灯 + alembic check无漂移,CI,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+DEV03-AT-15,DEV03-AT,真实数据和生产业务保持关闭,governance,BLOCKED_FOR_PRODUCTION,pack00_execution_receipt.json,待独立核验,生产权限保持关闭
+P0-DB-01,P0-DB,独立PG16真实连接,PG16,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+P0-DB-02,P0-DB,真实迁移往返,CI disposable PG16,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+P0-DB-03,P0-DB,当前全部PG集成测试0 SKIP,PG16,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+P0-DB-04,P0-DB,ORM/迁移漂移无差异,PG16,NOT_RUN,pack00_execution_receipt.json,待独立核验,PG16/完整HTTP/CI或独立验收未执行，见配套回执
+P0-DB-05,P0-DB,Ruff和完整CI绿色,local+CI,FAIL,pack00_execution_receipt.json,待独立核验,本地Ruff9项失败；CI仍NOT_RUN
+P0-DB-06,P0-DB,身份/专业/资金/厨房等生产权限不开放,governance,BLOCKED_FOR_PRODUCTION,pack00_execution_receipt.json,待独立核验,生产权限保持关闭

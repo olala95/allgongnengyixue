@@ -1,0 +1,46 @@
+test_adverse_event_not_blindly_slow (test_core_contracts.BoundedRuntime.test_adverse_event_not_blindly_slow) ... ok
+test_budget_edges (test_core_contracts.BoundedRuntime.test_budget_edges) ... ok
+test_dedup_canonical_key_order (test_core_contracts.BoundedRuntime.test_dedup_canonical_key_order) ... ok
+test_dedup_rejects_nonfinite_float (test_core_contracts.BoundedRuntime.test_dedup_rejects_nonfinite_float) ... ok
+test_l2_does_not_claim_activation (test_core_contracts.BoundedRuntime.test_l2_does_not_claim_activation) ... ok
+test_no_auth_is_denied (test_core_contracts.BoundedRuntime.test_no_auth_is_denied) ... ok
+test_no_rule_wait (test_core_contracts.BoundedRuntime.test_no_rule_wait) ... ok
+test_public_cannot_read_status (test_core_contracts.BoundedRuntime.test_public_cannot_read_status) ... ok
+test_public_general_fast (test_core_contracts.BoundedRuntime.test_public_general_fast) ... ok
+test_report_slow (test_core_contracts.BoundedRuntime.test_report_slow) ... ok
+test_safety_precedes_low_complexity (test_core_contracts.BoundedRuntime.test_safety_precedes_low_complexity) ... ok
+test_terminal_state_cannot_restart (test_core_contracts.BoundedRuntime.test_terminal_state_cannot_restart) ... ok
+test_unknown_dependency_holds (test_core_contracts.BoundedRuntime.test_unknown_dependency_holds) ... ok
+test_wait_rechecks_guard (test_core_contracts.BoundedRuntime.test_wait_rechecks_guard) ... ok
+test_zero_remaining_is_valid_but_not_extra_step (test_core_contracts.BoundedRuntime.test_zero_remaining_is_valid_but_not_extra_step) ... ok
+test_aware_timestamp (test_core_contracts.IdentityAndFacts.test_aware_timestamp) ... ok
+test_date_precision_no_invented_midnight (test_core_contracts.IdentityAndFacts.test_date_precision_no_invented_midnight) ... ok
+test_fact_keeps_decimal_zero (test_core_contracts.IdentityAndFacts.test_fact_keeps_decimal_zero) ... ok
+test_fact_rejects_ai_extension (test_core_contracts.IdentityAndFacts.test_fact_rejects_ai_extension) ... ok
+test_fact_rejects_hypothesis_discriminator (test_core_contracts.IdentityAndFacts.test_fact_rejects_hypothesis_discriminator) ... ok
+test_ocr_does_not_get_tier2 (test_core_contracts.IdentityAndFacts.test_ocr_does_not_get_tier2) ... ok
+test_public_does_not_accept_subject (test_core_contracts.IdentityAndFacts.test_public_does_not_accept_subject) ... ok
+test_ref_kind_cannot_substitute_account (test_core_contracts.IdentityAndFacts.test_ref_kind_cannot_substitute_account) ... ok
+test_reject_float_as_authority_value (test_core_contracts.IdentityAndFacts.test_reject_float_as_authority_value) ... ok
+test_reject_nan (test_core_contracts.IdentityAndFacts.test_reject_nan) ... ok
+test_reversed_interval (test_core_contracts.IdentityAndFacts.test_reversed_interval) ... ok
+test_service_does_not_forge_account_session (test_core_contracts.IdentityAndFacts.test_service_does_not_forge_account_session) ... ok
+test_tier1_requires_professional_ref (test_core_contracts.IdentityAndFacts.test_tier1_requires_professional_ref) ... ok
+test_ttl_requires_policy (test_core_contracts.IdentityAndFacts.test_ttl_requires_policy) ... ok
+test_unit_is_required (test_core_contracts.IdentityAndFacts.test_unit_is_required) ... ok
+test_unknown_and_actual_zero_cannot_coexist (test_core_contracts.IdentityAndFacts.test_unknown_and_actual_zero_cannot_coexist) ... ok
+test_unknown_is_not_zero (test_core_contracts.IdentityAndFacts.test_unknown_is_not_zero) ... ok
+test_disabled_policy_waits (test_core_contracts.PolicyAndOutbound.test_disabled_policy_waits) ... ok
+test_explicit_no_expiry (test_core_contracts.PolicyAndOutbound.test_explicit_no_expiry) ... ok
+test_future_time_unknown (test_core_contracts.PolicyAndOutbound.test_future_time_unknown) ... ok
+test_json_schema_is_single_generated_source (test_core_contracts.PolicyAndOutbound.test_json_schema_is_single_generated_source) ... ok
+test_llm_cannot_be_safety_calculator_solver_or_idempotency_engine (test_core_contracts.PolicyAndOutbound.test_llm_cannot_be_safety_calculator_solver_or_idempotency_engine) ... ok
+test_outbound_blocks_direct_identifiers_and_free_text (test_core_contracts.PolicyAndOutbound.test_outbound_blocks_direct_identifiers_and_free_text) ... ok
+test_t1_requires_same_version_and_all_gates (test_core_contracts.PolicyAndOutbound.test_t1_requires_same_version_and_all_gates) ... ok
+test_ttl_half_open_boundary (test_core_contracts.PolicyAndOutbound.test_ttl_half_open_boundary) ... ok
+test_unapproved_policy_cannot_enable (test_core_contracts.PolicyAndOutbound.test_unapproved_policy_cannot_enable) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 0.012s
+
+OK

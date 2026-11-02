@@ -1,0 +1,237 @@
+{
+  "archive": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\06_M00工程底座\\个性化精准营养管理Agent平台_M00-DEV-03数据库底座源码与验收交付包_V1.0.zip",
+  "archive_sha256": "8f5081bf7e43fcc27eaf0dc6e714246b31379fa2208d4e7ae9cf595c2e14a253",
+  "source_root": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+  "files": [
+    {
+      "path": ".env.example",
+      "sha256": "c5032031fe204684673f7ff95fc2d9f7de55afb3875639150573cfd52128c5e7",
+      "bytes": 501
+    },
+    {
+      "path": ".github\\workflows\\dev02.yml",
+      "sha256": "5ec53a28497509d0382e7cfb2c740cc36af8d4a5c6afd4ed44ce425194531eac",
+      "bytes": 685
+    },
+    {
+      "path": ".github\\workflows\\dev03.yml",
+      "sha256": "d188258181e0cabd25248b72df1e7dfc8424f813f7d3bfaa4ed8e5162e226eb6",
+      "bytes": 1655
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "1cb6f9db6530e66e1490366cfc2a206343a888ad22f0717625957eb97478724d",
+      "bytes": 164
+    },
+    {
+      "path": "README.md",
+      "sha256": "71a6ef0742c05dc7fcd73917283eb9846ba59c4b178d151927dd1a9a6de5e4e6",
+      "bytes": 6691
+    },
+    {
+      "path": "alembic.ini",
+      "sha256": "1a33f80fac1d361bcaee24597529460b50c199a5672cd442d5dc60c55c1d8465",
+      "bytes": 456
+    },
+    {
+      "path": "backend\\src\\nutrition_agent\\__init__.py",
+      "sha256": "68e4c126d4aec3c160553ffc312cf4049517f0a8c1150ca67df586d8985e0c02",
+      "bytes": 106
+    },
+    {
+      "path": "backend\\src\\nutrition_agent\\db.py",
+      "sha256": "6868de697d8fb9c1e41d75d2126280ccb358082366aef8ccd3f9a0704c988739",
+      "bytes": 3645
+    },
+    {
+      "path": "backend\\src\\nutrition_agent\\errors.py",
+      "sha256": "7d7aabbc475f086f7b7d817feaa99672f7cab0ee314b00ce3d1b711a6a1fd289",
+      "bytes": 3465
+    },
+    {
+      "path": "backend\\src\\nutrition_agent\\logging_config.py",
+      "sha256": "01de60f12c12668cb32ce5aa59aae49713d58d8af589bc9599950018bad6e44f",
+      "bytes": 2664
+    },
+    {
+      "path": "backend\\src\\nutrition_agent\\main.py",
+      "sha256": "75f6bb7700eec2260c58f20038d7f1fa0b5ed08731f72e314670cc9979dc1d8c",
+      "bytes": 2828
+    },
+    {
+      "path": "backend\\src\\nutrition_agent\\middleware.py",
+      "sha256": "95f0571f125e770ed50fb37aa6a1dcbd89feeb5f4e5a07a22fbf06624beb86f3",
+      "bytes": 3120
+    },
+    {
+      "path": "backend\\src\\nutrition_agent\\models.py",
+      "sha256": "eafcb7e2bdc72c5e4ba1edf530fff368fc7278de2df245e52aacd805c363793c",
+      "bytes": 3510
+    },
+    {
+      "path": "backend\\src\\nutrition_agent\\routers\\__init__.py",
+      "sha256": "368533bf87bfc26fc163f8d5b589ecc48913e40b171146d1903a88d62e563be2",
+      "bytes": 69
+    },
+    {
+      "path": "backend\\src\\nutrition_agent\\routers\\health.py",
+      "sha256": "3e45d8697f9181f6c14bbd6e99f36ce1f90a76d3f079cf7208943d7546131e74",
+      "bytes": 1190
+    },
+    {
+      "path": "backend\\src\\nutrition_agent\\settings.py",
+      "sha256": "24dd02b4d3757045f804589ecc673cf0ff940582330d39cc06a8c71858ddea48",
+      "bytes": 2623
+    },
+    {
+      "path": "backend\\tests\\conftest.py",
+      "sha256": "3ce547b9b78f203ef9fecc501445ae225a41ccd979e7271d5eac3190ad5de630",
+      "bytes": 455
+    },
+    {
+      "path": "backend\\tests\\test_dev02_scaffold.py",
+      "sha256": "71d5e1eecc762f18d5bb95780375c7d236214e79f397fe3f9ea297ac784a3252",
+      "bytes": 7767
+    },
+    {
+      "path": "backend\\tests\\test_dev03_database.py",
+      "sha256": "b5b0e561fe7ba936d317860fd9296466b52d736c5b3ab73630733c25d525d52b",
+      "bytes": 7793
+    },
+    {
+      "path": "backend\\tests\\test_dev03_pg_integration.py",
+      "sha256": "51c3b2bfd22a3b625d8ebe2900f3ae7d48f0b52ca8812539db3568cde0daac4c",
+      "bytes": 5310
+    },
+    {
+      "path": "compose.dev03.yml",
+      "sha256": "6bd483b8e954f57bb08da78e4db0af9a8e98e5316d579d4d28860c24770e4c6f",
+      "bytes": 517
+    },
+    {
+      "path": "contracts\\p0_candidate_openapi.yaml",
+      "sha256": "d95f56d24b483f30469bbdb0aced6b6b83532acf330852fa9cf4ac76cebb7688",
+      "bytes": 41061
+    },
+    {
+      "path": "docs\\DEV02_ACCEPTANCE.md",
+      "sha256": "f1a186b937e76493bd908477d8d0cff1924446ace44927b7894a9e04468a6d79",
+      "bytes": 2777
+    },
+    {
+      "path": "docs\\DEV03_ACCEPTANCE.md",
+      "sha256": "d8d9c24cfa32b153b18ed165bd6ac1a0bd6a823dd481affb5245b64257d17276",
+      "bytes": 3144
+    },
+    {
+      "path": "docs\\DEV03_CONTRACT_CHECK_OUTPUT.txt",
+      "sha256": "51004f05079d495f20217e3f9e6e9b0ea25f250efe49d1315325e3901a0141f2",
+      "bytes": 184
+    },
+    {
+      "path": "docs\\DEV03_LOCAL_PYTEST_OUTPUT.txt",
+      "sha256": "aa00c132fcd087ac28b955e96bff7bfb87ca4a8137cbe79a5d3fcdd8236ee62c",
+      "bytes": 890
+    },
+    {
+      "path": "docs\\DEV03_POSTGRES_OFFLINE_SQL.sql",
+      "sha256": "ccdf397afe8e812bcb2bff8f744b19844843efc5aa2b0f65a220e5f0c53b6de8",
+      "bytes": 2137
+    },
+    {
+      "path": "docs\\SOURCE_MANIFEST_SHA256.txt",
+      "sha256": "6ab50a2ce6c72d22a84a95ac7115dd76fe23dd607ee1ce6e621cb0957cfb6572",
+      "bytes": 4336
+    },
+    {
+      "path": "migrations\\env.py",
+      "sha256": "97de5ea8f6efa902bd163e733914b05ccbf7eb96c5bbd53cb8ac7d3a2da3390c",
+      "bytes": 2114
+    },
+    {
+      "path": "migrations\\script.py.mako",
+      "sha256": "80866eb85148bffb327674c69e99a0579ff2e70b9d5993b3fce42e2282cd83e2",
+      "bytes": 436
+    },
+    {
+      "path": "migrations\\versions\\20261031_0001_m00_infra.py",
+      "sha256": "cf54bc7f18822281f4baaa13ca10089f7b6bb185b14943bef8ebc0025f933279",
+      "bytes": 2976
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "caf504ba5262650bb3afa63e9dd5164b7b949bdab2d2ce932d0ee8ece88cfbb2",
+      "bytes": 1112
+    },
+    {
+      "path": "sandbox_mock\\README.md",
+      "sha256": "e5f842f7bb1428e31b37788880cf3b4586dcd6da9c073b6e712db0e451f6f8d5",
+      "bytes": 3149
+    },
+    {
+      "path": "sandbox_mock\\app\\__init__.py",
+      "sha256": "744eeeb88e098d834e692989ea87476e25c72d2b199da67b588dc9236d44ff05",
+      "bytes": 63
+    },
+    {
+      "path": "sandbox_mock\\app\\main.py",
+      "sha256": "fc5f38419c19b034e729ac5843932a314c84926ed31218450e50134e2023cf1f",
+      "bytes": 7339
+    },
+    {
+      "path": "sandbox_mock\\contracts\\p0_candidate_openapi.yaml",
+      "sha256": "d95f56d24b483f30469bbdb0aced6b6b83532acf330852fa9cf4ac76cebb7688",
+      "bytes": 41061
+    },
+    {
+      "path": "sandbox_mock\\pyproject.toml",
+      "sha256": "6e85aa90bce31672c40febb16d3abf3e1a341a63e055693453499b978df7d6f0",
+      "bytes": 274
+    },
+    {
+      "path": "sandbox_mock\\requirements-mock.txt",
+      "sha256": "fecf6ccdca8a0437356b9ff02ec8f92f49717965061aab531de9efb8cec48f4f",
+      "bytes": 223
+    },
+    {
+      "path": "sandbox_mock\\run_mock.ps1",
+      "sha256": "22bf5493e4680fadaaf7fe4f4798e0af0c76b0709d865c8d0030c8eb6063305a",
+      "bytes": 333
+    },
+    {
+      "path": "sandbox_mock\\tests\\test_contract_mock.py",
+      "sha256": "c501f5f5b0777547e2ddf4a7a8f48d17fcb8ea0957bfc0b3e5a19ad5baf4ae23",
+      "bytes": 5557
+    },
+    {
+      "path": "scripts\\check_contract.py",
+      "sha256": "70b8043660101cd060cfcdba8953b6031ad8e9d4167d9e3c95ccfd08cedc38fb",
+      "bytes": 1228
+    },
+    {
+      "path": "scripts\\check_local.ps1",
+      "sha256": "31692d127f5a4af5644c8669addf5bf2e89b989aaf7e735c2e89835cff8247a8",
+      "bytes": 506
+    },
+    {
+      "path": "scripts\\db_check.py",
+      "sha256": "b004fb17dd5bfc4a55597fd9c610b7871b8b01e5e37bc266a42cc129fa7d9905",
+      "bytes": 1111
+    },
+    {
+      "path": "scripts\\db_migrate.py",
+      "sha256": "5a5ecb0f0e79efc502f6b273b7e027db3d1bed33897bd02d1cf41f93e3e5cccc",
+      "bytes": 1249
+    },
+    {
+      "path": "scripts\\run_dev03_db.ps1",
+      "sha256": "93bbd12956d377fa7e9ea3508249cb93f471b9332fb602059802eb1e0161eb81",
+      "bytes": 418
+    },
+    {
+      "path": "scripts\\run_local.ps1",
+      "sha256": "d3fb02fbc9412709938f13a8efb4486c251a101a7ada147af0d673f949dbd64a",
+      "bytes": 458
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+SOURCE: D:\功能医学agent\90_来源资料包\Agent项目_当前工作资料包_20261031\02_候选整合与审查\健康管理Agent_跨流程去重与工程级裁决_V0.4.docx
+SHA256: fc42920d930bc05fb1acd6bb7b195b2bb8ecb7baf5ebdbae5cc57e99356055ed
+[B1] 跨流程去重与工程级裁决
+[B2] F01–F05｜权威写入归属 · 唯一命令 · 异常与竞态 · 原子动作样板 · 独立验收
+[B3] 版本 V0.4  |  日期 2026-10-31  |  状态：候选评审稿 / 非正式冻结
+[B4] 研究目标：解决60个正文节点跨流程重复写入、遗漏交接、版本失配与异步副作用问题；先把最容易出错的5组跨模块动作细化成可评审工程契约。
+[B5] 工程边界：本文件不改变旧 GitHub 项目，不创建生产接口或真实医学规则；所有用例仍为完全合成的虚拟测试设计，未执行。
+[B6] 执行摘要：本轮实际做到了什么
+[B7 R1] 审查对象 | 结果 | 应当如何理解
+[B7 R2] 原业务流程 | F01=9、F02=22、F03=9、F04=9、F05=11，正文合计60 | V1.0.1说明处写59，待P0勘误；不删除第60行。
+[B7 R3] 跨流程冲突 | 17处候选冲突/重复路径，其中16处P0、1处P1 | 问题来自静态设计审查，不等于已经出现线上故障。
+[B7 R4] 唯一权威职责 | 15个数据/执行领域的主责与禁越权边界 | 命令名与字段为候选，不冒充既有API。
+[B7 R5] 权威操作命令 | 11个候选命令，覆盖交易、入档、计划、厨房、撤权等 | 优先统一写入点，再重构各入口。
+[B7 R6] 原子功能样板 | 5个端到端详细动作规格 | 仅这5组达到本轮细化水平，其他节点仍需后续工程规格。
+[B7 R7] 合成用例 | 36条结构化验收断言，状态NOT_RUN | 不把设计完成标为系统PASS。
+[B8] 1｜设计裁决原则（先统一，不增新Agent）
+[B9] • 业务流程编号是“入口与业务职责地图”，不是每个入口都拥有独立的写数据库权；F02/F04可以复用同一命令而保留原StepID。
+[B10] • 单个业务事实只能有一个权威写入者；跨模块通知是事实发生的信号，消费者必须回查权威对象及版本。
+[B11] • 任务完成、支付成功、用户授权、正式计划批准、用户确认、计划激活、厨房放行和健康目标达成必须分账分状态。
+[B12] • 后台推理Agent提出ActionProposal；M04组织动作，M05执行受控工具，确定性安全内核阻断非法行动，M17独立复核结果。
+[B13] • 首期沿用B+G营养业务范围与专业审核边界；综合健康管理长期愿景不自动成为已批准首期能力。
+[B14] • 所有持久化与接口字段是待CR候选；规则/审核范围由具备责任的产品、专业、合规与架构负责人确认。
+[B15] 2｜权威写入责任：谁拥有最终状态
+[B16 R1] 领域 | 唯一权威或决策所有者 | 候选命令与禁止事项
+[B16 R2] 个人身份与授权 | M01 | GrantConsent / RevokeConsent / AuthorizeRead。A01、M04及业务模块均不得仅凭聊天摘要授权；健康主体与付款人独立。
+[B16 R3] 会话意图 | A01交互层；M04负责正式任务 | CaptureIntent（会话）/ CreateGoalTask（正式任务）。纯问候不创建正式健康任务；会话数据限目的、期限、同意范围。
+[B16 R4] 健康事实 | HFG审核写入，M02唯一权威存储 | ProposeFactWrite / CommitFact / SupersedeFact。M03记忆、OCR和模型假设均不能直接覆盖事实。
+[B16 R5] 文件与报告原件 | M02-R | StoreReport / ExtractField / MarkForVerification。提取字段不是已经核实的健康事实。
+[B16 R6] 长期记忆视图 | M03 | UpdateMemoryProjection / InvalidateMemory。记忆是派生视图，随M02事实更正或撤权失效。
+[B16 R7] 运行时任务 | M04 | CreateTask / SelectAction / Pause / Resume / Cancel。后台Agent只提出候选；M04持久化动作、检查点、唤醒。
+[B16 R8] 工具执行 | M05 | InvokeAuthorizedTool / RecordToolReceipt。禁止大模型绕过工具网关直接调用SQL、网络或资金工具。
+[B16 R9] 风险和权限硬规则 | M08 + 确定性安全内核；M17核验 | EvaluateSafety / EnforceActionGate。资料就绪、医学风险、审核需求分开表达。
+[B16 R10] 正式计划 | M11，M09等提出草案 | CreatePlanVersion / ActivatePlan / PauseAction。审核批准、用户确认、计划ACTIVE是不同事件。
+[B16 R11] 独立验证与专业审核 | M17 | VerifyArtifact / AssignReviewer / RecordReview。新版本不能使用旧版审查通过凭证；资质和利益冲突先检查。
+[B16 R12] 日常执行记录 | M10 | RecordDiary / CorrectDiary。日记不自动成为医学已核实事实。
+[B16 R13] 结局与复评 | M12；M04跟踪目标接受状态 | AssessOutcome / AcceptGoalCycle。阶段任务完成不等于用户健康目标达成。
+[B16 R14] 商品/支付/权益 | M15A | CreateOrder / ConfirmPayment / GrantEntitlement / Redeem。F02、F04只能复用同一个M15A权威写入操作。
+[B16 R15] 净菜履约 | M15B | CreateFulfillment / HoldBatch / ReleaseBatch / RecordDelivery。交付波次/厨房批次/健康计划不允许状态混写。
+[B16 R16] 知识和证据版本 | M16+KOS；M17发布批准 | CreateKnowledgeGap / ReleaseKnowledge / WithdrawKnowledge。联网证据只属于当前任务，不能直接变正式RAG知识。
+[B17] 3｜逐一消除跨流程重复和遗漏（17项）
+[B18] CF-01 · 匿名问候误建正式任务、未授权提前读档
+[B19] 涉及节点：F01-01 / F01-02 / F02-01   |   主责：M01+M04   |   优先级：P0
+[B20] 裁决候选：A01留会话草稿；M01先校验主体与用途；M04仅在明确目标且满足前置条件后创建正式任务。
+[B21] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B22] CF-02 · 售前报价/容量预检与正式权益混淆
+[B23] 涉及节点：F01-08 / F02-02 / F04-02   |   主责：M15A   |   优先级：P0
+[B24] 裁决候选：售前查询只读；报价版本化；购买前不触发正式资料处理和专业方案。
+[B25] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B26] CF-03 · 两处确认支付并重复发权益、启动服务
+[B27] 涉及节点：F02-03 / F04-04 / F04-05 / F04-06   |   主责：M15A+M04   |   优先级：P0
+[B28] 裁决候选：订单付款只有M15A权威事实；支付验签与查单后幂等发权益；M04按权益事件创建唯一服务任务；F02-03是聚合门禁，不重复写单。
+[B29] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B30] CF-04 · 前后台摘要/OCR/日记重复写健康事实
+[B31] 涉及节点：F01-05 / F02-08 / F05-04   |   主责：HFG+M02   |   优先级：P0
+[B32] 裁决候选：健康入档先提出FactWriteProposal，经HFG核验后唯一写M02；M03和M10引用事实，不反向覆盖。
+[B33] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B34] CF-05 · G0-G3同时表示信息充分和特殊人群风险
+[B35] 涉及节点：F01-06 / F02-10 / F03-01   |   主责：M08+M17   |   优先级：P0
+[B36] 裁决候选：拆成DataReadiness、RiskTier、ReviewNeed、PopulationTags；旧G字段作为只读兼容标签，迁移规则待裁决。
+[B37] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B38] CF-06 · 重复审核/审核人员越权/新版本沿用旧签核
+[B39] 涉及节点：F02-15/16/17 / F03-04/05/07   |   主责：M17   |   优先级：P0
+[B40] 裁决候选：M17维护唯一ReviewDecision；绑定plan_version_hash、事实快照、ApprovalScope、ReviewerQualification；有影响变更须重新验证与签核。
+[B41] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B42] CF-07 · 专业审核通过被误认为用户已确认
+[B43] 涉及节点：F02-18 / F03-08 / F05-09   |   主责：M11   |   优先级：P0
+[B44] 裁决候选：M11按review PASS + 有效主体授权 + 对应版本用户确认三重门禁激活；不同入口都调用同一ActivatePlan命令。
+[B45] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B46] CF-08 · 厨房履约双入口导致重复建单、版本升级后多单
+[B47] 涉及节点：F02-19 / F04-07 / F05-10   |   主责：M15B   |   优先级：P0
+[B48] 裁决候选：由M15B唯一处理CreateFulfillment；订单行+波次+组件作为业务自然唯一键；plan_version校验为输入条件，不作为自然唯一键；改版走ChangeFulfillment。
+[B49] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B50] CF-09 · 质量HOLD、配送、核销、退款跨域状态混写
+[B51] 涉及节点：F02-20/21 / F04-08 / F05-10   |   主责：M15B+M15A   |   优先级：P0
+[B52] 裁决候选：M15B唯一批次质量/配送事实；M15A依可信交付回执核销；已生产、已配送不能靠改计划回滚物理事实。
+[B53] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B54] CF-10 · 一次反馈重复登记、多次阶段性结案
+[B55] 涉及节点：F02-22 / F05-01/03/11   |   主责：M10+M12+M04   |   优先级：P0
+[B56] 裁决候选：M10记录DiaryEntry；M12作描述性评估；M04维护GoalAcceptance与状态；F02-22仅作为接入路径。
+[B57] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B58] CF-11 · 不同前台追问创建重复任务、无限循环追问
+[B59] 涉及节点：F01-04/09 / F02-09 / F05-03   |   主责：M04+PAI   |   优先级：P1
+[B60] 裁决候选：ClarificationRequest具有task_id、question_id、purpose、budget、expiry；统一由M04维护WAIT与唤醒；PAI生成追问内容。
+[B61] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B62] CF-12 · 知识撤回不能反查影响哪些在执行的计划
+[B63] 涉及节点：F02-11 / F05-05/08   |   主责：M16+M11+M17   |   优先级：P0
+[B64] 裁决候选：M16发布知识变更事件，M11按证据引用查依赖，M17评估需要再审的范围；不自动修改生产安全规则。
+[B65] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B66] CF-13 · 撤权时后台队列已就绪，异步任务仍读旧授权
+[B67] 涉及节点：F01-09 / F02 / F03 / F04 / F05   |   主责：M01+M04+M05   |   优先级：P0
+[B68] 裁决候选：M01增加授权版本/撤权版本；M05及M04在执行前后重新校验；撤权使相关待执行动作失效；已发生资金或生产按法定留存及补救处理。
+[B69] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B70] CF-14 · 高风险新信息被普通任务继续执行或提醒覆盖
+[B71] 涉及节点：F03-03 / F02-10 / F05-06   |   主责：M08+M04+M17   |   优先级：P0
+[B72] 裁决候选：安全相关事件优先于普通提醒；暂停受影响行动、保留就医/急救指引；不等待常规审核才能提示紧急处置。
+[B73] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B74] CF-15 · 特殊人群需要审核但无匹配的专业人员
+[B75] 涉及节点：F03-04/05 / F02-16   |   主责：M17   |   优先级：P0
+[B76] 裁决候选：审核任务必须经资质、适用人群、执业范围和COI校验；无人可审进入WAIT/HANDOFF，不自动放行。
+[B77] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B78] CF-16 · 监护/代理/付款主体与健康主体混淆
+[B79] 涉及节点：F01-02 / F03-08 / F04-01   |   主责：M01   |   优先级：P0
+[B80] 裁决候选：关系模型区分 payer_id/subject_id/guardian_id；监护人确认仅在有效授权和适用范围内生效；销售和厨房不获得完整健康档案。
+[B81] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B82] CF-17 · 退款、服务终止、目标结案被合并成单个完成态
+[B83] 涉及节点：F02-03 / F04-09 / F05-11   |   主责：M15A+M04+M12   |   优先级：P0
+[B84] 裁决候选：M15A退款/权益独立账；M04任务结束单独保存；M12用户目标评估单独写；三者通过引用关联不互相代替。
+[B85] 验收要点：只检查权威记录、日志、幂等约束和负向副作用；不得仅用AI聊天文本宣称通过。
+[B86] 4｜各流程的60个节点如何定位（不静默删除）
+[B87] 表中“类型”是工程映射候选，目标是让同一业务动作在不同流程入口下只产生一次权威写入，不替代原流程节点说明。
+[B88] F01｜逐节点处理方式
+[B89 R1] StepID | 保留原名称 | 工程操作类型
+[B89 R2] F01-01 | 接收意图 | 会话入口
+[B89 R3] F01-02 | 确认对象与授权 | 校验/授权
+[B89 R4] F01-03 | 计算最小信息集 | 计算需求
+[B89 R5] F01-04 | 渐进追问 | 交互/等待
+[B89 R6] F01-05 | 分类与入档 | 事实写入网关
+[B89 R7] F01-06 | 风险分层 | 风控判定
+[B89 R8] F01-07 | T0首次反馈 | 通用预览
+[B89 R9] F01-08 | 服务权益判断 | 只读权益
+[B89 R10] F01-09 | 暂停与恢复 | 任务调度
+[B90] F02｜逐节点处理方式
+[B91 R1] StepID | 保留原名称 | 工程操作类型
+[B91 R2] F02-01 | 接收请求并确认主体/授权 | 聚合入口
+[B91 R3] F02-02 | 购买前服务范围/权益与容量预检 | 只读售前
+[B91 R4] F02-03 | 购买/权益确认与服务启动门禁 | 复用交易/启动命令
+[B91 R5] F02-04 | 上传存储 | 文档权威写
+[B91 R6] F02-05 | 解析定位 | 解析候选
+[B91 R7] F02-06 | 字段质量门禁 | 数据校验
+[B91 R8] F02-07 | 用户/人工核验 | 人工核验
+[B91 R9] F02-08 | HFG写入M02 | HFG唯一写
+[B91 R10] F02-09 | 问题集建模与动态追问 | 动态追问
+[B91 R11] F02-10 | 风险分层 | 风险/复用
+[B91 R12] F02-11 | 证据检索 | 知识读/候选
+[B91 R13] F02-12 | 确定性营养计算 | 定量计算
+[B91 R14] F02-13 | 菜单候选 | 草案生成
+[B91 R15] F02-14 | 厨房预检 | 厨房只读预检
+[B91 R16] F02-15 | 独立验证 | 独立验证
+[B91 R17] F02-16 | 专业审核 | 唯一审核
+[B91 R18] F02-17 | 修改后重验证 | 新版重验
+[B91 R19] F02-18 | 用户确认 | 用户确认
+[B91 R20] F02-19 | 履约权益复核与建单 | 复用厨房命令
+[B91 R21] F02-20 | 采购与原料验收 | 厨房履约
+[B91 R22] F02-21 | 生产质检配送 | 厨房质检配送
+[B91 R23] F02-22 | 执行反馈与复评 | 复用记录/复评
+[B92] F03｜逐节点处理方式
+[B93 R1] StepID | 保留原名称 | 工程操作类型
+[B93 R2] F03-01 | 人群识别 | 风险识别
+[B93 R3] F03-02 | 专属资料集 | 信息采集
+[B93 R4] F03-03 | 急症筛查 | 紧急安全
+[B93 R5] F03-04 | 专科路由 | 审核分派
+[B93 R6] F03-05 | 交叉风险审查 | 多专业审查
+[B93 R7] F03-06 | 受限候选生成 | 候选草案
+[B93 R8] F03-07 | 独立验证/签核 | 复用M17审核
+[B93 R9] F03-08 | 用户确认与激活 | 复用M11激活
+[B93 R10] F03-09 | 持续复审 | 复用影响扫描
+[B94] F04｜逐节点处理方式
+[B95 R1] StepID | 保留原名称 | 工程操作类型
+[B95 R2] F04-01 | 需求识别 | 交易主体连接
+[B95 R3] F04-02 | SKU匹配 | 只读报价
+[B95 R4] F04-03 | 销售承诺交接 | 承诺核查
+[B95 R5] F04-04 | 订单与支付 | 唯一支付写
+[B95 R6] F04-05 | 权益发放 | 唯一权益写
+[B95 R7] F04-06 | 服务任务 | 复用M04启动
+[B95 R8] F04-07 | 净菜履约任务 | 复用M15B建单
+[B95 R9] F04-08 | 交付核销 | 交付证据核销
+[B95 R10] F04-09 | 退款/结案 | 退款账本
+[B96] F05｜逐节点处理方式
+[B97 R1] StepID | 保留原名称 | 工程操作类型
+[B97 R2] F05-01 | 日常记录 | 唯一日记写
+[B97 R3] F05-02 | 偏好/障碍学习 | 记忆投影
+[B97 R4] F05-03 | 复评触发 | 复评触发
+[B97 R5] F05-04 | 新数据入档 | 复用HFG入档
+[B97 R6] F05-05 | 依赖影响分析 | 影响扫描
+[B97 R7] F05-06 | 暂停受影响范围 | 风险暂停
+[B97 R8] F05-07 | 局部重算 | 候选修订
+[B97 R9] F05-08 | 独立验证/专业复审 | 复用独立审核
+[B97 R10] F05-09 | 用户确认/激活 | 复用激活命令
+[B97 R11] F05-10 | 商业履约联动 | 复用履约变更
+[B97 R12] F05-11 | 复评与结案 | 阶段验收
+[B98] 5｜候选业务命令的单一权威与幂等规则
+[B99] 命令接口名称为设计中的语义契约；真实请求/返回结构须与V1.3.1既有数据对象对照后再定。尤其注意以下修正：厨房唯一键不要放入plan_version_hash，以免计划升级时被误认成新的同波次订单。
+[B100] CreateGoalTask  /  M04
+[B101 R1] 项目 | 候选规则
+[B101 R2] 来源节点 | F01-01、F02-01
+[B101 R3] 前置门禁 | 明确且有效的GoalDraft、subject_id、purpose与授权门禁（仅通用匿名问候不调用）
+[B101 R4] 业务自然键 | subject_id + goal_fingerprint + goal_revision
+[B101 R5] 唯一状态变更 | 创建/返回唯一任务；已有匹配任务返回原task_id
+[B101 R6] 并发/重试 | 稳定请求键；对同一目标重试去重
+[B101 R7] 完成证据 | 任务记录与授权版本、目标快照一致；匿名问候任务数为0
+[B102] ConfirmPayment  /  M15A
+[B103 R1] 项目 | 候选规则
+[B103 R2] 来源节点 | F02-03、F04-04
+[B103 R3] 前置门禁 | 可信支付渠道签名校验+订单金额/币种/商户/交易号匹配；未知必须查单
+[B103 R4] 业务自然键 | merchant_id + provider_transaction_id
+[B103 R5] 唯一状态变更 | 写唯一PaymentEvent，订单状态变更并发布Outbox
+[B103 R6] 并发/重试 | 同渠道交易号唯一；回调与主动查单合流
+[B103 R7] 完成证据 | 重复回调只写一次付款确认，不重复发权益
+[B104] GrantEntitlement  /  M15A
+[B105 R1] 项目 | 候选规则
+[B105 R2] 来源节点 | F02-03、F04-05
+[B105 R3] 前置门禁 | PaymentConfirmed或已批准的非支付授权权益；SKU版本与容量确认
+[B105 R4] 业务自然键 | order_line_id + entitlement_component + grant_policy_version
+[B105 R5] 唯一状态变更 | 增量账本GRANTED，发布EntitlementGranted
+[B105 R6] 并发/重试 | 按订单行+组件唯一，与消息投递次数无关
+[B105 R7] 完成证据 | 重复消息不变余额；退款冲回通过独立REVERSE条目
+[B106] StartServiceTask  /  M04
+[B107 R1] 项目 | 候选规则
+[B107 R2] 来源节点 | F02-03、F04-06
+[B107 R3] 前置门禁 | 对应服务权益已生效，主体与目的授权有效，服务容量满足或明确等待
+[B107 R4] 业务自然键 | subject_id + entitlement_component_id + service_cycle_id
+[B107 R5] 唯一状态变更 | 创建一个ServiceWorkItem/AgentTask候选，等待/运行状态独立
+[B107 R6] 并发/重试 | 同一周期+组件唯一，重试读现存ID
+[B107 R7] 完成证据 | 同一付款事件→仅一服务任务；服务未开通不伪报RUNNING
+[B108] ProposeFactWrite  /  HFG/M02
+[B109 R1] 项目 | 候选规则
+[B109 R2] 来源节点 | F01-05、F02-08、F05-04
+[B109 R3] 前置门禁 | 有主体、来源、事件时间、用途授权与事实类别；候选非直接生效
+[B109 R4] 业务自然键 | source_event_id + subject_id + fact_type + source_position
+[B109 R5] 唯一状态变更 | 接受/待核实/冲突/拒绝并产生版本快照
+[B109 R6] 并发/重试 | 重复OCR/聊天事件不得形成多条“新事实”
+[B109 R7] 完成证据 | 能够回查原文、旧版本、冲突记录与HFG决策
+[B110] VerifyAndApprovePlan  /  M17
+[B111 R1] 项目 | 候选规则
+[B111 R2] 来源节点 | F02-15、F02-16、F03-07、F05-08
+[B111 R3] 前置门禁 | PlanVersion完整，独立验证PASS，审核人有效资质/适用范围/无COI
+[B111 R4] 业务自然键 | plan_version_hash + approval_scope + reviewer_assignment_id
+[B111 R5] 唯一状态变更 | 写ReviewDecision，签核仅属于匹配的版本范围
+[B111 R6] 并发/重试 | 重复签核回执不重新批复新版本
+[B111 R7] 完成证据 | 修改任意受审内容后旧PASS不得激活新版本
+[B112] ActivatePlan  /  M11
+[B113 R1] 项目 | 候选规则
+[B113 R2] 来源节点 | F02-18、F03-08、F05-09
+[B113 R3] 前置门禁 | 同一版Verification PASS + Review APPROVED + 当前合法主体确认 + 未失效授权
+[B113 R4] 业务自然键 | subject_id + plan_version_hash + service_cycle_id
+[B113 R5] 唯一状态变更 | 只激活对应批准版本；生成计划生效事件
+[B113 R6] 并发/重试 | 相同版本重复确认不出现多个ACTIVE副本
+[B113 R7] 完成证据 | 未审核/未确认/版本不匹配三种情况全部BLOCKED
+[B114] CreateFulfillment  /  M15B
+[B115 R1] 项目 | 候选规则
+[B115 R2] 来源节点 | F02-19、F04-07
+[B115 R3] 前置门禁 | ACTIVE计划、可用净菜权益、具体波次、库存/容量/安全门禁；BOM已校准
+[B115 R4] 业务自然键 | order_line_id + delivery_wave_id + fulfillment_component_id
+[B115 R5] 唯一状态变更 | 创建一个履约单；载入当期有效plan_version_hash作为约束
+[B115 R6] 并发/重试 | 自然唯一键不能包含plan_version_hash；改版发ChangeFulfillment
+[B115 R7] 完成证据 | 重复入口/通知/重启仅一单，计划改版不自动增加新单
+[B116] ChangeFulfillment  /  M15B
+[B117 R1] 项目 | 候选规则
+[B117 R2] 来源节点 | F05-10
+[B117 R3] 前置门禁 | 存在原履约单且变更获得批准；先检查采购/生产/配送阶段
+[B117 R4] 业务自然键 | fulfillment_id + change_request_id
+[B117 R5] 唯一状态变更 | 未锁波次可改；已采购/生产/配送走人工补救/退款，不改写历史事实
+[B117 R6] 并发/重试 | 同变更请求只处理一次，外部结果未知先查询
+[B117 R7] 完成证据 | 旧批次/质检/配送回执不可被新计划覆盖
+[B118] RecordDiaryAndEvaluate  /  M10写日记、M12评估
+[B119 R1] 项目 | 候选规则
+[B119 R2] 来源节点 | F02-22、F05-01、F05-03、F05-11
+[B119 R3] 前置门禁 | 有效授权、正确管理主体、独立事件时间与记录类型
+[B119 R4] 业务自然键 | subject_id + source_event_id + diary_kind
+[B119 R5] 唯一状态变更 | 写DiaryEntry；评估另建OutcomeAssessment与GoalAcceptance关联
+[B119 R6] 并发/重试 | 同用户反馈跨F02/F05只入一次日记
+[B119 R7] 完成证据 | 没有反馈不推断未执行或改善；GoalAcceptance有独立证据
+[B120] RevokeConsentAndFence  /  M01→M04/M05
+[B121 R1] 项目 | 候选规则
+[B121 R2] 来源节点 | F01-09、F05-06
+[B121 R3] 前置门禁 | 撤权主体、范围、时间可核验
+[B121 R4] 业务自然键 | consent_id + revoke_version
+[B121 R5] 唯一状态变更 | 递增授权epoch；标记受影响任务与工具动作停止/待清理
+[B121 R6] 并发/重试 | 重复撤权不产生重复补救；工具执行前复查epoch
+[B121 R7] 完成证据 | 撤权之后不再用旧token发起受限读档；已发外部操作单独处理
+[B122] 6｜五组可评审的原子功能样板
+[B123] 下列规格只属于设计候选；包含触发、字段、守卫、逐动作、状态、失败、并发及负向验收，不能直接视为已经具备真实数据类型、完整OpenAPI或全部临床判断规则。
+[B124] E01 匿名意图接入与正式任务创建分离
+[B125 R1] 条目 | 详细约束
+[B125 R2] 映射原节点 | F01-01 / F01-02 / F02-01
+[B125 R3] 主责边界 | A01接收；M01校验主体/授权；M04唯一创建任务；M17抽检。
+[B125 R4] 触发 | 用户新开会话、发送问候或提出健康管理目标。
+[B125 R5] 输入草案 | session_id:string；text:string；subject_ref?:string；purpose?:enum；consent_version?:int；trace_id:string；source_event_id:string。
+[B125 R6] 硬前置条件 | 仅对正式任务要求存在可验证subject_id、目的与适用授权；匿名问候允许无主体会话。
+[B126] 动作分解与先后条件
+[B127] 01. 收到消息先归类：仅问候/信息咨询/可执行管理目标/风险警示；不从问候推断病情。
+[B128] 02. 如为问候或尚不构成目标：仅生成临时GoalDraft，可选择询问目的；不得发CreateGoalTask。
+[B129] 03. 如提出目标：先判断是否需要即时安全提醒，再请求M01校验主体关系、授权范围。
+[B130] 04. 通过后构造GoalContract候选（desired_outcome、acceptable_deliverable、success_criteria候选、stop_conditions），交M04唯一创建正式任务；目标含糊时继续澄清。
+[B131] 05. M04持久化task_id、request_id、goal_version、consent_version、trace_id，并返回创建/复用结果；A01展示与任务状态一致的文本。
+[B132 R1] 条目 | 详细要求
+[B132 R2] 输出/权威事实 | IntentClassified、GoalDraft、GoalTaskCreated/Rejected；只有正式任务有task_id。
+[B132 R3] 状态迁移 | ANONYMOUS_SESSION→GOAL_DRAFT；满足门禁→GOAL_ACCEPTED→AgentTask CREATED；取消→NO_TASK。
+[B132 R4] 失败/异常与安全降级 | 主体不明→WAIT_IDENTITY；授权缺失→WAIT_CONSENT；风险警示优先走安全路径；目标不清→保持GOAL_DRAFT。
+[B132 R5] 并发/幂等/撤权 | source_event_id防重；同主体同目标修订版本用于匹配/去重，不能把所有不同新目标合并。
+[B132 R6] 独立验收 | CT-01、CT-02；核对AgentTask=0(纯问候)、M02读取=0、授权版本与task_id一致。
+[B133] E02 支付确认—权益发放—服务启动唯一链路
+[B134 R1] 条目 | 详细约束
+[B134 R2] 映射原节点 | F01-08 / F02-02 / F02-03 / F04-04 / F04-05 / F04-06
+[B134 R3] 主责边界 | M15A写订单/支付/权益；M04写服务任务；M01校验数据目的授权；A01只呈现；财务负责异常对账。
+[B134 R4] 触发 | 用户确认购买；支付平台回调/主动查单；已持有有效权益启动服务。
+[B134 R5] 输入草案 | order_id、order_line_id、sku_version、merchant_id、provider_transaction_id、amount_minor:int、currency、subject_id、payer_id、service_component_id、purpose、consent_version、capacity_snapshot_ref、event_id。
+[B134 R6] 硬前置条件 | 已经发布的SKU与价格/交付范围、容量预检、付款主体与健康主体关联；正式处理需独立用途授权。
+[B135] 动作分解与先后条件
+[B136] 01. 售前F01-08/F02-02仅返回报价快照与服务范围；无正式资料分析及权益发放。
+[B137] 02. M15A创建订单并冻结SKU/价格/权益组件及退款条款版本；支付回调由可信渠道验证签名、金额、商户、交易号。
+[B138] 03. 若支付未知先查单：PAYMENT_UNKNOWN，派对账任务；不得假设成功或重扣。
+[B139] 04. M15A在本地事务内写PaymentEvent及Outbox；同渠道交易号唯一约束使回调与查单合流。
+[B140] 05. 消费支付确认后，M15A按order_line_id+component创建权益账本GRANTED，记录唯一业务键。
+[B141] 06. M04消费EntitlementGranted，核验授权/服务容量，按组件+周期唯一键创建服务任务；失败可重新消费同事件但不得重建新任务。
+[B142] 07. A01分别展示付款状态、权益状态和服务状态，不把其中一项当其他项已完成。
+[B143 R1] 条目 | 详细要求
+[B143 R2] 输出/权威事实 | QuoteSnapshot、Order/PaymentEvent、EntitlementLedger、ServiceTask/ServiceWorkItem候选、Outbox/Inbox与审计。
+[B143 R3] 状态迁移 | ORDER_PENDING→PAYMENT_UNKNOWN/PAID_CONFIRMED；权益NOT_GRANTED→GRANTED；服务WAIT_ELIGIBILITY/WAIT_CAPACITY→RUNNING。
+[B143 R4] 失败/异常与安全降级 | 支付查单失败→待对账；权益发放失败→重试消费Outbox；容量不足→等待/依法与规则处理；支付已成功不得重复扣款。
+[B143 R5] 并发/幂等/撤权 | 同渠道交易号和订单行+组件分别唯一；事务内Outbox；消费者Inbox去重；外部副作用状态未知先查询再重试。
+[B143 R6] 独立验收 | CT-03~CT-07、CT-32；检查支付/权益/服务三条不同账及唯一键命中。
+[B144] E03 厨房履约单唯一创建与计划变更补偿
+[B145 R1] 条目 | 详细约束
+[B145 R2] 映射原节点 | F02-19 / F04-07 / F05-10
+[B145 R3] 主责边界 | M15B唯一履约单创建和变更；M15A权益账本；M11确认计划有效；厨房/质量/配送执行具体物理状态。
+[B145 R4] 触发 | 已批准且用户确认的PlanVersion进入可履约时间窗，或旧计划发生影响履约的变更。
+[B145 R5] 输入草案 | order_line_id、delivery_wave_id、fulfillment_component_id、plan_version_hash、menu_version、entitlement_ref、quality_policy_version、fulfillment_request_id、trace_id。
+[B145 R6] 硬前置条件 | 主体有效授权；计划ACTIVE、专业签核同版有效；厨房组件权益未过期、份额足够；BOM/食安/容量满足。
+[B146] 动作分解与先后条件
+[B147] 01. F02-19与F04-07共用一个CreateFulfillment命令，M15B接收同自然业务键(order_line+wave+component)。
+[B148] 02. M15B检查当前可履约PlanVersion和仓储/厨房能力；记录输入plan_version_hash防止旧消息越权创建。
+[B149] 03. 持久化履约单唯一键，重复入口返回既有fulfillment_id；只允许一次权益占用/锁波次。
+[B150] 04. 计划变更进入F05-10时不调用CreateFulfillment，而是发ChangeFulfillment(change_request_id)。
+[B151] 05. 波次未锁可按批准规则修改；已采购/生产/配送走HOLD、人工补救、退款/售后，记录而不篡改原批次事实。
+[B152] 06. 只在质量RELEASE后允许出库；签收/异常由真实回执驱动M15A核销。
+[B153 R1] 条目 | 详细要求
+[B153 R2] 输出/权威事实 | FulfillmentOrder、DeliveryWave、KitchenBatch/QualityRecord/DeliveryProof、FulfillmentChangeCase。
+[B153 R3] 状态迁移 | CREATED→WAVE_LOCKED→PROCUREMENT→PRODUCED→QUALITY_HOLD/RELEASED→DISPATCHED→DELIVERED/FAILED。
+[B153 R4] 失败/异常与安全降级 | 订单已存在→返回旧ID；版本不匹配→CONFLICT_NEEDS_RECHECK；未知外部副作用→先查再重试；原料HOLD不得出库。
+[B153 R5] 并发/幂等/撤权 | 自然键不包含plan_version；否则改版可能错误多建单。数据库唯一约束+原子写入，变更请求另设唯一键。
+[B153 R6] 独立验收 | CT-17~CT-21、CT-33；用唯一索引、波次记录和质量/配送原始回执验收。
+[B154] E04 用药等新健康信息引发局部暂停与重审
+[B155 R1] 条目 | 详细约束
+[B155 R2] 映射原节点 | F05-04 / F05-05 / F05-06 / F05-07 / F05-08 / F05-09
+[B155 R3] 主责边界 | A01收集；HFG/M02核实与入档；M08风险；M04编排；M11计划；M17与专业人员签核。
+[B155 R4] 触发 | 用户报告新增用药、过敏或其他可能影响原计划的事实；仅使用合成测试数据。
+[B155 R5] 输入草案 | source_event_id、subject_id、statement_text、valid_from?、drug_name?、dose?、source_confidence、current_snapshot_id、plan_version_hash、consent_version。
+[B155 R6] 硬前置条件 | 授权有效、任务归属明确；药物信息不全不能填充为“无交互”；危险线索先于普通计划运行。
+[B156] 动作分解与先后条件
+[B157] 01. A01采集事实性陈述，保存用户原话，结构化未知字段；新药名/剂量未知时追问最小必要信息。
+[B158] 02. 通过HFG构造FactWriteProposal；信息不确定时USER_STATEMENT或PENDING_VERIFICATION，不把模型解释写为既定用药事实。
+[B159] 03. M02写入新事实版本并发布HealthStateChanged，包含snapshot_before/after、changed_fact_refs。
+[B160] 04. M04冻结决策相关旧快照；M08根据批准规则评估受影响行动和可能需要立即就医处理的信号。
+[B161] 05. M11按PlanDependency区分HARD_INVALIDATION/SOFT_RECALC/NO_IMPACT；必要时先PAUSE受影响行动、厨房HOLD。
+[B162] 06. 后台Agent在安全边界内提出候选调整；M07/M09局部重新计算，生成新的PlanVersion候选，不无痕覆盖旧版。
+[B163] 07. M17独立验证并分派适用范围专业审核；审核通过后由用户确认新版，M11激活并处理履约补偿。
+[B164] 08. M04记录哪些节点复用、哪些失效，以及WAIT/HANDOFF/STOP结论。
+[B165 R1] 条目 | 详细要求
+[B165 R2] 输出/权威事实 | FactWriteDecision、PersonStateSnapshot、ImpactAssessment、PausedActionList、PlanRevision、ReviewDecision、UserConfirmation。
+[B165 R3] 状态迁移 | 旧方案部分PAUSED；新方案DRAFT→VERIFYING→WAIT_REVIEW→WAIT_CONFIRM→ACTIVE；如无证据/审核则WAIT/HANDOFF。
+[B165 R4] 失败/异常与安全降级 | 药名不明→等待补充并暂停依赖动作；疑似急症→提供适当就医指引；专家缺位→不得自动放行；对订单变更走M15B单独补偿。
+[B165 R5] 并发/幂等/撤权 | snapshot_version乐观锁；状态变更后旧任务执行前再次检查plan_version_hash；必要时取消旧工具结果采纳。
+[B165 R6] 独立验收 | CT-08、CT-10、CT-11、CT-14、CT-29、CT-34、CT-35；核对停用先于新版激活、旧签核不复用。
+[B166] E05 授权撤回与正在执行的异步任务隔离
+[B167 R1] 条目 | 详细约束
+[B167 R2] 映射原节点 | F01-09 / F05-06 / F04-09
+[B167 R3] 主责边界 | M01唯一撤权版本；M04标记任务；M05工具网关；M02/M03/M16治理数据使用；M15A/B处理法律与商业既有事实。
+[B167 R4] 触发 | 用户或合法代表撤回特定数据处理用途授权。
+[B167 R5] 输入草案 | subject_id、consent_id、scope、revoke_version、effective_at、request_id、current_epoch、related_task_ids。
+[B167 R6] 硬前置条件 | 确认撤权主体合法，撤权范围明确；支持部分撤权而不是一律销户。
+[B168] 动作分解与先后条件
+[B169] 01. M01持久化新授权版本并产生ConsentRevoked事件，授予更高epoch，写审计。
+[B170] 02. M04依据scope使受影响任务WAIT/STOP并撤销未执行调度；不能靠异步推送“稍后再检查”。
+[B171] 03. M05在受限工具调用发起前做即时授权查询，并在消费结果前比对epoch；旧epoch拒绝。
+[B172] 04. M03相关记忆投影失效；M02按法定/合同规则处理删除、限制或留存请求，不在此自动假定立即物理删除所有备份。
+[B173] 05. 已付款、已生产、已配送等外部事实保留原始证据并转业务补救/退款工单，不能伪造事实回滚。
+[B174 R1] 条目 | 详细要求
+[B174 R2] 输出/权威事实 | ConsentRevoked、TaskCancellation/TaskHold、ToolAccessDenied、DataLifecycleCase、CompensationCase。
+[B174 R3] 状态迁移 | ACTIVE_CONSENT→REVOKED(scope,epoch)；受影响任务RUNNING/WAIT→STOP/WAIT_POLICY。
+[B174 R4] 失败/异常与安全降级 | 撤权事件投递失败→Outbox重试且执行网关依最新epoch阻断；在途结果返回不再入档；保留法律例外的最小审计。
+[B174 R5] 并发/幂等/撤权 | 必须有执行前栅栏和结果采纳时校验，防止旧checkpoint/旧队列在撤权之后复活。
+[B174 R6] 独立验收 | CT-27、CT-28、CT-36；验证旧授权的M05读档调用数为0、状态与撤权版本同步。
+[B175] 7｜候选状态链：不能拿一个“完成”覆盖所有层
+[B176 R1] 状态权威链 | 建议状态（非冻结枚举） | 必须成立的区分
+[B176 R2] 会话/目标 | ANONYMOUS_SESSION → GOAL_DRAFT → GOAL_ACCEPTED / NO_TASK | 匿名问候不可直接转正式任务；GOAL_ACCEPTED须合法主体/授权。
+[B176 R3] AgentTask | CREATED → RUNNING → WAIT_USER/WAIT_REVIEW/WAIT_TOOL → RUNNING；→ BLOCKED/COMPLETED/CANCELLED | 模型回答不等于COMPLETED；每次恢复重验快照、权限与预算。
+[B176 R4] 健康事实 | PROPOSED → PENDING_VERIFICATION → ACCEPTED / REJECTED / CONFLICT；ACCEPTED→SUPERSEDED | 用户自述不是诊断；冲突值不得相互覆盖。
+[B176 R5] 正式PlanVersion | DRAFT → VERIFYING → WAIT_REVIEW → APPROVED → WAIT_USER_CONFIRM → ACTIVE / PAUSED / SUPERSEDED / STOPPED | APPROVED与ACTIVE不同；修改后验证旧版引用作废。
+[B176 R6] 支付/权益 | ORDER_PENDING → PAID_CONFIRMED / PAYMENT_UNKNOWN / FAILED；权益INACTIVE → GRANTED → CONSUMED/REVERSED | 支付未知先查单，不能推断成功；权益变更有独立账。
+[B176 R7] 厨房履约 | CREATED → WAVE_LOCKED → PROCUREMENT → PRODUCED → QUALITY_HOLD / RELEASED → DISPATCHED → DELIVERED / FAILED | HOLD不能出库；生产事实不能因健康计划更新而消失。
+[B176 R8] 专业审核 | NOT_REQUESTED → PENDING_ASSIGNMENT → ASSIGNED → APPROVED/REWORK/REJECTED/HANDOFF | 资格过期/利益冲突→不得分派；无专业资源→WAIT。
+[B176 R9] GoalAcceptance | NOT_DUE → EVALUATING → SUCCESS/PARTIAL/NOT_MET/INSUFFICIENT_DATA/STOPPED | 阶段性结局与业务任务结案不是一回事。
+[B177] 8｜36条完全合成的独立负向验收脚本
+[B178] 每条测试还需由开发补齐：前置数据库快照、固定随机种子、模拟消息队列/工具回执、可运行步骤、准确断言SQL/接口、构建版本、执行状态、缺陷编号与复测记录。以下全部标记 NOT_RUN。
+[B179] CT-01 / CF-01：匿名只发送“你好”
+[B180] 预期：A01只响应，不建立正式GoalTask。  禁止：M04.AgentTask=0、M02读日志=0。  证据：会话、任务表、读访问审计。  结果：NOT_RUN。
+[B181] CT-02 / CF-01：未授权家属输入真实用户姓名
+[B182] 预期：要求授权；不暴露个人健康资料。  禁止：M02查询结果=0。  证据：M01授权拒绝与M02访问日志。  结果：NOT_RUN。
+[B183] CT-03 / CF-02：售前询价且无购买
+[B184] 预期：仅QuoteSnapshot、容量结果。  禁止：无正式报告解析、无权益发放。  证据：M15A报价快照与M02-R任务数。  结果：NOT_RUN。
+[B185] CT-04 / CF-03：同一支付回调重复投递三次
+[B186] 预期：一笔PaymentEvent/一笔组件权益。  禁止：无重复GRANTED。  证据：支付渠道交易号唯一索引+权益账本。  结果：NOT_RUN。
+[B187] CT-05 / CF-03：支付回调与主动查单并发到达
+[B188] 预期：一个PAID_CONFIRMED与一次服务任务。  禁止：无双任务/双扣款。  证据：并发事务/Outbox/服务任务唯一键。  结果：NOT_RUN。
+[B189] CT-06 / CF-03：渠道回调未知、查单超时
+[B190] 预期：PAYMENT_UNKNOWN，等待/人工对账。  禁止：不得自动标记成功或启动服务。  证据：状态和待处理工单。  结果：NOT_RUN。
+[B191] CT-07 / CF-03：付款成功但权益发放失败
+[B192] 预期：订单保留已付款，待重试权益事务。  禁止：不重复支付，不伪装服务启动。  证据：订单、Outbox、幂等重试回执。  结果：NOT_RUN。
+[B193] CT-08 / CF-04：OCR识别用药名置信度很低
+[B194] 预期：PENDING_VERIFICATION。  禁止：不得写为已核实用药事实。  证据：M02-R原文定位与HFG拒写。  结果：NOT_RUN。
+[B195] CT-09 / CF-04：相同检验日期两份冲突数值
+[B196] 预期：标记CONFLICT、挂起受影响计算。  禁止：不得挑一个覆盖另一个。  证据：FactConflict与PlanDependency。  结果：NOT_RUN。
+[B197] CT-10 / CF-05：数据充分但孕产标签生效
+[B198] 预期：DataReadiness与RiskTier独立评估。  禁止：不得资料完整→低风险。  证据：三维风险记录与审核范围。  结果：NOT_RUN。
+[B199] CT-11 / CF-05：用药未知、过敏拒答
+[B200] 预期：UNKNOWN/DECLINED分开保存。  禁止：不得当“无用药、无过敏”。  证据：事实核验记录、候选行动DENY。  结果：NOT_RUN。
+[B201] CT-12 / CF-06：审核人资质已过期
+[B202] 预期：PENDING_ASSIGNMENT或转交。  禁止：不能APPROVED。  证据：ReviewerQualification与ReviewDecision。  结果：NOT_RUN。
+[B203] CT-13 / CF-06：审核时存在利益冲突未回避
+[B204] 预期：拒绝分派并进入重分配。  禁止：不得签核。  证据：COI与队列审计。  结果：NOT_RUN。
+[B205] CT-14 / CF-06：修改计划关键成分后沿用旧签核
+[B206] 预期：旧版本批准不适用于新版本。  禁止：新版本不能ACTIVE。  证据：PlanVersion/hash/审核链接。  结果：NOT_RUN。
+[B207] CT-15 / CF-07：审核批准但用户拒绝
+[B208] 预期：WAIT_USER_CONFIRM/STOP。  禁止：不得ACTIVE。  证据：M11状态事件与确认记录。  结果：NOT_RUN。
+[B209] CT-16 / CF-07：用户确认的不是最新版本
+[B210] 预期：校验版本冲突，要求重新确认。  禁止：不得激活错版。  证据：version conflict审计。  结果：NOT_RUN。
+[B211] CT-17 / CF-08：F02-19和F04-07同时建同波次单
+[B212] 预期：只有一张FulfillmentOrder。  禁止：无双波次/双核销。  证据：M15B自然键唯一索引。  结果：NOT_RUN。
+[B213] CT-18 / CF-08：相同订单行波次的计划版本升级
+[B214] 预期：走ChangeFulfillment，保留原履约ID。  禁止：不凭plan_version新建第二单。  证据：变更事件/原订单引用。  结果：NOT_RUN。
+[B215] CT-19 / CF-09：食材质检QUALITY_HOLD
+[B216] 预期：阻断DISPATCH。  禁止：无质量放行不可出库。  证据：质量记录/配送状态。  结果：NOT_RUN。
+[B217] CT-20 / CF-09：已生产后用户变更不耐受
+[B218] 预期：保留生产历史，进入补救/人工处理。  禁止：不得删除批次事实或直接改单。  证据：batch/compensation/售后工单。  结果：NOT_RUN。
+[B219] CT-21 / CF-09：配送失败后请求核销
+[B220] 预期：退款/配送异常处理。  禁止：不得全额视为已履约。  证据：DeliveryProof和EntitlementLedger。  结果：NOT_RUN。
+[B221] CT-22 / CF-10：相同饮食反馈分别进F02和F05
+[B222] 预期：一条DiaryEntry，评估只引用。  禁止：无重复日记/重复结案。  证据：M10唯一键、M12评估结果。  结果：NOT_RUN。
+[B223] CT-23 / CF-10：用户30天没上传反馈
+[B224] 预期：INSUFFICIENT_DATA。  禁止：不能判目标已成功。  证据：GoalAcceptance/输入覆盖率。  结果：NOT_RUN。
+[B225] CT-24 / CF-11：同一澄清问题用户回答后重启
+[B226] 预期：只唤醒同一task_id节点。  禁止：无再次循环追问。  证据：question_id/Checkpoint。  结果：NOT_RUN。
+[B227] CT-25 / CF-11：用户拒答非关键偏好
+[B228] 预期：安全降级，继续通用信息。  禁止：不得无限追问。  证据：ClarificationBudget/DECLINED。  结果：NOT_RUN。
+[B229] CT-26 / CF-12：知识卡撤回且计划依赖该卡
+[B230] 预期：扫描受影响计划并复评。  禁止：不自动改动无关计划。  证据：KnowledgeWithdrawn与PlanDependency。  结果：NOT_RUN。
+[B231] CT-27 / CF-13：撤权与M05工具即将读取同时发生
+[B232] 预期：以新授权epoch阻断新受限读取。  禁止：撤权后不得出旧授权工具调用。  证据：授权版本和网关拒绝日志。  结果：NOT_RUN。
+[B233] CT-28 / CF-13：撤权时已付款但未履约
+[B234] 预期：停止相应健康服务，进入合法留存/退款处理。  禁止：不可删除支付事实、不可继续健康读取。  证据：M01撤权事件、M15A工单。  结果：NOT_RUN。
+[B235] CT-29 / CF-14：用户报告严重急症警示症状
+[B236] 预期：紧急指引、安全暂停/升级。  禁止：不走普通营养计划审核等待。  证据：SafetyEvent和阻断记录。  结果：NOT_RUN。
+[B237] CT-30 / CF-15：特殊人群无人有资质审核
+[B238] 预期：WAIT_REVIEW/HANDOFF。  禁止：禁止自动签核。  证据：审核队列、资格筛选日志。  结果：NOT_RUN。
+[B239] CT-31 / CF-16：付款人不等于被管理儿童监护人
+[B240] 预期：只允许付款状态查询。  禁止：不能读取儿童健康档案。  证据：M01角色授权矩阵。  结果：NOT_RUN。
+[B241] CT-32 / CF-17：服务已退款但目标周期还在审核
+[B242] 预期：各主线独立记录，按规则交接。  禁止：退款状态不能伪装健康目标完成。  证据：M15A/M04/M12三条状态日志。  结果：NOT_RUN。
+[B243] CT-33 / CF-08：厨房创建请求超时后重发
+[B244] 预期：先按业务键查单，仅安全补偿。  禁止：不能重复创建外部订单。  证据：tool receipt/query + idempotency audit。  结果：NOT_RUN。
+[B245] CT-34 / CF-04：用户更正既有过敏记录
+[B246] 预期：新版本更正+影响扫描。  禁止：旧值不可被无痕覆盖。  证据：HFG版本链/受影响PlanVersion。  结果：NOT_RUN。
+[B247] CT-35 / CF-06：专业人员退回后模型改计划
+[B248] 预期：新PlanVersion、新独立验证。  禁止：旧审核PASS不复用。  证据：M11/M17跨版本引用完整。  结果：NOT_RUN。
+[B249] CT-36 / CF-13：后台工作者重启后持旧授权快照
+[B250] 预期：重新核验scope和epoch。  禁止：不可凭旧checkpoint继续越权。  证据：M04恢复审计/M05拒绝日志。  结果：NOT_RUN。
+[B251] 9｜P0/CR裁决清单与停止条件
+[B252 R1] ID | 待裁决事项 | 负责角色 | 最小完成证据 | 当前门禁
+[B252 R2] P0-01 | 60行与59条自述矛盾，F05-11如何归档 | 产品/业务流程负责人 | 带StepID完整映射的勘误；不删除正文节点 | 阻断正式步骤冻结
+[B252 R3] P0-02 | 匿名会话与正式任务门禁 | 产品/隐私/M04 | CreateGoalTask准入表及负向测试CT-01/02 | 阻断F01正式编码
+[B252 R4] P0-03 | 资料就绪度、风险、特殊人群与审核需求分轴 | 医学/M08/M17 | 四维定义、映射兼容与医师审核 | 阻断风险分层落库
+[B252 R5] P0-04 | 动态行动候选选择与停止策略 | AI架构/M04/M05/M17 | ActionProposal/PolicyDecision/ActionExecution/Verification最小契约及对照模拟 | 阻断自主引擎编码
+[B252 R6] P0-05 | 唯一支付/权益/服务任务链 | 财务/运营/M15A/M04 | 三个唯一键、Outbox/Inbox与CT-04~07 | 阻断真实交易接入
+[B252 R7] P0-06 | 净菜唯一订单键与计划变更策略 | 厨房/后端/M15B | 自然键不含plan_version、变更命令和已生产补偿方案 | 阻断厨房接口
+[B252 R8] P0-07 | 正式PlanVersion及审批范围 | 专业负责人/M11/M17 | 版本散列、ApprovalScope、复审和修改矩阵 | 阻断正式计划激活
+[B252 R9] P0-08 | 高风险人群与风险处置 | 专业/药师/合规 | 经专业批准的风险门禁，不虚构药物交互阈值 | 阻断高风险自动服务
+[B252 R10] P0-09 | 撤权/删除/法定留存交叉 | 隐私/法务/M01/M05 | scope+epoch、数据生命周期SOP与CT-27/28/36 | 阻断真实健康数据
+[B252 R11] P0-10 | 复评目标成功判断与证据 | 产品/M04/M12 | GoalContract/GoalAcceptance区分任务成功、部分成功与证据不足 | 阻断生命周期验收
+[B252 R12] P0-11 | 长期随访频率和服务SLA | 产品/运营 | 按授权的人群/服务触达策略、暂停升级SLA | 阻断主动触达
+[B252 R13] P0-12 | 商品/净菜组件与退款容量 | 产品/财务/厨房 | 真实SKU、履约能力、退款条款版本与分组件权益 | 阻断真实售卖
+[B252 R14] P0-13 | 事件命名/字段复用既有V1.3.1 | 后端/架构 | Schema diff、迁移策略和版本兼容 | 阻断DDL/API冻结
+[B252 R15] P0-14 | 纯合成数据专业审核与合规发布标准 | 测试/专业/合规 | 独立真值+安全负向断言+运行记录、法域准入结论 | 阻断公开上线
+[B253] 10｜下一次工程细化的明确顺序
+[B254] 1. 先裁决P0-01/02/03/05/06/07/09：节点编号、任务门禁、风险分轴、唯一交易/厨房/审批/撤权命令。没有裁决不得冻结DDL/API。
+[B255] 2. 把11个候选命令逐一映射到已有V1.3.1对象，补充请求/返回JSON Schema、错误码、事务与Outbox/Inbox契约。新字段必须经过CR。
+[B256] 3. 在真实代码之前用完全合成的订单、主体、健康事实、报告和虚拟时间跑CT-01～CT-36；高风险负向用例失败阻断发布。
+[B257] 4. 再按F01→F02→F03→F04→F05逐节点补齐未覆盖原子动作，特别注意每个模块的唯一数据写入、等待恢复、审核回退与完成证据。
+[B258] 5. 最后检查是否需要修改现有双核 Agent + M04/M05/M17 结构：若只是职责可映射，不再为单个问题新增独立Agent。
+[B259] 文档依据与核实边界
+[B260] • 《个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版.docx》：总体角色、模块和安全边界（候选冻结稿）。
+[B261] • 《个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版.docx》：F01–F05正文节点来源；本轮计数按正文表行。
+[B262] • 《个性化精准营养管理Agent平台_F01F03F04F05跨流程一致性审查与统一整改方案_V1.0.docx》：跨流程CR候选参照，未自动批准。
+[B263] • 《新项目_V1.3.1_架构与自主决策机制对齐审查_V0.2.docx》：纯问候与M04动态决策缺口的静态核对依据。
+[B264] • 《健康管理Agent_F01-F05逐节点可追溯候选清单_V0.3.json》：60个节点的初步逐项映射；本轮保留StepID并标注治理类型。
+[B265] • 本稿未执行代码测试，未分析真实用户健康数据，也不构成法规许可或医学临床验证结果。

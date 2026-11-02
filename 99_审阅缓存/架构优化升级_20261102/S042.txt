@@ -1,0 +1,19 @@
+# Change Request / Architecture Decision（每个重大差异单独复制一份）
+- CR ID：CR-PENDING
+- 日期：
+- 来源文件 / 实际代码路径：
+- 发现的冲突 / 证据：
+- 影响模块（M00/M01/M02/M04）：
+- 当前已批准基线 / 候选版本：
+- 是否涉及表/字段/API/事件/权限/保留策略：
+- 目前安全默认与阻断行为：
+- 可选方案 A / 风险：
+- 可选方案 B / 风险：
+- 建议（不能写 APPROVED）：
+- 责任人 / 审批人：NOT_ASSIGNED
+- 决策状态：OPEN
+- 允许修改的文件白名单：PENDING
+- 迁移/回滚方案：PENDING
+- 关联测试与验收编号：PENDING
+- 关联提交：NOT_RUN
+

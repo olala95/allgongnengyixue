@@ -1,0 +1,37 @@
+suite:
+  id: M00-DEV04
+  database: PostgreSQL 16
+  data_policy: synthetic_only
+  skip_policy: "Any P0 PG test SKIP means HOLD; SKIP is not PASS."
+  layers:
+    - unit
+    - contract
+    - postgres_integration
+    - concurrency
+    - fault_injection
+    - regression
+  required_checks:
+    - python compileall
+    - Ruff
+    - typecheck_if_configured
+    - contract validation
+    - Alembic upgrade from actual approved head
+    - alembic check
+    - pytest unit
+    - pytest contract
+    - pytest integration against real PG16
+    - concurrency tests with >=2 independent DB sessions/processes
+    - fault injection at transaction boundaries
+    - full regression
+    - CI run
+  invariants:
+    - outbox_write_same_transaction_as_business_write
+    - publisher_fanout_and_published_mark_same_transaction
+    - inbox_handler_receipt_cursor_and_delivery_complete_same_transaction
+    - unique_consumer_event_receipt
+    - no_external_network_side_effect_in_handler
+    - at_least_once_delivery_not_exactly_once_claim
+    - stale_claim_token_cannot_commit
+    - no_sequence_gap_skip
+    - bounded_retry
+    - dead_letter_replay_audited

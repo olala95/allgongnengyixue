@@ -1,0 +1,26 @@
+[
+  {
+    "part": "xl/worksheets/sheet1.xml",
+    "cell": "B2",
+    "old_xml": "<c r=\"B2\" s=\"2\" t=\"inlineStr\"><is><t>V1.0.1&#20005;&#26684;&#23457;&#26597;&#20462;&#35746;&#20505;&#36873;&#29256;</t></is></c>",
+    "new_text": "V1.0.2整合修订候选版"
+  },
+  {
+    "part": "xl/worksheets/sheet1.xml",
+    "cell": "B8",
+    "old_xml": "<c r=\"B8\" s=\"2\" t=\"inlineStr\"><is><t>M02/M11&#26435;&#23646;&#20914;&#31361;&#65307;&#24314;&#35758;M11&#21807;&#19968;&#27491;&#24335;Owner&#65292;&#24453;DATA-003&#35009;&#20915;</t></is></c>",
+    "new_text": "M02/M11权属统一关联CR-FACT01-032；建议M11；DATA-003保留来源映射，仍待批准"
+  },
+  {
+    "part": "xl/worksheets/sheet20.xml",
+    "cell": "D18",
+    "old_xml": "<c r=\"D18\" s=\"2\" t=\"inlineStr\"><is><t>A02&#24314;&#35758;&#21160;&#20316;&#20294;GATE-02&#25480;&#26435;DENY</t></is></c>",
+    "new_text": "A02建议动作但M04-GATE-01身份/主体/用途授权检查DENY"
+  },
+  {
+    "part": "xl/worksheets/sheet21.xml",
+    "cell": "D2",
+    "old_xml": "<c r=\"D2\" s=\"2\" t=\"inlineStr\"><is><t>DATA-003 / CR&#24453;&#35009;&#20915;</t></is></c>",
+    "new_text": "CR-FACT01-032；DATA-003为来源问题映射；保持OPEN"
+  }
+]

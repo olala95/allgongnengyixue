@@ -1,0 +1,16 @@
+backend/tests/test_dev03_pg_integration.py::test_postgres16_revision_and_tables
+backend/tests/test_dev03_pg_integration.py::test_atomic_commit_persists_pg_outbox_and_idempotency
+backend/tests/test_dev03_pg_integration.py::test_postgres_rollback_does_not_persist
+backend/tests/test_dev03_pg_integration.py::test_pg_duplicate_idempotency_key_rejected
+backend/tests/test_dev03_pg_integration.py::test_pg_inbox_composite_key_dedup
+backend/tests/test_dev03_pg_integration.py::test_pg_invalid_state_check_constraint
+backend/tests/test_dev03_pg_integration.py::test_pg_real_app_lifespan_opens_pool_and_disposes
+
+============================== warnings summary ===============================
+..\.venv-pack00\Lib\site-packages\starlette\testclient.py:45
+  D:\功能医学agent\99_审阅缓存\code_workspace_dev03\.venv-pack00\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+7/56 tests collected (49 deselected) in 0.14s
+

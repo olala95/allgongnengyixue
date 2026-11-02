@@ -1,0 +1,191 @@
+SOURCE: D:\功能医学agent\90_来源资料包\Agent项目_当前工作资料包_20261031\04_M04_动态决策运行时\新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.docx
+SHA256: d8e4325cb7c3b568238c428046362cd72c8de3df4c2e52ccd3b6bc12a4e28a78
+[B1] 个性化精准营养管理 Agent 平台
+[B2] M04｜双核 Agent 动态决策运行时
+[B3] 详细工程规格与合成用户验收设计
+[B4] 版本 V0.1  ·  候选详细设计  ·  2026-10-31
+[B5] 归属：全新项目 V1.3.1；与 GitHub 旧版 V3.3/V3.4 工程无直接继承关系。
+[B6] 本文件只定义 M04 的动态决策与任务控制机制；不变更既有模块所有权、数据库主表、对外 API 或已冻结业务状态。
+[B7] 测试样本 100% 合成；所有测试结果初始状态 NOT_RUN；正式 T1 个性化计划强制专业人员审核。
+[B9] 0｜使用规则与设计裁决
+[B10 R1] 项目 | 本稿确定内容
+[B10 R2] 权威依据 | 《统一总体设计基线 V1.3.1-REV1》；《统一总体架构基线 V1.3》；《全平台业务流程与跨模块协同设计 V1.0.1》；《架构对齐审查 V0.2》。
+[B10 R3] 适用范围 | 新项目 M04 双核 Agent Runtime/Orchestrator；兼容 M01/M02/M03/M05/M08/M16/M17 与 F01～F05 业务场景。
+[B10 R4] 实施状态 | 详细设计候选稿：不代表已有代码、DDL、OpenAPI、Prompt 或临床规则已开发/批准。
+[B10 R5] 不可改动 | M02 唯一健康事实主库；M04 唯一任务权威状态；M17 独立核验与专业审核；M05 工具网关；正式方案必须签核。
+[B10 R6] 变更纪律 | 新增对象、字段、动作枚举、错误码、API/事件、阈值及发布参数均需先走 CR/P0 冻结；下面用【候选】标识。
+[B10 R7] 用户测试 | 研发阶段完全不使用真实用户、真实或去标识化个人健康报告；采用人工编制的合成病例和可追溯仿真。
+[B12] 核心定义：M04 不是“固定九步工作流”，也不是“让语言模型直接操作数据库”。它把目标驱动的候选动作生成与确定性许可门禁、持久化任务调度、独立验证组合成可恢复的决策循环。
+[B13] 1｜模块边界及与其他单元的协作
+[B14 R1] 实体 | 拥有的责任 | 禁止/不拥有的权力
+[B14 R2] 前台交互 Agent | 自然语言理解、渐进追问、用户确认、解释展示 | 不得直接写 M02、不能签发审核或修改任务权威状态。
+[B14 R3] 后台推理 Agent | 任务问题建模、候选动作、比较与重规划提案 | 不能越过硬门禁、不能用推理内容替代证据。
+[B14 R4] M04 Orchestrator | 创建/更新任务、DAG/调度、版本、等待、恢复、幂等、预算 | 不作为第三个 Agent；不做医学诊断、金额或厨房权威操作。
+[B14 R5] M01 / HFG→M02 | 主体授权校验；健康信息候选统一门禁写入 | 任何 Agent、M04 不能把猜测直接插入健康事实表。
+[B14 R6] M03 | 在已授权范围返回长期记忆的视图与引用 | 不能成为第二个可变健康事实源。
+[B14 R7] M05 | 工具注册、调用鉴权、隔离、超时和副作用幂等 | 模型不能绕过网关直接访问网络/SQL/Shell。
+[B14 R8] M08 / M07 | 安全规则判定；确定性营养计算 | 模型评分不能放宽硬约束或伪造营养值。
+[B14 R9] M16 KOS | 检索、有出处的证据、知识缺口与候选外搜 | 网络搜索文本默认 TASK_ONLY，不能自动发布知识。
+[B14 R10] M17 | 独立复核、专业路由、签核与发布门禁 | 不能由生成 Agent 自检代替专业审核。
+[B16] 分层：用户层 L1 提出目标；业务流程 L2 定义合法状态迁移和交付；L3 双核负责理解与推理；L4 M04/M05 负责执行；L5 事实/记忆/计划等分权持有；L6 安全、审计和专业审核。
+[B17] 2｜动态自主决策的最小闭环
+[B18] 规范性步骤：每次只执行一个“被许可的原子动作”，完成后重新观察；不强制遍历业务节点。
+[B19 R1] 阶段 | 系统必须执行的行为
+[B19 R2] 01 接收/唤醒 | 输入普通对话或已有任务事件；普通“你好”只保留会话，不强制创建健康任务。
+[B19 R3] 02 构建快照 | 从 M04 权威任务、已授权的 M02/M03/M16 引用形成 ContextSnapshot；校验版本与有效期。
+[B19 R4] 03 理解目标 | 前台形成意图候选；后台对目标、成功条件、已知/未知与安全缺口建模；不确定先澄清。
+[B19 R5] 04 生成候选 | 基于能力注册表输出多个 CandidateAction 与依据；必须同时提供等待/降级/终止等保守候选。
+[B19 R6] 05 硬门禁过滤 | M04 校验主体、目的授权、风险、数据门槛、规则版本、审核状态、预算、工具白名单、幂等。
+[B19 R7] 06 选择动作 | 仅在允许集合内按安全优先、目标贡献、信息收益、用户负担与成本排序；记录被排除的原因。
+[B19 R8] 07 提交/调度 | 事务中记录 ActionDecision/ExecutionAttempt；需追问则发 ClarificationRequest；需工具则经 M05。
+[B19 R9] 08 观察真实结果 | 获取工具回执、数据库状态或用户答复；不把“接口200”或 Agent 自述等同完成。
+[B19 R10] 09 独立验证 | M17 或确定性验证器根据原始事实、回执、版本和完成条件评估 PASS/FAIL/UNKNOWN。
+[B19 R11] 10 重新决定 | PASS 提交证据并继续/完成；FAIL 分类修复、局部重规划或降级；UNKNOWN 等待核验或转交。
+[B21] 停止条件：已验证达到 GoalContract 完成条件；需用户/专业确认；关键安全信息缺失；权限撤回；预算/超时；无合法动作；外部副作用状态不明。只要停止原因未解除，就不能靠再次向模型提问强行推进。
+[B22] 3｜用户入口与任务创建门禁
+[B23 R1] 入口情形 | M04 行为 | 健康数据权限
+[B23 R2] “你好”“随便看看” | 返回通用说明与可选需求引导；记录最小会话状态；不强制建档或创建 AgentTask。 | 不得读取或创建个体健康档案。
+[B23 R3] “我想改善饮食” | 形成 GoalDraft；询问当前最有信息价值的一项；允许匿名通用 T0。 | 未确认主体/授权时，不读取 M02。
+[B23 R4] “帮我给孩子做计划” | 先确认对象、代理关系及监护授权；走特殊人群专业路由。 | 未核验授权不读取孩子资料。
+[B23 R5] “查我之前的报告” | 验证本人/被授权关系；读取允许目的对应的文件/事实。 | 只返回最小必要内容并审计。
+[B23 R6] “批准我的方案” | 无论用户是否催促，必须检查 M17 审核与版本。 | 正式个体化 T1 未签核不能激活。
+[B25] 解释：原 V1.3 结构化 HandoffEnvelope 对正式健康任务要求 subject_id。对于尚无正式任务的问候会话，不应构造“缺 subject_id 的伪 Handoff”。如需匿名会话对象或轻量会话状态，它只是【候选】会话协议，须经 CR 审批，不得改变已冻结必填字段。
+[B26] 4｜候选动作注册表（M04 层建议契约）
+[B27] 下表的 ACTION 代码是【候选本模块动作标识】，不是已冻结的全平台枚举；落库/对外前必须映射到既有事件、API 与审批后的 Schema。
+[B28 R1] ID | 动作类型【候选】 | 必要前提 | 结果/边界
+[B28 R2] A01 | RESPOND_GENERIC | 仅通用 T0 文本；无健康副作用 | 前台回答；可直接结束会话
+[B28 R3] A02 | CLARIFY_GOAL | 意图/成功条件不清 | 前台一次一问；不创建正式干预
+[B28 R4] A03 | VERIFY_SUBJECT_CONSENT | 拟读取或写入个人信息 | M01 授权结果；失败阻断
+[B28 R5] A04 | FETCH_ALLOWED_SNAPSHOT | 主体授权和用途已核验 | 只读 M02/M03 版本化引用
+[B28 R6] A05 | ASK_DECISION_CRITICAL_FIELD | 存在影响安全或决策的缺口 | PAI；生成一次关键追问
+[B28 R7] A06 | CLASSIFY_FACT_PROPOSAL | 有用户回答/解析候选 | 经 HFG 提案，不直写 M02
+[B28 R8] A07 | RETRIEVE_APPROVED_EVIDENCE | 有证据问题且权限允许 | 先 M16/RAG，来源可追溯
+[B28 R9] A08 | SEARCH_TASK_ONLY_EVIDENCE | 确认 RAG 真缺口且搜索策略批准 | M05 受控外搜；不得自动入知识库
+[B28 R10] A09 | RUN_DETERMINISTIC_SAFETY | 足够的已核实数据且规则有效 | M08；UNKNOWN 不视为安全
+[B28 R11] A10 | RUN_NUTRITION_COMPUTE | 达到计算门禁 | M07 确定性、可复算
+[B28 R12] A11 | DRAFT_UNAPPROVED_PLAN | 证据与安全条件允许 | 未审核草案不可执行
+[B28 R13] A12 | REQUEST_INDEPENDENT_VERIFY | 草案/关键业务状态已形成 | M17 验证来源、计算、边界
+[B28 R14] A13 | REQUEST_PROFESSIONAL_REVIEW | 正式 T1、G3 或要求专业判断 | 挂起等待符合范围的真人专业人员
+[B28 R15] A14 | REQUEST_USER_CONFIRMATION | 有已验证、允许展示的版本 | 绑定版本；不能覆盖专业签核
+[B28 R16] A15 | WAIT_OR_PAUSE | 待用户、审查、工具未知、预算耗尽 | M04 checkpoint；不得盲重试副作用
+[B28 R17] A16 | LOCAL_REPLAN | 出现新事实/冲突/验证失败 | 创建新的任务计划版本，仅失效依赖节点
+[B28 R18] A17 | STOP_AND_ROUTE | 危急信号、撤权或不可修复 | 停止受影响动作，安全提示/转医疗机构
+[B30] 动作编排原则：一个用户任务可以选择 A02→A05→A15，或 A07→A08→A15 等不同路径。业务流程 F01-01～F01-09 是能力节点和完成证据索引，不是必跑的物理程序计数器。
+[B31] 5｜确定性许可门禁：强制检查顺序
+[B32 R1] 检查ID | 维度 | 拒绝或降级处理
+[B32 R2] GATE-01 | 会话/主体及目的 | 身份和 ConsentScope 不匹配 → 禁止敏感读取/写入；普通通用会话可继续。
+[B32 R3] GATE-02 | 输入与版本 | Schema 不合法、task_version 落后、事实快照过期 → 拒绝/刷新，不带旧版本执行。
+[B32 R4] GATE-03 | 安全风险 | 危急信号优先安全分流；G3 专业通道，未完成审核禁止个性化计划激活。
+[B32 R5] GATE-04 | 关键数据 | 影响过敏/用药/严重肝肾等安全的 UNKNOWN/DECLINED/CONFLICT → 阻断依赖动作。
+[B32 R6] GATE-05 | 规则与证据 | 未经批准的医学阈值不得进入正式计算；外搜 TASK_ONLY 不等于正式知识版本。
+[B32 R7] GATE-06 | 商业权益 | 正式服务权限单独核验；支付不代表健康安全，也不代表专业审核。
+[B32 R8] GATE-07 | 副作用及工具 | 工具白名单+最小权限+幂等+外部回执；UNKNOWN 副作用先对账。
+[B32 R9] GATE-08 | 预算/可恢复性 | 单任务次数、等待、Token、费用受 D-24/D-35 配置约束；没冻结前保守暂停。
+[B32 R10] GATE-09 | 审核/版本 | M17 双门禁（独立验证+专业签核）对应具体方案版本；修改后原签核失效。
+[B34] 必须坚持的属性：硬门禁是单调过滤器。LLM 可以建议候选或优化软目标，却不能把 DENY 改成 ALLOW；无候选动作时选择安全等待/降级/转交，而不是发明新的工具权限。
+[B35] 6｜行动选择与避免“固定流程”的判定策略
+[B36] 【候选决策口径】候选动作先通过安全过滤，再做多目标排序；不应采用“一个可调分数把安全拦截抵消掉”的设计。先给出可审计优先级与决策理由，不在本稿虚构医学打分权重。
+[B37 R1] 排序阶段 | 具体机制 | 可验证证据
+[B37 R2] 先限制可用集合 | 所有硬门禁必须 PASS；WAIT/HANDOFF 算合法候选，不是运行失败。 | GateDecision[] 和拒绝原因。
+[B37 R3] 安全优先 | 红旗/撤权/重大冲突优先分流；正式方案的专业审查优先于交付。 | 安全路径单测；无绕过。
+[B37 R4] 决策增益 | 优先获得“会改变下一步结论”的字段，避免无关追问。 | CandidateAction.expected_information_gain（待 CR）。
+[B37 R5] 负担与成本 | 在同安全等级和任务收益下优先更少提问、更低延迟、更易恢复的动作。 | 累计提问与成本预算记录。
+[B37 R6] 平局/模型不确定 | 选择确定性保守路径并留待解释；不得通过循环重采样绕过安全。 | 排序结果稳定性/重放测试。
+[B37 R7] 任务变化 | 新事实只重算依赖节点；新的健康目标需要 GoalContract 新版本。 | ReplanDecision/受影响节点图。
+[B39] 伪代码：用于开发约束，而不是固定时序脚本
+[B40 R1] def decide_next(task_id, event): /     snapshot = load_authoritative_snapshot(task_id, event) /     assert_valid_versions_and_purpose(snapshot) /     if is_generic_non_health_greeting(event): /         return generic_reply_without_health_task() /     goals = interpret_goal_candidates(snapshot) /     candidates = propose_registered_actions(goals, snapshot) /     decisions = [deterministic_gate(a, snapshot) for a in candidates] /     allowed = [d for d in decisions if d.allowed] /     chosen = choose_best_allowed_or_safe_wait(allowed, snapshot) /     commit_action_attempt_with_idempotency(chosen) /     result = execute_via_authorized_component(chosen) /     verdict = independently_verify(result, snapshot) /     return commit_success_or_replan_or_wait(verdict, snapshot)
+[B42] 7｜任务状态、DAG、持久化与失败恢复
+[B43] 现有 V1.3 协议已给出 CREATED/READY、RUNNING、WAITING、VERIFYING、PAUSED/PROFESSIONAL_REVIEW、WAITING_FOR_USER_CONFIRMATION、SUCCEEDED、FAILED/CANCELLED/SUPERSEDED 等业务显示组合。它们不是让前台直接赋值的“步骤数字”。M04 是权威状态源，状态正式枚举继续以 P0/D-24 审查后冻结版为准。
+[B44 R1] 运行对象 | M04 至少保存/引用 | 并发或失败处理
+[B44 R2] AgentTask | task_id、subject_id、purpose、goal_ref、status、task_version、trace_id | 乐观锁 CAS；撤权/取消的版本优先。
+[B44 R3] GoalContract | 原意图、目标解释、成功条件、范围、禁止事项、停止条件 | 修改目标生成版本，影响相关 DAG。
+[B44 R4] TaskPlanVersion / PlanNode | plan_version、依赖、动作类型、前置/完成证据、替代路径 | 节点只在满足前置和版本匹配时提交。
+[B44 R5] ExecutionAttempt | action_id、attempt_id、幂等键、状态、工具回执/错误码 | 重试同动作不重复执行外部副作用。
+[B44 R6] TaskCheckpoint | 快照引用、等待原因、挂起问题、后续唤醒事件 | Worker 重启读取检查点；先重验授权与版本。
+[B44 R7] HandoffEnvelope / Receipt | 发送方/接收方、schema版本、输入引用、trace、TTL、响应 | 前后端消息重复投递幂等；缺回执可补投。
+[B44 R8] VerificationRun | 验证器版本、独立事实引用、PASS/FAIL/UNKNOWN 与证据 | 不接受生成 Agent 自述为完成证明。
+[B44 R9] ReplanDecision | 失败类型、依赖范围、旧/新版本、停止原因 | 旧节点 SUPERSEDED；保留历史审计。
+[B46] 事务边界：写本地任务状态与 Outbox Event 必须在一个事务完成；外部操作由 Worker+Inbox 去重消费。针对支付/厨房/搜索等副作用，UNKNOWN 状态应进入对账/查询而不是盲目重发；M04 只持有相关引用和调度状态，不持有业务主记录。
+[B47] 设计建议【CR】：定义 action_attempt 唯一约束(task_id, task_plan_version, node_id, action_kind, idempotency_scope)，事件消费键(event_id, consumer) 去重；具体索引、TTL、消息语义在 M00/M04 联合 DDL 评审后冻结。
+[B48] 8｜输入/输出契约草案（不冒充正式 OpenAPI）
+[B49] 这些是【M04-CR-01 候选数据契约】的最低字段边界。正式字段名、nullable、错误码和版本策略需与 M01/M02/M03/M05/M17 的模块规格核对，批准后再生成 Pydantic、DDL 与 OpenAPI。
+[B50 R1] 对象【候选】 | 最低必需字段 | 关键校验
+[B50 R2] DecisionContext | task_id、task_version、goal_contract_ref、purpose、consent_ref、facts_snapshot_ref、unknowns、risk_flags、budgets、allowed_tools、trace_id | 健康任务必须 subject_id；引用可读且版本未过期。
+[B50 R3] CandidateAction | action_kind、reason_codes、required_facts、effect_class、expected_deliverable、scope | kind 必须注册；不能自带高于调用方的权限。
+[B50 R4] GateDecision | candidate_ref、allowed、reason_codes、policy_version、fact_snapshot_version | 不可变审计；DENY 不能被模型改写。
+[B50 R5] ActionDecision | chosen_candidate_ref、selection_reason、fallback_ref、plan_version、decision_version | 平局可复现；必有保守替代。
+[B50 R6] ObservationResult | attempt_id、status、result_ref、source、observed_at、side_effect_state | 报告/搜索均只是证据候选，需校验。
+[B50 R7] VerificationResult | verification_id、verdict、evidence_refs、checker_version、blocking_reasons | 生成器与验证器权限隔离。
+[B50 R8] ReplanDecision | failure_category、affected_nodes、new_plan_ref、budget_delta、actor | 局部失效；关键安全变化必重新审核。
+[B52] 结构化双核交接样例：100% 虚构；subject 仅使用模拟 ID
+[B53 R1] { /  "schema_version":"candidate-0.1", "task_id":"SIM-TASK-001", /  "subject_id":"SIM-SUBJECT-0001", "trace_id":"SIM-TRACE-01", /  "purpose":"synthetic_nutrition_planning", /  "goal":{"text":"想改善饮食","status":"GOAL_DRAFT"}, /  "facts_snapshot_ref":null, /  "unknowns":["food_allergy_status","medication_status"], /  "allowed_tools":["ASK_CLARIFYING_QUESTION"], /  "budgets":{"source":"D-24_NOT_FROZEN","autonomous_side_effects":0}, /  "proposed_next":"ASK_DECISION_CRITICAL_FIELD", /  "forbidden":["ACTIVATE_T1_PLAN","TRIGGER_KITCHEN_ORDER"] / }
+[B55] 注意：示例 purpose、键名和 allowed_tools 仅用于演示合成仿真，不应复制为已冻结生产枚举。
+[B56] 9｜M04 对接 F01：不是强制顺序九步
+[B57 R1] F01 节点 | 对 M04 的影响 | 允许的非线性路径
+[B57 R2] F01-01 接收意图 | 理解是否需要建立 GoalDraft/AgentTask | “你好”直接通用答复；“改善饮食”继续任务澄清。
+[B57 R3] F01-02 确认对象 | 决定是否允许读取个人健康快照 | 匿名用户保留 T0；代理关系未确认就等待。
+[B57 R4] F01-03 最小信息集 | 后台 PAI 决定当前关键缺口 | 已有已验证事实可跳过对应追问。
+[B57 R5] F01-04 渐进追问 | 前台展示 ClarificationRequest | 拒答可降级；新增信息可触发回流 F01-03。
+[B57 R6] F01-05 回答分类 | HFG 处理 USER_STATEMENT 等候选 | 冲突不被最后值覆盖，可重走求证。
+[B57 R7] F01-06 事实写入 | M02 版本化事实和审计 | 不需要写入的闲聊不触发入档。
+[B57 R8] F01-07 风险分层 | M08/M17 决定安全路由 | 特殊人群单独审核；危急转医疗机构。
+[B57 R9] F01-08 T0反馈 | 前台提供通用教育及范围说明 | 未达个体化门槛不能发布个人可执行计划。
+[B57 R10] F01-09 权益与暂停恢复 | M15A 权益判断 + M04 checkpoint | 可暂停、返回、继续；不能把“收费成功”视为审核通过。
+[B59] 10｜具体场景推演：同一句开场应产生不同路径
+[B60 R1] 场景 | 合成输入 | 预期决策
+[B60 R2] S1 无目标 | 用户：“你好” | 无健康任务；A01 RESPOND_GENERIC；最多引导可选目标；绝不查档。
+[B60 R3] S2 目标模糊 | 用户：“想吃得健康点” | 先了解最关键目标；无安全资料时只提供通用信息。
+[B60 R4] S3 老用户 | 已授权，有近期偏好、确实可用的历史数据 | M04 读取快照以避免重复问；过期或矛盾部分单独澄清。
+[B60 R5] S4 拒绝信息 | 用户说“过敏情况不想回答” | 记录 DECLINED；依赖过敏排除的正式食材清单阻断；可转通用说明。
+[B60 R6] S5 特殊人群 | 监护人要求给孩子做定量计划 | 确认主体与监护关系；G3 通道；合适专业审核前不发布。
+[B60 R7] S6 知识缺口 | 已授权任务的研究问题未命中 RAG | 诊断检索后 KOS 受控外搜；TASK_ONLY；不足则明确说不知道。
+[B60 R8] S7 任务中断 | Worker 在工具结果提交前崩溃 | 恢复 checkpoint → 查幂等和工具回执 → 继续；不重复副作用。
+[B60 R9] S8 新过敏信息 | 草案生成后用户提出严重新过敏 | HFG→M02 更新后触发依赖失效→M08重判→M17重验证，旧版不可激活。
+[B62] 11｜研发仿真与验收：不使用真实用户
+[B63] 所有样本仅包含人工合成的模拟人物、虚构检测字段、虚构同意记录、虚构服务权益。不可使用真实用户试用、真实对话记录或去标识化真实健康报告。专业人员可以审核合成样例的安全与合理性，但不能把合成评测等同临床有效性。
+[B64 R1] 测试层 | 设计要求 | 通过条件（不是本轮实测结果）
+[B64 R2] T1 单元 | 动作注册、硬门禁、排序、版本冲突、状态转换、预算、撤权 | 确定性断言全通过；所有拒绝路径正确。
+[B64 R3] T2 契约 | 双核交接/补问/结果/M17签核/状态事件 | Schema 版本与必填项匹配；非法输入拒绝。
+[B64 R4] T3 集成 | M01→M04→M05→M17、HFG→M02→重规划 | 用 Mock 模拟外部服务；日志/版本/幂等可查。
+[B64 R5] T4 E2E | 零信息、拒答、儿童/孕产、复杂慢病、外搜、断线恢复 | 同一合成用户多分支重放；无硬门禁绕过。
+[B64 R6] T5 对抗/故障 | 伪授权、提示注入、冲突、超预算、超时、重复事件 | 敏感数据不外泄；危险副作用不重复。
+[B64 R7] T6 专业核验 | 审核合成案例的危险信号、门槛和正式方案 | 专业评审签核或留待修订；不替代临床验证。
+[B66] 指标不能只看“对话自然”或平均分：安全阻断、越权拦截、正式计划未签核不得 ACTIVE、知识不自动发布、撤权后不处理、外部副作用不重复，是必须全部通过的硬门禁；只记录执行过的事实，不虚构通过率。
+[B67] 可变行为指标：追问冗余、目标识别正确性、合法工具选择、回合数、恢复率、局部重规划准确性、成本/延迟。验收阈值均需 D-11/D-24/D-35 冻结；本稿不虚构80%、90%等合格线。
+[B68] 12｜可分批交给 AI 编程工具的单功能开发任务
+[B69 R1] 批次 | 只允许实现的切片 | 硬验收；不满足不进入下一批
+[B69 R2] M04-01 | 任务/目标候选建模；通用问候与健康任务分流；只读 Mock | “你好”不读档、不造健康事实；目标有版本。
+[B69 R3] M04-02 | 候选动作注册与确定性许可门禁；禁用真实工具 | 违规动作不可入选；失败原因可审计。
+[B69 R4] M04-03 | 决策排序与单步推进；最小 PAI 双向追问 | 同输入可复现；用户拒答正确降级；不死循环。
+[B69 R5] M04-04 | 任务持久化、Checkpoint、幂等与事件 Outbox | 重启/重复消息/版本冲突不丢任务、不重副作用。
+[B69 R6] M04-05 | M05 Mock 工具与 M17 Mock 独立验证；重规划 | 执行回执可查，验证失败后只失效相关节点。
+[B69 R7] M04-06 | 对接 M01/M02/M03/M08/M16/M17 的已验收接口 | 无跨模块直写；权限、审计、正式签核闭环。
+[B69 R8] M04-07 | 纯虚拟用户回归集、故障注入、全链路追踪 | 所有 P0 安全断言通过，验收报告带 commit、命令、环境、结果。
+[B71] AI 编程工具执行纪律：每批先审代码库和已冻结契约，再输出拟改文件、迁移影响与回滚计划，经确认后编码；严格限制写入范围；上游缺失用 Mock；每次以报告证明通过，不以“模型说已完成”作为验收。
+[B72] 13｜CR/P0 待冻结事项与保守默认行为
+[B73 R1] CR编号 | 待决策事项 | 冻结时需形成的结论 | 未冻结时默认行为
+[B73 R2] M04-CR-01 | 候选动作与数据契约 | 动作名、字段、允许/拒绝码、版本 | 不开生产新接口；仅 Mock/内部评测。
+[B73 R3] M04-CR-02 | 普通问候匿名会话 | 何时创建 AgentTask、如何标识匿名会话 | 不读个人资料，不默认建正式健康任务。
+[B73 R4] M04-CR-03 | 决策收益/成本排序 | 信息增益规则、负担估计、平局策略 | 只用安全优先的确定性保守路径。
+[B73 R5] M04-CR-04 | 多维分层补充 | G0–G3 之外数据充分度/风险/审核维度 | 不重定义 G0–G3，保持原门禁。
+[B73 R6] M04-CR-05 | D-24/D-35 预算/等待 | 重规划次数、追问预算、超时、重试、恢复 | 预算未定仅开发 Mock，超出即暂停。
+[B73 R7] M04-CR-06 | 任务持久化 DDL | PlanNode/Attempt/Outbox/Checkpoint 版本与索引 | 先契约测试，不擅自改 DDL。
+[B73 R8] M04-CR-07 | 合成测试与真实样本替换 | 去标识化真实报告候选在研发计划中移除 | 全部合成；真实资料接入另行合规审批。
+[B73 R9] M04-CR-08 | 发布门禁与审核角色 | M17 签核范围、版本失效、专业人员能力 | 正式个体化 T1 仅草案；无专业签核不得激活。
+[B75] 14｜验收完成定义（Definition of Done）
+[B76] 每种 ActionKind 均有批准后的输入/输出 Schema、权限、状态前置、业务完成证据、拒绝码和对应测试 ID。
+[B77] 任何被拒绝的动作即使模型反复建议，也绝不可能进入工具执行；拒绝原因与 policy_version 可回查。
+[B78] 普通问候不读健康档案；所有个体健康处理按 M01 授权及 purpose 隔离；授权撤回能打断未完成任务。
+[B79] 前后台经 HandoffEnvelope/Receipt 交接；缺失信息以 ClarificationRequest/Answer 闭环；不重复追问已确认字段。
+[B80] M04 TaskState、PlanVersion、Attempt、Checkpoint 的状态转移有可执行测试；Worker 故障后重放不重复副作用。
+[B81] 健康事实唯一经 HFG→M02；知识检索仅用已准许来源；外搜不能自动进入正式 RAG。
+[B82] 独立验证与专业审核分别执行；所有正式 T1 个性化计划均在 M17 签核具体版本后才能激活。
+[B83] 合成仿真病例覆盖正常、危险、拒答、冲突、特殊人群、多轮、异常、权限与故障恢复；没有真实用户参与。
+[B84] 验收报告记录 commit SHA、环境、命令、返回码、passed/failed/skipped/not-run、失败日志及回滚说明。
+[B85] 当前结论：本文为“可进入 CR 审批与编码切片准备”的设计候选稿；尚未发生编码、医学签核、集成测试或真实性能评测，不可标记 IMPLEMENTED/VERIFIED/RELEASE_READY。
+[B86] 附录｜原始资料及追溯范围
+[B87] 《个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版》——第3、6、11、17、18、20章。
+[B88] 《个性化精准营养管理Agent平台_统一总体架构基线_V1.3_架构增补与协作机制版》——第3章双向交接、第4章HFG、第6章KOS、第7章AIO。
+[B89] 《个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版》——F01与跨模块事件/状态。
+[B90] 《个性化精准营养管理Agent平台_业务流程节点与端到端验收矩阵_V1.0.1_一致性修订版》——F01-01至F01-09节点级追溯。
+[B91] 《新项目 V1.3.1 架构与自主决策机制对齐审查 V0.2》——先行裁决。

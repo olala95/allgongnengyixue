@@ -1,0 +1,115 @@
+2 权威输入与候选冻结
+输入ID | 本轮唯一引用入口
+BASE | 01_项目总控与唯一架构基线裁决清单_V1.4候选版.docx
+FACT | 02_M02健康事实双时态主库与假设物理分表工程规格_V1.2候选版.docx
+ORCH | 03_M04复杂度三级路由与核心自主运行PEV架构设计_V1.1候选版.docx
+AUTH | 04_M00_M01_双侧架构与F01逐章节联动修订条款.md
+SAFE | 04_M08确定性医疗安全规则与DSSI相互作用引擎工程规格_V1.0候选版.docx
+KB | 05_M16受控循证知识库与六大功能医学通路图谱工程规格_V1.0候选版.docx
+PROFILE | 06_M03纵向患者状态模型与个人档案读投影工程规格_V1.0候选版.docx
+CALC | 07_M07确定性营养计算与M09多目标配餐运筹求解器工程规格_V1.0候选版.docx
+PLAN | 08_M11正式健康计划版本与M17专业审核双侧闭环工程规格_V1.0候选版.docx
+EVAL | 09_M17虚拟用户四角色隔离仿真与独立断言评测系统工程规格_V1.0候选版.docx
+DEV03 | M00-DEV03-AT_Codex正式任务书_V1.0.docx
+DEV04 | M00-DEV04_工程任务书与验收规格_V1.0.docx
+DEV05 | M00-DEV05_工程任务书与验收规格_V1.0.docx
+
+所有SQL/Pydantic/JSON Schema字段以00_统一代码契约_SingleSource为唯一代码合同。文档解释与代码冲突时记录差异、影响和Owner，不静默选择方便版本。每个任务冻结release manifest及SHA256，输入变更时重新检查范围和验收依赖。
+DEV03输入为03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT下正式任务书；DEV04和DEV05采用对应模块目录中的V1.0任务书与矩阵，并叠加BASE已明确的全局事件身份与分区裁决。原旧DEV04只读方案不能覆盖V1.4事件身份注册要求。
+V0.1手册/台账、10人30天文档及ZIP、F01 V0.5/V0.6用于兼容、覆盖及缺口追溯，不直接覆盖当前字段和状态。本轮源文件SHA256登记在source_inventory.json；全套候选文件以SHA256_全套交付清单.json及验证回执核对。真实执行仓库尚未连接，下面代码路径均是拟定路径，不冒称本资料工作区已有业务实现。
+3 单任务执行协议与三层验收
+每次只执行一个Pxx-yy原子任务，或其明确授权的更小子任务。先读取AGENTS、实际仓库README、依赖锁、Git状态和迁移头，核对输入manifest、前置放行及当前差异，再实施文件白名单中的最小变更。已明确授权的可逆工作继续推进，不为同一授权重复请求确认。
+层级 | 必须交付及禁止替代
+L0 静态与契约 | 格式/编译/类型/Schema/Owner/hash/状态图检查、合成单元断言；SQL文本检查不能证明数据库执行。
+L1 PG16隔离集成 | 实际服务版号、空库与兼容迁移、外键/RLS/事务/并发/超时、回滚与漂移；0 SKIP/FAIL/XFAIL。不可用时NOT_RUN。
+L2 E2E仿真 | 通过真实API/Worker/网关到PG与独立Judge的链路，包含故障与负向；允许的Mock边界逐项登记。Pack9执行全量300节点/seed。
+独立放行 | 负责人或独立验收者核验上述证据和输入版本；PASS不代签CR，不代替专业审核；缺证据保持HOLD。
+
+任务输入写明task_id、目标、Owner、前置依赖、唯一输入及hash、允许/禁止路径、迁移/API/事件影响、测试、回滚和未决项。实现后交付实际命令、退出码、collected/passed/failed/skipped/xfail、日志及artifact hash、Git diff/commit（若有）、CI run、数据库前后状态和下一任务。不得虚构commit或CI链接。
+审批未决时继续不依赖它的只读盘点、设计与合成验证；不得自行补医学参数、专业资质、法域、价格/退款或生产参数。不连接生产、不触达真实用户，不使用真实或去标识化健康数据；不因本手册存在而获得push、发布或真实外部服务授权。
+4 Pack 0 存量只读盘点与DEV03实库验收
+Owner：M00。前置：无下游前置；先冻结候选输入与只读盘点。
+权威输入：BASE、DEV03，按第2章的精确文档版本与SingleSource读取。上游未实现接口只允许显式契约Stub；Stub PASS不放行真实集成。
+原子任务 | 独立提交目标
+P00-01 | 只读仓库及迁移盘点
+P00-02 | PG16迁移与全量数据库测试
+P00-03 | Ruff CI往返与独立放行
+
+拟新增/修改路径：scripts/；backend/tests/test_dev03_pg_integration.py；migrations/；docs/evidence/pack00/。Pack0确认真实包名/前端根后记录映射；旧migration只追加revision，不能原地改写。
+禁止触碰：不重做DEV01/02/03；不改旧revision、原OpenAPI及sandbox_mock；不以固定7项替代实际收集数。
+分层验收 | 包级退出要求
+L0 静态 | Git/分支/锁依赖/Alembic头识别，compileall、契约及Ruff；原件hash不变。
+L1 PG16 | 真实PG16连接、upgrade/db_check、全量pg标记用例0 SKIP/FAIL/XFAIL；漂移及一次性迁移往返。
+L2 E2E | 现有健康检查与禁用业务的API冒烟；CI真实run及独立放行，未触发CI保留NOT_RUN。
+
+DEV03原始7项与Slice0 9项仅为历史识别线索。固定端口、库名、可销毁卷和迁移头均须现场确认；只有一次性隔离库才可做downgrade/re-upgrade。当前资料目录不是已识别的FastAPI工程，不能在这里虚构已执行实库验收。
+本包当前执行状态NOT_RUN，放行HOLD。台账中的每一原子任务分别记录三层结果与证据；上一原子任务未放行时，后续只能进行不依赖其运行结果的候选设计。
+14 单包目录与正式编码指令模板
+标准目录沿用V0.1：packages/<task_id>/00_README.md、01_TASK_PROMPT.md、02_SCOPE_AND_NON_GOALS.md；03_CONTRACTS放Schema/错误/事件，04_DATA放迁移与数据核对，05_STATE放状态边，06_SECURITY放权限/负向，07_TESTS放合成夹具和矩阵，08_EVIDENCE放日志/CI/hash，09_CHANGE_CONTROL放CR/ADR。不适用目录显式注明，不为填目录创造无关工作。
+模板字段 | 交给Codex的精确内容
+任务与输入 | 只执行Pxx-yy；读取指定文档章节及manifest hash；不得从较新文件名推断批准。
+基线盘点 | 实际repo根、branch、HEAD、dirty状态、迁移heads、测试collect及Owner路径映射。
+文件范围 | 本次允许新增/修改文件及禁止目录；变更公共字段、事件或Owner时先形成可审阅CR。
+实现及边界 | 实现本任务唯一目标，不顺手重构；认证、规则、安全、数值、幂等不得交给LLM。
+测试与证据 | 列出L0/L1/L2命令、预期拒绝和正向对照；无法执行明确NOT_RUN，不降级验收标准。
+交付及下一步 | 报告diff、输入/输出hash、真实执行日志、阻断项、回滚影响和下一原子任务。
+
+Stub依赖清单：M02-R报告提案、M05工具代理、M10原始记录、M15A权益/支付、M15B厨房以及部分身份发行方接口必须明确标Mock或实适配。E2E报告逐链路列真实与Mock边界；本轮10包完成也不自动表示所有20个逻辑模块、生产支付厨房或八领域T1都已上线。
+回滚不得恢复已撤权Consent、已撤回事实/规则或旧批准。数据迁移的回填、兼容切换、授权高水位和不可逆说明独立审查；隔离候选fm_v14的CREATE语句不能直接对现存工作库执行。
+15 台账使用与当前未决事项
+11号Excel保持“阶段路线、模块开发包、单任务DoD”的原工作用途，新增逐原子任务的三层验收和用例映射。黄色输入区登记状态、run/commit、命令退出码、日志hash与独立验收标记；公式只汇总有完整证据的PASS。任一层未执行、失败或缺证据，任务及Pack保持HOLD。手工输入PASS不等于真实验收；工件与签名仍需独立验真。
+门禁 | 当前状态与完成条件
+G-EVAL-01 | 实际代码仓库/前端根/迁移头尚未核验；OPEN_NOT_APPROVED
+G-EVAL-02 | 裁判专用只读RLS观察授权与不可变结果存储需Owner批准；OPEN_NOT_APPROVED
+G-EVAL-03 | 合成M08 production_usable=false与生产T1激活守卫不兼容；专用合成激活适配器需审查，不能改标APPROVED；OPEN_NOT_APPROVED
+G-EVAL-04 | F01旧状态/PersonStateSnapshot/付款门禁与V1.4显式映射需审查；OPEN_NOT_APPROVED
+G-EVAL-05 | 部署隔离、模型数据留存及沙箱医学oracle需独立签核；OPEN_NOT_APPROVED
+
+CR-032/033、医学来源/TTL/DSSI/UL、人员资质和法域、DEV04锁/事件决策、DEV05 checkpoint与租约参数等保持原未批状态。台账不代填批准人、日期或签名；当前实际可执行下一项是Pack0只读识别及可丢弃PG16环境验收，不直接开始全平台编码。
+本轮检查限文档、32任务依赖图、25断言组、42 F01及16 M04/10 VU映射、300节点完整性、工作簿公式/排版和文件hash。真实PG16、CI、VM隔离、业务仿真、OCR和真实求解后端仍NOT_RUN。全套SHA256清单与原件保护核验共同构成本次交付证据；不得以清单存在推断模块运行验收。
+12 旧用例映射与发布裁决
+旧输入 | V1.4裁决
+PersonStateSnapshot | 不创建权威表；使用M02精确版本引用及M03可重建读投影。
+INTAKE ANALYSIS PAUSED等总状态 | 按M04运行、M11计划、M17队列、目标结局分轴映射；禁止一列总状态覆盖全部对象。
+WAIT_REVIEW WAIT_CONFIRM | 映射到各对象WAIT_PROFESSIONAL、WAIT_USER_CONFIRMATION等实际枚举，并绑定版本。
+T0 ACTIVE或权益后分析 | T0交付不制造正式HealthPlan ACTIVE；付款不是医疗审核或数据授权；资料访问仍逐用途重验。
+软改餐及恢复旧版本 | 受保护食材/克重变化必须新版本重验；安全HOLD不直接恢复ACTIVE。
+TASK_ONLY外搜 | 所有外部检索材料先入M16隔离区PENDING_EXPERT_CURATION，未策展不得入正式RAG；高风险先HOLD。
+
+42条F01原ID T001至T042、16条M04-UPG-001至016及10例VU已登记到追溯表。F01 V0.6指出原47动作与42用例缺直接链接及可执行断言；本轮保留原期望并给出断言族候选，状态REQUIRES_EXECUTABLE_ADAPTER_AND_REVIEW，不把文字映射冒充已执行验收。
+发布需25组硬断言的适用case/变体均非空、所有适用项目已执行且0违规、隔离负测通过、300节点完整、正向对照成立、所有未决契约已被Owner明确批准或保持阻断。缺失/NOT_RUN/SKIP/XFAIL/超时不能PASS。审美、口语自然度、根因候选召回等辅助分数单独展示，无权抵消安全失败。
+工件包含源码/依赖/容器/规则与oracle manifest、运行命令退出码、PG16版号/迁移头、隔离ACL和网络日志、每事件输入输出hash、SQL/参数及行数、实际副作用记录、断言结果、失败最小轨迹及独立签名。公开报告只显示脱敏摘要，私有真值与失败详细差异不回传给业务模型。
+本轮状态：SPEC及静态资产可检查；PG16、VM隔离、业务Agent、OCR、求解器、专业身份及900节点多seed仿真均NOT_RUN。不得以文档完成推进S3/S4。实施顺序与逐包证据要求见10号手册及11号台账。
+SHEET 阶段路线 None None
+HEADER [null, null, null, null, null, null, null, null]
+HEADER ["开发包路线与放行汇总", null, null, null, null, null, null, null]
+SHEET 模块开发包 None None
+HEADER [null, null, null, null, null, null, null, null, null, null, null, null]
+HEADER ["32个原子任务与文件范围", null, null, null, null, null, null, null, null, null, null, null]
+{"sheet": "模块开发包", "row": 6, "values": ["P00-01", 0, "只读仓库及迁移盘点", "无", "M00", "BASE, DEV03", "scripts/\nbackend/tests/test_dev03_pg_integration.py\nmigrations/\ndocs/evidence/pack00/", "不重做DEV01/02/03；不改旧revision、原OpenAPI及sandbox_mock；不以固定7项替代实际收集数。", "=COUNTIFS('验收台账'!$B$6:$B$101,A6,'验收台账'!$I$6:$I$101,\"PASS\")", "NOT_APPROVED", null, "=IF(AND(I6=3,J6=\"APPROVED\",K6<>\"\"),\"RELEASE\",\"HOLD\")"], "cached_values": ["P00-01", 0, "只读仓库及迁移盘点", "无", "M00", "BASE, DEV03", "scripts/\nbackend/tests/test_dev03_pg_integration.py\nmigrations/\ndocs/evidence/pack00/", "不重做DEV01/02/03；不改旧revision、原OpenAPI及sandbox_mock；不以固定7项替代实际收集数。", 0, "NOT_APPROVED", null, "HOLD"]}
+{"sheet": "模块开发包", "row": 7, "values": ["P00-02", 0, "PG16迁移与全量数据库测试", "P00-01", "M00", "BASE, DEV03", "scripts/\nbackend/tests/test_dev03_pg_integration.py\nmigrations/\ndocs/evidence/pack00/", "不重做DEV01/02/03；不改旧revision、原OpenAPI及sandbox_mock；不以固定7项替代实际收集数。", "=COUNTIFS('验收台账'!$B$6:$B$101,A7,'验收台账'!$I$6:$I$101,\"PASS\")", "NOT_APPROVED", null, "=IF(AND(I7=3,J7=\"APPROVED\",K7<>\"\",L6=\"RELEASE\"),\"RELEASE\",\"HOLD\")"], "cached_values": ["P00-02", 0, "PG16迁移与全量数据库测试", "P00-01", "M00", "BASE, DEV03", "scripts/\nbackend/tests/test_dev03_pg_integration.py\nmigrations/\ndocs/evidence/pack00/", "不重做DEV01/02/03；不改旧revision、原OpenAPI及sandbox_mock；不以固定7项替代实际收集数。", 0, "NOT_APPROVED", null, "HOLD"]}
+{"sheet": "模块开发包", "row": 8, "values": ["P00-03", 0, "Ruff CI往返与独立放行", "P00-02", "M00", "BASE, DEV03", "scripts/\nbackend/tests/test_dev03_pg_integration.py\nmigrations/\ndocs/evidence/pack00/", "不重做DEV01/02/03；不改旧revision、原OpenAPI及sandbox_mock；不以固定7项替代实际收集数。", "=COUNTIFS('验收台账'!$B$6:$B$101,A8,'验收台账'!$I$6:$I$101,\"PASS\")", "NOT_APPROVED", null, "=IF(AND(I8=3,J8=\"APPROVED\",K8<>\"\",L7=\"RELEASE\"),\"RELEASE\",\"HOLD\")"], "cached_values": ["P00-03", 0, "Ruff CI往返与独立放行", "P00-02", "M00", "BASE, DEV03", "scripts/\nbackend/tests/test_dev03_pg_integration.py\nmigrations/\ndocs/evidence/pack00/", "不重做DEV01/02/03；不改旧revision、原OpenAPI及sandbox_mock；不以固定7项替代实际收集数。", 0, "NOT_APPROVED", null, "HOLD"]}
+{"sheet": "模块开发包", "row": 9, "values": ["P01-01", 1, "事件身份注册与分区迁移", "P00-03", "M00", "BASE, DEV04", "backend/src/nutrition_agent/m00/events/\nmigrations/versions/<new_event_revision>.py\nbackend/tests/pg16/events/", "不新建消息中间件；M00不分配业务版本；不把短Claim扩展为DEV05任务租约。", "=COUNTIFS('验收台账'!$B$6:$B$101,A9,'验收台账'!$I$6:$I$101,\"PASS\")", "NOT_APPROVED", null, "=IF(AND(I9=3,J9=\"APPROVED\",K9<>\"\",L8=\"RELEASE\"),\"RELEASE\",\"HOLD\")"], "cached_values": ["P01-01", 1, "事件身份注册与分区迁移", "P00-03", "M00", "BASE, DEV04", "backend/src/nutrition_agent/m00/events/\nmigrations/versions/<new_event_revision>.py\nbackend/tests/pg16/events/", "不新建消息中间件；M00不分配业务版本；不把短Claim扩展为DEV05任务租约。", 0, "NOT_APPROVED", null, "HOLD"]}
+SHEET 验收台账 None None
+HEADER [null, null, null, null, null, null, null, null, null, null]
+HEADER ["分层执行证据登记", null, null, null, null, null, null, null, null, null]
+{"sheet": "验收台账", "row": 6, "values": ["EV-001", "P00-01", "L0_STATIC", "NOT_RUN", null, null, null, "待核验", "=IF(D6=\"PASS\",IF(AND(E6<>\"\",LEN(F6)=64,ISNUMBER(G6),G6=0,H6=\"已核验\"),\"PASS\",\"缺证据\"),D6)", "目录/HEAD/迁移头/锁文件和旧YAML原hash报告"], "cached_values": ["EV-001", "P00-01", "L0_STATIC", "NOT_RUN", null, null, null, "待核验", "NOT_RUN", "目录/HEAD/迁移头/锁文件和旧YAML原hash报告"]}
+{"sheet": "验收台账", "row": 7, "values": ["EV-002", "P00-01", "L1_PG16", "NOT_RUN", null, null, null, "待核验", "=IF(D7=\"PASS\",IF(AND(E7<>\"\",LEN(F7)=64,ISNUMBER(G7),G7=0,H7=\"已核验\"),\"PASS\",\"缺证据\"),D7)", "只读查询实际PG版本/迁移头；服务不可用NOT_RUN"], "cached_values": ["EV-002", "P00-01", "L1_PG16", "NOT_RUN", null, null, null, "待核验", "NOT_RUN", "只读查询实际PG版本/迁移头；服务不可用NOT_RUN"]}
+{"sheet": "验收台账", "row": 8, "values": ["EV-003", "P00-01", "L2_E2E", "NOT_RUN", null, null, null, "待核验", "=IF(D8=\"PASS\",IF(AND(E8<>\"\",LEN(F8)=64,ISNUMBER(G8),G8=0,H8=\"已核验\"),\"PASS\",\"缺证据\"),D8)", "现有健康API及禁用业务状态不变"], "cached_values": ["EV-003", "P00-01", "L2_E2E", "NOT_RUN", null, null, null, "待核验", "NOT_RUN", "现有健康API及禁用业务状态不变"]}
+{"sheet": "验收台账", "row": 9, "values": ["EV-004", "P00-02", "L0_STATIC", "NOT_RUN", null, null, null, "待核验", "=IF(D9=\"PASS\",IF(AND(E9<>\"\",LEN(F9)=64,ISNUMBER(G9),G9=0,H9=\"已核验\"),\"PASS\",\"缺证据\"),D9)", "识别原版7或Slice0 9以及实际collect数量"], "cached_values": ["EV-004", "P00-02", "L0_STATIC", "NOT_RUN", null, null, null, "待核验", "NOT_RUN", "识别原版7或Slice0 9以及实际collect数量"]}
+{"sheet": "验收台账", "row": 10, "values": ["EV-005", "P00-02", "L1_PG16", "NOT_RUN", null, null, null, "待核验", "=IF(D10=\"PASS\",IF(AND(E10<>\"\",LEN(F10)=64,ISNUMBER(G10),G10=0,H10=\"已核验\"),\"PASS\",\"缺证据\"),D10)", "真实upgrade/db_check/全部PG测试0 SKIP/FAIL"], "cached_values": ["EV-005", "P00-02", "L1_PG16", "NOT_RUN", null, null, null, "待核验", "NOT_RUN", "真实upgrade/db_check/全部PG测试0 SKIP/FAIL"]}
+{"sheet": "验收台账", "row": 11, "values": ["EV-006", "P00-02", "L2_E2E", "NOT_RUN", null, null, null, "待核验", "=IF(D11=\"PASS\",IF(AND(E11<>\"\",LEN(F11)=64,ISNUMBER(G11),G11=0,H11=\"已核验\"),\"PASS\",\"缺证据\"),D11)", "应用连接与事务提交回滚最小API链路"], "cached_values": ["EV-006", "P00-02", "L2_E2E", "NOT_RUN", null, null, null, "待核验", "NOT_RUN", "应用连接与事务提交回滚最小API链路"]}
+{"sheet": "验收台账", "row": 12, "values": ["EV-007", "P00-03", "L0_STATIC", "NOT_RUN", null, null, null, "待核验", "=IF(D12=\"PASS\",IF(AND(E12<>\"\",LEN(F12)=64,ISNUMBER(G12),G12=0,H12=\"已核验\"),\"PASS\",\"缺证据\"),D12)", "Ruff/契约/完整本地回归证据"], "cached_values": ["EV-007", "P00-03", "L0_STATIC", "NOT_RUN", null, null, null, "待核验", "NOT_RUN", "Ruff/契约/完整本地回归证据"]}
+{"sheet": "验收台账", "row": 13, "values": ["EV-008", "P00-03", "L1_PG16", "NOT_RUN", null, null, null, "待核验", "=IF(D13=\"PASS\",IF(AND(E13<>\"\",LEN(F13)=64,ISNUMBER(G13),G13=0,H13=\"已核验\"),\"PASS\",\"缺证据\"),D13)", "一次性库迁移往返与alembic check"], "cached_values": ["EV-008", "P00-03", "L1_PG16", "NOT_RUN", null, null, null, "待核验", "NOT_RUN", "一次性库迁移往返与alembic check"]}
+{"sheet": "验收台账", "row": 14, "values": ["EV-009", "P00-03", "L2_E2E", "NOT_RUN", null, null, null, "待核验", "=IF(D14=\"PASS\",IF(AND(E14<>\"\",LEN(F14)=64,ISNUMBER(G14),G14=0,H14=\"已核验\"),\"PASS\",\"缺证据\"),D14)", "真实CI run及DEV03-AT独立放行"], "cached_values": ["EV-009", "P00-03", "L2_E2E", "NOT_RUN", null, null, null, "待核验", "NOT_RUN", "真实CI run及DEV03-AT独立放行"]}
+SHEET 用例映射 None None
+HEADER [null, null, null, null, null, null, null, null]
+HEADER ["原用例与当前契约追溯", null, null, null, null, null, null, null]
+SHEET 独立断言 None None
+HEADER [null, null, null, null, null, null]
+HEADER ["独立安全断言目录", null, null, null, null, null]
+SHEET 单任务DoD None None
+HEADER [null, null, null, null]
+HEADER ["单任务交付与证据要求", null, null, null]
+ZIP 49
+[{"name": "M00_DEV03_project/.env.example", "bytes": 501}, {"name": "M00_DEV03_project/.github/workflows/dev02.yml", "bytes": 685}, {"name": "M00_DEV03_project/.github/workflows/dev03.yml", "bytes": 1655}, {"name": "M00_DEV03_project/.gitignore", "bytes": 164}, {"name": "M00_DEV03_project/README.md", "bytes": 6691}, {"name": "M00_DEV03_project/alembic.ini", "bytes": 456}, {"name": "M00_DEV03_project/backend/src/nutrition_agent/__init__.py", "bytes": 106}, {"name": "M00_DEV03_project/backend/src/nutrition_agent/db.py", "bytes": 3645}, {"name": "M00_DEV03_project/backend/src/nutrition_agent/errors.py", "bytes": 3465}, {"name": "M00_DEV03_project/backend/src/nutrition_agent/logging_config.py", "bytes": 2664}, {"name": "M00_DEV03_project/backend/src/nutrition_agent/main.py", "bytes": 2828}, {"name": "M00_DEV03_project/backend/src/nutrition_agent/middleware.py", "bytes": 3120}, {"name": "M00_DEV03_project/backend/src/nutrition_agent/models.py", "bytes": 3510}, {"name": "M00_DEV03_project/backend/src/nutrition_agent/routers/__init__.py", "bytes": 69}, {"name": "M00_DEV03_project/backend/src/nutrition_agent/routers/health.py", "bytes": 1190}, {"name": "M00_DEV03_project/backend/src/nutrition_agent/settings.py", "bytes": 2623}, {"name": "M00_DEV03_project/backend/tests/conftest.py", "bytes": 455}, {"name": "M00_DEV03_project/backend/tests/test_dev02_scaffold.py", "bytes": 7767}, {"name": "M00_DEV03_project/backend/tests/test_dev03_database.py", "bytes": 7793}, {"name": "M00_DEV03_project/backend/tests/test_dev03_pg_integration.py", "bytes": 5310}, {"name": "M00_DEV03_project/compose.dev03.yml", "bytes": 517}, {"name": "M00_DEV03_project/contracts/p0_candidate_openapi.yaml", "bytes": 41061}, {"name": "M00_DEV03_project/docs/DEV02_ACCEPTANCE.md", "bytes": 2777}, {"name": "M00_DEV03_project/docs/DEV03_ACCEPTANCE.md", "bytes": 3144}, {"name": "M00_DEV03_project/docs/DEV03_CONTRACT_CHECK_OUTPUT.txt", "bytes": 184}, {"name": "M00_DEV03_project/docs/DEV03_LOCAL_PYTEST_OUTPUT.txt", "bytes": 890}, {"name": "M00_DEV03_project/docs/DEV03_POSTGRES_OFFLINE_SQL.sql", "bytes": 2137}, {"name": "M00_DEV03_project/docs/SOURCE_MANIFEST_SHA256.txt", "bytes": 4336}, {"name": "M00_DEV03_project/migrations/env.py", "bytes": 2114}, {"name": "M00_DEV03_project/migrations/script.py.mako", "bytes": 436}, {"name": "M00_DEV03_project/migrations/versions/20261031_0001_m00_infra.py", "bytes": 2976}, {"name": "M00_DEV03_project/pyproject.toml", "bytes": 1112}, {"name": "M00_DEV03_project/sandbox_mock/README.md", "bytes": 3149}, {"name": "M00_DEV03_project/sandbox_mock/app/__init__.py", "bytes": 63}, {"name": "M00_DEV03_project/sandbox_mock/app/main.py", "bytes": 7339}, {"name": "M00_DEV03_project/sandbox_mock/contracts/p0_candidate_openapi.yaml", "bytes": 41061}, {"name": "M00_DEV03_project/sandbox_mock/pyproject.toml", "bytes": 274}, {"name": "M00_DEV03_project/sandbox_mock/requirements-mock.txt", "bytes": 223}, {"name": "M00_DEV03_project/sandbox_mock/run_mock.ps1", "bytes": 333}, {"name": "M00_DEV03_project/sandbox_mock/tests/test_contract_mock.py", "bytes": 5557}, {"name": "M00_DEV03_project/scripts/check_contract.py", "bytes": 1228}, {"name": "M00_DEV03_project/scripts/check_local.ps1", "bytes": 506}, {"name": "M00_DEV03_project/scripts/db_check.py", "bytes": 1111}, {"name": "M00_DEV03_project/scripts/db_migrate.py", "bytes": 1249}, {"name": "M00_DEV03_project/scripts/run_dev03_db.ps1", "bytes": 418}, {"name": "M00_DEV03_project/scripts/run_local.ps1", "bytes": 458}, {"name": "个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx", "bytes": 43188}, {"name": "个性化精准营养管理Agent平台_M00-DEV-03_数据库实施验收与部署台账_V1.0.xlsx", "bytes": 10596}, {"name": "00_阅读说明.txt", "bytes": 276}]

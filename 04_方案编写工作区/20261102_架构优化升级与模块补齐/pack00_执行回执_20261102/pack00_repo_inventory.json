@@ -1,0 +1,172 @@
+{
+  "task_id": "P00-01",
+  "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+  "production_usable": false,
+  "baseline": "DEV03_V1_ORIGINAL_ARCHIVE",
+  "code_root": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+  "distribution_name": "precision-nutrition-agent-m00",
+  "package_name": "nutrition_agent",
+  "package_version": "0.3.0.dev3",
+  "package_root": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\src\\nutrition_agent",
+  "test_root": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\tests",
+  "frontend_root": null,
+  "frontend_reason": "NOT_PRESENT_IN_THE_IDENTIFIED_DEV03_ARCHIVE",
+  "archive": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\06_M00工程底座\\个性化精准营养管理Agent平台_M00-DEV-03数据库底座源码与验收交付包_V1.0.zip",
+  "archive_sha256": "8f5081bf7e43fcc27eaf0dc6e714246b31379fa2208d4e7ae9cf595c2e14a253",
+  "archive_entries": 49,
+  "code_files_extracted": 46,
+  "source_content_changed": [],
+  "own_git_repository": false,
+  "code_commit": null,
+  "parent_document_repository_git": {
+    "top": "D:/功能医学agent",
+    "branch": "main",
+    "head": "710a61f8cdc9ed4e87c6714c27a8de086c94aca4",
+    "status": "?? ../../../04_方案编写工作区/20261102_架构优化升级与模块补齐/"
+  },
+  "dependency_lock_files": [],
+  "lock_status": "SOURCE_HAS_VERSION_RANGES_ONLY_NO_LOCKFILE",
+  "resolved_environment_snapshot": {
+    "path": "dev03_resolved_environment.txt",
+    "sha256": "c3336a513e66f1dbf6391106bf4f11769103d9e2f274693d6e2fcf071a45ebfb"
+  },
+  "source_migration_heads": [
+    "m00_0001"
+  ],
+  "source_migration_chain": [
+    {
+      "path": "migrations\\versions\\20261031_0001_m00_infra.py",
+      "sha256": "cf54bc7f18822281f4baaa13ca10089f7b6bb185b14943bef8ebc0025f933279",
+      "revision": "m00_0001",
+      "down_revision": null,
+      "branch_labels": null,
+      "depends_on": null,
+      "created_tables": [
+        "m00_outbox_events",
+        "m00_inbox_receipts",
+        "m00_idempotency_records"
+      ]
+    }
+  ],
+  "database_current_revision": "NOT_RUN",
+  "database_tables": "NOT_RUN",
+  "source_declared_tables": [
+    "m00_idempotency_records",
+    "m00_inbox_receipts",
+    "m00_outbox_events"
+  ],
+  "pytest_collection": {
+    "status": "PASS",
+    "total": 56,
+    "non_pg": 49,
+    "pg": 7,
+    "pg_nodeids": [
+      "backend/tests/test_dev03_pg_integration.py::test_postgres16_revision_and_tables",
+      "backend/tests/test_dev03_pg_integration.py::test_atomic_commit_persists_pg_outbox_and_idempotency",
+      "backend/tests/test_dev03_pg_integration.py::test_postgres_rollback_does_not_persist",
+      "backend/tests/test_dev03_pg_integration.py::test_pg_duplicate_idempotency_key_rejected",
+      "backend/tests/test_dev03_pg_integration.py::test_pg_inbox_composite_key_dedup",
+      "backend/tests/test_dev03_pg_integration.py::test_pg_invalid_state_check_constraint",
+      "backend/tests/test_dev03_pg_integration.py::test_pg_real_app_lifespan_opens_pool_and_disposes"
+    ],
+    "all_nodeids": [
+      "backend/tests/test_dev02_scaffold.py::test_only_allowed_environments_start[local]",
+      "backend/tests/test_dev02_scaffold.py::test_only_allowed_environments_start[test]",
+      "backend/tests/test_dev02_scaffold.py::test_staging_production_fail_closed[staging]",
+      "backend/tests/test_dev02_scaffold.py::test_staging_production_fail_closed[production]",
+      "backend/tests/test_dev02_scaffold.py::test_settings_reject_unexpected_value",
+      "backend/tests/test_dev02_scaffold.py::test_settings_reject_unsafe_metadata[service_name-has spaces]",
+      "backend/tests/test_dev02_scaffold.py::test_settings_reject_unsafe_metadata[service_name-name\\nsecret]",
+      "backend/tests/test_dev02_scaffold.py::test_settings_reject_unsafe_metadata[build_version-bad\\\\version]",
+      "backend/tests/test_dev02_scaffold.py::test_no_env_file_automatically_loaded",
+      "backend/tests/test_dev02_scaffold.py::test_live_returns_200_and_headers",
+      "backend/tests/test_dev02_scaffold.py::test_ready_is_503_not_200",
+      "backend/tests/test_dev02_scaffold.py::test_build_metadata_no_secrets",
+      "backend/tests/test_dev02_scaffold.py::test_request_ids_are_propagated",
+      "backend/tests/test_dev02_scaffold.py::test_bad_request_ids_replaced[abc]",
+      "backend/tests/test_dev02_scaffold.py::test_bad_request_ids_replaced[bad whitespace]",
+      "backend/tests/test_dev02_scaffold.py::test_bad_request_ids_replaced[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+      "backend/tests/test_dev02_scaffold.py::test_missing_route_returns_consistent_envelope",
+      "backend/tests/test_dev02_scaffold.py::test_method_not_allowed_consistent",
+      "backend/tests/test_dev02_scaffold.py::test_validation_error_does_not_echo_input",
+      "backend/tests/test_dev02_scaffold.py::test_unexpected_500_never_leaks_exception",
+      "backend/tests/test_dev02_scaffold.py::test_app_error_public_message",
+      "backend/tests/test_dev02_scaffold.py::test_no_business_endpoints_in_runtime",
+      "backend/tests/test_dev02_scaffold.py::test_no_cors_wildcard_and_no_default_bearer_auth",
+      "backend/tests/test_dev02_scaffold.py::test_log_formatter_ignores_message_exception_trace_headers",
+      "backend/tests/test_dev02_scaffold.py::test_logging_dynamic_unmatched_routes_not_logged",
+      "backend/tests/test_dev02_scaffold.py::test_auth_header_not_in_access_log",
+      "backend/tests/test_dev02_scaffold.py::test_contract_reference_exists_and_is_not_runtime_imported",
+      "backend/tests/test_dev02_scaffold.py::test_header_identifier_validator_rejects_unicode_and_crlf",
+      "backend/tests/test_dev03_database.py::test_db_disabled_is_default",
+      "backend/tests/test_dev03_database.py::test_db_enabled_requires_url",
+      "backend/tests/test_dev03_database.py::test_nonpg_or_malformed_database_url_fail_closed[sqlite:///temp.db]",
+      "backend/tests/test_dev03_database.py::test_nonpg_or_malformed_database_url_fail_closed[postgresql://x:y@localhost/db]",
+      "backend/tests/test_dev03_database.py::test_nonpg_or_malformed_database_url_fail_closed[mysql+pymysql://x:y@localhost/db]",
+      "backend/tests/test_dev03_database.py::test_nonpg_or_malformed_database_url_fail_closed[postgresql+psycopg://x:y@/db]",
+      "backend/tests/test_dev03_database.py::test_nonpg_or_malformed_database_url_fail_closed[not-a-url]",
+      "backend/tests/test_dev03_database.py::test_nonpg_or_malformed_database_url_fail_closed[postgresql+psycopg://localhost/db]",
+      "backend/tests/test_dev03_database.py::test_password_is_secret_in_repr_and_model_dump",
+      "backend/tests/test_dev03_database.py::test_database_url_in_prod_must_still_not_bypass_environment_guard",
+      "backend/tests/test_dev03_database.py::test_transaction_scope_commits_on_success_and_rolls_back_on_exception",
+      "backend/tests/test_dev03_database.py::test_pg_models_only_define_three_m00_tables",
+      "backend/tests/test_dev03_database.py::test_database_check_ready_with_fake_engine",
+      "backend/tests/test_dev03_database.py::test_database_check_outdated_with_fake_engine",
+      "backend/tests/test_dev03_database.py::test_db_check_masks_sqlalchemy_errors",
+      "backend/tests/test_dev03_database.py::test_alembic_offline_postgres_migration_emits_expected_sql",
+      "backend/tests/test_dev03_database.py::test_alembic_does_not_run_when_db_disabled",
+      "backend/tests/test_dev03_database.py::test_migration_wrapper_rejects_downgrade",
+      "backend/tests/test_dev03_database.py::test_health_remains_503_even_when_db_slice_implemented",
+      "backend/tests/test_dev03_database.py::test_schema_revision_constant_matches_alembic_head",
+      "backend/tests/test_dev03_database.py::test_app_lifespan_does_not_allocate_db_when_disabled",
+      "backend/tests/test_dev03_pg_integration.py::test_postgres16_revision_and_tables",
+      "backend/tests/test_dev03_pg_integration.py::test_atomic_commit_persists_pg_outbox_and_idempotency",
+      "backend/tests/test_dev03_pg_integration.py::test_postgres_rollback_does_not_persist",
+      "backend/tests/test_dev03_pg_integration.py::test_pg_duplicate_idempotency_key_rejected",
+      "backend/tests/test_dev03_pg_integration.py::test_pg_inbox_composite_key_dedup",
+      "backend/tests/test_dev03_pg_integration.py::test_pg_invalid_state_check_constraint",
+      "backend/tests/test_dev03_pg_integration.py::test_pg_real_app_lifespan_opens_pool_and_disposes"
+    ],
+    "pg_log": {
+      "path": "collect_pg_nodeids.log",
+      "sha256": "19e61ad9eb65eda4ecb38be84aab3f5de1a57f21e3bbe2fc0e83f9c21b2e3cd0"
+    },
+    "all_log": {
+      "path": "collect_all_nodeids.log",
+      "sha256": "aff55c54fa8eba82e463ace55de0f2f6a8db556606125d313c868b68c7757e78"
+    }
+  },
+  "source_protection": {
+    "status": "PASS",
+    "openapi_sha256": "d95f56d24b483f30469bbdb0aced6b6b83532acf330852fa9cf4ac76cebb7688",
+    "mock_files_unchanged": 8,
+    "files_checked": 46
+  },
+  "external_search": "external_search_inventory.json",
+  "path_mappings": [
+    {
+      "role": "formal_backend",
+      "actual": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\src\\nutrition_agent"
+    },
+    {
+      "role": "DEV03_migrations",
+      "actual": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\migrations"
+    },
+    {
+      "role": "formal_tests",
+      "actual": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\tests"
+    },
+    {
+      "role": "future_P01_event_package",
+      "actual": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\src\\nutrition_agent\\m00\\events",
+      "status": "NOT_CREATED_NOT_IMPLEMENTED"
+    },
+    {
+      "role": "formal_frontend",
+      "actual": null,
+      "status": "NOT_PRESENT_DO_NOT_SUBSTITUTE_EXTERNAL_FRONTEND"
+    }
+  ],
+  "G_EVAL_01": "RESOLVED_FOR_IDENTIFIED_DEV03_ARCHIVE_SCOPE",
+  "task_release": "HOLD_L1_L2_AND_INDEPENDENT_REVIEW_PENDING"
+}

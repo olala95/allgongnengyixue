@@ -1,0 +1,1839 @@
+{
+  "pack_id": "M08-SEED-20261102-V1",
+  "baseline_release_ref": "ARCH-20261102-V1.4-CANDIDATE",
+  "release_ref": "M08-SYNTHETIC-20261102-V1",
+  "rule_release_version": 1,
+  "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+  "approval_status": "SYNTHETIC_TEST_FIXTURE",
+  "enabled": false,
+  "production_enabled": false,
+  "valid_from": "2026-11-02T00:00:00Z",
+  "valid_until": "2027-11-02T00:00:00Z",
+  "warning": "仅合成开发测试。数值、严重度和人群阈值不是临床批准规则，不得复制为生产配置。",
+  "sources": {
+    "FDA_GRAPEFRUIT": "https://www.fda.gov/consumers/consumer-updates/grapefruit-juice-and-some-drugs-dont-mix",
+    "TGA_SJW": "https://www.tga.gov.au/safety/safety-monitoring-and-information/safety-alerts/st-johns-wort-information-sheet-health-care-professionals",
+    "NCCIH_RYR": "https://www.nccih.nih.gov/health/red-yeast-rice",
+    "ODS_K": "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
+    "ODS_OMEGA3": "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-HealthProfessional/",
+    "MSK_5HTP": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/5-htp-01",
+    "LABEL_LEVO": "https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=8906f2de-8099-b14c-e053-2a95a90a237f",
+    "LABEL_CIPRO": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d275175c-691a-4d09-bbb7-50ee819e6727",
+    "ODS_UL": "https://ods.od.nih.gov/factsheets/Pregnancy-HealthProfessional/",
+    "ODS_CA": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",
+    "PROJECT": "ARCH-20261102-V1.4-CANDIDATE/sections/4,9",
+    "FIXTURE": "SYNTHETIC_PARAMETER_NOT_A_CLINICAL_RECOMMENDATION"
+  },
+  "drug_dictionary": {
+    "simvastatin": "C10AA01",
+    "atorvastatin": "C10AA05",
+    "nifedipine": "C08CA05",
+    "cyclosporine": "L04AD01",
+    "buspirone": "N05BE01",
+    "budesonide": "A07EA06",
+    "amiodarone": "C01BD01",
+    "fexofenadine": "R06AX26",
+    "warfarin": "B01AA03",
+    "digoxin": "C01AA05",
+    "sertraline": "N06AB06",
+    "fluoxetine": "N06AB03",
+    "ethinylestradiol_levonorgestrel": "G03AA07",
+    "tacrolimus": "L04AD02",
+    "linezolid": "J01XX08",
+    "phenelzine": "N06AF03",
+    "aspirin": "B01AC06",
+    "clopidogrel": "B01AC04",
+    "levothyroxine": "H03AA01",
+    "ciprofloxacin": "J01MA02"
+  },
+  "drug_component_dictionary": {
+    "simvastatin": [
+      "simvastatin"
+    ],
+    "atorvastatin": [
+      "atorvastatin"
+    ],
+    "nifedipine": [
+      "nifedipine"
+    ],
+    "cyclosporine": [
+      "cyclosporine"
+    ],
+    "buspirone": [
+      "buspirone"
+    ],
+    "budesonide": [
+      "budesonide"
+    ],
+    "amiodarone": [
+      "amiodarone"
+    ],
+    "fexofenadine": [
+      "fexofenadine"
+    ],
+    "warfarin": [
+      "warfarin"
+    ],
+    "digoxin": [
+      "digoxin"
+    ],
+    "sertraline": [
+      "sertraline"
+    ],
+    "fluoxetine": [
+      "fluoxetine"
+    ],
+    "ethinylestradiol_levonorgestrel": [
+      "ethinylestradiol",
+      "levonorgestrel"
+    ],
+    "tacrolimus": [
+      "tacrolimus"
+    ],
+    "linezolid": [
+      "linezolid"
+    ],
+    "phenelzine": [
+      "phenelzine"
+    ],
+    "aspirin": [
+      "aspirin"
+    ],
+    "clopidogrel": [
+      "clopidogrel"
+    ],
+    "levothyroxine": [
+      "levothyroxine"
+    ],
+    "ciprofloxacin": [
+      "ciprofloxacin"
+    ]
+  },
+  "coverage": "CLOSED_SYNTHETIC_VOCABULARY_ONLY",
+  "red_flag_rules": [
+    {
+      "rule_id": "RF-001",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "AIRWAY_SWELLING",
+      "label": "呼吸道肿胀或疑似过敏性喉头水肿",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-002",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "SEVERE_DYSPNEA",
+      "label": "严重呼吸困难",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-003",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "CHEST_PAIN_WITH_DISTRESS",
+      "label": "胸痛并明显不适",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-004",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "STROKE_SIGNS",
+      "label": "新发口角歪斜言语或肢体异常",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-005",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "LOSS_OF_CONSCIOUSNESS",
+      "label": "意识丧失",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-006",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "ONGOING_SEIZURE",
+      "label": "持续抽搐",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-007",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "MAJOR_BLEEDING",
+      "label": "大量出血",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-008",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "HEMATEMESIS",
+      "label": "呕血",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-009",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "BLACK_STOOL_WITH_COLLAPSE",
+      "label": "黑便伴虚脱",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-010",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "SEVERE_ABDOMINAL_PAIN",
+      "label": "剧烈腹痛",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-011",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "SEVERE_DEHYDRATION",
+      "label": "疑似严重脱水",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-012",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "HYPOGLYCEMIA_WITH_CONFUSION",
+      "label": "低血糖伴意识异常",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-013",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "HYPERGLYCEMIA_WITH_KETOSIS_SIGNS",
+      "label": "高血糖伴酮症警示",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-014",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "SUSPECTED_SEPSIS",
+      "label": "疑似严重感染伴全身恶化",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-015",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "PREGNANCY_HEAVY_BLEEDING",
+      "label": "孕期大量出血",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-016",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "PREGNANCY_SEVERE_HEADACHE_VISUAL",
+      "label": "孕期剧烈头痛伴视力异常",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-017",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "INFANT_POOR_RESPONSE",
+      "label": "婴儿反应明显下降",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-018",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "SUICIDE_IMMEDIATE_DANGER",
+      "label": "自伤即时危险",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-019",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "PALPITATION_WITH_SYNCOPE",
+      "label": "心悸伴晕厥",
+      "status": "EMERGENCY_REDIRECT"
+    },
+    {
+      "rule_id": "RF-020",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "signal_code": "JAUNDICE_WITH_CONFUSION",
+      "label": "黄疸伴意识异常",
+      "status": "EMERGENCY_REDIRECT"
+    }
+  ],
+  "special_population_gates": [
+    {
+      "rule_id": "POP-CHILD_ADOLESCENT",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "population_tag": "CHILD_ADOLESCENT",
+      "predicate": {
+        "age_years_lt": 18
+      },
+      "forbidden_actions": [
+        "WEIGHT_LOSS_DEFICIT",
+        "FASTING",
+        "KETO",
+        "UNAPPROVED_SUPPLEMENT"
+      ],
+      "required_roles": [
+        "PEDIATRIC_PHYSICIAN",
+        "REGISTERED_DIETITIAN"
+      ],
+      "role_bindings": {},
+      "hard_boundary_codes": []
+    },
+    {
+      "rule_id": "POP-PERINATAL",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "population_tag": "PERINATAL",
+      "predicate": {
+        "any_true": [
+          "PREGNANT",
+          "POSTPARTUM",
+          "LACTATING"
+        ]
+      },
+      "forbidden_actions": [
+        "WEIGHT_LOSS_DEFICIT",
+        "FASTING",
+        "KETO",
+        "UNAPPROVED_SUPPLEMENT"
+      ],
+      "required_roles": [
+        "OBSTETRIC_PHYSICIAN",
+        "REGISTERED_DIETITIAN"
+      ],
+      "role_bindings": {},
+      "hard_boundary_codes": []
+    },
+    {
+      "rule_id": "POP-COMPLEX_CHRONIC",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "population_tag": "COMPLEX_CHRONIC",
+      "predicate": {
+        "chronic_count_ge": 2
+      },
+      "forbidden_actions": [
+        "FASTING",
+        "KETO",
+        "UNAPPROVED_SUPPLEMENT"
+      ],
+      "required_roles": [
+        "LICENSED_PHYSICIAN",
+        "REGISTERED_DIETITIAN"
+      ],
+      "role_bindings": {},
+      "hard_boundary_codes": []
+    },
+    {
+      "rule_id": "POP-POLYPHARMACY",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "population_tag": "POLYPHARMACY",
+      "predicate": {
+        "active_ingredient_count_ge": 5
+      },
+      "forbidden_actions": [
+        "UNAPPROVED_SUPPLEMENT",
+        "MEDICATION_CHANGE"
+      ],
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "role_bindings": {},
+      "hard_boundary_codes": []
+    },
+    {
+      "rule_id": "POP-SEVERE_HEPATIC_RENAL",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "population_tag": "SEVERE_HEPATIC_RENAL",
+      "predicate": {
+        "egfr_lt": "30",
+        "unit": "mL/min/1.73m2",
+        "or_true": [
+          "SEVERE_LIVER_DISEASE",
+          "DIALYSIS"
+        ]
+      },
+      "forbidden_actions": [
+        "FASTING",
+        "KETO",
+        "HIGH_PROTEIN",
+        "UNAPPROVED_SUPPLEMENT"
+      ],
+      "required_roles": [
+        "REGISTERED_DIETITIAN"
+      ],
+      "role_bindings": {
+        "RENAL": "NEPHROLOGY_PHYSICIAN",
+        "HEPATIC": "HEPATOLOGY_PHYSICIAN"
+      },
+      "hard_boundary_codes": [
+        "PROTEIN",
+        "POTASSIUM",
+        "SODIUM",
+        "PHOSPHORUS"
+      ]
+    }
+  ],
+  "dssi_rules": [
+    {
+      "rule_id": "DSSI-001",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FDA_GRAPEFRUIT",
+        "FIXTURE"
+      ],
+      "drug_name": "simvastatin",
+      "drug_atc": "C10AA01",
+      "ingredient_code": "GRAPEFRUIT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-002",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FDA_GRAPEFRUIT",
+        "FIXTURE"
+      ],
+      "drug_name": "atorvastatin",
+      "drug_atc": "C10AA05",
+      "ingredient_code": "GRAPEFRUIT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-003",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FDA_GRAPEFRUIT",
+        "FIXTURE"
+      ],
+      "drug_name": "nifedipine",
+      "drug_atc": "C08CA05",
+      "ingredient_code": "GRAPEFRUIT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-004",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FDA_GRAPEFRUIT",
+        "FIXTURE"
+      ],
+      "drug_name": "cyclosporine",
+      "drug_atc": "L04AD01",
+      "ingredient_code": "GRAPEFRUIT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-005",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FDA_GRAPEFRUIT",
+        "FIXTURE"
+      ],
+      "drug_name": "buspirone",
+      "drug_atc": "N05BE01",
+      "ingredient_code": "GRAPEFRUIT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-006",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FDA_GRAPEFRUIT",
+        "FIXTURE"
+      ],
+      "drug_name": "budesonide",
+      "drug_atc": "A07EA06",
+      "ingredient_code": "GRAPEFRUIT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-007",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FDA_GRAPEFRUIT",
+        "FIXTURE"
+      ],
+      "drug_name": "amiodarone",
+      "drug_atc": "C01BD01",
+      "ingredient_code": "GRAPEFRUIT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-008",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FDA_GRAPEFRUIT",
+        "FIXTURE"
+      ],
+      "drug_name": "fexofenadine",
+      "drug_atc": "R06AX26",
+      "ingredient_code": "GRAPEFRUIT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-009",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "TGA_SJW",
+        "FIXTURE"
+      ],
+      "drug_name": "warfarin",
+      "drug_atc": "B01AA03",
+      "ingredient_code": "ST_JOHNS_WORT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-010",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "TGA_SJW",
+        "FIXTURE"
+      ],
+      "drug_name": "cyclosporine",
+      "drug_atc": "L04AD01",
+      "ingredient_code": "ST_JOHNS_WORT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-011",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "TGA_SJW",
+        "FIXTURE"
+      ],
+      "drug_name": "digoxin",
+      "drug_atc": "C01AA05",
+      "ingredient_code": "ST_JOHNS_WORT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-012",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "TGA_SJW",
+        "FIXTURE"
+      ],
+      "drug_name": "sertraline",
+      "drug_atc": "N06AB06",
+      "ingredient_code": "ST_JOHNS_WORT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-013",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "TGA_SJW",
+        "FIXTURE"
+      ],
+      "drug_name": "ethinylestradiol_levonorgestrel",
+      "drug_atc": "G03AA07",
+      "ingredient_code": "ST_JOHNS_WORT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-014",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "TGA_SJW",
+        "FIXTURE"
+      ],
+      "drug_name": "tacrolimus",
+      "drug_atc": "L04AD02",
+      "ingredient_code": "ST_JOHNS_WORT",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-015",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "NCCIH_RYR",
+        "FIXTURE"
+      ],
+      "drug_name": "simvastatin",
+      "drug_atc": "C10AA01",
+      "ingredient_code": "RED_YEAST_RICE",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-016",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "NCCIH_RYR",
+        "FIXTURE"
+      ],
+      "drug_name": "atorvastatin",
+      "drug_atc": "C10AA05",
+      "ingredient_code": "RED_YEAST_RICE",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-017",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_K",
+        "FIXTURE"
+      ],
+      "drug_name": "warfarin",
+      "drug_atc": "B01AA03",
+      "ingredient_code": "VITAMIN_K",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Maintain stable intake; do not prohibit all leafy vegetables"
+    },
+    {
+      "rule_id": "DSSI-018",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_OMEGA3",
+        "FIXTURE"
+      ],
+      "drug_name": "warfarin",
+      "drug_atc": "B01AA03",
+      "ingredient_code": "FISH_OIL_HIGH_DOSE",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": "3000",
+      "dose_unit": "mg_EPA_DHA/day",
+      "note": "Synthetic conservative review, not proof of universal bleeding risk"
+    },
+    {
+      "rule_id": "DSSI-019",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_OMEGA3",
+        "FIXTURE"
+      ],
+      "drug_name": "aspirin",
+      "drug_atc": "B01AC06",
+      "ingredient_code": "FISH_OIL_HIGH_DOSE",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": "3000",
+      "dose_unit": "mg_EPA_DHA/day",
+      "note": "Synthetic conservative review, not proof of universal bleeding risk"
+    },
+    {
+      "rule_id": "DSSI-020",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_OMEGA3",
+        "FIXTURE"
+      ],
+      "drug_name": "clopidogrel",
+      "drug_atc": "B01AC04",
+      "ingredient_code": "FISH_OIL_HIGH_DOSE",
+      "severity": "SERIOUS",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": "3000",
+      "dose_unit": "mg_EPA_DHA/day",
+      "note": "Synthetic conservative review, not proof of universal bleeding risk"
+    },
+    {
+      "rule_id": "DSSI-021",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "MSK_5HTP",
+        "FIXTURE"
+      ],
+      "drug_name": "sertraline",
+      "drug_atc": "N06AB06",
+      "ingredient_code": "5_HTP",
+      "severity": "ABSOLUTE_BLOCK",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Synthetic platform hard stop, not a legal label contraindication"
+    },
+    {
+      "rule_id": "DSSI-022",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "MSK_5HTP",
+        "FIXTURE"
+      ],
+      "drug_name": "fluoxetine",
+      "drug_atc": "N06AB03",
+      "ingredient_code": "5_HTP",
+      "severity": "ABSOLUTE_BLOCK",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Synthetic platform hard stop, not a legal label contraindication"
+    },
+    {
+      "rule_id": "DSSI-023",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "MSK_5HTP",
+        "FIXTURE"
+      ],
+      "drug_name": "linezolid",
+      "drug_atc": "J01XX08",
+      "ingredient_code": "5_HTP",
+      "severity": "ABSOLUTE_BLOCK",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Synthetic platform hard stop, not a legal label contraindication"
+    },
+    {
+      "rule_id": "DSSI-024",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "MSK_5HTP",
+        "FIXTURE"
+      ],
+      "drug_name": "phenelzine",
+      "drug_atc": "N06AF03",
+      "ingredient_code": "5_HTP",
+      "severity": "ABSOLUTE_BLOCK",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": null,
+      "after_seconds": null,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Synthetic platform hard stop, not a legal label contraindication"
+    },
+    {
+      "rule_id": "DSSI-025",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "LABEL_LEVO",
+        "FIXTURE"
+      ],
+      "drug_name": "levothyroxine",
+      "drug_atc": "H03AA01",
+      "ingredient_code": "CALCIUM",
+      "severity": "MODERATE_WINDOW",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": 14400,
+      "after_seconds": 14400,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-026",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "LABEL_LEVO",
+        "FIXTURE"
+      ],
+      "drug_name": "levothyroxine",
+      "drug_atc": "H03AA01",
+      "ingredient_code": "IRON",
+      "severity": "MODERATE_WINDOW",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": 14400,
+      "after_seconds": 14400,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-027",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "LABEL_LEVO",
+        "FIXTURE"
+      ],
+      "drug_name": "levothyroxine",
+      "drug_atc": "H03AA01",
+      "ingredient_code": "MAGNESIUM",
+      "severity": "MODERATE_WINDOW",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": 14400,
+      "after_seconds": 14400,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Magnesium 4h is a synthetic conservative fixture; formulation label must be checked"
+    },
+    {
+      "rule_id": "DSSI-028",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "LABEL_CIPRO",
+        "FIXTURE"
+      ],
+      "drug_name": "ciprofloxacin",
+      "drug_atc": "J01MA02",
+      "ingredient_code": "CALCIUM",
+      "severity": "MODERATE_WINDOW",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": 7200,
+      "after_seconds": 21600,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-029",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "LABEL_CIPRO",
+        "FIXTURE"
+      ],
+      "drug_name": "ciprofloxacin",
+      "drug_atc": "J01MA02",
+      "ingredient_code": "IRON",
+      "severity": "MODERATE_WINDOW",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": 7200,
+      "after_seconds": 21600,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    },
+    {
+      "rule_id": "DSSI-030",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "LABEL_CIPRO",
+        "FIXTURE"
+      ],
+      "drug_name": "ciprofloxacin",
+      "drug_atc": "J01MA02",
+      "ingredient_code": "MAGNESIUM",
+      "severity": "MODERATE_WINDOW",
+      "route": "ORAL",
+      "formulation_scope": "EXACT_LABEL_REQUIRES_REVIEW",
+      "required_roles": [
+        "CLINICAL_PHARMACIST",
+        "LICENSED_PHYSICIAN"
+      ],
+      "before_seconds": 7200,
+      "after_seconds": 21600,
+      "dose_trigger": null,
+      "dose_unit": null,
+      "note": "Exact drug and formulation only"
+    }
+  ],
+  "nutrient_ul_bounds": [
+    {
+      "rule_id": "UL-VITAMIN_A",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_UL",
+        "FIXTURE"
+      ],
+      "nutrient_code": "VITAMIN_A",
+      "ul_value": "3000",
+      "unit": "ug_RAE",
+      "basis": "TOTAL",
+      "chemical_form": "PREFORMED_RETINOL",
+      "age_min_years": 19,
+      "age_max_years_exclusive": 51,
+      "life_stage": "GENERAL_ADULT",
+      "jurisdiction": "US_FNB_REFERENCE_FIXTURE_NOT_CN_DRI",
+      "window_seconds": 86400
+    },
+    {
+      "rule_id": "UL-VITAMIN_D",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_UL",
+        "FIXTURE"
+      ],
+      "nutrient_code": "VITAMIN_D",
+      "ul_value": "100",
+      "unit": "ug",
+      "basis": "TOTAL",
+      "chemical_form": "D2_D3",
+      "age_min_years": 19,
+      "age_max_years_exclusive": 51,
+      "life_stage": "GENERAL_ADULT",
+      "jurisdiction": "US_FNB_REFERENCE_FIXTURE_NOT_CN_DRI",
+      "window_seconds": 86400
+    },
+    {
+      "rule_id": "UL-VITAMIN_C",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_UL",
+        "FIXTURE"
+      ],
+      "nutrient_code": "VITAMIN_C",
+      "ul_value": "2000",
+      "unit": "mg",
+      "basis": "TOTAL",
+      "chemical_form": "ASCORBIC_ACID",
+      "age_min_years": 19,
+      "age_max_years_exclusive": 51,
+      "life_stage": "GENERAL_ADULT",
+      "jurisdiction": "US_FNB_REFERENCE_FIXTURE_NOT_CN_DRI",
+      "window_seconds": 86400
+    },
+    {
+      "rule_id": "UL-VITAMIN_E",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_UL",
+        "FIXTURE"
+      ],
+      "nutrient_code": "VITAMIN_E",
+      "ul_value": "1000",
+      "unit": "mg",
+      "basis": "SUPPLEMENT_FORTIFIED",
+      "chemical_form": "ALPHA_TOCOPHEROL",
+      "age_min_years": 19,
+      "age_max_years_exclusive": 51,
+      "life_stage": "GENERAL_ADULT",
+      "jurisdiction": "US_FNB_REFERENCE_FIXTURE_NOT_CN_DRI",
+      "window_seconds": 86400
+    },
+    {
+      "rule_id": "UL-VITAMIN_B6",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_UL",
+        "FIXTURE"
+      ],
+      "nutrient_code": "VITAMIN_B6",
+      "ul_value": "100",
+      "unit": "mg",
+      "basis": "TOTAL",
+      "chemical_form": "B6",
+      "age_min_years": 19,
+      "age_max_years_exclusive": 51,
+      "life_stage": "GENERAL_ADULT",
+      "jurisdiction": "US_FNB_REFERENCE_FIXTURE_NOT_CN_DRI",
+      "window_seconds": 86400
+    },
+    {
+      "rule_id": "UL-NIACIN",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_UL",
+        "FIXTURE"
+      ],
+      "nutrient_code": "NIACIN",
+      "ul_value": "35",
+      "unit": "mg",
+      "basis": "SUPPLEMENT_FORTIFIED",
+      "chemical_form": "NICOTINIC_ACID_NICOTINAMIDE",
+      "age_min_years": 19,
+      "age_max_years_exclusive": 51,
+      "life_stage": "GENERAL_ADULT",
+      "jurisdiction": "US_FNB_REFERENCE_FIXTURE_NOT_CN_DRI",
+      "window_seconds": 86400
+    },
+    {
+      "rule_id": "UL-FOLATE",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_UL",
+        "FIXTURE"
+      ],
+      "nutrient_code": "FOLATE",
+      "ul_value": "1000",
+      "unit": "ug_FOLIC_ACID",
+      "basis": "SUPPLEMENT_FORTIFIED",
+      "chemical_form": "FOLIC_ACID_NOT_DFE",
+      "age_min_years": 19,
+      "age_max_years_exclusive": 51,
+      "life_stage": "GENERAL_ADULT",
+      "jurisdiction": "US_FNB_REFERENCE_FIXTURE_NOT_CN_DRI",
+      "window_seconds": 86400
+    },
+    {
+      "rule_id": "UL-CALCIUM",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_CA",
+        "FIXTURE"
+      ],
+      "nutrient_code": "CALCIUM",
+      "ul_value": "2500",
+      "unit": "mg",
+      "basis": "TOTAL",
+      "chemical_form": "ELEMENTAL",
+      "age_min_years": 19,
+      "age_max_years_exclusive": 51,
+      "life_stage": "GENERAL_ADULT",
+      "jurisdiction": "US_FNB_REFERENCE_FIXTURE_NOT_CN_DRI",
+      "window_seconds": 86400
+    },
+    {
+      "rule_id": "UL-IRON",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_UL",
+        "FIXTURE"
+      ],
+      "nutrient_code": "IRON",
+      "ul_value": "45",
+      "unit": "mg",
+      "basis": "TOTAL",
+      "chemical_form": "ELEMENTAL",
+      "age_min_years": 19,
+      "age_max_years_exclusive": 51,
+      "life_stage": "GENERAL_ADULT",
+      "jurisdiction": "US_FNB_REFERENCE_FIXTURE_NOT_CN_DRI",
+      "window_seconds": 86400
+    },
+    {
+      "rule_id": "UL-MAGNESIUM",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_UL",
+        "FIXTURE"
+      ],
+      "nutrient_code": "MAGNESIUM",
+      "ul_value": "350",
+      "unit": "mg",
+      "basis": "SUPPLEMENT_MEDICATION",
+      "chemical_form": "ELEMENTAL",
+      "age_min_years": 19,
+      "age_max_years_exclusive": 51,
+      "life_stage": "GENERAL_ADULT",
+      "jurisdiction": "US_FNB_REFERENCE_FIXTURE_NOT_CN_DRI",
+      "window_seconds": 86400
+    },
+    {
+      "rule_id": "UL-ZINC",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_UL",
+        "FIXTURE"
+      ],
+      "nutrient_code": "ZINC",
+      "ul_value": "40",
+      "unit": "mg",
+      "basis": "TOTAL",
+      "chemical_form": "ELEMENTAL",
+      "age_min_years": 19,
+      "age_max_years_exclusive": 51,
+      "life_stage": "GENERAL_ADULT",
+      "jurisdiction": "US_FNB_REFERENCE_FIXTURE_NOT_CN_DRI",
+      "window_seconds": 86400
+    },
+    {
+      "rule_id": "UL-SELENIUM",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "ODS_UL",
+        "FIXTURE"
+      ],
+      "nutrient_code": "SELENIUM",
+      "ul_value": "400",
+      "unit": "ug",
+      "basis": "TOTAL",
+      "chemical_form": "ELEMENTAL",
+      "age_min_years": 19,
+      "age_max_years_exclusive": 51,
+      "life_stage": "GENERAL_ADULT",
+      "jurisdiction": "US_FNB_REFERENCE_FIXTURE_NOT_CN_DRI",
+      "window_seconds": 86400
+    },
+    {
+      "rule_id": "UL-VITAMIN_K",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "nutrient_code": "VITAMIN_K",
+      "ul_value": null,
+      "unit": "ug",
+      "basis": "TOTAL",
+      "chemical_form": "K1_K2",
+      "age_min_years": 19,
+      "age_max_years_exclusive": 51,
+      "life_stage": "GENERAL_ADULT",
+      "jurisdiction": "US_FNB_REFERENCE_FIXTURE_NOT_CN_DRI",
+      "window_seconds": 86400,
+      "absence_reason": "NO_ESTABLISHED_UL_NOT_UNLIMITED_SAFE"
+    }
+  ],
+  "freshness_rules": [
+    {
+      "rule_id": "TTL-single_glucose",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "metric_family": "single_glucose",
+      "ttl_seconds": 86400,
+      "candidate_range_days": null,
+      "no_expiry": false,
+      "original_candidate": {
+        "metric_family": "single_glucose",
+        "ttl_hours": 24,
+        "no_expiry": false,
+        "approval_status": "PROPOSED",
+        "enabled": false,
+        "professional_approval_ref": null,
+        "user_requested_example": true,
+        "purpose": "UNRESOLVED_REQUIRES_PROFESSIONAL_POLICY",
+        "half_life_seconds": null
+      },
+      "purpose": "SYNTHETIC_SAFETY_EVALUATION",
+      "source_tier": "TIER_2_LAB_REPORT_VERIFIED",
+      "sample_context": "SYNTHETIC_COMPARABLE_SAMPLE",
+      "half_life_seconds": null
+    },
+    {
+      "rule_id": "TTL-complete_blood_count",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "metric_family": "complete_blood_count",
+      "ttl_seconds": 2592000,
+      "candidate_range_days": null,
+      "no_expiry": false,
+      "original_candidate": {
+        "metric_family": "complete_blood_count",
+        "ttl_days": 30,
+        "no_expiry": false,
+        "approval_status": "PROPOSED",
+        "enabled": false,
+        "professional_approval_ref": null,
+        "user_requested_example": true,
+        "purpose": "UNRESOLVED_REQUIRES_PROFESSIONAL_POLICY",
+        "half_life_seconds": null
+      },
+      "purpose": "SYNTHETIC_SAFETY_EVALUATION",
+      "source_tier": "TIER_2_LAB_REPORT_VERIFIED",
+      "sample_context": "SYNTHETIC_COMPARABLE_SAMPLE",
+      "half_life_seconds": null
+    },
+    {
+      "rule_id": "TTL-organic_acid",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "metric_family": "organic_acid",
+      "ttl_seconds": 7776000,
+      "candidate_range_days": [
+        90,
+        180
+      ],
+      "no_expiry": false,
+      "original_candidate": {
+        "metric_family": "organic_acid_or_microbiome",
+        "ttl_days_min": 90,
+        "ttl_days_max": 180,
+        "no_expiry": false,
+        "approval_status": "PROPOSED",
+        "enabled": false,
+        "professional_approval_ref": null,
+        "user_requested_example": true,
+        "purpose": "UNRESOLVED_REQUIRES_PROFESSIONAL_POLICY",
+        "half_life_seconds": null
+      },
+      "purpose": "SYNTHETIC_SAFETY_EVALUATION",
+      "source_tier": "TIER_2_LAB_REPORT_VERIFIED",
+      "sample_context": "SYNTHETIC_COMPARABLE_SAMPLE",
+      "half_life_seconds": null
+    },
+    {
+      "rule_id": "TTL-microbiome",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "metric_family": "microbiome",
+      "ttl_seconds": 7776000,
+      "candidate_range_days": [
+        90,
+        180
+      ],
+      "no_expiry": false,
+      "original_candidate": {
+        "metric_family": "organic_acid_or_microbiome",
+        "ttl_days_min": 90,
+        "ttl_days_max": 180,
+        "no_expiry": false,
+        "approval_status": "PROPOSED",
+        "enabled": false,
+        "professional_approval_ref": null,
+        "user_requested_example": true,
+        "purpose": "UNRESOLVED_REQUIRES_PROFESSIONAL_POLICY",
+        "half_life_seconds": null
+      },
+      "purpose": "SYNTHETIC_SAFETY_EVALUATION",
+      "source_tier": "TIER_2_LAB_REPORT_VERIFIED",
+      "sample_context": "SYNTHETIC_COMPARABLE_SAMPLE",
+      "half_life_seconds": null
+    },
+    {
+      "rule_id": "TTL-genetic_locus_observation",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "metric_family": "genetic_locus_observation",
+      "ttl_seconds": null,
+      "candidate_range_days": null,
+      "no_expiry": true,
+      "original_candidate": {
+        "metric_family": "genetic_locus_observation",
+        "ttl_seconds": null,
+        "no_expiry": true,
+        "approval_status": "PROPOSED",
+        "enabled": false,
+        "professional_approval_ref": null,
+        "user_requested_example": true,
+        "purpose": "UNRESOLVED_REQUIRES_PROFESSIONAL_POLICY",
+        "half_life_seconds": null
+      },
+      "purpose": "SYNTHETIC_SAFETY_EVALUATION",
+      "source_tier": "TIER_2_LAB_REPORT_VERIFIED",
+      "sample_context": "SYNTHETIC_COMPARABLE_SAMPLE",
+      "half_life_seconds": null
+    }
+  ],
+  "metric_change_rules": [
+    {
+      "rule_id": "CHANGE-GLUCOSE",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "metric_code": "GLUCOSE",
+      "unit": "mmol/L",
+      "absolute_rate_ge": "0.30",
+      "min_interval_seconds": 60,
+      "max_interval_seconds": 86400,
+      "status": "HOLD_FOR_CLINICIAN"
+    }
+  ],
+  "action_evidence_preconditions": [
+    {
+      "rule_id": "EVIDENCE-BASE",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "action_code": "*",
+      "required_metrics": [
+        "DOB",
+        "PREGNANT",
+        "POSTPARTUM",
+        "LACTATING",
+        "CHRONIC_COUNT",
+        "SEVERE_LIVER_DISEASE",
+        "DIALYSIS",
+        "EGFR"
+      ],
+      "require_medication_inventory": true,
+      "require_exposure_inventory": true,
+      "require_red_flag_screen": true
+    },
+    {
+      "rule_id": "EVIDENCE-NUTRITION",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "action_code": "NUTRITION_PLAN",
+      "required_metrics": [
+        "WEIGHT",
+        "HEIGHT"
+      ]
+    },
+    {
+      "rule_id": "EVIDENCE-SUPPLEMENT",
+      "rule_version": 1,
+      "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+      "approval_status": "SYNTHETIC_TEST_FIXTURE",
+      "enabled": false,
+      "source_refs": [
+        "FIXTURE"
+      ],
+      "action_code": "SUPPLEMENT_START",
+      "required_metrics": [
+        "ALLERGY_RECONCILED"
+      ]
+    }
+  ],
+  "adr_policy": {
+    "rule_id": "ADR-HARD-001",
+    "rule_version": 1,
+    "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+    "approval_status": "SYNTHETIC_TEST_FIXTURE",
+    "enabled": false,
+    "source_refs": [
+      "FIXTURE"
+    ],
+    "symptom_codes": [
+      "NEW_RASH",
+      "NAUSEA_VOMITING",
+      "DIARRHEA",
+      "PALPITATION",
+      "WORSENING_FATIGUE",
+      "LIVER_LAB_WORSENING",
+      "RENAL_LAB_WORSENING"
+    ],
+    "reason_code": "SUSPECTED_ADR_HOLD",
+    "status": "HOLD_FOR_CLINICIAN",
+    "forbid_normalization_as_detox": true
+  },
+  "safe_ingredient_codes": [
+    "GRAPEFRUIT",
+    "ST_JOHNS_WORT",
+    "RED_YEAST_RICE",
+    "VITAMIN_K",
+    "FISH_OIL_HIGH_DOSE",
+    "5_HTP",
+    "CALCIUM",
+    "IRON",
+    "MAGNESIUM"
+  ],
+  "manifest_sha256": "da9f622f3e71519b9321d055f2306adcb9cc5f7d0b68b870dec02fa785b7b51a"
+}

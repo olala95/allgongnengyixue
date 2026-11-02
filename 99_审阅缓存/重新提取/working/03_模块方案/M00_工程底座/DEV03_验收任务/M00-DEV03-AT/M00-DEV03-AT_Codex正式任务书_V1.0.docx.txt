@@ -1,0 +1,71 @@
+SOURCE: D:\功能医学agent\03_模块方案\M00_工程底座\DEV03_验收任务\M00-DEV03-AT\M00-DEV03-AT_Codex正式任务书_V1.0.docx
+SHA256: 12e11796c4c30dbeb71041a315ecd330f491a822dd5d548f1a870d96ae29fc34
+[B1] CODEX EXECUTION PACKAGE | M00-DEV03-AT
+[B2] PostgreSQL 16 真实验收补齐
+[B3] 正式 Codex 执行任务书 V1.0｜2026-10-31
+[B4] 适用于独立综合健康管理 Agent 新项目；保持现有候选架构与安全默认。
+[B5] 本任务书是执行规范，不是已完成验收的结论。
+[B6] 执行结论与关键提醒
+[B7] 已静态检查两份历史源码 ZIP：DEV03 原始基线含 7 项 PG 用例（m00_0001）；Slice0 增量基线在此基础上增加 s0_0002 与 2 项 PG 用例，共 9 项。当前仓库尚未经过本轮实测，不能按旧报告直接放行。
+[B8 R1] 状态 | 当前结论
+[B8 R2] 文档/任务包 | 已生成；执行状态 NOT_RUN
+[B8 R3] PG16/迁移/Ruff/CI | 当前仓库真实验收均未执行
+[B8 R4] 下一切片 | HOLD DEV04，等待真实执行证据
+[B8 R5] 防误判 | 49 PASS/7 SKIP 与 69 PASS/9 SKIP 是不同历史候选基线
+[B10] 1. 唯一目标与范围
+[B11] 识别 Codex 当前实际工程的版本和迁移头，在独立可销毁 PostgreSQL16 上完成数据库真实连接、迁移、全部 PG 测试、漂移、Ruff 和 CI；仅在真实暴露 DEV03 范围缺陷时做最小修复。不开发 DEV04/05/06，不扩展 M01/M02/M04 业务。
+[B12] 2. 四道执行门禁
+[B13] A｜只读检查：git、目录、两类归档的差异、Migrations、模型、PG测试收集、原 YAML SHA256、Mock 隔离；先报告，不立即改动。
+[B14] B｜PG16 环境验证：检查 Compose、127.0.0.1:55432、nutrition_dev03、dev03 与数据卷可丢弃性后方可启动。
+[B15] C｜完整实测：compileall、契约、非PG、upgrade、DB check、全部 PG、alembic check、Ruff、完整 pytest、CI 一次性库迁移往返。
+[B16] D｜独立结论：各项测试带退出码和日志；签字后才可 RELEASE DEV04，否则 HOLD。
+[B17] 3. 两个历史候选基线与当前仓库判别
+[B18 R1] 基线 | 迁移 | PG数量 | 当前处理
+[B18 R2] DEV03 V1.0 | m00_0001 | 7 | 现有 M00 三表真实验收
+[B18 R3] Slice0 V0.2 | m00_0001 → s0_0002 | 9 | 保留增量与新增测试，限数据库兼容验收
+[B18 R4] 其他实际仓库 | 以 Git/Alembic 记录为准 | 真实 collect-only 数量 | 停止擅自重构，提出 CR
+[B20] 两份 ZIP 的候选 OpenAPI SHA256 均为 d95f56d24b483f30469bbdb0aced6b6b83532acf330852fa9cf4ac76cebb7688。是否属于当前仓库，必须由 Codex 核查实际文件及 Git HEAD。
+[B21] 4. 必须执行的验收命令
+[B22 R1] 命令 ID | 实际仓库中执行（以 Windows .venv Python 调用）
+[B22 R2] C-01 | python -m compileall -q backend/src scripts migrations
+[B22 R3] C-02 | python scripts/check_contract.py
+[B22 R4] C-03 | python -m pytest -q -m 'not pg'
+[B22 R5] C-04 | python scripts/db_migrate.py upgrade
+[B22 R6] C-05 | python scripts/db_check.py
+[B22 R7] C-06 | python -m pytest -q -m pg
+[B22 R8] C-07 | python -m alembic check
+[B22 R9] C-08 | python -m ruff check backend/src backend/tests scripts migrations
+[B22 R10] C-09 | python -m pytest -q
+[B22 R11] C-10 | GitHub Actions dev03.yml; disposable downgrade/re-upgrade
+[B24] 注意：任何 destructive migration 只可在一次性 CI/明确可销毁隔离数据库执行，禁止工作库直接 downgrade base。所有命令的退出码、CI run 和日志要留证，不得把未运行项计 PASS。
+[B25] 5. DEV03-AT 完整验收矩阵
+[B26 R1] ID | 验收断言 | 初始状态
+[B26 R2] DEV03-AT-01 | 正式业务 API 仍默认阻断 | NOT_RUN
+[B26 R3] DEV03-AT-02 | 数据库默认关闭且 staging/prod 保护 | NOT_RUN
+[B26 R4] DEV03-AT-03 | 连接凭据与错误不泄露 | NOT_RUN
+[B26 R5] DEV03-AT-04 | 事务提交/回滚正确 | NOT_RUN
+[B26 R6] DEV03-AT-05 | ORM与实际DDL结构一致 | NOT_RUN
+[B26 R7] DEV03-AT-06 | DB关闭时拒绝迁移 | NOT_RUN
+[B26 R8] DEV03-AT-07 | readiness缺关键依赖时503 | NOT_RUN
+[B26 R9] DEV03-AT-08 | 真实 SELECT 1 + PG16版本 | NOT_RUN
+[B28 R1] ID | 验收断言 | 初始状态
+[B28 R2] DEV03-AT-09 | upgrade head + 表/索引检查 | NOT_RUN
+[B28 R3] DEV03-AT-10 | 一次性库 downgrade/re-upgrade | NOT_RUN
+[B28 R4] DEV03-AT-11 | 收集到的 PG 集成测试100%PASS，0 SKIP | NOT_RUN
+[B28 R5] DEV03-AT-12 | 连接池、fail-closed和退出释放 | NOT_RUN
+[B28 R6] DEV03-AT-13 | Ruff静态检查通过 | NOT_RUN
+[B28 R7] DEV03-AT-14 | CI绿灯 + alembic check无漂移 | NOT_RUN
+[B28 R8] DEV03-AT-15 | 真实数据和生产业务保持关闭 | BLOCKED_FOR_PRODUCTION
+[B30] 6. 生产与数据安全红线
+[B31] 只允许完全合成虚拟用户和虚构报告；禁止真实或去标识化真实健康记录。
+[B32] 禁止连接阿里云、旧 PHP 商城数据库、真实支付、厨房、临床审核和外部生产服务。
+[B33] 原 OpenAPI YAML 不得改，sandbox_mock/** 不得改；如需改变公共契约必须走 CR。
+[B34] /health/ready 当前因全局身份/Worker 等未满足应保持 fail-closed 503，不可伪造 ready。
+[B35] 如无用户明确许可，不能执行 git push、远端分支变更或创建 PR；CI 无法触发应 NOT_RUN。
+[B36] Slice0 已有候选 M01/M04 对象不意味着这些业务模块正式验收。
+[B37] 7. 放行公式与交付物
+[B38] RELEASE DEV04 当且仅当：真实 PG16 目标核验 + upgrade head/db_check + 当前所有 PG 测试 PASS、0 SKIP/FAIL/XFAIL + alembic check + Ruff + 非PG/完整测试 + CI 真正绿灯与一次性数据库降级重升级 + YAML/Mock 不变 + 独立验收确认。否则 HOLD DEV04。
+[B39] Codex 交付应包含：阶段 A 只读检查报告、环境与 PG 版号、迁移前后结构、全部命令退出码、PG collected/passed/failed/skipped、Ruff/CI run 链接、差异/改动记录、CR、风险和明确放行结论。
+[B40] 8. 操作文件与直接交给 Codex 的使用方法
+[B41] 配套 ZIP 文件为 M00-DEV03-AT_Codex正式执行包_V1.0.zip。将 ZIP 解压到新项目工程文档位置，先给 Codex 阅读 `00_README.md` 和 `01_TASK_PROMPT.md`，并参照 `02_SCOPE_AND_NON_GOALS.md`、`04_DATA/db-runbook.md`、`07_TESTS/acceptance-matrix.csv` 执行。先只读审查，再逐项执行验收；不要一次性推送或跨模块开发。
+[B42] 附注：本包只编制任务规范和证据模板；当前没有访问用户本地 Windows 工程环境、PostgreSQL 服务、Git HEAD 或 GitHub Actions run，因此不对实际通过情况作任何声称。

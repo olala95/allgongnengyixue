@@ -1,0 +1,48 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- D:\����ҽѧagent\99_���Ļ���\code_workspace_dev03\.venv-pack00\Scripts\python.exe
+rootdir: D:\����ҽѧagent\99_���Ļ���\code_workspace_dev03\M00_DEV03_project
+configfile: pyproject.toml
+testpaths: backend/tests
+plugins: anyio-4.16.0
+collecting ... collected 56 items / 7 deselected / 49 selected
+
+backend/tests/test_dev02_scaffold.py::test_only_allowed_environments_start[local] PASSED [  2%]
+backend/tests/test_dev02_scaffold.py::test_only_allowed_environments_start[test] PASSED [  4%]
+backend/tests/test_dev02_scaffold.py::test_staging_production_fail_closed[staging] PASSED [  6%]
+backend/tests/test_dev02_scaffold.py::test_staging_production_fail_closed[production] PASSED [  8%]
+backend/tests/test_dev02_scaffold.py::test_settings_reject_unexpected_value PASSED [ 10%]
+backend/tests/test_dev02_scaffold.py::test_settings_reject_unsafe_metadata[service_name-has spaces] PASSED [ 12%]
+backend/tests/test_dev02_scaffold.py::test_settings_reject_unsafe_metadata[service_name-name\nsecret] PASSED [ 14%]
+backend/tests/test_dev02_scaffold.py::test_settings_reject_unsafe_metadata[build_version-bad\\version] PASSED [ 16%]
+backend/tests/test_dev02_scaffold.py::test_no_env_file_automatically_loaded FAILED [ 18%]
+
+================================== FAILURES ===================================
+____________________ test_no_env_file_automatically_loaded ____________________
+
+tmp_path = WindowsPath('C:/Users/61489/AppData/Local/Temp/pytest-of-61489/pytest-41/test_no_env_file_automatically0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D865EFE650>
+
+    def test_no_env_file_automatically_loaded(tmp_path, monkeypatch):
+        (tmp_path / ".env").write_text("PN_ENVIRONMENT=production\n", encoding="utf-8")
+        monkeypatch.chdir(tmp_path)
+        s = Settings(_env_file=None)
+>       assert s.environment == "local"
+E       AssertionError: assert 'test' == 'local'
+E         
+E         - local
+E         + test
+
+D:\����ҽѧagent\99_���Ļ���\code_workspace_dev03\M00_DEV03_project\backend\tests\test_dev02_scaffold.py:51: AssertionError
+============================== warnings summary ===============================
+..\.venv-pack00\Lib\site-packages\starlette\testclient.py:45
+  D:\����ҽѧagent\99_���Ļ���\code_workspace_dev03\.venv-pack00\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend/tests/test_dev02_scaffold.py::test_no_env_file_automatically_loaded - AssertionError: assert 'test' == 'local'
+  
+  - local
+  + test
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+============ 1 failed, 8 passed, 7 deselected, 1 warning in 1.89s =============

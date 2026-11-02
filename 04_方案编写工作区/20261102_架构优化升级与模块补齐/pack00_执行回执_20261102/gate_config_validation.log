@@ -1,0 +1,15 @@
+
+test_no_invented_runtime_enum (__main__.GateRegistrationTests.test_no_invented_runtime_enum) ... ok
+test_no_judge_rls_bypass (__main__.GateRegistrationTests.test_no_judge_rls_bypass) ... ok
+test_no_legacy_payment_authorization (__main__.GateRegistrationTests.test_no_legacy_payment_authorization) ... ok
+test_no_legacy_snapshot_authority (__main__.GateRegistrationTests.test_no_legacy_snapshot_authority) ... ok
+test_no_production_guard_weakening (__main__.GateRegistrationTests.test_no_production_guard_weakening) ... ok
+test_no_production_upgrade (__main__.GateRegistrationTests.test_no_production_upgrade) ... ok
+test_no_synthetic_active_into_production (__main__.GateRegistrationTests.test_no_synthetic_active_into_production) ... ok
+test_no_unbounded_database_scope (__main__.GateRegistrationTests.test_no_unbounded_database_scope) ... ok
+test_registered_contract (__main__.GateRegistrationTests.test_registered_contract) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK

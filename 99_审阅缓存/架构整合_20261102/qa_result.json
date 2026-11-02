@@ -1,0 +1,51 @@
+{
+  "source_hashes_unchanged": 14,
+  "semantic_checks": "PASS",
+  "renders": [
+    {
+      "pdf": "D:\\功能医学agent\\99_审阅缓存\\架构整合_20261102\\document_0.pdf",
+      "pages": 22
+    },
+    {
+      "pdf": "D:\\功能医学agent\\99_审阅缓存\\架构整合_20261102\\document_1.pdf",
+      "pages": 17
+    },
+    {
+      "pdf": "D:\\功能医学agent\\99_审阅缓存\\架构整合_20261102\\document_2.pdf",
+      "pages": 10
+    },
+    {
+      "pdf": "D:\\功能医学agent\\99_审阅缓存\\架构整合_20261102\\matrix_0_01.pdf",
+      "pages": 1
+    },
+    {
+      "pdf": "D:\\功能医学agent\\99_审阅缓存\\架构整合_20261102\\matrix_0_20.pdf",
+      "pages": 1
+    },
+    {
+      "pdf": "D:\\功能医学agent\\99_审阅缓存\\架构整合_20261102\\matrix_0_21.pdf",
+      "pages": 1
+    },
+    {
+      "pdf": "D:\\功能医学agent\\99_审阅缓存\\架构整合_20261102\\matrix_1_01.pdf",
+      "pages": 1
+    },
+    {
+      "pdf": "D:\\功能医学agent\\99_审阅缓存\\架构整合_20261102\\matrix_1_20.pdf",
+      "pages": 1
+    },
+    {
+      "pdf": "D:\\功能医学agent\\99_审阅缓存\\架构整合_20261102\\matrix_1_21.pdf",
+      "pages": 1
+    }
+  ],
+  "visual_review": "已人工检查49页Word预览及修订前后矩阵区域",
+  "navigation_links_checked": 156,
+  "outputs": [
+    "D:\\功能医学agent\\04_方案编写工作区\\20261102_架构整合修订\\功能医学健康管理Agent_C端与专业机构端双侧架构设计_V1.1.1整合修订候选版.docx",
+    "D:\\功能医学agent\\04_方案编写工作区\\20261102_架构整合修订\\功能医学健康管理Agent_核心自主运行架构与跨模块协作设计_V1.0.2整合修订候选版.docx",
+    "D:\\功能医学agent\\04_方案编写工作区\\20261102_架构整合修订\\功能医学健康管理Agent_项目总控清单_V1.3整合候选版.docx",
+    "D:\\功能医学agent\\04_方案编写工作区\\20261102_架构整合修订\\功能医学健康管理Agent_核心自主运行架构_决策与验收追溯矩阵_V1.0.2.xlsx"
+  ],
+  "runtime_tests": "NOT_RUN"
+}

@@ -1,0 +1,12 @@
+null
+error during connect: Get "http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.49/version": open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+
+docker_exit=1
+
+Name                Status
+----                ------
+com.docker.service Stopped
+
+
+
+PN_DATABASE_URL_present=False

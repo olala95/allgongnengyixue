@@ -1,0 +1,161 @@
+{
+  "status": "SOURCE_BACKED_PROPOSED_MAPPING",
+  "source_cr": "CR-M01-033",
+  "cr_status": "OPEN_NOT_APPROVED",
+  "mappings": [
+    {
+      "field": "subject_ref",
+      "owner": "M01 Subject Registry",
+      "python_type": "SubjectRef",
+      "sql_or_boundary": "m01_subjects.subject_ref",
+      "constraint": "对外opaque；不得当客户端授权凭据"
+    },
+    {
+      "field": "subject_person_id",
+      "owner": "M01 Subject Registry",
+      "python_type": "UUID",
+      "sql_or_boundary": "m01_subjects.subject_person_id",
+      "constraint": "内部解析键；旧subject_id逐表映射，编码方案仍待CR033"
+    },
+    {
+      "field": "tenant_id",
+      "owner": "M01 ResourceOwner lookup",
+      "python_type": "UUID",
+      "sql_or_boundary": "all authority tables.tenant_id",
+      "constraint": "数据权威分区，不等于请求机构"
+    },
+    {
+      "field": "requesting_organization_ref",
+      "owner": "M01 AUTH02",
+      "python_type": "opaque ref",
+      "sql_or_boundary": "trusted request context only",
+      "constraint": "机构角色和资格不等于健康访问许可"
+    },
+    {
+      "field": "account_ref",
+      "owner": "M01 AUTH01",
+      "python_type": "AccountRef",
+      "sql_or_boundary": "m01_accounts.account_ref / account_id；现库仍需先盘点",
+      "constraint": "Account不等于Subject"
+    },
+    {
+      "field": "actor_ref",
+      "owner": "M01 Actor Mapping",
+      "python_type": "ActorRef",
+      "sql_or_boundary": "consent.grantee_actor_ref / provenance",
+      "constraint": "Actor不默认等于Account；Registry待签核"
+    },
+    {
+      "field": "principal_ref",
+      "owner": "AUTH01 Provider Verifier",
+      "python_type": "PrincipalRef",
+      "sql_or_boundary": "runtime context only",
+      "constraint": "必须认证验签；Schema校验不构成认证"
+    },
+    {
+      "field": "session_ref",
+      "owner": "AUTH01 Session Port",
+      "python_type": "opaque ref",
+      "sql_or_boundary": "human identity only",
+      "constraint": "短期可撤销；服务路径无伪人类Session"
+    },
+    {
+      "field": "service_ref",
+      "owner": "AUTH01 workload identity",
+      "python_type": "opaque ref",
+      "sql_or_boundary": "service identity only",
+      "constraint": "生产服务认证Schema待批准"
+    },
+    {
+      "field": "asserted_by_actor_ref",
+      "owner": "source owner and M01",
+      "python_type": "ActorRef",
+      "sql_or_boundary": "m02_health_facts.asserted_by_actor_ref",
+      "constraint": "陈述/观察者与录入者分离"
+    },
+    {
+      "field": "recorded_by_actor_ref",
+      "owner": "source trusted adapter",
+      "python_type": "ActorRef",
+      "sql_or_boundary": "m02_health_facts.recorded_by_actor_ref",
+      "constraint": "记录来源不证明专业核验"
+    },
+    {
+      "field": "submitted_by_actor_ref",
+      "owner": "FACT02 HFG adapter",
+      "python_type": "ActorRef",
+      "sql_or_boundary": "m02_health_facts.submitted_by_actor_ref",
+      "constraint": "模型不可自由填写可信提交者"
+    },
+    {
+      "field": "consent_version",
+      "owner": "AUTH03",
+      "python_type": "positive integer",
+      "sql_or_boundary": "m01_consents.consent_version",
+      "constraint": "只在同一Consent版本域比较"
+    },
+    {
+      "field": "authorization_epoch",
+      "owner": "M01 AUTH04 barrier",
+      "python_type": "positive integer",
+      "sql_or_boundary": "m01_authorization_barriers.authorization_epoch",
+      "constraint": "当前上下文绑定版本；非跨来源版本大小比较"
+    },
+    {
+      "field": "policy_release_ref",
+      "owner": "AUTH03 policy registry",
+      "python_type": "opaque ref",
+      "sql_or_boundary": "m01_consents.policy_release_ref",
+      "constraint": "已发布策略引用；未审批不可用"
+    },
+    {
+      "field": "eligibility_ref",
+      "owner": "AUTH02 Eligibility Port",
+      "python_type": "opaque ref",
+      "sql_or_boundary": "m01_consents.eligibility_ref",
+      "constraint": "只读资格证据，资格不是ALLOW"
+    },
+    {
+      "field": "resource_version",
+      "owner": "resource owner",
+      "python_type": "positive integer",
+      "sql_or_boundary": "trusted context / owner version",
+      "constraint": "提交点重验"
+    },
+    {
+      "field": "source_tier",
+      "owner": "M02/HFG",
+      "python_type": "SourceTier enum",
+      "sql_or_boundary": "m02_health_facts.source_tier",
+      "constraint": "四级排序来源，不替代独立核验轴"
+    },
+    {
+      "field": "effective_time",
+      "owner": "source event",
+      "python_type": "aware datetime or precision-safe null",
+      "sql_or_boundary": "m02_health_facts.effective_time",
+      "constraint": "不以入库时间或伪造午夜代替"
+    },
+    {
+      "field": "recorded_time",
+      "owner": "database clock",
+      "python_type": "aware datetime",
+      "sql_or_boundary": "m02_health_facts.recorded_time",
+      "constraint": "由数据库生成的系统时间"
+    },
+    {
+      "field": "valid_from / valid_until",
+      "owner": "approved M02 freshness policy",
+      "python_type": "purpose-specific interval",
+      "sql_or_boundary": "m02_health_facts.valid_from / valid_until",
+      "constraint": "不等同生理状态持续时间或系统历史区间"
+    },
+    {
+      "field": "subject_alias",
+      "owner": "M01 outbound gateway",
+      "python_type": "task UUID pseudonym",
+      "sql_or_boundary": "external prompt only",
+      "constraint": "内部subject_person_id不外发；UUID不是匿名化证明"
+    }
+  ]
+}

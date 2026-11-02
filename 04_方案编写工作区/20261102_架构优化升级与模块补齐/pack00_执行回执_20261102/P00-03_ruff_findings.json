@@ -1,0 +1,65 @@
+[
+  {
+    "code": "F401",
+    "path": "backend\\src\\nutrition_agent\\models.py",
+    "line": 5,
+    "column": 63,
+    "message": "`sqlalchemy.ForeignKey` imported but unused"
+  },
+  {
+    "code": "F401",
+    "path": "backend\\src\\nutrition_agent\\models.py",
+    "line": 5,
+    "column": 101,
+    "message": "`sqlalchemy.PrimaryKeyConstraint` imported but unused"
+  },
+  {
+    "code": "F841",
+    "path": "backend\\src\\nutrition_agent\\settings.py",
+    "line": 38,
+    "column": 33,
+    "message": "Local variable `exc` is assigned to but never used"
+  },
+  {
+    "code": "F401",
+    "path": "backend\\tests\\test_dev03_database.py",
+    "line": 14,
+    "column": 28,
+    "message": "`sqlalchemy.orm.sessionmaker` imported but unused"
+  },
+  {
+    "code": "F401",
+    "path": "backend\\tests\\test_dev03_pg_integration.py",
+    "line": 7,
+    "column": 30,
+    "message": "`sqlalchemy.select` imported but unused"
+  },
+  {
+    "code": "E713",
+    "path": "backend\\tests\\test_dev03_pg_integration.py",
+    "line": 17,
+    "column": 12,
+    "message": "Test for membership should be `not in`"
+  },
+  {
+    "code": "E702",
+    "path": "backend\\tests\\test_dev03_pg_integration.py",
+    "line": 38,
+    "column": 23,
+    "message": "Multiple statements on one line (semicolon)"
+  },
+  {
+    "code": "E702",
+    "path": "backend\\tests\\test_dev03_pg_integration.py",
+    "line": 80,
+    "column": 44,
+    "message": "Multiple statements on one line (semicolon)"
+  },
+  {
+    "code": "E702",
+    "path": "backend\\tests\\test_dev03_pg_integration.py",
+    "line": 80,
+    "column": 62,
+    "message": "Multiple statements on one line (semicolon)"
+  }
+]

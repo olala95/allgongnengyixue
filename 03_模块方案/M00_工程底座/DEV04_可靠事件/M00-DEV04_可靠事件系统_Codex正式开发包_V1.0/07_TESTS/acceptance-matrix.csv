@@ -1,0 +1,29 @@
+﻿验收ID,层级,场景,前置条件,执行步骤,预期结果,证据要求,优先级,状态
+DEV04-AT-01,Outbox 原子性,业务模拟记录与 Outbox 同事务提交,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,在同一 PG16 transaction 写入两者并 commit,两者均存在；引用和版本一致,DB 前后状态、SQL 日志,P0,NOT_RUN
+DEV04-AT-02,Outbox 回滚,业务写入后故意抛异常,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,同事务 rollback,业务模拟记录与 Outbox 均不存在,rollback 断言,P0,NOT_RUN
+DEV04-AT-03,Publisher 并发领取,两个独立 Publisher session 同时 claim 同批事件,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,并发执行 claim + fanout,每个 event/consumer 仅一条 delivery；无丢失,并发测试报告、唯一约束,P0,NOT_RUN
+DEV04-AT-04,Publisher 崩溃恢复,claim 后、fanout 前终止进程,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,等待 claim 过期并重新领取,事件仍可投递；旧 token 无效,故障注入日志,P0,NOT_RUN
+DEV04-AT-05,Fanout 原子提交,在插入 Inbox Delivery 后、Outbox PUBLISHED 前抛错,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,事务回滚,Delivery 不残留；Outbox 不误标 PUBLISHED,事务断言,P0,NOT_RUN
+DEV04-AT-06,重复 Publisher 执行,同一 event 重复触发 fanout,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,重复执行发布,唯一约束去重；不重复产生消费者业务效果,delivery 行数与 handler 次数,P0,NOT_RUN
+DEV04-AT-07,订阅注册表,事件存在两个明确订阅者,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,执行 fanout,只生成注册消费者的 delivery,订阅匹配断言,P0,NOT_RUN
+DEV04-AT-08,无订阅者,投递未登记消费者的事件,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,执行 publisher,不得静默 PUBLISHED；按批准规则 FAILED/DLQ 或 BLOCKED,状态与 DLQ 证据,P0,NOT_RUN
+DEV04-AT-09,Inbox 幂等,同 consumer/event 投递三次,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,重复消费,Receipt 唯一；handler 数据库副作用只一次,Receipt/handler 计数,P0,NOT_RUN
+DEV04-AT-10,消费事务原子性,handler 写业务表后故意抛错,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,消费事务 rollback,业务表、Receipt、cursor、PROCESSED 状态均不提交,事务断言,P0,NOT_RUN
+DEV04-AT-11,Consumer 崩溃恢复,claim 后杀进程,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,claim 过期后重领,delivery 可恢复；旧 claim token 不能完成,故障注入记录,P0,NOT_RUN
+DEV04-AT-12,短暂失败重试,handler 返回 retryable error,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,按测试退避策略重试,attempt 增加、available_at 延后、有限次数,时间/状态断言,P0,NOT_RUN
+DEV04-AT-13,永久失败,handler 返回 permanent error,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,处理消息,不进行自动重试；进入 DLQ,错误分类与 DLQ 记录,P0,NOT_RUN
+DEV04-AT-14,重试预算耗尽,连续注入 transient failure,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,执行至上限,进入 DLQ；无无限循环,尝试次数和 DLQ,P0,NOT_RUN
+DEV04-AT-15,DLQ 人工重放审计,测试环境可信 operator + reason + audit adapter,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,执行 replay,追加动作记录；状态转移合法；重放仍过全部校验,Action 行和事件轨迹,P0,NOT_RUN
+DEV04-AT-16,旧 Claim Token,旧进程 token 与新 Claim 竞争,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,旧 token 尝试 ack/finish,旧 token 被拒绝，不能覆盖新 Claim,CAS/rowcount 断言,P0,NOT_RUN
+DEV04-AT-17,聚合顺序保护,sequence 1、3 先后到达，2 延迟,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,消费者处理,3 不越过 2；cursor 不跳号,cursor 状态与日志,P0,NOT_RUN
+DEV04-AT-18,陈旧事件,cursor 已到 5，再投递 4,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,消费者处理,不执行 handler 副作用；按规则记录 duplicate/stale,handler 计数/cursor,P0,NOT_RUN
+DEV04-AT-19,事件 Schema,未注册类型/未知版本/额外字段,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,调用 append_event,拒绝写入，不产生 Outbox 行,契约测试,P0,NOT_RUN
+DEV04-AT-20,载荷隐私,合成 payload 注入禁止敏感字段,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,校验事件,拒绝或 Schema 不允许；日志无明文,安全扫描与日志断言,P0,NOT_RUN
+DEV04-AT-21,外部副作用限制,测试 handler 尝试调用网络适配器,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,执行 handler,架构/依赖规则阻断；不得在事务中产生网络副作用,测试/静态依赖检查,P0,NOT_RUN
+DEV04-AT-22,Trace 贯穿,事件含 trace/correlation/causation,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,Publisher 到 Consumer,日志和回执可关联原事件，不含敏感 payload,结构化日志,P0,NOT_RUN
+DEV04-AT-23,迁移升级与漂移,一次性 PG16 数据库从当前合法 head 升级,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,upgrade + alembic check,迁移成功、ORM 与 DB 一致；旧表数据保留,migration log/schema diff,P0,NOT_RUN
+DEV04-AT-24,回归与 CI,全套 DEV03 + DEV04 测试,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,本地和 CI 运行,0 FAIL、0 SKIP；Ruff/类型/契约/CI 通过,CI run、测试报告,P0,NOT_RUN
+DEV04-AT-25,旧数据兼容预检,旧 Outbox 非空且 sequence_no 缺失,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,执行 migration preflight,停止并要求 CR，不自动猜序号或清空数据,BLOCKED 报告,P0,NOT_RUN
+DEV04-AT-26,Slice0 候选隔离,当前迁移链含 s0_0002,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,执行 DEV04 migration,不修改/删除 M01/M04 候选表；无跨模块依赖,schema diff,P0,NOT_RUN
+DEV04-AT-27,Idempotency 兼容,既有 m00_idempotency_records 回归,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,重复请求同 key 同/异 payload,原有语义不退化；同键异 payload 冲突,回归测试,P0,NOT_RUN
+DEV04-AT-28,生产 Replay 默认关闭,无 M01 身份与 DEV06 审计适配器,隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行,生产配置尝试 Replay,FAIL-CLOSED，拒绝执行,配置/权限负向测试,P0,NOT_RUN

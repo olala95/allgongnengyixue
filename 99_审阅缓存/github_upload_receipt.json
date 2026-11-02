@@ -1,0 +1,871 @@
+{
+  "repository": "https://github.com/olala95/allgongnengyixue",
+  "branch": "main",
+  "remote_commit": "7f19e8773e27d9c63a36a542eda75e1a643085ba",
+  "local_source_commit": "e7ea7139eaeff086d4f1856ca9bf1c11fb73c580",
+  "tree": "caf543d03e7d090c0092408eabb9838903b54eb2",
+  "file_count": 142,
+  "bytes": 4919800,
+  "verified": true,
+  "excluded": [
+    "99_审阅缓存",
+    "凭据与临时文件"
+  ],
+  "redacted": [
+    "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/04_DATA/db-runbook.md"
+  ],
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha": "b9b53a8cd8b508e5425a63861ea94fff4ade5aaf",
+      "mode": "100644",
+      "bytes": 256
+    },
+    {
+      "path": "00_先看这里.md",
+      "sha": "ef675b2dfaadaea38493930416147748fa1456ae",
+      "mode": "100644",
+      "bytes": 7118
+    },
+    {
+      "path": "00_文件管理/01_文件索引.md",
+      "sha": "a080bac830522d1d9efbe594f09b738d22d18651",
+      "mode": "100644",
+      "bytes": 66882
+    },
+    {
+      "path": "00_文件管理/02_整理说明与校验.md",
+      "sha": "9661a9b470377a741f5f6bdba631158e94f042ef",
+      "mode": "100644",
+      "bytes": 2104
+    },
+    {
+      "path": "00_文件管理/build_navigation.py",
+      "sha": "5d0fe534946fe05c64b553fccb7f4c782d9dd877",
+      "mode": "100644",
+      "bytes": 13646
+    },
+    {
+      "path": "00_文件管理/organize-files.ps1",
+      "sha": "c040560815f3c874cb00be0bd687f020a138da57",
+      "mode": "100644",
+      "bytes": 9228
+    },
+    {
+      "path": "00_文件管理/verify_organization.py",
+      "sha": "8bf59b712958913d2327a013efe177734663b796",
+      "mode": "100644",
+      "bytes": 3513
+    },
+    {
+      "path": "00_文件管理/原件完整性校验.json",
+      "sha": "b47c55084283ef73599d99ffcac733ba35410bb1",
+      "mode": "100644",
+      "bytes": 277
+    },
+    {
+      "path": "00_文件管理/原路径与新路径对照.csv",
+      "sha": "68234299f15841451123c78eb8a505f52f804bf5",
+      "mode": "100644",
+      "bytes": 59751
+    },
+    {
+      "path": "00_文件管理/导航链接检查.json",
+      "sha": "32cc436bd74840a108ef4069be5607b1ad7192b4",
+      "mode": "100644",
+      "bytes": 334
+    },
+    {
+      "path": "00_文件管理/已完成移动记录.json",
+      "sha": "7e079db239f0b42385f52a822d02cda13740f654",
+      "mode": "100644",
+      "bytes": 14940
+    },
+    {
+      "path": "00_文件管理/撤销本次整理.ps1",
+      "sha": "50b48830c24267aa696248eedc1215efba083fca",
+      "mode": "100644",
+      "bytes": 2380
+    },
+    {
+      "path": "00_文件管理/整理前清单与移动计划.json",
+      "sha": "50fc4fa1466ee234066a8f3baec58ec3b46fd2c7",
+      "mode": "100644",
+      "bytes": 171045
+    },
+    {
+      "path": "00_文件管理/文件索引.csv",
+      "sha": "fd95accf1fd2188a5e85fed0b5f1f41779ee253a",
+      "mode": "100644",
+      "bytes": 95631
+    },
+    {
+      "path": "00_文件管理/最终检查结果.json",
+      "sha": "7b87f598c24f917fb53c2760f255147088181453",
+      "mode": "100644",
+      "bytes": 390
+    },
+    {
+      "path": "01_项目总控/90_历史版本/V1.1/功能医学健康管理Agent_项目总控台账_V1.1.xlsx",
+      "sha": "7b1e48c39397b5121dfc72c8a7a5757ef65f4f2d",
+      "mode": "100644",
+      "bytes": 27284
+    },
+    {
+      "path": "01_项目总控/90_历史版本/V1.1/功能医学健康管理Agent_项目总控清单_V1.1.docx",
+      "sha": "38cf3830a3562dd5331f825dfa9154cb60c61bf4",
+      "mode": "100644",
+      "bytes": 53145
+    },
+    {
+      "path": "01_项目总控/功能医学健康管理Agent_项目总控台账_V1.2.xlsx",
+      "sha": "50f448f1d377bb3a24ca9aee01acbf8931e4e340",
+      "mode": "100644",
+      "bytes": 27773
+    },
+    {
+      "path": "01_项目总控/功能医学健康管理Agent_项目总控清单_V1.2.docx",
+      "sha": "ed48489bcba1b7f576fffaa22c8b866aa5c948fe",
+      "mode": "100644",
+      "bytes": 55570
+    },
+    {
+      "path": "01_项目总控/开发交接参考/00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx",
+      "sha": "0ff1297b6f8d9c0171ef20ff9f1ff63c267e7862",
+      "mode": "100644",
+      "bytes": 49746
+    },
+    {
+      "path": "01_项目总控/开发交接参考/Codex开发包路线图与验收台账_V0.1.xlsx",
+      "sha": "aa6f406816821522ca4525684e1a8a150da91565",
+      "mode": "100644",
+      "bytes": 14330
+    },
+    {
+      "path": "02_架构与跨模块契约/01_P0架构候选/01_P0架构裁决与统一工程基线_候选版_V0.1.docx",
+      "sha": "a204f20711d2509aec16141d638f43e05603e581",
+      "mode": "100644",
+      "bytes": 63706
+    },
+    {
+      "path": "02_架构与跨模块契约/02_CR032_对象归属/CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx",
+      "sha": "7827d74a89302a60cee8c1bb6f56fa2daa731334",
+      "mode": "100644",
+      "bytes": 23010
+    },
+    {
+      "path": "02_架构与跨模块契约/02_CR032_对象归属/CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx",
+      "sha": "65191e7a6a7b760fc3fa125480d3fd08eabdcb88",
+      "mode": "100644",
+      "bytes": 50482
+    },
+    {
+      "path": "02_架构与跨模块契约/02_CR032_对象归属/CR-FACT01-032_源文件交叉复核报告_V1.0.docx",
+      "sha": "4d75c4b29330c4387bd3b62914a17834fa241fd5",
+      "mode": "100644",
+      "bytes": 45616
+    },
+    {
+      "path": "02_架构与跨模块契约/03_CR033_身份字段/CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx",
+      "sha": "2b52648f3d34e13a7df3c2cdf6c95e81b52bb826",
+      "mode": "100644",
+      "bytes": 33457
+    },
+    {
+      "path": "02_架构与跨模块契约/03_CR033_身份字段/CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx",
+      "sha": "c2df02f6edd65feec01e0afbaf23563724532f13",
+      "mode": "100644",
+      "bytes": 61520
+    },
+    {
+      "path": "02_架构与跨模块契约/03_CR033_身份字段/M01_身份字段契约交叉复核报告_V1.0.docx",
+      "sha": "e263e207cb10c370f294f0e20dd432d41d102a4e",
+      "mode": "100644",
+      "bytes": 41855
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/00_总体审查/M00_总体架构审查与集成验收台账_V1.0.xlsx",
+      "sha": "0782d81d88b9339ebf014741d74675e332f15824",
+      "mode": "100644",
+      "bytes": 26201
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/00_总体审查/M00_总体架构审查与集成验收报告_V1.0.docx",
+      "sha": "ec3c8ee04ffa4aa2ada911ee4523581aa0cc0f02",
+      "mode": "100644",
+      "bytes": 42052
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/90_历史参考/M00-DEV03验收补齐_Codex执行任务书_V0.1.docx",
+      "sha": "808fc0774a37f42718893ea4910da04c095882fe",
+      "mode": "100644",
+      "bytes": 47579
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/00_README.md",
+      "sha": "076dd796132a1f78a7b36c0e76c39d1bfc23355e",
+      "mode": "100644",
+      "bytes": 4239
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/01_TASK_PROMPT.md",
+      "sha": "c8e000fdcfa5a731d8d3140ca2a092b91a43251a",
+      "mode": "100644",
+      "bytes": 4662
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/02_SCOPE_AND_NON_GOALS.md",
+      "sha": "4884fb1a6cb3594ce6e0b062b5da0ba1395bea82",
+      "mode": "100644",
+      "bytes": 2740
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/03_CONTRACTS/baseline-candidates.json",
+      "sha": "ae3b5b0a3fca1fd3f0f285842f98b984553ee0a5",
+      "mode": "100644",
+      "bytes": 1085
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/04_DATA/db-runbook.md",
+      "sha": "f89155ed2845edcb6c3835930d860642d6d198dd",
+      "mode": "100644",
+      "bytes": 3954
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/05_STATE/acceptance-gates.md",
+      "sha": "998efd4580aa3a6c96d0ea15182e1133e43c3334",
+      "mode": "100644",
+      "bytes": 1548
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/06_SECURITY/negative-cases.md",
+      "sha": "04910b9245b81987dcb74a658beb8d6e1dabcc4b",
+      "mode": "100644",
+      "bytes": 1304
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/07_TESTS/acceptance-matrix.csv",
+      "sha": "866ccae8a62cbe035cc9ade130eead3537ba25c4",
+      "mode": "100644",
+      "bytes": 1583
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/07_TESTS/test-manifest.json",
+      "sha": "ace568808ab826fb64203c1c140b668cfea78ce5",
+      "mode": "100644",
+      "bytes": 3300
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/08_EVIDENCE/commands.csv",
+      "sha": "31c2a7ee3e8f2e3495d46e2abc8425518ed83129",
+      "mode": "100644",
+      "bytes": 729
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/08_EVIDENCE/execution-report-template.md",
+      "sha": "a67a419f8d8d29548024672a1959768d0fbf8569",
+      "mode": "100644",
+      "bytes": 1906
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/09_CHANGE_CONTROL/CR-template.md",
+      "sha": "85551da58a62a39a87b848000b114a9f193dd6be",
+      "mode": "100644",
+      "bytes": 659
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/M00-DEV03-AT_Codex正式任务书_V1.0.docx",
+      "sha": "95206582a1c30d758c66a89721601c8da2f078be",
+      "mode": "100644",
+      "bytes": 41442
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/scripts/readonly-preflight.ps1",
+      "sha": "d899dcbc2e5293e8c01658bd430ce82ed5f22d85",
+      "mode": "100644",
+      "bytes": 1414
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/00_README.md",
+      "sha": "50baf96000b352b6e4a0f79df917e0605ec4f815",
+      "mode": "100644",
+      "bytes": 3344
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/01_CODEX_TASK_PROMPT.md",
+      "sha": "eebdf25294c81bb1bf3149d679cf8410554af402",
+      "mode": "100644",
+      "bytes": 8472
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/02_SCOPE_AND_GATES.md",
+      "sha": "cf2369663593bbb4d61aa4297f9779f35be05b00",
+      "mode": "100644",
+      "bytes": 3342
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/error-codes.yaml",
+      "sha": "50d8d41c347b947d4c0efda35039da7bd04c9311",
+      "mode": "100644",
+      "bytes": 1513
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-catalog.candidate.yaml",
+      "sha": "fd2e73e1a80fec752ba2087f50c535c5f9dd20ad",
+      "mode": "100644",
+      "bytes": 670
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-envelope.schema.json",
+      "sha": "bd5684a632a9ae812b75122eeef560a91cacdebf",
+      "mode": "100644",
+      "bytes": 1760
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/subscription-registry.example.yaml",
+      "sha": "e0c6076f86e78b7c4c68e0e07a4015cbd5954be0",
+      "mode": "100644",
+      "bytes": 585
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/test-event.schema.json",
+      "sha": "843344f48841a36310cbf012c5dd26c6e59eb6c6",
+      "mode": "100644",
+      "bytes": 550
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/04_DATA/additive-migration-plan.md",
+      "sha": "3225091b13be572b3eb9787885d19260a175f204",
+      "mode": "100644",
+      "bytes": 4701
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/04_DATA/current-schema-inventory.md",
+      "sha": "6c57e63cdc153bb27a0af1b86c6857dc54dc52a2",
+      "mode": "100644",
+      "bytes": 1578
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/04_DATA/ddl-proposal.sql",
+      "sha": "d21623e06d9ecafc7ac07936c3a9bf8d7bb21b1d",
+      "mode": "100644",
+      "bytes": 5340
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/05_STATE/dlq-state-machine.md",
+      "sha": "99cfad214dad49bdfeaece106f8e383afae86e00",
+      "mode": "100644",
+      "bytes": 926
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/05_STATE/inbox-state-machine.md",
+      "sha": "e584f3551bd7d8fcd51bdd64af8cdf639c3b7219",
+      "mode": "100644",
+      "bytes": 1544
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/05_STATE/outbox-state-machine.md",
+      "sha": "3d0b4a5aac64f004676100c6014117e4ac804bc5",
+      "mode": "100644",
+      "bytes": 1423
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/06_SECURITY/negative-cases.md",
+      "sha": "cd201892dfb4e4018b6e36e5d5cc8cc163dea72d",
+      "mode": "100644",
+      "bytes": 1201
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/06_SECURITY/threat-model.md",
+      "sha": "298de853e75a6f0688c745b6e968149c9aa0b91d",
+      "mode": "100644",
+      "bytes": 1739
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/07_TESTS/acceptance-matrix.csv",
+      "sha": "d79532917ca71786ed29a951797cbd5a77b73dec",
+      "mode": "100644",
+      "bytes": 7027
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/07_TESTS/synthetic-fixtures/event-invalid-sensitive.json",
+      "sha": "14d44282e62dc056e1f0854135afaf9f80dea63e",
+      "mode": "100644",
+      "bytes": 500
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/07_TESTS/synthetic-fixtures/event-valid.json",
+      "sha": "3ece68cc7b1b738020bae1d4e8bc255f33e4a6ca",
+      "mode": "100644",
+      "bytes": 566
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/07_TESTS/test-manifest.yaml",
+      "sha": "ed30bafb2db4c3cc1fdad6e114036087b5178e88",
+      "mode": "100644",
+      "bytes": 1133
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/08_EVIDENCE/execution-report-template.md",
+      "sha": "522f14c6ee141a350b5b53b308dc021132f08bbf",
+      "mode": "100644",
+      "bytes": 1307
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/09_CHANGE_CONTROL/ADR-M00-DEV04-proposed.md",
+      "sha": "f462603361265c001aa22c0118f2cb9362a9675e",
+      "mode": "100644",
+      "bytes": 1661
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/09_CHANGE_CONTROL/CR-M00-DEC-04-draft.md",
+      "sha": "c88c56ee00d94a56a53342270a74af0465a18b98",
+      "mode": "100644",
+      "bytes": 2277
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/10_DELIVERABLES/M00-DEV04_工程任务书与验收规格_V1.0.docx",
+      "sha": "1bffbbbc3dc8162f44bd2009081d936c968574f5",
+      "mode": "100644",
+      "bytes": 41167
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/10_DELIVERABLES/M00-DEV04_验收矩阵_V1.0.xlsx",
+      "sha": "ca77daebf61bb2376125e064e733f3ab548158fb",
+      "mode": "100644",
+      "bytes": 12639
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV05_异步任务/M00-DEV05_工程任务书与验收规格_V1.0.docx",
+      "sha": "bc7aad8d19712ddef76bc6797bd9354be0efba75",
+      "mode": "100644",
+      "bytes": 41797
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV05_异步任务/M00-DEV05_验收矩阵_V1.0.xlsx",
+      "sha": "5e7cbd955c70fd670f333b871e7a29dba269913b",
+      "mode": "100644",
+      "bytes": 14246
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV06_工程治理/M00-DEV06_工程任务书与验收规格_V1.0.docx",
+      "sha": "adbb534c16f3f75c7fa134ab9919ce5ae8c5f6ea",
+      "mode": "100644",
+      "bytes": 41634
+    },
+    {
+      "path": "03_模块方案/M00_工程底座/DEV06_工程治理/M00-DEV06_验收矩阵_V1.0.xlsx",
+      "sha": "99b9ddc8561dbf2f5626537ded0a90a41f71fff8",
+      "mode": "100644",
+      "bytes": 15857
+    },
+    {
+      "path": "03_模块方案/M01_身份与授权/00_总体审查/M01_总体架构审查与集成验收台账_V1.0.xlsx",
+      "sha": "2ba3400e9c33774ce9d1c216ccc929ea0a7915cc",
+      "mode": "100644",
+      "bytes": 38578
+    },
+    {
+      "path": "03_模块方案/M01_身份与授权/00_总体审查/M01_总体架构审查与集成验收报告_V1.0.docx",
+      "sha": "aa592045b1be0befe31c92a08575675d196958ab",
+      "mode": "100644",
+      "bytes": 45486
+    },
+    {
+      "path": "03_模块方案/M01_身份与授权/AUTH01_账户与健康主体/M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx",
+      "sha": "c318ca00dd3e482c2aa33baef4dd133c55a69b42",
+      "mode": "100644",
+      "bytes": 41370
+    },
+    {
+      "path": "03_模块方案/M01_身份与授权/AUTH01_账户与健康主体/M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx",
+      "sha": "1547deacaa926e8f5750134b16f0704439b7277a",
+      "mode": "100644",
+      "bytes": 13138
+    },
+    {
+      "path": "03_模块方案/M01_身份与授权/AUTH02_关系监护与角色/M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx",
+      "sha": "4285da979e33ffd0388db9bfa00c52b2251813d0",
+      "mode": "100644",
+      "bytes": 43882
+    },
+    {
+      "path": "03_模块方案/M01_身份与授权/AUTH02_关系监护与角色/M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx",
+      "sha": "5b465b2ef2c2b6a0e974721c1e3f398539e562fc",
+      "mode": "100644",
+      "bytes": 17905
+    },
+    {
+      "path": "03_模块方案/M01_身份与授权/AUTH03_同意策略与授权/M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx",
+      "sha": "9c411cf0cb4631b9289f0b261b1c925d02e8768d",
+      "mode": "100644",
+      "bytes": 43221
+    },
+    {
+      "path": "03_模块方案/M01_身份与授权/AUTH03_同意策略与授权/M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx",
+      "sha": "09848bb2c1851ab5176cceee1c021e8f740fb7af",
+      "mode": "100644",
+      "bytes": 17745
+    },
+    {
+      "path": "03_模块方案/M01_身份与授权/AUTH04_撤权与传播/M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx",
+      "sha": "c5875e2c4b3a215eca0b3511998cfab5fd36c872",
+      "mode": "100644",
+      "bytes": 43103
+    },
+    {
+      "path": "03_模块方案/M01_身份与授权/AUTH04_撤权与传播/M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx",
+      "sha": "c3bce7ca2d3aa665c4fcfa7b09b4ecdf3e413d12",
+      "mode": "100644",
+      "bytes": 19706
+    },
+    {
+      "path": "03_模块方案/M02_健康事实与HFG/01_总体设计与审查_候选/M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx",
+      "sha": "3a4da188c22bd66a324e4351f2af7135e58fe0ef",
+      "mode": "100644",
+      "bytes": 55326
+    },
+    {
+      "path": "03_模块方案/M02_健康事实与HFG/01_总体设计与审查_候选/M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx",
+      "sha": "5439ca36e25246a5949f9e6f92ceeb488fe76b23",
+      "mode": "100644",
+      "bytes": 83208
+    },
+    {
+      "path": "03_模块方案/M02_健康事实与HFG/02_HFG基础规格_候选/02_M02健康事实主库与HFG完整工程规格_V0.1.docx",
+      "sha": "55d140ca55613078f7d4d301e0570bfcf8ffb23d",
+      "mode": "100644",
+      "bytes": 66892
+    },
+    {
+      "path": "03_模块方案/M02_健康事实与HFG/90_历史版本/M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx",
+      "sha": "fc6a44f3ed9819bb890948c41d437853e137f734",
+      "mode": "100644",
+      "bytes": 68607
+    },
+    {
+      "path": "03_模块方案/M04_动态决策与领域能力/03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx",
+      "sha": "ca7df6f6b04cf475d8e26771378fe83a89586b5e",
+      "mode": "100644",
+      "bytes": 73741
+    },
+    {
+      "path": "04_方案编写工作区/20261102_架构整合修订/README_本轮修订与阅读顺序.md",
+      "sha": "c160e3c60b2cf81a50862a97d6ef27115612b4e8",
+      "mode": "100644",
+      "bytes": 4211
+    },
+    {
+      "path": "04_方案编写工作区/20261102_架构整合修订/功能医学健康管理Agent_C端与专业机构端双侧架构设计_V1.1.1整合修订候选版.docx",
+      "sha": "6165edb933ade54f3063e1246958e36bc015fa4f",
+      "mode": "100644",
+      "bytes": 69760
+    },
+    {
+      "path": "04_方案编写工作区/20261102_架构整合修订/功能医学健康管理Agent_核心自主运行架构_决策与验收追溯矩阵_V1.0.2.xlsx",
+      "sha": "68dce39f65c2fdf07a70680c033de2ddf0d93dc8",
+      "mode": "100644",
+      "bytes": 76962
+    },
+    {
+      "path": "04_方案编写工作区/20261102_架构整合修订/功能医学健康管理Agent_核心自主运行架构与跨模块协作设计_V1.0.2整合修订候选版.docx",
+      "sha": "83ac84c2af6cdfb2414a0a60ce3b817ad543933c",
+      "mode": "100644",
+      "bytes": 87265
+    },
+    {
+      "path": "04_方案编写工作区/20261102_架构整合修订/功能医学健康管理Agent_项目总控清单_V1.3整合候选版.docx",
+      "sha": "ff76300f402cebaa71f47797ab65821a23744adb",
+      "mode": "100644",
+      "bytes": 56366
+    },
+    {
+      "path": "04_方案编写工作区/方案定稿工作区_20261031/编写约定.md",
+      "sha": "b58be848ad8088beb4e21194b5ed8318b360b03b",
+      "mode": "100644",
+      "bytes": 6147
+    },
+    {
+      "path": "05_新资料收件箱/功能医学健康管理Agent_C端与专业机构端双侧架构设计_V1.0候选版.docx",
+      "sha": "7f16b6bd9530e4780f039ec26f0f38ba8d468537",
+      "mode": "100644",
+      "bytes": 66276
+    },
+    {
+      "path": "05_新资料收件箱/功能医学健康管理Agent_C端与专业机构端双侧架构设计_V1.1审查修订候选版.docx",
+      "sha": "98498fbc4fad67d962a2d40d49d2da0350337d45",
+      "mode": "100644",
+      "bytes": 69120
+    },
+    {
+      "path": "05_新资料收件箱/功能医学健康管理Agent_C端与专业机构端架构矩阵_V1.0候选版.xlsx",
+      "sha": "753b9737fc96c5355b4c916d9ef91e0065c4dbe1",
+      "mode": "100644",
+      "bytes": 28447
+    },
+    {
+      "path": "05_新资料收件箱/功能医学健康管理Agent_双侧架构交叉审查与整改矩阵_V1.0.xlsx",
+      "sha": "7fdf667d19f92d955cd6815e241f67b3a1b8e848",
+      "mode": "100644",
+      "bytes": 21452
+    },
+    {
+      "path": "05_新资料收件箱/功能医学健康管理Agent_双侧架构跨基线交叉审查报告_V1.0.docx",
+      "sha": "c08c530d60ab6ea75f8e40be8e5e82a6155fba2f",
+      "mode": "100644",
+      "bytes": 44150
+    },
+    {
+      "path": "05_新资料收件箱/功能医学健康管理Agent_总体架构第二轮复核与补齐建议_V1.0候选版.docx",
+      "sha": "d190b756b4663b2d9125b990d7dedccbde910cf8",
+      "mode": "100644",
+      "bytes": 55329
+    },
+    {
+      "path": "05_新资料收件箱/功能医学健康管理Agent_总体架构补齐矩阵_V1.0候选版.xlsx",
+      "sha": "0318e498ab7d5fae76bcd399af50208e09b831a0",
+      "mode": "100644",
+      "bytes": 19411
+    },
+    {
+      "path": "05_新资料收件箱/功能医学健康管理Agent_核心自主运行架构_V1.0严格交叉审查报告.docx",
+      "sha": "723dabe14fdda8ef3665d21f5f0ed7a1fbd11056",
+      "mode": "100644",
+      "bytes": 41322
+    },
+    {
+      "path": "05_新资料收件箱/功能医学健康管理Agent_核心自主运行架构_决策与验收矩阵_V1.0候选版.xlsx",
+      "sha": "f07fbc6a4d7add1a764a7aa44a3ffb53f3b83514",
+      "mode": "100644",
+      "bytes": 31352
+    },
+    {
+      "path": "05_新资料收件箱/功能医学健康管理Agent_核心自主运行架构_决策与验收追溯矩阵_V1.0.1.xlsx",
+      "sha": "6771c976425540addd8a134a11c86d7f89490451",
+      "mode": "100644",
+      "bytes": 76712
+    },
+    {
+      "path": "05_新资料收件箱/功能医学健康管理Agent_核心自主运行架构与跨模块协作设计_V1.0.1严格审查修订候选版.docx",
+      "sha": "22c810f9c5431d1dc485450a22d2c202d986c037",
+      "mode": "100644",
+      "bytes": 86393
+    },
+    {
+      "path": "05_新资料收件箱/功能医学健康管理Agent_核心自主运行架构与跨模块协作设计_V1.0候选版.docx",
+      "sha": "e2dbf97a4140905422fa64052ac5954c082ebbec",
+      "mode": "100644",
+      "bytes": 71614
+    },
+    {
+      "path": "05_新资料收件箱/放新文件到这里.md",
+      "sha": "def38290b0fee94b57e89f360065a14147ebc218",
+      "mode": "100644",
+      "bytes": 281
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/00_先看这里/README_文件使用说明.md",
+      "sha": "4db362d2fcd12a47a012e3ddaa251d269a73a56e",
+      "mode": "100644",
+      "bytes": 5490
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/00_先看这里/文件索引.csv",
+      "sha": "86255c49b4e0519b0be3d2bf023db18bbe1372ce",
+      "mode": "100644",
+      "bytes": 4597
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/01_当前采用基线/个性化精准营养管理Agent平台_P0架构冻结审查_CR裁决与工程交接总台账_V1.0.xlsx",
+      "sha": "8df5cdcc448e6b5f538c363b8770d0512957a139",
+      "mode": "100644",
+      "bytes": 93826
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/01_当前采用基线/个性化精准营养管理Agent平台_业务流程节点与端到端验收矩阵_V1.0.1_一致性修订版.xlsx",
+      "sha": "bc5b10f1644b1cd7f01e3ce452c3a1c4674996da",
+      "mode": "100644",
+      "bytes": 100788
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/01_当前采用基线/个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版.docx",
+      "sha": "a15185f4ece4cf6e99daa5513adf1a45aebae84e",
+      "mode": "100644",
+      "bytes": 109235
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/01_当前采用基线/个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版.docx",
+      "sha": "e19989ad11dcc6e2c79d1c829fb5ee5a5df51013",
+      "mode": "100644",
+      "bytes": 90970
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/个性化精准营养管理Agent平台_五业务线统一状态机数据交接与CR整合评审包_V1.0.docx",
+      "sha": "52bfb7cfae6ec3026706662f376b6320d340fa5d",
+      "mode": "100644",
+      "bytes": 55901
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.1-P0_五流程CR整合候选版.docx",
+      "sha": "fcb70649b693573e3d7f1fb877be125ec8dd7bd2",
+      "mode": "100644",
+      "bytes": 121229
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/个性化精准营养管理Agent平台_统一总体设计基线_V1.4-P0_全平台流程与CR整合候选版.docx",
+      "sha": "64b80f63c25a3878b51de9509d942e9032467546",
+      "mode": "100644",
+      "bytes": 100632
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/健康管理Agent_F01-F05全链路逐节点与跨模块工程规格候选_V0.3.docx",
+      "sha": "326de0724c9716cba5fccf1443a55a9d2c799af4",
+      "mode": "100644",
+      "bytes": 65853
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/健康管理Agent_F01-F05逐节点可追溯候选清单_V0.3.json",
+      "sha": "0abcd46a7313c34bcf4743692fcfc35aab08899b",
+      "mode": "100644",
+      "bytes": 59002
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/健康管理Agent_跨流程去重与工程级裁决_V0.4.docx",
+      "sha": "7dcba14cf84ea325a3792f0b0185730206a3995d",
+      "mode": "100644",
+      "bytes": 61634
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/健康管理Agent_跨流程权威命令与虚拟验收矩阵_V0.4.json",
+      "sha": "9ea397bd5cc187f7ea458816a1e406ca6832c7b1",
+      "mode": "100644",
+      "bytes": 53978
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/综合健康管理Agent_原文件审查总台账_第三轮M00-M17模块职责与数据权威_V0.1.docx",
+      "sha": "1054735e8cdce216b4e54648838da703033205d2",
+      "mode": "100644",
+      "bytes": 58012
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/综合健康管理Agent_原文件审查总台账_第二轮五条业务流程_V0.1.docx",
+      "sha": "dc5cbffe9476c352aff904163476afe3cd939a27",
+      "mode": "100644",
+      "bytes": 50894
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01_V0.5严格工程审查与规范修订建议_V0.6.docx",
+      "sha": "0adc512c38f2dd556f3ee452c9ca8fc0b5d347f4",
+      "mode": "100644",
+      "bytes": 53774
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01_V0.6静态审查结果与结构化验收用例.json",
+      "sha": "18d25334e231768b37859db88bdbfc7442b9c64b",
+      "mode": "100644",
+      "bytes": 43423
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01原子动作契约与合成验收用例_V0.5.json",
+      "sha": "7fb2d1294d929628103ce10cccba7a6877f2bced",
+      "mode": "100644",
+      "bytes": 97533
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01零信息启动与渐进建档_全原子动作工程规格_V0.5.docx",
+      "sha": "279a7464955bc52caacbaf03c3db6b34ad9247c6",
+      "mode": "100644",
+      "bytes": 66702
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json",
+      "sha": "33c25f7bd837daf61c2c93090ab4001e46153614",
+      "mode": "100644",
+      "bytes": 29345
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04动态决策最小运行机制与F01映射_原子动作接口契约审查_V0.1.docx",
+      "sha": "915ca870279d7f50d60a36fa00e2441c4205bb54",
+      "mode": "100644",
+      "bytes": 71729
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.docx",
+      "sha": "521ec20ea48a8ee4b8181a063e07fed97c47225b",
+      "mode": "100644",
+      "bytes": 57671
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/新项目_M04_纯合成用户验收矩阵_V0.1.xlsx",
+      "sha": "e22101af6c70f5da5baff3dd456e1f47ba510829",
+      "mode": "100644",
+      "bytes": 13474
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
+      "sha": "1049269023259f6c133687391acaa43e67b22a4a",
+      "mode": "100644",
+      "bytes": 57928
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
+      "sha": "29b7af011c6a0dcee9ea3437b1d8021cbc6a71e9",
+      "mode": "100644",
+      "bytes": 21367
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx",
+      "sha": "590083b9d668266f3a77233ac8d2159590de3286",
+      "mode": "100644",
+      "bytes": 43188
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_数据库实施验收与部署台账_V1.0.xlsx",
+      "sha": "e432f5ac4f8988ca3b7435ceded85997d1f21680",
+      "mode": "100644",
+      "bytes": 10596
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03数据库底座源码与验收交付包_V1.0.zip",
+      "sha": "6a93d61452f2c6f8da3ee8c02a39b18ae59109a4",
+      "mode": "100644",
+      "bytes": 111579
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00工程基础设施详细规格与Mock测试实施方案_V1.0-P0候选.docx",
+      "sha": "bdaff31277018fb3e02fbe34829ab31c0f5adcbe",
+      "mode": "100644",
+      "bytes": 56326
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00模块需求_状态数据_契约Mock与验收台账_V1.0.xlsx",
+      "sha": "06e29294527404798f1b64941d57ee1e65b4aeea",
+      "mode": "100644",
+      "bytes": 24488
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/90_待审批接口候选_勿直接开发/个性化精准营养管理Agent平台_P0关键业务决策与跨模块接口契约审查包_V1.0_候选版.docx",
+      "sha": "9a2b5ead1d187454fb90e102d2ba7634c725bb2b",
+      "mode": "100644",
+      "bytes": 55322
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/90_待审批接口候选_勿直接开发/个性化精准营养管理Agent平台_P0决策签核_原子状态转换_接口事件与负向验收台账_V1.0.xlsx",
+      "sha": "decbbe4af238aff3a32ae4dcfe00e6fc2e031d7b",
+      "mode": "100644",
+      "bytes": 44455
+    },
+    {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/90_待审批接口候选_勿直接开发/个性化精准营养管理Agent平台_P0跨模块OpenAPI接口契约_候选V0.1.yaml",
+      "sha": "167da488c2be07c76d319b1e5176f6ec66ddd008",
+      "mode": "100644",
+      "bytes": 41061
+    },
+    {
+      "path": "README.md",
+      "sha": "f898f800f379f255b593b5beecb863d3ceb1e00e",
+      "mode": "100644",
+      "bytes": 1435
+    }
+  ]
+}

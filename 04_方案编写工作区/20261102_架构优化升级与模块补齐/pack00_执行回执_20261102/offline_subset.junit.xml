@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="19" time="2.230" timestamp="2026-11-02T21:08:34.793055+08:00" hostname="DESKTOP-6K7A0EP"><testcase classname="backend.tests.test_dev03_database" name="test_db_disabled_is_default" time="0.001" /><testcase classname="backend.tests.test_dev03_database" name="test_db_enabled_requires_url" time="0.001" /><testcase classname="backend.tests.test_dev03_database" name="test_nonpg_or_malformed_database_url_fail_closed[sqlite:///temp.db]" time="0.001" /><testcase classname="backend.tests.test_dev03_database" name="test_nonpg_or_malformed_database_url_fail_closed[postgresql://x:y@localhost/db]" time="0.001" /><testcase classname="backend.tests.test_dev03_database" name="test_nonpg_or_malformed_database_url_fail_closed[mysql+pymysql://x:y@localhost/db]" time="0.001" /><testcase classname="backend.tests.test_dev03_database" name="test_nonpg_or_malformed_database_url_fail_closed[postgresql+psycopg://x:y@/db]" time="0.001" /><testcase classname="backend.tests.test_dev03_database" name="test_nonpg_or_malformed_database_url_fail_closed[not-a-url]" time="0.001" /><testcase classname="backend.tests.test_dev03_database" name="test_nonpg_or_malformed_database_url_fail_closed[postgresql+psycopg://localhost/db]" time="0.001" /><testcase classname="backend.tests.test_dev03_database" name="test_password_is_secret_in_repr_and_model_dump" time="0.001" /><testcase classname="backend.tests.test_dev03_database" name="test_database_url_in_prod_must_still_not_bypass_environment_guard" time="0.001" /><testcase classname="backend.tests.test_dev03_database" name="test_transaction_scope_commits_on_success_and_rolls_back_on_exception" time="0.043" /><testcase classname="backend.tests.test_dev03_database" name="test_pg_models_only_define_three_m00_tables" time="0.000" /><testcase classname="backend.tests.test_dev03_database" name="test_database_check_ready_with_fake_engine" time="0.001" /><testcase classname="backend.tests.test_dev03_database" name="test_database_check_outdated_with_fake_engine" time="0.000" /><testcase classname="backend.tests.test_dev03_database" name="test_db_check_masks_sqlalchemy_errors" time="0.000" /><testcase classname="backend.tests.test_dev03_database" name="test_alembic_offline_postgres_migration_emits_expected_sql" time="0.004"><failure message="FileNotFoundError: [WinError 2] 系统找不到指定的文件。">def test_alembic_offline_postgres_migration_emits_expected_sql():
+        env = dict(os.environ)
+        env.update(PN_ENVIRONMENT="test", PN_DB_ENABLED="true",
+                   PN_DATABASE_URL="postgresql+psycopg://synthetic:TEST_SECRET@localhost/nutrition_test")
+&gt;       proc = subprocess.run(["alembic", "upgrade", "head", "--sql"], cwd=ROOT,
+                              env=env, text=True, capture_output=True, timeout=30, check=False)
+
+backend\tests\test_dev03_database.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\subprocess.py:554: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\subprocess.py:1039: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;Popen: returncode: None args: ['alembic', 'upgrade', 'head', '--sql']&gt;
+args = 'alembic upgrade head --sql', executable = None, preexec_fn = None
+close_fds = False, pass_fds = ()
+cwd = 'D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project'
+env = {'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\61489\\AppData\\Roaming', 'ASL.LOG': 'Destination=file', 'BROWSER_USE_ACCESS_EXECUTOR_ID': '["06d4ceb5-d9dd-404e-84d9-4cf4d0802290","native-browser-plugin"]', ...}
+startupinfo = &lt;subprocess.STARTUPINFO object at 0x000001E03F5D6660&gt;
+creationflags = 0, shell = False, p2cread = Handle(808), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(784), errread = 12, errwrite = Handle(624)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+&gt;           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\subprocess.py:1554: FileNotFoundError</failure></testcase><testcase classname="backend.tests.test_dev03_database" name="test_alembic_does_not_run_when_db_disabled" time="0.004"><failure message="FileNotFoundError: [WinError 2] 系统找不到指定的文件。">def test_alembic_does_not_run_when_db_disabled():
+        env = dict(os.environ)
+        env.update(PN_ENVIRONMENT="test", PN_DB_ENABLED="false", PN_DATABASE_URL="postgresql+psycopg://x:y@localhost/db")
+&gt;       proc = subprocess.run(["alembic", "upgrade", "head", "--sql"], cwd=ROOT,
+                              env=env, text=True, capture_output=True, timeout=30)
+
+backend\tests\test_dev03_database.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\subprocess.py:554: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\subprocess.py:1039: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;Popen: returncode: None args: ['alembic', 'upgrade', 'head', '--sql']&gt;
+args = 'alembic upgrade head --sql', executable = None, preexec_fn = None
+close_fds = False, pass_fds = ()
+cwd = 'D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project'
+env = {'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\61489\\AppData\\Roaming', 'ASL.LOG': 'Destination=file', 'BROWSER_USE_ACCESS_EXECUTOR_ID': '["06d4ceb5-d9dd-404e-84d9-4cf4d0802290","native-browser-plugin"]', ...}
+startupinfo = &lt;subprocess.STARTUPINFO object at 0x000001E03F54CA50&gt;
+creationflags = 0, shell = False, p2cread = Handle(632), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(776), errread = 12, errwrite = Handle(740)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+&gt;           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    FileNotFoundError: [WinError 2] 系统找不到指定的文件。
+
+C:\Users\61489\AppData\Local\Programs\Python\Python313\Lib\subprocess.py:1554: FileNotFoundError</failure></testcase><testcase classname="backend.tests.test_dev03_database" name="test_migration_wrapper_rejects_downgrade" time="1.643" /><testcase classname="backend.tests.test_dev03_database" name="test_schema_revision_constant_matches_alembic_head" time="0.251" /></testsuite></testsuites>

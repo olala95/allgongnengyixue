@@ -1,0 +1,54 @@
+{
+  "contract_version": "1.4.0-candidate.2",
+  "status": "PROPOSED_NOT_APPROVED",
+  "fact_columns": {
+    "panel_group_ref": "panel_group_ref",
+    "assay_method_code": "assay_method_code",
+    "lab_ref_low": "lab_ref_low",
+    "lab_ref_high": "lab_ref_high",
+    "functional_opt_low": "functional_opt_low",
+    "functional_opt_high": "functional_opt_high",
+    "abnormal_flag": "abnormal_flag",
+    "structured_payload_json": "structured_payload_json",
+    "physiological_context": "physiological_context",
+    "tier2b_confirmation": "tier2b_confirmation",
+    "effective_period": "effective_period",
+    "observation_granularity": "observation_granularity",
+    "aggregation_receipt_ref": "aggregation_receipt_ref"
+  },
+  "mappings": [
+    {
+      "model": "TelemetryBatch",
+      "table": "m02_timeseries_telemetry",
+      "mapping": "batch envelope expanded by authorized COPY/batch INSERT; measured_at is the raw stream key; no HFG/Outbox"
+    },
+    {
+      "model": "Tier2BConfirmation",
+      "column": "m02_health_facts.tier2b_confirmation",
+      "mapping": "versioned JSON object; verified receipt refs and confirmed_at; no source authenticity upgrade"
+    },
+    {
+      "model": "M07DerivedValueProposal.telemetry_aggregate",
+      "column": "m07_calculation_receipts.output_payload",
+      "mapping": "versioned output_schema_ref; exact batch/window hash manifest; never fabricate input fact refs"
+    },
+    {
+      "model": "LongitudinalChangeReceipt",
+      "column": "m07_calculation_receipts.output_payload",
+      "mapping": "RCV is dimensionless ratio; baseline mean/SD use observation unit; no automatic diagnosis"
+    },
+    {
+      "model": "HealthPlanVersion.delivery_grade",
+      "column": "m11_plan_versions.delivery_grade",
+      "mapping": "default standard; grade0 action allowlist and grade-aware current fact dependency check"
+    },
+    {
+      "model": "NextBestInvestigationOrder",
+      "mapping": "M04 task result/checkpoint reference, no executable lab order or second fact store"
+    },
+    {
+      "model": "SBARReviewCard and ReviewRoutingRequest",
+      "mapping": "M17 UI projection bound to exact plan/dependency/M08; required_roles flows into existing work item/domain contract"
+    }
+  ]
+}

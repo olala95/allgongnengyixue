@@ -1,0 +1,177 @@
+[
+  {
+    "file": "核心架构",
+    "before": "V1.0.1 严格审查修订候选版｜2026-11-02",
+    "after": "V1.0.2 整合修订候选版｜2026-11-02"
+  },
+  {
+    "file": "核心架构",
+    "before": "A02建议动作但GATE-02授权DENY",
+    "after": "A02建议动作但M04-GATE-01身份/主体/用途授权检查DENY"
+  },
+  {
+    "file": "核心架构",
+    "before": "需要专业审核时，M17已匹配有效资质/人群/领域/动作范围/COI/容量；专业决定批准的是当前PlanVersion。",
+    "after": "所有正式个性化T1计划均须专业审核。M17必须匹配有效资质、人群、领域、动作范围、COI和容量，专业决定必须批准当前PlanVersion；无匹配审核人或当前版本未获批准时不得激活。"
+  },
+  {
+    "file": "核心架构",
+    "before": "重新计算受影响DAG节点；失效节点不恢复执行，必要时创建新PlanVersion。",
+    "after": "重新计算受影响DAG节点；失效节点不恢复执行，必要时由M04创建新TaskPlanVersion；若正式健康计划内容改变，另由M11生成对应PlanVersion并重新验证、专业审核及用户确认。"
+  },
+  {
+    "file": "核心架构",
+    "before": "正式GoalVersion唯一Owner待DATA-003/CR裁决；建议M11，M04仅GoalContract；未裁决不双写/迁移。",
+    "after": "正式GoalVersion唯一Owner待CR-FACT01-032裁决（DATA-003保留为来源问题映射）；建议M11，M04仅GoalContract；未裁决不双写/迁移。"
+  },
+  {
+    "file": "核心架构",
+    "before": "正式GoalVersion唯一Owner待DATA-003/CR裁决；建议M11，M04仅GoalContract；未裁决不双写/迁移。",
+    "after": "正式GoalVersion唯一Owner待CR-FACT01-032裁决（DATA-003保留为来源问题映射）；建议M11，M04仅GoalContract；未裁决不双写/迁移。"
+  },
+  {
+    "file": "核心架构",
+    "before": "正式目标Owner待DATA-003/CR裁决；候选建议M11；M04持GoalContract",
+    "after": "正式目标Owner待CR-FACT01-032裁决（DATA-003保留为来源问题映射）；候选建议M11；M04持GoalContract"
+  },
+  {
+    "file": "核心架构",
+    "before": "M02唯一健康事实主库；M04唯一任务/执行图权威；M03派生记忆；M05工具网关；M17独立验证/专业审核；GoalVersion权属仍待DATA-003裁决。",
+    "after": "M02唯一健康事实主库；M04唯一任务/执行图权威；M03派生记忆；M05工具网关；M17独立验证/专业审核；GoalVersion权属仍待CR-FACT01-032裁决（DATA-003为来源映射）。"
+  },
+  {
+    "file": "核心架构",
+    "before": "DATA-003；M04-CR-01；P0统一工程基线",
+    "after": "CR-FACT01-032；DATA-003（来源映射）；M04-CR-01；P0统一工程基线"
+  },
+  {
+    "file": "核心架构",
+    "before": "DATA-003；M04-CR-01；P0统一工程基线",
+    "after": "CR-FACT01-032；DATA-003（来源映射）；M04-CR-01；P0统一工程基线"
+  },
+  {
+    "file": "核心架构",
+    "before": "唯一正式健康事实主库；冲突并列；Agent/OCR/M03不得直写。GoalVersion所有权与M11冲突待CR。",
+    "after": "唯一正式健康事实主库；冲突并列；Agent/OCR/M03不得直写。GoalVersion归属统一关联CR-FACT01-032候选裁决；审批状态仍OPEN，不新建平行议题。"
+  },
+  {
+    "file": "双侧架构",
+    "before": "V1.1 审查修订候选稿｜2026-11-01",
+    "after": "V1.1.1 整合修订候选稿｜2026-11-02"
+  },
+  {
+    "file": "双侧架构",
+    "before": "8.1 专业审核状态机",
+    "after": "8.1 审核任务与审核决定分别建模"
+  },
+  {
+    "file": "双侧架构",
+    "before": [
+      "MODIFIED",
+      "审核人修改候选方案",
+      "记录修改内容、依据、风险和新版本"
+    ],
+    "after": [
+      "NEEDS_INFO",
+      "专业审核决定为MODIFIED_RETURN；候选改动生成新版本并重验",
+      "工作项保持NEEDS_INFO或ON_HOLD；修改意见由不可变ProfessionalReviewDecision记录"
+    ]
+  },
+  {
+    "file": "双侧架构",
+    "before": [
+      "APPROVED",
+      "专业人员在资格范围内批准特定版本",
+      "只对绑定版本/快照/证据/规则/适用范围有效"
+    ],
+    "after": [
+      "CLOSED（审核工作完成）",
+      "M17记录绑定当前版本的APPROVED决定后关闭本工作项",
+      "专业批准保存在ProfessionalReviewDecision；M11另行核验独立验证与用户确认，工作项关闭不激活计划"
+    ]
+  },
+  {
+    "file": "双侧架构",
+    "before": [
+      "REJECTED",
+      "专业人员拒绝",
+      "给出受控理由、必要转介；不自动转成其他行动"
+    ],
+    "after": [
+      "CLOSED（已记录拒绝决定）",
+      "记录版本化REJECTED决定后结束本工作项",
+      "保留受控理由；不得自动转换为其他行动"
+    ]
+  },
+  {
+    "file": "双侧架构",
+    "before": [
+      "REFERRED",
+      "超出范围或需要其他专业人员",
+      "创建转介需求并重新核验接收方"
+    ],
+    "after": [
+      "ON_HOLD（待转介回执）",
+      "记录REFERRED决定并发起受控转介",
+      "接收回执前不宣称完成；交接结束后由Owner关闭或取消工作项"
+    ]
+  },
+  {
+    "file": "双侧架构",
+    "before": [
+      "TIMEOUT/NO_CAPACITY",
+      "超过SLA或无人接单",
+      "升级、转介或保持HOLD；绝不自动批准"
+    ],
+    "after": [
+      "ON_HOLD",
+      "超时或无人接单",
+      "等待、升级或转介；不得自动批准，超时/容量不足作为原因字段"
+    ]
+  },
+  {
+    "file": "双侧架构",
+    "before": "特定Subject/PlanVersion的审核任务、分派、接单、退回和结论",
+    "after": "特定Subject/PlanVersion的审核任务、分派、接单和补充资料状态；审核结论只引用独立ProfessionalReviewDecision"
+  },
+  {
+    "file": "双侧架构",
+    "before": "InstitutionServiceEngagement的唯一Owner、是否跨M17/F03、与现有F01-F05流程对象的映射仍待裁决。",
+    "after": "InstitutionServiceEngagement的唯一Owner、是否跨M17/F03、与现有F01-F05流程对象的映射仍待裁决；F03仅为流程号，不作为模块Owner。"
+  },
+  {
+    "file": "项目总控",
+    "before": "项目总控清单 V1.2",
+    "after": "项目总控清单 V1.3 整合候选版"
+  },
+  {
+    "file": "项目总控",
+    "before": "版本日期：2026-11-01｜状态：项目治理更新版 / NOT_FROZEN",
+    "after": "版本日期：2026-11-02｜状态：项目治理更新版 / NOT_FROZEN"
+  },
+  {
+    "file": "项目总控",
+    "before": "CR-FACT01-032 V1.0 的源文件交叉复核已经完成，并形成 V1.1 候选修订稿。当前不是批准状态：下一步提交平台架构及相关模块 Owner 审议；签核前不得回写为正式生效决策。随后再完成 CR-033 字段级 Crosswalk。",
+    "after": "CR-032 V1.1与CR-033 V1.0候选稿均已形成，当前应完成联合文档对齐并提交相关Owner审议。未获批准的内容保持OPEN；回写候选差异稿与正式基线发布分别记录。"
+  },
+  {
+    "file": "项目总控",
+    "before": "CR-032 V1.1 经责任 Owner 审议并批准后，再形成 Subject/Actor/Principal/Account 的字段级 Crosswalk（CR-033）。如 CR-032 未获批准或需修改，先按 Owner 决策更新候选稿，不得假设通过。",
+    "after": "CR-033字段级Crosswalk已有候选，继续完善本人、代理、服务和PUBLIC路径的条件字段，并与CR-032对象目录对齐。受未决项影响的内容保持候选；不受影响的规格草案和追溯整理可并行推进。"
+  },
+  {
+    "file": "项目总控",
+    "before": "WAIT_FOR_1_4",
+    "after": "WAIT_FOR_DESIGN_DECISIONS"
+  },
+  {
+    "file": "项目总控",
+    "before": "完成 M00 PG16 / DEV04 Event / DEV06 Audit 前置门禁",
+    "after": "编制M00事件/审计/恢复契约与后续运行验收计划"
+  },
+  {
+    "file": "项目总控",
+    "before": "真实仓库只读盘点、PG16、迁移 head、事件/审计 CR 和 CI 证据齐全。",
+    "after": "方案阶段明确契约、前置条件、执行方法和证据模板；PG16、迁移、CI等实际运行结果待后续开发验收阶段取得。"
+  }
+]

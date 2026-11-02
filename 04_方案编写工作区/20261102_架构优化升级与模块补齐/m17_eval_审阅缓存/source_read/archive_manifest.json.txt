@@ -1,0 +1,11 @@
+{
+  "version": "V0.1",
+  "case_count": 10,
+  "virtual_days_per_case": 30,
+  "all_days": 300,
+  "explicit_events": 93,
+  "quiet_days": 207,
+  "run_status": "NOT_RUN",
+  "synthetic_only": true,
+  "real_agent_tested": false
+}

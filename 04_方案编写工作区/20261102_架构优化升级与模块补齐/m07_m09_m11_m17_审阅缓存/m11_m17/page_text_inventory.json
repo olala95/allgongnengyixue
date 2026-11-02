@@ -1,0 +1,74 @@
+[
+  {
+    "page": 1,
+    "chars": 999,
+    "head": "M11 M17 V1.0 候选版 S1 未审批 | 1\r\nM11 正式健康计划版本\r\n与 M17 专业审核双侧闭环\r\n工程规格\r\nV1.0 候选版 2026 年 11 月 2 日 M11-M17-1.",
+    "tail": "tem M17 工作队列及分派状态，允许 CAS 更新；队列 CLOSED 不是专业批准结论。\r\nProfessionalReviewDecision\r\nM17 追加式专业决定，明确版本、内容 hash、资质、范围、独立性、有效期及修订关系；\r\n不覆写旧决定。"
+  },
+  {
+    "page": 2,
+    "chars": 1150,
+    "head": "M11 M17 V1.0 候选版 S1 未审批 | 2\r\n2 正式计划内容与八大领域\r\nHealthPlanVersion 包含 tenant/subject、plan_id、plan_version",
+    "tail": " 快照；发布 Port 验内容 hash、保留期、租户访问及可回读性。\r\ncontent_sha256 覆盖全部动作参数；dependency_sha256 覆盖事实资格、算法/目录、M08 发布及\r\n回执、M16、方案/BOM/模板版本，禁止遗漏剂量或克重。"
+  },
+  {
+    "page": 3,
+    "chars": 1295,
+    "head": "M11 M17 V1.0 候选版 S1 未审批 | 3\r\n3 M11 与 M17 表结构及权限\r\n表组 关键键与限制\r\nm11_goal_versions\r\ntenant/goal_version_r",
+    "tail": "ect 和\r\nHEALTH_READ、PLAN_WRITE、REVIEW_WRITE 等 scope 隔离；M11 不能写 M17 决定，M17 不\r\n能修改 M11 内容。目录、回执、决定和内容版本追加不可改；队列及状态更新有身份不变与 CAS 触发\r\n器。"
+  },
+  {
+    "page": 4,
+    "chars": 1011,
+    "head": "M11 M17 V1.0 候选版 S1 未审批 | 4\r\n4 从草案到激活的完整状态机\r\n阶段 进入条件及后续动作\r\nDRAFT → TECH_VERIFYING\r\nM11 验证 M04 草案范围，创",
+    "tail": " 变化都新建版本；纯队列分派或进度变更可以 CAS 更新运行状态。替换\r\n已有 ACTIVE 版本需在同一主体锁内先将旧版 SUPERSEDED，再激活新版，避免部分唯一索引冲突。\r\n若新版未通过，旧版是否可继续仅由其当前安全资格决定，不能把失败新版强行激活。"
+  },
+  {
+    "page": 5,
+    "chars": 1140,
+    "head": "M11 M17 V1.0 候选版 S1 未审批 | 5\r\n5 M17 独立技术验证协议\r\nTechVerificationReceipt 绑定 tenant/subject、同一 PlanVersio",
+    "tail": "。技术 PASS 有效期不得超过任何依赖、M08 规则、授权或实现有效期。\r\n技术 FAIL 不能被专业批准覆盖。LLM 不能修改回执、审批结论或阻断路径，也不能自签独立验证。当\r\n前代码仅有合同检查和合成函数，不构成真正独立服务运行证据；该限制写入验证记录。"
+  },
+  {
+    "page": 6,
+    "chars": 1036,
+    "head": "M11 M17 V1.0 候选版 S1 未审批 | 6\r\n6 B 端工作项分派与资质守卫\r\n技术 PASS 后 M17 创建 ReviewWorkItem，记录 plan_version_ref、te",
+    "tail": "REVIEW 阶段才允许当前分派者提交决定；工作项锁串行分配 decision_version，必须引用上一版\r\nsupersedes_decision_ref。后续撤回或较新决定使旧批准失效。队列关闭只表示办理完成，不自动更\r\n新 M11 为 ACTIVE。"
+  },
+  {
+    "page": 7,
+    "chars": 1016,
+    "head": "M11 M17 V1.0 候选版 S1 未审批 | 7\r\n7 五种专业决定及修改后批准\r\n决定 M11 必须采取的行为\r\nAPPROVED\r\n只批准指定 PlanVersion、hash、依赖和 ep",
+    "tail": "PROVED 及 RETURNED 映射 NEEDS_REVISION；REJECTED 映\r\n射 REJECTED；CLINICAL_REFERRAL 映射 REFERRED。适配 Port 不得丢失版本、角色、有效期或修\r\n订语义，不改 M08 原始合同。"
+  },
+  {
+    "page": 8,
+    "chars": 864,
+    "head": "M11 M17 V1.0 候选版 S1 未审批 | 8\r\n8 C 端同版确认与合法监护人\r\nC 端展示经批准的同一版本、目标、八域适用范围、食材/克重或动作清单、风险与限制、专业审核范\r\n围及版本摘要",
+    "tail": "sh。确认只是用户接受该版，不代替 M08 技术安全或专\r\n业审批；支付、订单、优惠权益选择不构成医疗计划确认。\r\n身份和监护权、资质及外部撤回变化可能发生在确认之后，因此激活前必须再次验真。过期确认或不一\r\n致不能自动续期；相关证据有效期以最早到期依赖为限。"
+  },
+  {
+    "page": 9,
+    "chars": 1149,
+    "head": "M11 M17 V1.0 候选版 S1 未审批 | 9\r\n9 最终激活原子守卫\r\nM11 ActivationPort 运行 READ COMMITTED 短事务，获得与 M01 撤回协议相同的 te",
+    "tail": "尚未实现和集成验收。\r\n不把 custom GUC 或 opaque receipt 字符串当作认证。完整激活事务还必须写 M00 审计/Outbox；\r\n当前 DDL 没有替应用实现整套 Unit of Work，不能仅凭 INSERT 成功宣称端到端闭环。"
+  },
+  {
+    "page": 10,
+    "chars": 833,
+    "head": "M11 M17 V1.0 候选版 S1 未审批 | 10\r\n10 安全挂起与重新审核\r\nM08 急症红旗、疑似 ADR、规则撤回、事实冲突/过期、资质或同意撤回均可使既有计划失去执行资\r\n格。M11 ",
+    "tail": "hold/解除、决定或资质撤回及激活需统一锁顺序：主体事务锁 → 当前计划状态行 →\r\n工作项等从对象。跨 Owner 远端变化使用版本或短期令牌重验；不能在持有数据库事务锁时等待人工\r\n审核或长时间网络调用。外部失联时 HOLD，不能把缓存可用当成当前批准。"
+  },
+  {
+    "page": 11,
+    "chars": 919,
+    "head": "M11 M17 V1.0 候选版 S1 未审批 | 11\r\n11 K1 净菜及履约生产前置守卫\r\nACTIVE 表示正式健康计划已通过当前激活条件，生产许可由履约 Owner 独立裁决。K1 每次生产",
+    "tail": "07/M08/M17/M11 重走新版闭环；不能以订单已付款要\r\n求放宽营养硬约束。\r\n订单取消、退款或权益补偿由其 Owner 处理，不反向篡改健康安全结论。审核日志、PlanVersion 与\r\n生产实际批次/BOM 须可关联审计，但只通过不可变引用关联。"
+  },
+  {
+    "page": 12,
+    "chars": 1399,
+    "head": "M11 M17 V1.0 候选版 S1 未审批 | 12\r\n12 API 验收与既有投影兼容\r\n命令或读 Port Owner 合同与原子性\r\nCreateGoalVersion /\r\nCreateP",
+    "tail": "章、M02 V1.2、M04 V1.1、04 号 M08、05 号 M16、06 号\r\nM03 及 07 号 M07/M09 候选规格。本文定义工程职责和门禁，不新增医学阈值、地方执业法律结论或\r\n审批豁免。专业角色和法域政策须由获授权 Owner 审核发布。"
+  }
+]

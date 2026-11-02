@@ -1,0 +1,62 @@
+SOURCE: D:\功能医学agent\Agent项目_当前工作资料包_20261031\06_M00工程底座\个性化精准营养管理Agent平台_M00-DEV-03_数据库实施验收与部署台账_V1.0.xlsx
+
+SHEET: 总览
+A1=M00-DEV-03 | PostgreSQL 数据底座｜交付与验收总览
+A3=交付维度 | B3=当前结果
+A4=自动化单元/离线测试 | B4=49 PASS
+A5=真实 PostgreSQL16 集成 | B5=7 SKIP（未运行）
+A6=Alembic PostgreSQL离线DDL | B6=PASS（未连接数据库）
+A7=GitHub Actions / Ruff | B7=未执行
+A8=总体结论 | B8=DEV03候选代码可交付，本地PG验收待执行
+A10=判定原则：单元测试通过≠PostgreSQL16实机验收通过≠M00生产可用。
+
+SHEET: 逐项验收
+A1=ID | B1=验收点 | C1=验证环境 | D1=当前状态 | E1=证据 | F1=未通过限制 | G1=负责岗位
+A2=DEV03-AT-01 | B2=继承DEV02且业务API仍阻断 | C2=单元 | D2=PASS | E2=pytest + check_contract.py | F2=无需业务签核 | G2=工程负责人
+A3=DEV03-AT-02 | B3=数据库默认关闭且禁止生产启动 | C3=单元 | D3=PASS | E3=Settings校验 + guard | F3=不可绕过生产限制 | G3=架构负责人
+A4=DEV03-AT-03 | B4=PostgreSQL驱动URL安全、密码不回显 | C4=单元 | D4=PASS | E4=SecretStr与错误边界测试 | F4=仅local/test | G4=安全负责人
+A5=DEV03-AT-04 | B5=SQLAlchemy提交与异常回滚封装 | C5=SQLite单元 | D5=PASS（仅框架） | E5=事务用例；非真实PG | F5=需实PG复验 | G5=后端负责人
+A6=DEV03-AT-05 | B6=Alembic生成PostgreSQL离线DDL | C6=离线 | D6=PASS | E6=SQL中3张表/JSONB/版本号 | F6=尚未执行DDL | G6=数据库负责人
+A7=DEV03-AT-06 | B7=DB未启用时拒绝迁移 | C7=单元 | D7=PASS | E7=PN_DB_ENABLED=false返回失败 | F7=无自动迁移 | G7=数据库负责人
+A8=DEV03-AT-07 | B8=/health/ready保持503 | C8=HTTP | D8=PASS | E8=TestClient测试 | F8=鉴权/Worker未接入 | G8=后端负责人
+A9=DEV03-AT-08 | B9=PG16真实连接SELECT 1及版本核对 | C9=PostgreSQL16 | D9=待执行 | E9=scripts/db_check.py输出READY | F9=必须用可丢弃测试库 | G9=数据库负责人
+A10=DEV03-AT-09 | B10=Alembic upgrade head成功 | C10=PostgreSQL16 | D10=待执行 | E10=alembic_version与表/索引 | F10=需记录执行环境 | G10=数据库负责人
+A11=DEV03-AT-10 | B11=Alembic downgrade+重新升级 | C11=可丢弃PG16 | D11=待执行 | E11=CI迁移往返日志 | F11=降级会删表 | G11=数据库负责人
+A12=DEV03-AT-11 | B12=PG唯一约束JSONB CHECK及事务原子性 | C12=PostgreSQL16 | D12=待执行 | E12=7项PG集成测试全PASS | F12=任何SKIP都不算PASS | G12=后端负责人
+A13=DEV03-AT-12 | B13=连接池与依赖失败阻断 | C13=PostgreSQL16 | D13=待执行 | E13=App lifespan/startup拒绝运行测试 | F13=需要实库演练 | G13=技术负责人
+A14=DEV03-AT-13 | B14=Ruff静态扫描 | C14=CI | D14=待执行 | E14=ruff check完整输出 | F14=不允许跳过违规 | G14=后端负责人
+A15=DEV03-AT-14 | B15=GitHub Actions与模型漂移 | C15=CI | D15=待执行 | E15=CI绿灯及alembic check | F15=保留构建证据 | G15=DevOps
+A16=DEV03-AT-15 | B16=真实身份、专业审核、支付厨房治理 | C16=业务治理 | D16=阻断生产 | E16=P0审批+后续模块验收 | F16=本轮禁止真实用户数据 | G16=产品/专业/合规
+
+SHEET: 环境配置
+A1=参数 | B1=默认/样例 | C1=允许范围 | D1=约束说明 | E1=归属文件
+A2=PN_ENVIRONMENT | B2=local | C2=local|test|staging|production | D2=local/test允许；staging/production拒绝启动 | E2=Settings
+A3=PN_DB_ENABLED | B3=false | C3=布尔值 | D3=默认关闭，开启必须提供URL | E3=Settings
+A4=PN_DATABASE_URL | B4=无 | C4=postgresql+psycopg://USER:PASS@HOST:PORT/DB | D4=SecretStr；禁止真实凭据入库 | E4=Settings
+A5=PN_DB_POOL_SIZE | B5=3 | C5=1～20 | D5=连接池基础容量 | E5=Settings
+A6=PN_DB_MAX_OVERFLOW | B6=3 | C6=0～40 | D6=突发溢出连接数量 | E6=Settings
+A7=PN_DB_POOL_TIMEOUT_SECONDS | B7=5 | C7=1～30 | D7=连接池等待超时 | E7=Settings
+A8=PN_DB_CONNECT_TIMEOUT_SECONDS | B8=3 | C8=1～15 | D8=PG建连超时 | E8=Settings
+A9=PN_DB_STATEMENT_TIMEOUT_MS | B9=5000 | C9=100～60000 | D9=SQL执行时限 | E9=Settings
+A10=PN_DB_IDLE_TX_TIMEOUT_MS | B10=15000 | C10=1000～120000 | D10=空闲事务超时 | E10=Settings
+A11=PostgreSQL主版本 | B11=16 | C11=开发建议版本 | D11=需要Windows/CI实库验证 | E11=Compose
+A12=AlembicRevision | B12=m00_0001 | C12=唯一head | D12=迁移前版本检查，不自动建表 | E12=Alembic
+A13=API readiness | B13=503 | C13=不可改为200 | D13=鉴权/Worker等未就绪 | E13=Router
+
+SHEET: 数据库表结构
+A1=表 | B1=主键 | C1=核心字段 | D1=约束 | E1=本轮边界
+A2=m00_outbox_events | B2=event_id UUID | C2=event_type、schema_version、aggregate_type、aggregate_id、aggregate_version、payload(JSONB)、status、attempt_count、timestamps | D2=唯一aggregate+version+event_type；CHECK状态/计数 | E2=仅表结构，无Worker
+A3=m00_inbox_receipts | B3=(consumer_name,event_id) | C3=processed_at | D3=复合主键去重 | E3=仅表结构，无消费者
+A4=m00_idempotency_records | B4=(scope,key) | C4=request_hash、state、timestamps | D4=复合主键；CHECK状态 | E4=尚无业务接口使用
+
+SHEET: Windows验收步骤
+A1=序号 | B1=阶段 | C1=操作命令/要求 | D1=验证目标 | E1=本轮状态
+A2=1 | B2=安装依赖 | C2=py -3.13 -m venv .venv；.\.venv\Scripts\python.exe -m pip install -e ".[dev]" | D2=Windows / 本地 | E2=未在当前Windows执行
+A3=2 | B3=启动PG16 | C3=docker compose -f compose.dev03.yml up -d db | D3=Windows Docker Desktop | E3=待执行
+A4=3 | B4=配置环境 | C4=PN_ENVIRONMENT=local；PN_DB_ENABLED=true；PN_DATABASE_URL=本地PG16 | D4=仅当前终端 | E4=待执行
+A5=4 | B5=执行升级 | C5=.\.venv\Scripts\python.exe scripts\db_migrate.py upgrade | D5=仅合成可丢弃库 | E5=待执行
+A6=5 | B6=检查真实连接 | C6=.\.venv\Scripts\python.exe scripts\db_check.py | D6=PG16 / alembic_version | E6=待执行
+A7=6 | B7=PG验收 | C7=.\.venv\Scripts\python.exe -m pytest -q -m pg | D7=必须7 PASS 0 SKIP | E7=待执行
+A8=7 | B8=ORM迁移漂移 | C8=alembic check | D8=真正连接数据库 | E8=待执行
+A9=8 | B9=Runner实测 | C9=.\scripts\run_local.ps1；.\scripts\check_local.ps1 | D9=live=200 / ready=503 | E9=待执行
+A10=9 | B10=CI验证 | C10=GitHub Actions workflow: dev03.yml | D10=有PG16 service | E10=待执行

@@ -1,0 +1,13 @@
+﻿ID,Command / check,Exit code,Status,log path / URL,Notes
+A-01,Git repo/status/hash/migration/test baseline,,NOT_RUN,,
+A-02,OpenAPI SHA256 / sandbox_mock unchanged,,NOT_RUN,,
+C-01,python -m compileall -q backend/src scripts migrations,,NOT_RUN,,
+C-02,python scripts/check_contract.py,,NOT_RUN,,
+C-03,python -m pytest -q -m 'not pg',,NOT_RUN,,
+C-04,python scripts/db_migrate.py upgrade,,NOT_RUN,,
+C-05,python scripts/db_check.py,,NOT_RUN,,
+C-06,python -m pytest -q -m pg,,NOT_RUN,,
+C-07,python -m alembic check,,NOT_RUN,,
+C-08,python -m ruff check backend/src backend/tests scripts migrations,,NOT_RUN,,
+C-09,python -m pytest -q,,NOT_RUN,,
+C-10,GitHub Actions dev03.yml & disposable downgrade/re-upgrade,,NOT_RUN,,

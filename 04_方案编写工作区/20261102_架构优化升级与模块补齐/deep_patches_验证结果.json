@@ -1,0 +1,122 @@
+{
+  "contract_version": "1.4.0-candidate.2",
+  "status": "S1_NOT_APPROVED",
+  "checked_at": "2026-11-02T20:53:53.532185+08:00",
+  "contract_tests": {
+    "status": "PASS",
+    "total": 396,
+    "new_deep_patch_tests": 54,
+    "log": "tests/deep_patches_test_results.txt"
+  },
+  "schema": {
+    "status": "PASS",
+    "single_export": "core_schemas.export_json_schema"
+  },
+  "sql_structure": {
+    "status": "PASS",
+    "kind": "LEXICAL_AND_TRIGGER_REFERENCE_CHECK_ONLY",
+    "functions": 25,
+    "trigger_functions": 16,
+    "postgres_parser": "NOT_RUN"
+  },
+  "original_protection": {
+    "status": "PASS",
+    "checked_source_files": 122,
+    "mismatches": [],
+    "historical_m04_v11": "UNCHANGED"
+  },
+  "word_render": {
+    "status": "PASS",
+    "standard_renderer": "UNAVAILABLE_LIBREOFFICE_MISSING",
+    "fallback": "Hidden read-only Microsoft Word export + pypdfium2 PNG inspection",
+    "documents": [
+      {
+        "file": "01_项目总控与唯一架构基线裁决清单_V1.4候选版.docx",
+        "pages": 7,
+        "docx_sha256": "954b9ce396ab9dab99b6cc1e66d0224fd9e13ceba1d5b6f52afa1726566bc9ff",
+        "pdf_sha256": "b21a30b58aa4e669f5094456a822e1fefbec200464a22bf57147e204788c98ce",
+        "visually_reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "page_sha256": {
+          "page-1.png": "3e6a19b9b874c079dcff77d6fbe03ef514a1a3d29cbbf613d1ffb8f16ccdb0c4",
+          "page-2.png": "947670dfad5bae09ee16878c23b219594908d30560ed9ac64967087d829e891e",
+          "page-3.png": "9bda503aa6becb7836672e25e9f64b3dfc0b8de4f093d6b6846be0fe1f07bbbc",
+          "page-4.png": "4e499f68a5c8cfdaf0b701c54f9488683963141c21d3168bce907eb7f339bcfa",
+          "page-5.png": "025838a90611034eec9cdb37fc61ef5570facaacf3aa0806820d54b6d9c71be6",
+          "page-6.png": "1b9342c09a231f891455ec9ea70f5cb47527e18f1a2167193eaaf06d10787ba1",
+          "page-7.png": "62916108fa58dbadfb800d9f73741f3ad8763091ee9be70b896286438883b18f"
+        }
+      },
+      {
+        "file": "02_M02健康事实双时态主库与假设物理分表工程规格_V1.2候选版.docx",
+        "pages": 8,
+        "docx_sha256": "d3cb294e343e56686b1b09dfb6552e7f4cec9e66d2b152f9f398a56205e223e5",
+        "pdf_sha256": "42adbb66fcbe8b046bafcb13af3b3fd2bfb15c30089e6a6b50ab5dd921295097",
+        "visually_reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "page_sha256": {
+          "page-1.png": "98a69ba1db39e1ff25fbe0d8cdbe94b29fb53b4cdf1401b0888a9b2f12f5be3d",
+          "page-2.png": "84c8e7b0958b782a26c0a3c76b80d4f1a08bcd1dea2cc95c76564031f6b1049c",
+          "page-3.png": "e277e5f24fe1d97fa62b5c1ff9cf4b0e73f71d36b667526af5daddf460c51c84",
+          "page-4.png": "87d32f9b16355be6e3537cdc78bb36cdaa32523137cf8d0fbc5e0c78833b1e0c",
+          "page-5.png": "100beaf5ed92dbdff98798d199e66f965cbb15662a415942d17a2b30a0a36be0",
+          "page-6.png": "d227013bf50ff4869fc96837d997c4b3a1c835f8f9c8cf60631b1d5c18ed2e2b",
+          "page-7.png": "c2593c55aa626bf411a2c55f63d747c3ec486c0fdf25b456a55297fae45cb754",
+          "page-8.png": "fe34cc4996e897a90b3600d9769c786af7c32c2cf85e085479ef25f140355439"
+        }
+      },
+      {
+        "file": "03_M04复杂度三级路由与核心自主运行PEV架构设计_V1.2候选版.docx",
+        "pages": 7,
+        "docx_sha256": "4b7ab53be1d8b097a0f874a18ad49ba1259655630cdad600c6494f9e4baba76d",
+        "pdf_sha256": "05e00ec664c5ebc5a2c82b74377dfdbbab0bee9b198795ba2cc3dcd4fcb06876",
+        "visually_reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "page_sha256": {
+          "page-1.png": "24b3b290a25774635db7da1b4404ad1d9c3fd001d0996d6873c7ef88e49fea9a",
+          "page-2.png": "539e8d80bdddd9c61cd96aa87d240a4450c30f768f30607b967408de168b6a91",
+          "page-3.png": "6cf56dfefbcb8d012b1e6d173901725b4aca6753953e4bd2e8edd855cd87adcb",
+          "page-4.png": "3f40b2e7c810af0783631598a5cd896f40a5012777f0e7c51f4ec17750428789",
+          "page-5.png": "92ac753d2ce3083a4a09661c2ea62c1512ff78724f871c156d694c96213dd82e",
+          "page-6.png": "ecccbaa0d2394733ea4360e0d39889bee9e3c33ec2c13d2a84486fd0f14c1409",
+          "page-7.png": "e7ff250d30b531ac9beb5431ae05963b5ac9d1c457da674ac551475efc8724e5"
+        }
+      }
+    ]
+  },
+  "pg16": {
+    "status": "NOT_RUN",
+    "prepared_script": "tests/pg16_deep_patches_regression.sql",
+    "prepared_assertions": 10,
+    "reason": "No usable PG16/psql discovered"
+  },
+  "real_ocr_vlm": "NOT_RUN",
+  "production_window_workers": "NOT_RUN",
+  "real_prompt_cache_and_latency": "NOT_RUN",
+  "lab_scheduling_integration": "NOT_RUN",
+  "grade0_to_m11_e2e": "NOT_RUN",
+  "clinical_parameters_and_signatures": "NOT_APPROVED",
+  "production_deployment": "NOT_RUN"
+}

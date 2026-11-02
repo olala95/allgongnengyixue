@@ -1,0 +1,32 @@
+[
+  {
+    "page": 1,
+    "chars": 1466,
+    "head": "分层执行证据登记\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n记录ID 任务ID 验收层 输入状态 运行或提交引用 证据S",
+    "tail": "T_RUN 待核验 NOT_RUN typed Account/Actor/Subject及监护合同\r\nEV-020 P02-01 L1_PG16 NOT_RUN 待核验 NOT_RUN 主体关系/角色唯一键及跨主体拒绝"
+  },
+  {
+    "page": 2,
+    "chars": 1434,
+    "head": "分层执行证据登记\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n记录ID 任务ID 验收层 输入状态 运行或提交引用 证据S",
+    "tail": "E NOT_RUN 待核验 NOT_RUN 缺规则WAIT_RULE与幂等求值API\r\nEV-040 P04-02 L0_STATIC NOT_RUN 待核验 NOT_RUN 五类标签叠加、红旗/DSSI/UL/资料矩阵"
+  },
+  {
+    "page": 3,
+    "chars": 1417,
+    "head": "分层执行证据登记\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n记录ID 任务ID 验收层 输入状态 运行或提交引用 证据S",
+    "tail": "6 NOT_RUN 待核验 NOT_RUN 真实扩展索引EXPLAIN/CTE深度行数超时\r\nEV-060 P06-02 L2_E2E NOT_RUN 待核验 NOT_RUN 混合召回、循环图、错误维度/缺扩展不静默回退"
+  },
+  {
+    "page": 4,
+    "chars": 1415,
+    "head": "分层执行证据登记\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n记录ID 任务ID 验收层 输入状态 运行或提交引用 证据S",
+    "tail": "_STATIC NOT_RUN 待核验 NOT_RUN 技术回执/队列/五决定/资质COI合同\r\nEV-080 P08-03 L1_PG16 NOT_RUN 待核验 NOT_RUN 工作项CAS、技术独立及专业决定版本链"
+  },
+  {
+    "page": 5,
+    "chars": 1158,
+    "head": "分层执行证据登记\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n记录ID 任务ID 验收层 输入状态 运行或提交引用 证据S",
+    "tail": "6 NOT_RUN 待核验 NOT_RUN 全链路来源、权限、版本和副作用最终状态\r\nEV-096 P09-04 L2_E2E NOT_RUN 待核验 NOT_RUN 三seed正负/静默/故障完整回归，无P0且正向非空"
+  }
+]

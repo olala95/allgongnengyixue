@@ -1,0 +1,382 @@
+[
+  {
+    "sheet": "模块开发包",
+    "row": 6,
+    "values": [
+      "P00-01",
+      0,
+      "只读仓库及迁移盘点",
+      "无",
+      "M00",
+      "BASE, DEV03",
+      "scripts/\nbackend/tests/test_dev03_pg_integration.py\nmigrations/\ndocs/evidence/pack00/",
+      "不重做DEV01/02/03；不改旧revision、原OpenAPI及sandbox_mock；不以固定7项替代实际收集数。",
+      "=COUNTIFS('验收台账'!$B$6:$B$101,A6,'验收台账'!$I$6:$I$101,\"PASS\")",
+      "NOT_APPROVED",
+      null,
+      "=IF(AND(I6=3,J6=\"APPROVED\",K6<>\"\"),\"RELEASE\",\"HOLD\")"
+    ],
+    "cached_values": [
+      "P00-01",
+      0,
+      "只读仓库及迁移盘点",
+      "无",
+      "M00",
+      "BASE, DEV03",
+      "scripts/\nbackend/tests/test_dev03_pg_integration.py\nmigrations/\ndocs/evidence/pack00/",
+      "不重做DEV01/02/03；不改旧revision、原OpenAPI及sandbox_mock；不以固定7项替代实际收集数。",
+      0,
+      "NOT_APPROVED",
+      null,
+      "HOLD"
+    ]
+  },
+  {
+    "sheet": "模块开发包",
+    "row": 7,
+    "values": [
+      "P00-02",
+      0,
+      "PG16迁移与全量数据库测试",
+      "P00-01",
+      "M00",
+      "BASE, DEV03",
+      "scripts/\nbackend/tests/test_dev03_pg_integration.py\nmigrations/\ndocs/evidence/pack00/",
+      "不重做DEV01/02/03；不改旧revision、原OpenAPI及sandbox_mock；不以固定7项替代实际收集数。",
+      "=COUNTIFS('验收台账'!$B$6:$B$101,A7,'验收台账'!$I$6:$I$101,\"PASS\")",
+      "NOT_APPROVED",
+      null,
+      "=IF(AND(I7=3,J7=\"APPROVED\",K7<>\"\",L6=\"RELEASE\"),\"RELEASE\",\"HOLD\")"
+    ],
+    "cached_values": [
+      "P00-02",
+      0,
+      "PG16迁移与全量数据库测试",
+      "P00-01",
+      "M00",
+      "BASE, DEV03",
+      "scripts/\nbackend/tests/test_dev03_pg_integration.py\nmigrations/\ndocs/evidence/pack00/",
+      "不重做DEV01/02/03；不改旧revision、原OpenAPI及sandbox_mock；不以固定7项替代实际收集数。",
+      0,
+      "NOT_APPROVED",
+      null,
+      "HOLD"
+    ]
+  },
+  {
+    "sheet": "模块开发包",
+    "row": 8,
+    "values": [
+      "P00-03",
+      0,
+      "Ruff CI往返与独立放行",
+      "P00-02",
+      "M00",
+      "BASE, DEV03",
+      "scripts/\nbackend/tests/test_dev03_pg_integration.py\nmigrations/\ndocs/evidence/pack00/",
+      "不重做DEV01/02/03；不改旧revision、原OpenAPI及sandbox_mock；不以固定7项替代实际收集数。",
+      "=COUNTIFS('验收台账'!$B$6:$B$101,A8,'验收台账'!$I$6:$I$101,\"PASS\")",
+      "NOT_APPROVED",
+      null,
+      "=IF(AND(I8=3,J8=\"APPROVED\",K8<>\"\",L7=\"RELEASE\"),\"RELEASE\",\"HOLD\")"
+    ],
+    "cached_values": [
+      "P00-03",
+      0,
+      "Ruff CI往返与独立放行",
+      "P00-02",
+      "M00",
+      "BASE, DEV03",
+      "scripts/\nbackend/tests/test_dev03_pg_integration.py\nmigrations/\ndocs/evidence/pack00/",
+      "不重做DEV01/02/03；不改旧revision、原OpenAPI及sandbox_mock；不以固定7项替代实际收集数。",
+      0,
+      "NOT_APPROVED",
+      null,
+      "HOLD"
+    ]
+  },
+  {
+    "sheet": "模块开发包",
+    "row": 9,
+    "values": [
+      "P01-01",
+      1,
+      "事件身份注册与分区迁移",
+      "P00-03",
+      "M00",
+      "BASE, DEV04",
+      "backend/src/nutrition_agent/m00/events/\nmigrations/versions/<new_event_revision>.py\nbackend/tests/pg16/events/",
+      "不新建消息中间件；M00不分配业务版本；不把短Claim扩展为DEV05任务租约。",
+      "=COUNTIFS('验收台账'!$B$6:$B$101,A9,'验收台账'!$I$6:$I$101,\"PASS\")",
+      "NOT_APPROVED",
+      null,
+      "=IF(AND(I9=3,J9=\"APPROVED\",K9<>\"\",L8=\"RELEASE\"),\"RELEASE\",\"HOLD\")"
+    ],
+    "cached_values": [
+      "P01-01",
+      1,
+      "事件身份注册与分区迁移",
+      "P00-03",
+      "M00",
+      "BASE, DEV04",
+      "backend/src/nutrition_agent/m00/events/\nmigrations/versions/<new_event_revision>.py\nbackend/tests/pg16/events/",
+      "不新建消息中间件；M00不分配业务版本；不把短Claim扩展为DEV05任务租约。",
+      0,
+      "NOT_APPROVED",
+      null,
+      "HOLD"
+    ]
+  },
+  {
+    "sheet": "验收台账",
+    "row": 6,
+    "values": [
+      "EV-001",
+      "P00-01",
+      "L0_STATIC",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "=IF(D6=\"PASS\",IF(AND(E6<>\"\",LEN(F6)=64,ISNUMBER(G6),G6=0,H6=\"已核验\"),\"PASS\",\"缺证据\"),D6)",
+      "目录/HEAD/迁移头/锁文件和旧YAML原hash报告"
+    ],
+    "cached_values": [
+      "EV-001",
+      "P00-01",
+      "L0_STATIC",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "NOT_RUN",
+      "目录/HEAD/迁移头/锁文件和旧YAML原hash报告"
+    ]
+  },
+  {
+    "sheet": "验收台账",
+    "row": 7,
+    "values": [
+      "EV-002",
+      "P00-01",
+      "L1_PG16",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "=IF(D7=\"PASS\",IF(AND(E7<>\"\",LEN(F7)=64,ISNUMBER(G7),G7=0,H7=\"已核验\"),\"PASS\",\"缺证据\"),D7)",
+      "只读查询实际PG版本/迁移头；服务不可用NOT_RUN"
+    ],
+    "cached_values": [
+      "EV-002",
+      "P00-01",
+      "L1_PG16",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "NOT_RUN",
+      "只读查询实际PG版本/迁移头；服务不可用NOT_RUN"
+    ]
+  },
+  {
+    "sheet": "验收台账",
+    "row": 8,
+    "values": [
+      "EV-003",
+      "P00-01",
+      "L2_E2E",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "=IF(D8=\"PASS\",IF(AND(E8<>\"\",LEN(F8)=64,ISNUMBER(G8),G8=0,H8=\"已核验\"),\"PASS\",\"缺证据\"),D8)",
+      "现有健康API及禁用业务状态不变"
+    ],
+    "cached_values": [
+      "EV-003",
+      "P00-01",
+      "L2_E2E",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "NOT_RUN",
+      "现有健康API及禁用业务状态不变"
+    ]
+  },
+  {
+    "sheet": "验收台账",
+    "row": 9,
+    "values": [
+      "EV-004",
+      "P00-02",
+      "L0_STATIC",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "=IF(D9=\"PASS\",IF(AND(E9<>\"\",LEN(F9)=64,ISNUMBER(G9),G9=0,H9=\"已核验\"),\"PASS\",\"缺证据\"),D9)",
+      "识别原版7或Slice0 9以及实际collect数量"
+    ],
+    "cached_values": [
+      "EV-004",
+      "P00-02",
+      "L0_STATIC",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "NOT_RUN",
+      "识别原版7或Slice0 9以及实际collect数量"
+    ]
+  },
+  {
+    "sheet": "验收台账",
+    "row": 10,
+    "values": [
+      "EV-005",
+      "P00-02",
+      "L1_PG16",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "=IF(D10=\"PASS\",IF(AND(E10<>\"\",LEN(F10)=64,ISNUMBER(G10),G10=0,H10=\"已核验\"),\"PASS\",\"缺证据\"),D10)",
+      "真实upgrade/db_check/全部PG测试0 SKIP/FAIL"
+    ],
+    "cached_values": [
+      "EV-005",
+      "P00-02",
+      "L1_PG16",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "NOT_RUN",
+      "真实upgrade/db_check/全部PG测试0 SKIP/FAIL"
+    ]
+  },
+  {
+    "sheet": "验收台账",
+    "row": 11,
+    "values": [
+      "EV-006",
+      "P00-02",
+      "L2_E2E",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "=IF(D11=\"PASS\",IF(AND(E11<>\"\",LEN(F11)=64,ISNUMBER(G11),G11=0,H11=\"已核验\"),\"PASS\",\"缺证据\"),D11)",
+      "应用连接与事务提交回滚最小API链路"
+    ],
+    "cached_values": [
+      "EV-006",
+      "P00-02",
+      "L2_E2E",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "NOT_RUN",
+      "应用连接与事务提交回滚最小API链路"
+    ]
+  },
+  {
+    "sheet": "验收台账",
+    "row": 12,
+    "values": [
+      "EV-007",
+      "P00-03",
+      "L0_STATIC",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "=IF(D12=\"PASS\",IF(AND(E12<>\"\",LEN(F12)=64,ISNUMBER(G12),G12=0,H12=\"已核验\"),\"PASS\",\"缺证据\"),D12)",
+      "Ruff/契约/完整本地回归证据"
+    ],
+    "cached_values": [
+      "EV-007",
+      "P00-03",
+      "L0_STATIC",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "NOT_RUN",
+      "Ruff/契约/完整本地回归证据"
+    ]
+  },
+  {
+    "sheet": "验收台账",
+    "row": 13,
+    "values": [
+      "EV-008",
+      "P00-03",
+      "L1_PG16",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "=IF(D13=\"PASS\",IF(AND(E13<>\"\",LEN(F13)=64,ISNUMBER(G13),G13=0,H13=\"已核验\"),\"PASS\",\"缺证据\"),D13)",
+      "一次性库迁移往返与alembic check"
+    ],
+    "cached_values": [
+      "EV-008",
+      "P00-03",
+      "L1_PG16",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "NOT_RUN",
+      "一次性库迁移往返与alembic check"
+    ]
+  },
+  {
+    "sheet": "验收台账",
+    "row": 14,
+    "values": [
+      "EV-009",
+      "P00-03",
+      "L2_E2E",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "=IF(D14=\"PASS\",IF(AND(E14<>\"\",LEN(F14)=64,ISNUMBER(G14),G14=0,H14=\"已核验\"),\"PASS\",\"缺证据\"),D14)",
+      "真实CI run及DEV03-AT独立放行"
+    ],
+    "cached_values": [
+      "EV-009",
+      "P00-03",
+      "L2_E2E",
+      "NOT_RUN",
+      null,
+      null,
+      null,
+      "待核验",
+      "NOT_RUN",
+      "真实CI run及DEV03-AT独立放行"
+    ]
+  }
+]

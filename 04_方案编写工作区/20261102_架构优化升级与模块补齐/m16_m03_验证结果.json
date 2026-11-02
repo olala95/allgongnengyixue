@@ -1,0 +1,105 @@
+{
+  "baseline_release_ref": "ARCH-20261102-V1.4-CANDIDATE",
+  "module_additions": [
+    "M16-1.0-candidate.1",
+    "M03-1.0-candidate.1"
+  ],
+  "checked_at": "2026-11-02T08:51:09.173987+08:00",
+  "contract_tests": {
+    "status": "PASS",
+    "count": 208,
+    "exit_code": 0,
+    "log": "tests/m16_m03_test_results.txt"
+  },
+  "original_protection": {
+    "status": "PASS",
+    "unexpected_changes": []
+  },
+  "seed": {
+    "pathways": 6,
+    "nodes": 241,
+    "edges": 272,
+    "m08_pending_bindings": 3,
+    "enabled": false
+  },
+  "pg16": {
+    "status": "NOT_RUN",
+    "reason": "No available PG16/psql service; no DDL, query plan, extension, RLS or performance execution evidence.",
+    "prepared_regression_script": "tests/pg16_m16_m03_regression.sql",
+    "negative_assertions_prepared": 10
+  },
+  "clinical_approval": "NOT_APPROVED",
+  "production_ports": "NOT_IMPLEMENTED",
+  "word_render": {
+    "status": "PASS",
+    "documents": [
+      {
+        "file": "05_M16受控循证知识库与六大功能医学通路图谱工程规格_V1.0候选版.docx",
+        "docx_sha256": "37f421c8481c32dddab4d025e3c290ec4a51f9723a2d5d0b69f3a24a78a20b3c",
+        "page_count": 14,
+        "reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "pdf_sha256": "6b838d0e4e4b7561c9a2904343a0702e63e85cfc199b4104e1dff3dcddd77797",
+        "page_hashes": {
+          "page-1.png": "e732b3e49b76be96088b964a650d40b325c7519d1669a7ba7ae60a2cf5916d54",
+          "page-2.png": "3d84a54e2c462508f435472a0128e407da1883f435b20c5c71b29a4325a4a94b",
+          "page-3.png": "9c83b4faace40d97c8100844cb89affed2c48b98471614d317b04ab0ab85c8c5",
+          "page-4.png": "e7c31cd4bae1719e5505f16d6e360a69af4039d305109f5ab4c33fefe0ff7993",
+          "page-5.png": "a137df960baa78d3e99f107f9f138e0e4328d20b89cf0a7f86ccbbdf79882768",
+          "page-6.png": "bd6d12129ffbe273fccb4a362ed28742f9cd6a6d66a109cb3e70d79857d20124",
+          "page-7.png": "a867e6cb3717414e6e6b253870a44fff323c4ede38ce0a5abc1017fd44c2ff71",
+          "page-8.png": "c4a315e2bcba5716e12e69714bf96605bc4e0e702653db78bd91af90d7df6934",
+          "page-9.png": "a0140637240f0b8365d7c1055959ccd4e1cfc1692faa33ce9023226711a31a26",
+          "page-10.png": "f5c05442a07257ffb523710089fbcec1027fb2f03653ec2888f902f86944262c",
+          "page-11.png": "4fecd5b61e824a2280b4bb3d65d72699ded090e77b98c61a17b53befb482d106",
+          "page-12.png": "9c59e1306b4d83570d39ac8f339b209952a93a70f7f8fddf0386b3dd58b76d60",
+          "page-13.png": "52b105c80ea3b189f6fa9b57ecd950f5a722d2244c6c1c99321fd65a6e23ff0b",
+          "page-14.png": "a1d11cf86b58feffc21001eae3daa15d7bd4269e7db43c73c14b13871a19eec2"
+        }
+      },
+      {
+        "file": "06_M03纵向患者状态模型与个人档案读投影工程规格_V1.0候选版.docx",
+        "docx_sha256": "7a27b220689b1a2cd5c791305c98c2387efd06e9c94b32d7b53542c87e3f33c0",
+        "page_count": 8,
+        "reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "pdf_sha256": "7fe50eeb1606ab1494db740c49e61ef602d76ea8c3390d7a5e01a6cea4f5b568",
+        "page_hashes": {
+          "page-1.png": "638db34139aec06ea49992c0934271062eae84b18dfbfb647cea02af0c0c6d8a",
+          "page-2.png": "91ff93949e5a09f3f1d69b722c827e9568a42fd85ac4e93a3ef9ab177e45f193",
+          "page-3.png": "b38126b5a3f18b6ebfb32ccafdc7e4b1881baecb70bb1f153c3169df04919805",
+          "page-4.png": "55ef87da5ae0f25868bbd17c5e6cf788633d74e37a6d29b1fc18f09a87f5c862",
+          "page-5.png": "13bdbc60017adf4446721dde7248ce122c582623d83c6b6b491387acb02dc4d6",
+          "page-6.png": "f7787347247eb70649e443f6ff1464f6dff4cce04c49aecaf4352634f7b39dcc",
+          "page-7.png": "c6230f2b9cde19a660ed914bb4a685d748e1dbbe3d05959d03c6b83fba7e72c8",
+          "page-8.png": "943479a08eeb83e734d419c7c4a77c87aff6dd41297db4f8a66c610b4bef2cde"
+        }
+      }
+    ],
+    "standard_renderer": "UNAVAILABLE_BUNDLED_LIBREOFFICE_MISSING",
+    "fallback": "Microsoft Word hidden read-only PDF export plus pypdfium2 PNGs",
+    "inspection": "All 22 pages inspected at full size. Changed final pages reinspected; other page hashes unchanged."
+  }
+}

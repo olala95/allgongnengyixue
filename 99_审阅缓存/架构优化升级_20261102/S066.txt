@@ -1,0 +1,88 @@
+SOURCE: D:\功能医学agent\03_模块方案\M00_工程底座\DEV04_可靠事件\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\10_DELIVERABLES\M00-DEV04_工程任务书与验收规格_V1.0.docx
+SHA256: 1fde1617841e4985977eda89e4bf182f3378235d54e7a16f9c7147934fe6e509
+[B1] M00-DEV04Outbox / Inbox 可靠事件系统
+[B2] Codex 正式开发任务书与验收规格 V1.0
+[B3] 2026-10-31  |  候选工程交付包  |  合成数据测试
+[B4] 重要声明：本任务书不代表 M00-DEC-03 / M00-DEC-04 已签核，也不代表 DEV03 已完成真实 PostgreSQL 16 验收。未取得前置放行和决策签核时，Codex 只能只读检查、形成 CR/ADR 和候选设计，不得执行迁移或启用运行时。
+[B5] 一、工程目标
+[B6] 建立基于 PostgreSQL 16 的可靠事件基础设施：Outbox 原子写入、Publisher 扇出、Inbox 持久化投递、消费者幂等、顺序保护、有限重试、DLQ 与受控人工重放。
+[B7] 目标语义为至少一次投递（at-least-once）。消费者数据库副作用通过 Inbox Receipt 唯一约束和同事务提交实现幂等。不得宣称端到端 exactly-once。
+[B8] 二、前置门禁
+[B9 R1] 门禁 | 要求 | 证据
+[B9 R2] G0 | 仓库、分支、Commit、migration heads、实际表结构识别 | 只读基线报告
+[B9 R3] G1 | DEV03 PostgreSQL 16 真实放行证据；全部 PG 测试 PASS，0 SKIP | DB 检查、alembic check、Ruff、CI 证据
+[B9 R4] G2 | M00-DEC-03 锁、Claim、租约、退避策略签核 | 批准 ADR/CR
+[B9 R5] G3 | M00-DEC-04 Event Envelope、事件 Schema、幂等范围签核 | 批准 ADR/CR
+[B9 R6] G4 | 旧 Outbox/Inbox 数据与迁移预检 | 行数、状态分布、兼容报告
+[B9 R7] G5 | 文件修改白名单批准 | 文件级授权清单
+[B10] 任一门禁未通过：状态 BLOCKED/HOLD。不得将 SKIP 或 NOT_RUN 写成 PASS。
+[B11] 三、开发范围
+[B12] DEV04-01 Event Contract
+[B13] 统一 Envelope：event_id、event_type、schema_version、producer、aggregate_type/id/version、sequence_no、occurred_at、trace_id、correlation_id、causation_id、payload。
+[B14] 事件类型和 Schema 版本必须在 allowlist 注册；未知类型、未知版本和额外字段拒绝。
+[B15] sequence_no 由权威聚合拥有者在业务事务内分配，M00 不生成业务版本。
+[B16] payload 只保存最小必要对象引用和版本，不保存健康明文、报告原文、姓名、身份证、Token 或完整对话。
+[B17] DEV04-02 Outbox 原子写入
+[B18] 业务记录与 Outbox Event 必须由调用方在同一个 Unit of Work/Session 中提交。
+[B19] 事务回滚时，业务记录和事件同时回滚；重试时 event_id 保持稳定。
+[B20] 禁止拆成两个独立 HTTP 请求分别写业务和事件。
+[B21] DEV04-03 Publisher
+[B22] 使用 PostgreSQL FOR UPDATE SKIP LOCKED 或经 PG16 并发测试的等效机制。
+[B23] 短事务 Claim；不执行消费者 Handler，不调用外部网络。
+[B24] Inbox Delivery 插入与 Outbox PUBLISHED 标记在同一事务提交。
+[B25] 只扇出到静态代码注册表明确登记的消费者；无订阅者不得静默标记成功。
+[B26] Claim Token 每次重新生成；旧 Token 不得完成新 Claim。
+[B27] DEV04-04 Inbox / Consumer
+[B28] 建立持久化 Inbox Delivery；唯一约束覆盖 consumer_name + event_id。
+[B29] Handler 只允许数据库内副作用；外部网络动作禁止在 Handler 事务中执行。
+[B30] Handler 的数据库副作用、Inbox Receipt、聚合 cursor 和 Delivery PROCESSED 同一事务提交。
+[B31] 重复事件命中 Receipt 后不再执行 Handler。
+[B32] DEV04-05 顺序与版本
+[B33] 每个聚合的 sequence_no 单调递增；M00 只校验，不替业务模块生成。
+[B34] 消费者维护 per-consumer/per-aggregate cursor。
+[B35] sequence 缺口不允许跳过；旧 sequence 不得执行副作用。
+[B36] 旧 Outbox 记录缺 sequence_no 时不得按 created_at 或 UUID 猜测补号。
+[B37] DEV04-06 Retry / DLQ / Replay
+[B38] 错误明确分为 retryable 与 non-retryable；退避有上限和 jitter。
+[B39] 超过批准预算进入 DLQ；DLQ 不复制敏感 payload。
+[B40] 人工 Replay 需要可信操作者、原因和审计回执；没有 M01/DEV06 适配器时生产 Replay 默认关闭。
+[B41] 外部副作用状态未知时禁止盲目 Replay。
+[B42] 四、数据库增量设计
+[B43] 保留 DEV03 原有 m00_outbox_events、m00_inbox_receipts、m00_idempotency_records 的主键和既有数据。新增 migration，不原地修改旧 revision。Slice0 的 s0_0002 候选表不得删除、重命名或作为 DEV04 业务依赖。
+[B44] 候选扩展 Outbox：producer、sequence_no、occurred_at、available_at、claim_owner、claim_token、claim_until、last_error_code、last_error_at、correlation_id、causation_id、trace_id、replay_count。保留原 event_id、status、attempt_count、created_at、published_at 和既有约束。
+[B45] 候选新增表：m00_inbox_deliveries、m00_inbox_cursors、m00_dead_letters、m00_dead_letter_actions。具体字段和约束见 ZIP 内 04_DATA/additive-migration-plan.md 与 ddl-proposal.sql。DDL 文件仅供评审，不得未经签核直接执行。
+[B46] 若 Outbox 有旧 PENDING/FAILED 事件，或存在无法安全解释的历史数据，必须停止迁移并提交 CR。不得清空、猜序号或自动重放。
+[B47] 五、状态机
+[B48] Outbox
+[B49] PENDING → CLAIMED → PUBLISHED；CLAIMED 可因可重试错误/Claim 过期回到 PENDING；永久失败或预算耗尽进入 FAILED 并关联 DLQ。FAILED 只有经受控人工 Replay 才能重新进入 PENDING。
+[B50] Inbox Delivery
+[B51] PENDING → CLAIMED → PROCESSED；CLAIMED 可因可重试错误回到 PENDING；永久失败或预算耗尽进入 FAILED 并关联 DLQ。Receipt 只表示成功消费。
+[B52] DLQ
+[B53] OPEN → ASSIGNED → REPLAYED 或 RESOLVED。所有动作追加留痕；不删除 DLQ 记录。
+[B54] 六、验收要求
+[B55] 正式验收矩阵共 28 项，详见独立 Excel 和 ZIP 内 CSV。重点覆盖：事务提交/回滚、双 Publisher 并发、Publisher 崩溃恢复、Fanout 原子性、重复消费、Handler 副作用原子性、Consumer 崩溃恢复、有限重试、永久失败、DLQ、人工重放审计、旧 Claim Token、sequence gap/stale、Schema 拒绝、载荷隐私、Trace 贯穿、迁移、Slice0 隔离、DEV03 回归。
+[B56] PG16 真实集成测试全部 PASS，0 SKIP，0 FAIL。
+[B57] 所有并发用例至少使用两个独立数据库 Session/进程。
+[B58] 所有 P0 负向安全用例零失败。
+[B59] alembic check 无漂移；Ruff、类型检查（若项目已有）、完整回归和 CI 通过。
+[B60] 所有实际执行项保留命令、退出码、日志、DB 断言和 CI Run 证据。
+[B61] 七、明确非目标
+[B62] 不开发通用 Worker Runtime、Heartbeat、Checkpoint（DEV05）。
+[B63] 不开发 M01 身份授权、M02/HFG 健康事实、M04 AgentTask、M05 工具网关或 M17 专业审核。
+[B64] 不开放公网事件 API，不开发前端管理台。
+[B65] 不引入 Kafka、RabbitMQ、Redis、Celery、Temporal 或 Kubernetes。
+[B66] 不接入真实模型、OCR、支付、通知、厨房、真实用户或真实健康资料。
+[B67] 不把 DEV04 的短事务 Claim 扩展成通用任务租约系统。
+[B68] 八、Codex 交付物
+[B69] DEV04_BASELINE_REPORT.md
+[B70] DEV04_IMPLEMENTATION_REPORT.md
+[B71] DEV04_ACCEPTANCE_REPORT.md
+[B72] 增量 Alembic migration 与 ORM 模型
+[B73] Event Envelope / Schema Registry / Subscription Registry
+[B74] Outbox append service / Publisher / Inbox Delivery / Consumer processor
+[B75] Retry / DLQ / Replay 受控服务
+[B76] 28 项验收证据、PG16 集成日志、CI Run ID
+[B77] 修改文件清单、Commit SHA、未解决问题与 HOLD/RELEASE 建议
+[B78] 九、最终放行规则
+[B79] 只有 DEV04-AT-01 至 DEV04-AT-28 全部通过、PG16 集成 0 SKIP、迁移无漂移、Ruff/回归/CI 全绿、生产 Replay 默认关闭、无真实数据和无越权业务功能，才可建议 RELEASE DEV05。否则 HOLD DEV04。
+[B80] 本文件与 ZIP 内候选 CR/ADR、事件 Schema、DDL 方案配套使用。所有候选决策需由对应负责人签核，Codex 不得代签。

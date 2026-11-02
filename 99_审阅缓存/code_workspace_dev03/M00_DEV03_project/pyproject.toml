@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=75,<90", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "precision-nutrition-agent-m00"
+version = "0.3.0.dev3"
+description = "M00 DEV-03 safe PostgreSQL foundation (candidate, non-production)"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.128,<0.129",
+    "pydantic>=2.13,<3",
+    "pydantic-settings>=2.14,<3",
+    "uvicorn>=0.48,<0.49",
+    "sqlalchemy>=2.0.40,<2.1",
+    "alembic>=1.17,<2",
+    "psycopg[binary]>=3.2,<4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9,<10",
+    "httpx>=0.28,<0.29",
+    "pyyaml>=6,<7",
+    "jsonschema>=4,<5",
+    "ruff>=0.14,<1",
+]
+
+[tool.setuptools]
+package-dir = {"" = "backend/src"}
+
+[tool.setuptools.packages.find]
+where = ["backend/src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["backend/src"]
+testpaths = ["backend/tests"]
+addopts = "-q -ra"
+markers = ["pg: requires actual PostgreSQL16 and psycopg (DEV-03 integration)"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+include = ["backend/**/*.py", "scripts/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

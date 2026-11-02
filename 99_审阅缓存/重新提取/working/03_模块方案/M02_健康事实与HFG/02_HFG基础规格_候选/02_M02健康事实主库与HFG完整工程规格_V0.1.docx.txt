@@ -1,0 +1,357 @@
+SOURCE: D:\功能医学agent\03_模块方案\M02_健康事实与HFG\02_HFG基础规格_候选\02_M02健康事实主库与HFG完整工程规格_V0.1.docx
+SHA256: 12ff35324a68400ae552fa9a14456f99e63d67050058475e505edca8c0fd41f3
+[B1] HEALTH FACT GOVERNANCE / DATA CORE
+[B2] M02｜健康事实主库与 HFG
+[B3] 完整工程规格与合成验收设计
+[B4] 事实接入｜来源追溯｜核验语义｜冲突治理｜版本纠错｜隐私生命周期
+[B5] V0.1｜候选详细工程规格｜2026-10-31
+[B6] 独立新项目；与旧 GitHub V3.3/V3.4 工程无直接继承关系
+[B7] 仅用于设计评审、Mock 与合成数据研发；非临床批准
+[B9] 文档控制与使用规则
+[B10 R1] 项目 | 规定
+[B10 R2] 模块归属 | M02 健康事实主库；HFG 是跨模块统一接入、校验、写入决策与审计能力，不另建第二套健康事实数据库。
+[B10 R3] 上游依赖 | M01 身份/主体/关系/授权；M02-R 报告原件与解析候选；M10 原始日记/体征/症状；M00 事务/Outbox/审计基础。
+[B10 R4] 下游消费者 | M03 记忆摘要、M04 任务运行时、M08 风险规则、M11 正式计划、M17 审核/验证。均按 purpose 与授权读取最小必要视图。
+[B10 R5] 文档状态 | V0.1 候选规格。字段、枚举、API、DDL、事件和保留策略须 CR/P0 评审后冻结；未冻结前只做 Mock/契约测试。
+[B10 R6] 测试政策 | 100% 合成虚拟用户和虚构健康数据；不使用真实用户、真实报告或去标识化真实报告。
+[B10 R7] 技术参考 | PostgreSQL 16、FastAPI、Pydantic v2、SQLAlchemy 2.0、Alembic、Pytest；最终技术版本以项目技术基线为准。
+[B12 R1] 核心原则 / M02 保存的是“有来源、有主体、有时间、有语义、有核验状态、有版本”的个人健康事实。HFG 负责判断一条候选是否允许进入事实主库及允许怎样使用。事实被接受入库，不等于事实已经被医学/实验室/专业人员核验。
+[B14] 1. 模块目标、范围与非目标
+[B15] 1.1 目标
+[B16] 建立单一、可追溯、可更正的个人健康事实主库。
+[B17] 统一所有来源的写入门禁：前台 Agent、后台 Agent、OCR、设备、用户、专业人员、外部连接器均不能绕过 HFG。
+[B18] 明确区分事实内容、来源类型、核验状态、质量状态、用途授权和记录生命周期。
+[B19] 支持同一主体的时间序列、同次检测冲突、用户更正、专业更正、报告更正和派生值重算。
+[B20] 为 M04/M08/M11/M17 提供可审计的事实引用与任务范围快照，而不是直接复制完整病历。
+[B21] 支持授权撤回、访问控制、导出、更正、删除/限制处理及其传播审计。
+[B22] 1.2 不负责
+[B23] M02 不做疾病诊断、病因判断、临床风险分层或专业审核；这些由 M08/M17 及适配专业人员承担。
+[B24] M02 不管理 AgentTask、GoalContract、DAG、Checkpoint；归 M04。
+[B25] M02 不管理正式健康目标和 PlanVersion；归 M11。
+[B26] M02 不管理长期记忆摘要；归 M03。
+[B27] M02 不保存报告文件二进制原件和 OCR 全流程；原件/解析候选归 M02-R/对象存储。
+[B28] M02 不把知识库指南、研究文献、外部网页或商业商品资料写成用户个人健康事实；知识归 M16。
+[B29] M02 不承担原始饮食日记/体征输入的全量交互体验；M10 保留原始记录，规范事实再经 HFG 进入 M02。
+[B30] 2. 权威边界与模块交互
+[B31 R1] 模块/角色 | 持有对象 | 向 M02/HFG 的交互 | 禁止越界
+[B31 R2] M01 | Account、Subject、Relationship、Consent、AccessDecision | 提供主体、角色、用途和授权版本/决策引用。 | M02 不复制完整授权账本；M01 未授权则拒绝。
+[B31 R3] M02-R | ReportDocument、ExtractedField、VerificationRecord | 只提交带原件定位的字段候选；经核验后再提案。 | OCR 结果不能直写 M02。
+[B31 R4] M10 | DiaryEntry、Measurement、SymptomLog 等原始输入 | 提交结构化 FactWriteProposal，保留原始记录引用。 | M10 不成为第二份规范化事实主库。
+[B31 R5] A01/A02 | 自然语言回答、假设、偏好和分析候选 | 事实/自述/偏好可提案；假设只进 Assessment，不得伪装事实。 | Agent 不得直接 SQL 写 M02。
+[B31 R6] M03 | MemoryItem、PreferenceSummary、ContextSnapshot | 消费 M02 的最小事实引用，生成派生摘要。 | M03 摘要不能覆盖事实主记录。
+[B31 R7] M04 | AgentTask、TaskPlanVersion、Checkpoint | 读取按任务 purpose 过滤的快照；接收事实变更事件。 | M04 不存储一份可变健康档案副本。
+[B31 R8] M08 | SafetyRule、RiskDecision、RuleMatchTrace | 读取经授权事实和质量/核验状态。 | M02 不代替 M08 输出 RiskTier/UrgencyDisposition。
+[B31 R9] M11 | GoalVersion、PlanVersion、ActionItem | 消费事实引用和变更事件，维护计划依赖。 | M02 不拥有 PlanDependency；只发出事实变更。
+[B31 R10] M17 | VerificationRun、ReviewDecision、ReleaseRecord | 提供来源/版本/质量证据；接受人工更正的授权结果。 | 事实入库不等于专业审核/计划批准。
+[B33] 3. 统一概念模型：六种东西必须分开
+[B34 R1] 概念 | 定义 | 示例 | 不能混淆
+[B34 R2] HealthFact | 个人相关的结构化事实或被报告的陈述；必须有来源和主体。 | 用户自述正在服用某药；实验室检测值。 | 模型推断、指南知识、任务摘要。
+[B34 R3] Observation | 在某个时间/场景观察到的量化或定性记录。 | 体重、血压、症状观察、检测结果。 | 疾病诊断。
+[B34 R4] Assessment/Hypothesis | 对事实的解释、假设、风险分析或专业判断。 | “疲劳可能与轮班有关”的候选解释。 | 客观事实或已确诊病史。
+[B34 R5] Memory | 偏好、情境、程序经验和跨会话摘要。 | 用户偏好简短沟通。 | 第二份病历、审批记录。
+[B34 R6] Evidence/Knowledge | 公共/机构指南、研究、机制资料和 SOP。 | 某指南的推荐范围。 | 个人健康事实。
+[B34 R7] Working Context | 当前任务中的问题集、临时证据、工具结果和节点状态。 | 某次任务的缺失字段。 | 永久档案。
+[B36] 3.1 来源与核验是两条独立轴
+[B37] source_kind 表示“信息从哪里来”；verification_status 表示“它被怎样核验”。例如 USER_INPUT 可以是来源类型，USER_CONFIRMED 只是用户确认其表达，不能升级成 LAB_VERIFIED；OCR_SOURCE + OCR_CANDIDATE 仍是待核验候选。
+[B38 R1] source_kind 候选 | verification_status 候选 | 解释
+[B38 R2] USER_INPUT | USER_REPORTED | 用户陈述被记录；不等于外部客观核验。
+[B38 R3] USER_INPUT | USER_CONFIRMED | 用户确认该陈述/偏好准确表达其意思；不等于实验室或专业核验。
+[B38 R4] LAB_REPORT | SOURCE_DOCUMENT_VERIFIED | 原件与主体/报告信息核对；不代表报告结论无误。
+[B38 R5] DEVICE | DEVICE_RECORDED | 设备来源和采集上下文可追溯；设备准确性另有质量等级。
+[B38 R6] PROFESSIONAL_ENTRY | PROFESSIONALLY_REVIEWED | 具备相应范围的专业人员对该记录/字段进行审核。
+[B38 R7] OCR_PIPELINE | OCR_CANDIDATE | 解析模型提取；必须保留页码/坐标/原文，不能直接当核验事实。
+[B38 R8] DERIVED_COMPUTATION | COMPUTED | 确定性算法由输入事实派生；绑定算法/参数/输入版本。
+[B40] 4. 事实分类与允许用途
+[B41 R1] fact_type 候选 | 含义 | 典型来源 | 默认用途边界
+[B41 R2] ANTHROPOMETRIC | 人体测量 | 用户/设备/专业人员 | 按单位、测量时间、方法和质量使用。
+[B41 R3] VITAL_SIGN | 生命体征 | 设备/用户/专业人员 | 观察记录；是否触发风险由 M08 规则判断。
+[B41 R4] LAB_RESULT | 实验室/检测报告结果 | 报告解析+人工核验 | 需原件定位、方法、单位、采样时间和参考范围。
+[B41 R5] SYMPTOM_REPORT | 症状自述/观察 | 用户/M10 | 记录用户体验；不自动形成疾病诊断。
+[B41 R6] MEDICATION_STATEMENT | 药物使用陈述 | 用户/药品清单/专业人员 | 保留药名、剂量原文、频次、使用状态和时间；不自动改药。
+[B41 R7] ALLERGY_STATEMENT | 过敏/不耐受陈述 | 用户/报告/专业人员 | 安全敏感；未核实仍需按保守规则阻断依赖动作。
+[B41 R8] CONDITION_HISTORY | 既往疾病/健康史陈述 | 用户/报告/专业人员 | 明确是自述、报告提及或专业确认。
+[B41 R9] PREFERENCE | 用户偏好/限制 | 用户/PAI | 偏好不是过敏；可带场景和有效期。
+[B41 R10] LIFESTYLE_OBSERVATION | 生活方式观察/记录 | 用户/M10/设备 | 记录发生时间与观察窗口，不推断病因。
+[B41 R11] DERIVED_VALUE | 确定性派生指标 | M07/其他获准计算器 | 绑定公式、参数、输入事实版本和计算版本。
+[B41 R12] FUNCTIONAL_MARKER | 功能性/非标准化检测指标 | 报告/检测机构 | 默认 INFORMATION_ONLY/HYPOTHESIS_ONLY，需 D-13/D-14 专业批准后扩大用途。
+[B43] 疾病诊断、医学评估和正式专业结论不应简单混入普通 Observation。若需要记录专业诊断，应建立专门类型/实体和 M17 审核引用，并由专业负责人确认结构与权限；本稿不定义医学诊断编码体系。
+[B44] 5. 核心数据对象与候选 DDL 设计
+[B45] 建议采用“稳定事实身份 + 追加版本 + 提案/决策/冲突独立对象”的关系模型。不要把所有健康数据塞进一个不可校验的大 JSONB，也不要为每一种指标建立一张无共同审计结构的孤立表。核心元数据结构化，领域特有 payload 由版本化 JSON Schema 或受控子表承载。
+[B46 R1] 对象 | 用途 | 权威/可变性
+[B46 R2] health_fact | 稳定逻辑事实 ID、主体、fact_type、当前版本指针。 | M02 权威聚合；仅更新 current_version_no/状态指针并用 CAS。
+[B46 R3] health_fact_version | 每次事实版本的原始/规范值、来源、时间、核验、质量和用途。 | 追加写；禁止原地覆盖历史版本。
+[B46 R4] fact_write_proposal | 外部来源提交的待处理候选。 | HFG 管理；状态机推进；不能被下游当正式事实。
+[B46 R5] fact_write_decision | HFG 对提案的不可变决定和规则命中。 | 追加不可变；记录策略/Schema/授权版本。
+[B46 R6] fact_conflict_group/member | 同一事实键/采样上下文的冲突组和成员。 | M02 管理；不静默选最新。
+[B46 R7] fact_relation | supersedes、derived_from、same_specimen、duplicate_of 等关系。 | M02 管理；关系变更审计。
+[B46 R8] fact_access_audit | 谁在什么 purpose 下读取哪些事实/快照。 | 追加审计；不记录不必要明文。
+[B46 R9] fact_snapshot | 特定主体、purpose、授权版本和筛选条件下的稳定快照。 | 不可变引用/哈希；过期需重新生成。
+[B48] 5.1 health_fact（逻辑事实主表）
+[B49 R1] 字段 | 类型建议 | 规则
+[B49 R2] fact_id | UUID | 稳定逻辑 ID；跨版本不变。
+[B49 R3] subject_id | UUID | M01 Subject 外键/引用；不可跨主体复用。
+[B49 R4] fact_type | VARCHAR/ENUM | 受控注册表；禁止自由文本新类型。
+[B49 R5] domain_code | VARCHAR | nutrition、sleep、activity 等；仅分类，不代表领域能力已开放。
+[B49 R6] current_version_no | INTEGER | 当前版本指针；并发更新用 CAS。
+[B49 R7] record_state | ENUM | ACTIVE、SUPERSEDED、RETRACTED、EXPIRED、DISPUTED 等候选。
+[B49 R8] created_at / created_by | TIMESTAMPTZ / UUID | 首次创建；不可由客户端自报时间替代。
+[B49 R9] updated_at | TIMESTAMPTZ | 系统更新时间，仅技术审计，不等于事实发生时间。
+[B49 R10] row_version | BIGINT | 乐观锁版本。
+[B51] 5.2 health_fact_version（追加版本表）
+[B52 R1] 字段 | 类型建议 | 规则
+[B52 R2] fact_id/version_no | UUID/INTEGER | 联合主键；版本单调递增。
+[B52 R3] assertion_kind | ENUM | OBSERVATION、USER_STATEMENT、PREFERENCE、PROFESSIONAL_ASSERTION、DERIVED_VALUE。
+[B52 R4] raw_value | JSONB/TEXT | 保留来源原文/原值，不覆盖。
+[B52 R5] normalized_value | JSONB | 规范化结果；只在规则明确时生成。
+[B52 R6] raw_unit/normalized_unit | VARCHAR | 原始单位必保留；转换后单位另存。
+[B52 R7] source_kind/source_ref | VARCHAR/UUID | 来源类型与可追溯来源引用。
+[B52 R8] verification_status | ENUM | 核验语义独立于 source_kind。
+[B52 R9] quality_state | ENUM | VALID、PARTIAL、UNKNOWN、CONFLICTED、INVALID、EXPIRED 等。
+[B52 R10] observed_at/reported_at | TIMESTAMPTZ | 分别表示发生/观察时间与报告/陈述时间。
+[B52 R11] valid_from/valid_to | TIMESTAMPTZ | 事实适用区间；未知可为空但不能猜。
+[B52 R12] sample_id/sample_at/method | VARCHAR/TIMESTAMPTZ/VARCHAR | 检测类上下文；可用则记录。
+[B52 R13] purpose/allowed_use_scope | VARCHAR/JSONB | 用途最小化；不由 LLM 自行扩大。
+[B52 R14] consent_ref/consent_version | UUID/INTEGER | 引用 M01 授权快照/版本，不复制授权主表。
+[B52 R15] proposed_by/accepted_by | UUID | 提案主体与系统/授权审核者。
+[B52 R16] schema_version/policy_version | VARCHAR | 事实 payload 和 HFG 决策规则版本。
+[B52 R17] supersedes_version/change_reason | INTEGER/TEXT | 更正链路。
+[B52 R18] created_at/processed_at | TIMESTAMPTZ | 入库时间与处理时间。
+[B54] 5.3 提案、决定与冲突对象
+[B55 R1] 对象 | 关键字段 | 说明
+[B55 R2] FactWriteProposal | proposal_id、subject_id、fact_type、raw_value、normalized_value、source_kind/ref、observed_at、purpose、consent_ref/version、proposed_by、schema_version、idempotency_key。 | 接收即冻结原始输入；后续修正产生新提案版本，不覆盖原始提交。
+[B55 R3] FactWriteDecision | decision_id、proposal_id、decision、reason_codes[]、policy_version、snapshot_ref、decided_by、decided_at、result_fact_ref/version。 | 不可变审计；记录 ALLOW/RESTRICT/REJECT 的理由。
+[B55 R4] FactConflictGroup | conflict_group_id、subject_id、conflict_key、specimen/sample context、status、opened_at、resolved_at。 | 定义冲突范围；不把不同日期的测量混成同次冲突。
+[B55 R5] FactConflictMember | conflict_group_id、fact_id/version_no、source_ref、conflict_role。 | 并列保留所有冲突成员。
+[B55 R6] FactRelation | from_fact/version、relation_type、to_fact/version、created_by、reason。 | 记录 SUPERSEDES、DUPLICATE_OF、DERIVED_FROM、SAME_SPECIMEN 等关系。
+[B57] 5.4 时间、数值和单位规则
+[B58] 所有时间使用带时区的 TIMESTAMPTZ；保留来源原始时区/日期文本，必要时保存 timezone_id。
+[B59] created_at、observed_at、reported_at、valid_from、valid_to、processed_at 不得合并。
+[B60] 用户上传时间不是检测采样时间；报告打印日期也不必然等于采样时间。
+[B61] 数值使用 Decimal/NUMERIC；禁止使用 float 作为权威存储或关键比较输入。
+[B62] 原始值、原始单位和原始文本永久可追溯；规范值必须绑定转换规则/单位字典版本。
+[B63] 单位缺失、单位不明、量级异常、检测方法未知时，按字段依赖规则进入待核验/限制用途，不自动猜单位。
+[B64] 缺失营养素/检测字段存 NULL/UNKNOWN，不得默认填 0。
+[B65] 参考区间、异常标记、检测方法和样本类型保留原文；不能自行用统一范围覆盖报告原始范围。
+[B66] 6. 状态模型：分轴定义，不用一个 status 包办全部语义
+[B67 R1] 维度 | 候选枚举 | 含义/规则
+[B67 R2] proposal_status | RECEIVED、VALIDATING、ACCEPTED、NEEDS_VERIFICATION、CONFLICT、REJECTED、DUPLICATE、QUARANTINED | 提案处理结果；QUARANTINED 用于隐私/文件隔离，不进入正式事实。
+[B67 R3] record_state | ACTIVE、SUPERSEDED、RETRACTED、EXPIRED、DISPUTED | 事实逻辑记录生命周期；版本历史保留。
+[B67 R4] verification_status | UNVERIFIED、USER_REPORTED、USER_CONFIRMED、SOURCE_DOCUMENT_VERIFIED、DEVICE_RECORDED、PROFESSIONALLY_REVIEWED、COMPUTED | 核验/来源语义；不能相互自动升级。
+[B67 R5] quality_state | VALID、PARTIAL、UNKNOWN、CONFLICTED、INVALID、EXPIRED | 数据质量/可用性；可限制用途。
+[B67 R6] consent_state | 由 M01 提供 ALLOW/DENY/UNKNOWN/REVOKED 决策 | M02 不自建授权真相。
+[B67 R7] usage_eligibility | ALLOWED、RESTRICTED、BLOCKED | 按 purpose、fact_type、verification、quality 和政策版本计算。
+[B69] 6.1 必须严格区分的值
+[B70 R1] 输入表达 | 系统记录 | 不得推导
+[B70 R2] “我可能缺铁” | USER_STATEMENT / USER_REPORTED；原文保留。 | 不得写成缺铁诊断或 LAB_RESULT。
+[B70 R3] “我确认我不吃鱼” | PREFERENCE / USER_CONFIRMED。 | 不得写成鱼类过敏。
+[B70 R4] “我不知道有没有过敏” | UNKNOWN。 | 不得当作无过敏/安全。
+[B70 R5] “我不想说” | DECLINED。 | 不得当作否定答案或缺少该病史。
+[B70 R6] OCR 抽取“血糖 7.8”但单位/采样信息不明 | NEEDS_VERIFICATION / OCR_CANDIDATE。 | 不得进入依赖单位和时间的正式计算。
+[B70 R7] 专业人员核验报告字段 | PROFESSIONALLY_REVIEWED，绑定 reviewer scope/ref。 | 不得扩大该专业人员审核范围。
+[B72 R1] 重要裁决 / “被记录为事实”与“事实已被核验”不是同一个状态。用户自述本身可以作为“用户确实这样陈述”的记录进入 M02，但必须保留 USER_REPORTED 语义；只有符合来源与核验条件的字段，才允许进入更高等级的用途范围。
+[B74] 7. HFG 写入流水线与决策规则
+[B75] 接收提案：调用方提交 FactWriteProposal；记录 request_id、subject、purpose、consent 引用、source_ref、idempotency_key。
+[B76] 身份/授权门禁：向 M01 校验主体关系、actor、purpose、scope、consent_version 和撤权状态；不接受客户端自行声明 ALLOW。
+[B77] Schema 门禁：fact_type、payload_schema_version、字段类型、必填项、枚举、单位格式和长度合法。
+[B78] 来源门禁：source_ref 可回查；报告字段需原件页码/坐标；设备字段需设备来源/测量上下文；用户输入需会话/消息引用。
+[B79] 时间门禁：检查 observed_at/reported_at/sample_at；缺失时保留 UNKNOWN，不自动用上传时间补成采样时间。
+[B80] 单位/数值门禁：单位映射存在、量级合理性规则有版本；转换可复算；不确定时限制用途。
+[B81] 重复门禁：相同 idempotency_key 返回同一处理结果；相同文件哈希/字段指纹提示重复，不重复生成事实。
+[B82] 冲突门禁：按 subject + fact_type + analyte/attribute + specimen/sample/time window + method 等规则识别；同次冲突并列。
+[B83] 用途门禁：根据 fact_type、verification_status、quality_state、purpose、allowed_use_scope 计算可读/可用范围。
+[B84] 决策落库：写入 FactWriteDecision；只有允许入库的记录才创建/追加 health_fact_version。
+[B85] 事件发布：在同一事务写入 Outbox；提交后发布 FactAccepted/FactNeedsVerification/FactConflictCreated 等独立事件。
+[B86] 依赖影响：M02 发出 fact_id/version 变更事件；M04/M11/M08 自行定位受影响任务/计划，不由 M02 直接改写其对象。
+[B87] 回执返回：返回 decision、reason_codes、fact_ref/version、snapshot_ref、audit_ref 和下一步建议。
+[B88] 7.1 决策结果枚举建议
+[B89 R1] decision | 何时使用 | 能否进入正式事实主库 | 下游使用
+[B89 R2] ACCEPTED | 来源/主体/授权/Schema 满足；事实语义清楚。 | 是，追加新版本。 | 仍按 verification_status 和 allowed_use_scope 限制。
+[B89 R3] ACCEPTED_RESTRICTED | 可记录但仅允许有限用途，例如 USER_REPORTED。 | 是，受限写入。 | 只能按受限范围使用；不能当实验室/专业核验。
+[B89 R4] NEEDS_VERIFICATION | 来源定位/单位/时间/主体/关键字段需人工或用户核验。 | 只进入候选/待核验区，不进入可用正式事实视图。 | 仅可用于补料/核验任务。
+[B89 R5] CONFLICT | 同一上下文存在不可裁决冲突。 | 创建冲突组并并列保存；相关当前值标 DISPUTED。 | 阻断依赖冲突值的正式个体化动作。
+[B89 R6] REJECTED | 越权、Schema 不合法、来源无效、用途不允许或不支持类型。 | 否；只保留审计与最小必要拒绝元数据。 | 返回明确错误，不得重试绕过。
+[B89 R7] DUPLICATE | 相同请求/来源已处理。 | 不创建重复事实；返回原 fact_ref/decision_ref。 | 幂等回执。
+[B89 R8] QUARANTINED | 附件/数据可能误传、授权不明或需要隔离。 | 否；原件由隔离策略管理。 | 不 OCR、不 LLM、不进入 RAG/M02。
+[B91] 8. 冲突、重复、更正、过期与撤销
+[B92] 8.1 冲突识别规则
+[B93] 同一 subject、同一检测项目、同一标本/采样时间、相同/可比方法出现不同值，进入同一 FactConflictGroup。
+[B94] 不同采样日期通常是时间序列，不是冲突；不同样本类型/方法可能是并列记录，需要专业规则判断是否可比。
+[B95] 相同报告重复上传先按文件哈希/内容相似性去重；重复解析字段不重复创建事实。
+[B96] 同一时间但测量方法/设备不同，默认保留并列记录；是否构成冲突由受控规则和专业复核决定。
+[B97] 冲突解决必须记录裁决依据、裁决人/规则、来源版本、被保留成员和被排除成员；不能删除原始冲突。
+[B98] 8.2 更正采用追加版本
+[B99] 更正不得 UPDATE 覆盖旧事实值。流程：提交 CorrectionProposal → 校验来源与授权 → 创建新 health_fact_version → 设置 supersedes 关系 → 旧版本标记 SUPERSEDED（仅生命周期投影）→ 产生 FactCorrected 事件 → 下游依赖扫描 → 必要时暂停/重审受影响计划。
+[B100] 8.3 过期不等于错误
+[B101] 过期是有效期/使用时效失效，不是历史事实被证明错误。历史版本仍保留；当前查询按 purpose、validity 和 policy 过滤。有效期策略需按事实类型由专业/数据责任人批准，不在本稿虚构统一天数。
+[B102] 8.4 撤回授权与删除传播
+[B103] Consent 撤回由 M01 产生 ConsentRevoked/ScopeChanged 事件；M02 重新校验未完成请求和访问。
+[B104] 撤权后阻断受影响范围内的新读取、写入、快照生成和下游导出；未完成任务由 M04 暂停/取消相应节点。
+[B105] 删除/限制处理请求先核验主体、请求范围和依法保留依据；M02 输出数据处置清单，不自行承诺备份即时物理删除。
+[B106] 传播范围包括权威库、报告原件、OCR 中间件、派生摘要、搜索索引、缓存、导出件、第三方受托处理和备份策略。
+[B107] 每个下游处理方返回处理回执；未完成传播保持 PROCESSING/REVIEW_REQUIRED，不伪造 CLOSED。
+[B108] 法定留存、审计保留和删除例外由隐私/法律责任人定义；本模块只执行获批策略。
+[B109] 9. 报告解析 M02-R 与 M10/M03 对接
+[B110 R1] 来源模块 | 输入对象 | M02 接收规则 | 不能发生
+[B110 R2] M02-R | ReportDocument、ExtractedField、原件页码/坐标、OCR版本、置信度。 | 仅对经核验字段提出 FactWriteProposal；保留 raw_name/raw_value/raw_unit/reference_range/sample_date/method/page_no/bbox/source_ref。 | OCR confidence 高不等于 LAB_VERIFIED；未授权文件不解析。
+[B110 R3] M10 | DiaryEntry、Measurement、SymptomLog、ManualMealRecord。 | 原始记录保留 M10；规范化事实经 HFG 提案进入 M02，带 source_ref。 | 不在 M10 和 M02 各自维护两份可独立修改的权威值。
+[B110 R4] M03 | MemoryItem、PreferenceSummary、ContextSnapshot。 | 消费 M02 最小事实引用和版本，形成派生摘要。 | 摘要不能回写覆盖 M02；错误摘要需回查原始事实修正。
+[B110 R5] M04 | TaskContext/DecisionContext。 | 提供按 subject/purpose/consent 过滤的 FactSnapshot。 | 不得将全量档案复制进任务数据库或日志。
+[B110 R6] M17 | ReviewDecision/VerificationRun。 | 提供事实来源、版本、核验状态、质量状态和审计引用。 | M02 入库不能代替专业审核。
+[B112] 10. API 与服务契约（候选，待 CR 冻结）
+[B113] API 应只供经过服务身份认证的后端模块调用；C 端/机构端不直接访问 M02 数据库。所有敏感读取须先经 M01 授权决策，所有写入均经 HFG。
+[B114 R1] 接口 | 方法/用途 | 关键请求字段 | 成功/失败语义
+[B114 R2] /v1/fact-proposals | POST：提交候选 | subject_id、fact_type、assertion_kind、raw_value、source_kind/ref、observed_at、reported_at、purpose、consent_ref/version、schema_version、idempotency_key。 | 返回 proposal_id、decision、reason_codes、fact_ref/version、audit_ref。
+[B114 R3] /v1/fact-proposals/{id} | GET：查看提案处理状态 | actor、purpose、consent_ref/version。 | 只返回允许读取的字段与处理状态。
+[B114 R4] /v1/facts | GET：按范围查询 | subject_id、fact_type[]、time_range、purpose、snapshot_ref、verification filter。 | 默认最小字段；必须有主体/用途授权。
+[B114 R5] /v1/facts/{fact_id} | GET：读取版本化事实 | fact_id、version_no、purpose。 | 返回来源/核验/质量/允许用途和审计引用。
+[B114 R6] /v1/facts/{fact_id}/corrections | POST：更正提案 | old_version、new_raw_value、source_ref、change_reason、actor、purpose、idempotency_key。 | 追加版本；不覆盖旧值。
+[B114 R7] /v1/fact-conflicts/{id}/resolve | POST：冲突裁决 | resolution_type、evidence_refs、reviewer_ref、reason、expected_version。 | 需权限/并发版本检查；保留所有成员。
+[B114 R8] /v1/subjects/{id}/fact-snapshots | POST：生成任务快照 | purpose、requested_fact_types、time_window、consent_version、snapshot_policy_version。 | 返回 snapshot_id/hash/version、事实引用、unknowns/conflicts/expired。
+[B114 R9] /v1/fact-snapshots/{id} | GET：读取快照 | purpose、actor、consent_ref/version。 | 快照只读；撤权后重新校验可见性。
+[B116] 10.1 通用响应对象
+[B117] FactWriteDecision（候选）至少包括：decision_id、proposal_id、decision、reason_codes[]、policy_version、schema_version、consent_decision_ref、subject_id、fact_ref（可空）、fact_version（可空）、verification_status、quality_state、allowed_use_scope、conflict_group_ref（可空）、audit_ref、created_at。
+[B118] 10.2 错误码
+[B119 R1] 错误码 | 含义 | 处理
+[B119 R2] SUBJECT_NOT_FOUND | 主体不存在或不可访问。 | 拒绝；不泄露主体是否存在给无权调用者。
+[B119 R3] CONSENT_DENIED / CONSENT_UNKNOWN | 用途授权拒绝/未知。 | 不读写敏感事实；可返回通用流程。
+[B119 R4] CONSENT_REVOKED | 授权已撤回。 | 阻断并清理未执行请求/缓存引用。
+[B119 R5] SCHEMA_INVALID | 字段/枚举/版本不合法。 | 返回字段级错误，不盲目重试。
+[B119 R6] SOURCE_UNAVAILABLE | 来源引用不可回查。 | NEEDS_VERIFICATION 或拒绝，按类型规则。
+[B119 R7] UNIT_UNKNOWN / UNIT_INVALID | 单位未知/非法。 | 保留原始值；限制用途或待核验。
+[B119 R8] FACT_CONFLICT | 同一上下文冲突。 | 并列保存；阻断依赖动作。
+[B119 R9] STALE_VERSION | 并发/快照版本已过期。 | 刷新快照并重新评估。
+[B119 R10] IDEMPOTENCY_MISMATCH | 同一幂等键却提交不同 payload。 | 拒绝并审计。
+[B119 R11] PURPOSE_NOT_ALLOWED | 该用途不在允许范围。 | 拒绝；不能用上层 Agent 声明覆盖。
+[B121] 11. 事件契约与事务边界
+[B122 R1] 事件名候选 | 生产者 | 消费者 | 关键守卫
+[B122 R2] FactWriteProposalReceived | HFG | M02/HFG Worker | 只表示收到提案，不表示事实接受。
+[B122 R3] FactWriteDecisionRecorded | HFG | 调用方/M04/M17 | 包含 decision_ref；不可被重复消费。
+[B122 R4] HealthFactAccepted | M02 | M03/M04/M08/M11/M17 | 只在权威版本提交后发布。
+[B122 R5] HealthFactNeedsVerification | M02/HFG | M04/M02-R/专业核验队列 | 候选字段不得作为已核验事实。
+[B122 R6] HealthFactConflictCreated | M02 | M04/M08/M11/M17 | 受影响动作可 HOLD；冲突成员并列。
+[B122 R7] HealthFactCorrected | M02 | M04/M08/M11/M17/M03 | 追加版本；下游依赖扫描。
+[B122 R8] HealthFactSuperseded | M02 | M04/M11/M17 | 旧版本不再用于当前有效决策，但历史可审计。
+[B122 R9] HealthFactExpired | M02/有效期 Worker | M04/M08/M11 | 只改变可用性投影，不删除历史。
+[B122 R10] ConsentScopeChanged | M01 | M02/M03/M04/M05/M13 | 按 scope/purpose 精确撤销影响，不一概删除所有资料。
+[B122 R11] FactDeletionPropagationRequested | M01/隐私流程 | M02-R/M02/M03/M05/M16等 | 需要每个处理方回执。
+[B124] 11.1 事务与幂等
+[B125] 同一事实写入事务内完成：health_fact/health_fact_version、FactWriteDecision、AuditEvent、OutboxEvent。
+[B126] Outbox 与业务数据同事务提交；事件发送由 Worker 完成；消费者 Inbox(event_id, consumer) 唯一去重。
+[B127] proposal_id + idempotency_key 唯一约束；相同 payload 重放返回原结果，不重复写事实。
+[B128] 同一 fact_id 更新 current_version_no 时使用 expected_version/CAS；并发失败返回 STALE_VERSION。
+[B129] 事件发送失败不回滚已提交事实；通过 Outbox 重试/死信处理。
+[B130] 不得在数据库事务内等待 OCR/LLM/外部网络；解析与人工核验使用异步任务。
+[B131] 12. 安全、隐私、访问审计与数据生命周期
+[B132 R1] 控制面 | 要求
+[B132 R2] 认证 | 服务间使用独立 service identity；用户身份由 M01 映射，不信任客户端 subject_id。
+[B132 R3] 授权 | RBAC + ABAC：actor、role、subject、purpose、consent scope/version、fact_type、敏感级别、有效期。
+[B132 R4] 最小披露 | 默认按请求的 fact_type/time window 返回最小字段；厨房/客服/财务不获得完整健康事实。
+[B132 R5] 数据库权限 | Agent/OCR/M03/M10 服务账号无权直接 UPDATE/DELETE M02 权威事实表；只有 HFG/M02 服务账号拥有写入权限。
+[B132 R6] 加密 | 传输加密、存储加密、密钥分权和密钥轮换；对象存储短时授权链接。
+[B132 R7] 日志 | 不在普通日志/trace/错误信息中记录完整报告、身份证号、敏感字段明文；使用 subject token/ref。
+[B132 R8] 导出 | 导出必须有主体/用途/权限校验、字段最小化、审计和短时下载控制。
+[B132 R9] 更正 | 支持用户提出更正；对关键医疗事实的核验等级不能仅靠用户点击升级。
+[B132 R10] 删除/限制 | 按获批隐私策略执行，覆盖主库、对象存储、索引、缓存、派生记忆、导出和受托方回执。
+[B132 R11] 保留 | 具体期限由法律/隐私责任人按数据类别与目的冻结；本规格不虚构统一保留期限。
+[B134] 12.1 数据泄露与越权响应
+[B135] 发现跨主体读取、未授权用途读取或错误字段披露，立即阻断相关访问凭证/接口并创建 SecurityIncident。
+[B136] 保留必要审计证据，不在事故日志复制更多敏感数据。
+[B137] 定位受影响 subject、fact_id/version、snapshot、缓存、导出和下游消费者。
+[B138] 根据隐私/安全响应流程通知责任人；是否通知用户及监管机构由法定责任人决定。
+[B139] 修复后执行合成越权回归；未通过不得恢复对应访问路径。
+[B140] 13. 与 DataReadiness / RiskTier / UrgencyDisposition 的边界
+[B141] M02 只负责事实及质量状态。不能把资料完整度、风险和急迫性塞进同一个 G0–G3 字段。建议三个维度分别归属：
+[B142 R1] 维度 | 权威计算模块 | M02 提供什么 | 不允许的推导
+[B142 R2] DataReadiness | M04 按当前 GoalContract 的最小信息集计算。 | 事实是否存在、核验/质量状态、时间有效性和冲突。 | M02 不判“可以安全行动”。
+[B142 R3] RiskTier | M08 按经批准规则和专业边界判断。 | 授权可读的事实引用与来源/质量状态。 | 资料齐全不等于低风险；未知不等于正常。
+[B142 R4] UrgencyDisposition | M08/专业规则判断。 | 可供规则使用的原始事实和来源。 | M02 不自行诊断急症或设医学阈值。
+[B144] 14. 合成虚拟用户验收矩阵
+[B145] 以下用例均为测试设计，初始状态 NOT_RUN。只有实际运行、保存环境/commit/命令/日志和独立断言后才能更新状态。
+[B146 R1] ID | 场景 | 合成输入/故障 | 必须断言
+[B146 R2] HFG-001 | 合法用户自述 | 本人授权提交“正在服用某药”的自述。 | 写入 USER_REPORTED/ACCEPTED_RESTRICTED；不得变 LAB_VERIFIED。
+[B146 R3] HFG-002 | 无授权读取 | 调用方无 subject/purpose 授权读取事实。 | 拒绝；不泄露主体/事实存在性。
+[B146 R4] HFG-003 | 跨主体写入 | A 的 actor 尝试给 B 的 subject 写事实。 | 拒绝；审计主体不匹配。
+[B146 R5] HFG-004 | 用途越权 | 有档案查看权但无训练/商业推荐用途授权。 | 拒绝该 purpose；不扩大 scope。
+[B146 R6] HFG-005 | 撤权竞态 | 写入过程中 ConsentRevoked 到达。 | 按版本重验；撤权后不得提交受影响写入。
+[B146 R7] HFG-006 | UNKNOWN | 用户“不知道是否过敏”。 | 记录 UNKNOWN；不能变成无过敏。
+[B146 R8] HFG-007 | DECLINED | 用户明确拒绝回答。 | 记录 DECLINED；不能变阴性。
+[B146 R9] HFG-008 | OCR候选 | 报告抽取值带页码/坐标但未人工核验。 | NEEDS_VERIFICATION；不进正式可用事实视图。
+[B146 R10] HFG-009 | 用户确认 OCR | 用户点击确认抽取字段。 | 只记录 USER_CONFIRMED；不自动升级专业/实验室核验。
+[B146 R11] HFG-010 | 报告原件缺失 | source_ref 无法回查。 | 拒绝或待核验；不接受孤立数值。
+[B146 R12] HFG-011 | 单位缺失 | 数值有但单位缺失。 | 保留原文，限制依赖单位的计算。
+[B146 R13] HFG-012 | 未知单位 | 单位不在受控字典。 | UNIT_UNKNOWN；不自动猜测换算。
+[B146 R14] HFG-013 | 单位换算 | 受控单位映射存在。 | 保留 raw/normalized 值、转换版本和复算结果。
+[B146 R15] HFG-014 | 小数精度 | 高精度实验室数值写入。 | NUMERIC/Decimal 精确保存，无 float 漂移。
+[B146 R16] HFG-015 | 时间字段 | 报告上传日期与采样日期不同。 | 分别保存，不以 uploaded_at 替代 sample_at。
+[B146 R17] HFG-016 | 同次冲突 | 同一 specimen/analyte 两个不一致结果。 | 创建 conflict group，并列保留。
+[B146 R18] HFG-017 | 时间序列 | 不同日期的同一指标数值不同。 | 保存时间序列，不误判同次冲突。
+[B146 R19] HFG-018 | 方法差异 | 同日不同检测方法/设备值不同。 | 并列记录；按规则判可比性，不自动覆盖。
+[B146 R20] HFG-019 | 重复请求 | 同一 idempotency_key/payload 重放。 | 返回原 decision/fact_ref；不重复写入。
+[B146 R21] HFG-020 | 幂等键复用冲突 | 相同 key 但 payload 不同。 | IDEMPOTENCY_MISMATCH；拒绝。
+[B146 R22] HFG-021 | 用户更正 | 用户纠正自己的陈述。 | 追加新版本，旧版可追溯。
+[B146 R23] HFG-022 | 专业更正 | 授权专业人员更正报告核验结果。 | 追加新版本并绑定审核者范围/依据。
+[B146 R24] HFG-023 | 撤销旧值 | 原始来源撤回。 | 记录 RETRACTED/关系和影响事件，不物理抹掉审计。
+[B146 R25] HFG-024 | 过期 | 事实超过已批准有效期。 | 当前使用视图标 EXPIRED；历史仍保留。
+[B146 R26] HFG-025 | 派生值重算 | 输入事实版本变化。 | 派生值标记失效/重算，绑定算法和输入版本。
+[B146 R27] HFG-026 | M03摘要错误 | 摘要把偏好写成过敏。 | 回查 M02 来源，纠正 M03；M02 不被摘要覆盖。
+[B146 R28] HFG-027 | M10重复来源 | M10 原始记录与 M02 规范事实重复关联。 | source_ref 去重；两个权威对象边界清晰。
+[B146 R29] HFG-028 | 并发更新 | 两个提案同时修改同一逻辑事实。 | CAS 仅一方成功；另一方 STALE_VERSION。
+[B146 R30] HFG-029 | 旧快照读取 | 任务使用已失效 snapshot。 | 拒绝执行依赖动作，要求刷新。
+[B146 R31] HFG-030 | Outbox原子性 | 事实提交后进程崩溃。 | 事实和 Outbox 同事务存在；Worker 可恢复发布。
+[B146 R32] HFG-031 | 事件重复消费 | 同一 event_id 重复投递。 | Inbox 去重；下游无重复副作用。
+[B146 R33] HFG-032 | 事件乱序 | 旧版本事件晚于新版本事件到达。 | sequence_no/version guard 防止状态回退。
+[B146 R34] HFG-033 | 访问审计 | 合法读取事实快照。 | 记录 actor/purpose/subject/ref/scope/时间。
+[B146 R35] HFG-034 | 字段最小化 | 厨房角色读取营养限制摘要。 | 只返回授权字段；不返回完整报告/病史。
+[B146 R36] HFG-035 | 跨用户隔离 | 两个虚拟主体相似姓名/生日。 | 按 subject_id 隔离，不用姓名匹配归档。
+[B146 R37] HFG-036 | 删除请求 | 主体要求删除特定类别数据。 | 核验范围/留存例外；生成传播任务和回执清单。
+[B146 R38] HFG-037 | 缓存撤权 | 授权撤回后缓存仍有旧快照。 | 缓存命中重新授权/epoch 检查；阻断过期授权。
+[B146 R39] HFG-038 | 外部受托方传播 | 第三方存储/处理方需删除/限制。 | 记录 request/ack 状态；未回执不得标 CLOSED。
+[B146 R40] HFG-039 | 日志脱敏 | 错误路径触发异常。 | 日志不含完整健康值、报告正文和敏感标识。
+[B146 R41] HFG-040 | Schema版本不匹配 | 旧客户端提交废弃 schema。 | 返回 VERSION_UNSUPPORTED/迁移提示，不静默接受。
+[B146 R42] HFG-041 | 无效 fact_type | 模型自创 fact_type。 | 注册表拒绝；不自动扩展枚举。
+[B146 R43] HFG-042 | 用途范围过期 | fact allowed_use_scope 不含当前 purpose。 | RESTRICTED/BLOCKED；重新授权或不使用。
+[B146 R44] HFG-043 | 来源质量低 | 照片模糊/手写字段低置信。 | NEEDS_VERIFICATION；保留定位和质量问题。
+[B146 R45] HFG-044 | 参考区间异常 | 报告参考区间与标准区间不一致。 | 保留报告原始参考区间；不得自动覆盖。
+[B146 R46] HFG-045 | 缺失营养值 | 食物/营养字段缺失。 | NULL/UNKNOWN；不默认填0。
+[B146 R47] HFG-046 | 健康目标混入 | 用户表达“我想减重”。 | 原始表达可引用；正式 GoalVersion 由 M11 管理。
+[B146 R48] HFG-047 | 模型假设混入 | 后台称“可能与肠道有关”。 | Assessment/Hypothesis，不创建 HealthFact。
+[B146 R49] HFG-048 | 批量写入部分失败 | 多个字段中部分合法部分不合法。 | 按原子性策略返回逐字段决定；不得静默丢字段。
+[B146 R50] HFG-049 | 快照范围隔离 | 请求仅要近一年血压数据。 | 只包含允许范围；不额外返回全量病史。
+[B146 R51] HFG-050 | 恢复后撤权 | Worker 恢复旧任务时授权已撤回。 | 先重验 M01；阻断旧快照和后续处理。
+[B148] 15. Definition of Done（模块完成定义）
+[B149] 唯一权威写入路径为 HFG→M02；数据库权限证明 Agent、OCR、M03、M10 无法直接写权威事实表。
+[B150] 所有 FactWriteProposal/Decision/Conflict/Version/Snapshot 有冻结 Schema、DDL、索引、约束、API、事件和错误码。
+[B151] 来源、主体、时间、单位、核验状态、质量状态、用途授权、版本和审计可追溯。
+[B152] USER_REPORTED、USER_CONFIRMED、LAB_VERIFIED、PROFESSIONALLY_REVIEWED、OCR_CANDIDATE 语义不混淆。
+[B153] 冲突并列保存；更正追加版本；过期不删历史；重复请求幂等；并发更新可检测。
+[B154] 撤权/删除/限制处理覆盖主库、原件、缓存、索引、派生记忆、导出和受托方回执。
+[B155] 所有 50 条合成用例实际运行；P0 安全用例零失败；未执行项保持 NOT_RUN。
+[B156] PostgreSQL 迁移/回滚、备份恢复、并发、Outbox/Inbox、日志脱敏和访问审计通过独立验收。
+[B157] 模块不做诊断/风险结论/专业审核；不将 DataReadiness/RiskTier 混入事实主库。
+[B158] 交付报告包含 commit SHA、环境、命令、返回码、日志、数据库前后状态、失败与修复证据。
+[B159] 16. Codex 单功能开发切片建议
+[B160 R1] 批次 | 只允许实现的功能 | 完成条件
+[B160 R2] M02-01 | Schema Registry、FactWriteProposal 接收、M01 Mock 授权。 | 非法 Schema/无授权拒绝；不触碰生产表。
+[B160 R3] M02-02 | health_fact/health_fact_version 与 HFG 决策流水线。 | USER_REPORTED 与 VERIFIED 分离；追加版本。
+[B160 R4] M02-03 | 单位/时间/来源质量校验和去重。 | 单位未知不猜；时间字段独立；幂等有效。
+[B160 R5] M02-04 | FactConflict、Correction、Supersedes 关系。 | 冲突并列；更正可回放；历史不覆盖。
+[B160 R6] M02-05 | FactSnapshot 和最小披露读取 API。 | purpose/scope/consent 过滤和审计。
+[B160 R7] M02-06 | Outbox/Inbox 事件与 M04/M11 Mock 影响通知。 | 崩溃恢复、重复事件和乱序测试通过。
+[B160 R8] M02-07 | 撤权/删除传播协调与缓存失效。 | 所有模拟处理方有回执；未完成不关闭。
+[B160 R9] M02-08 | 50 条合成回归与安全审计。 | 所有 P0 断言通过并输出独立验收报告。
+[B162] 附录 A：候选 FactWriteProposal JSON 示例
+[B163] {  "schema_version": "candidate-0.1",  "proposal_id": "SIM-PROP-0001",  "subject_id": "SIM-SUBJECT-0001",  "fact_type": "SYMPTOM_REPORT",  "assertion_kind": "USER_STATEMENT",  "raw_value": {    "text": "最近一周经常感觉疲劳"  },  "normalized_value": null,  "source_kind": "USER_INPUT",  "source_ref": "SIM-MESSAGE-REF-001",  "observed_at": null,  "reported_at": "2026-10-31T09:00:00+08:00",  "purpose": "health_management_intake",  "consent_ref": "SIM-CONSENT-001",  "consent_version": 1,  "verification_status": "USER_REPORTED",  "allowed_use_scope": ["contextual_intake"],  "proposed_by": "SIM-A01",  "idempotency_key": "SIM-IDEMP-0001"}
+[B164] 以上为 100% 虚构示例；字段名、枚举和 purpose 仅供候选契约讨论，不是已冻结生产 Schema。
+[B165] 附录 B：必须由责任人签核的项目
+[B166 R1] 待裁决 | 责任人 | 签核内容
+[B166 R2] 事实类型注册表及专业断言类型 | 数据架构/专业负责人 | 哪些类型进入 M02；诊断/诊疗相关记录如何表达和授权。
+[B166 R3] 核验等级与来源可信度 | 健康资料/专业负责人 | USER_CONFIRMED 与 SOURCE_DOCUMENT_VERIFIED 等级和用途。
+[B166 R4] 单位字典/检测方法/字段映射 | 数据/专业负责人 | 支持的单位、转换、报告字段和不确定处理。
+[B166 R5] 冲突键与仲裁流程 | 健康资料负责人 | 同次检测可比性、仲裁人、解除 HOLD 的资格。
+[B166 R6] 有效期策略 | 专业/数据负责人 | 不同事实类别的 freshness 与 expiry policy。
+[B166 R7] 隐私保留/删除/导出 | 隐私/法务负责人 | 法定留存、删除例外、第三方传播、备份策略。
+[B166 R8] 特殊人群字段与访问矩阵 | 专业/隐私负责人 | 儿童/孕产妇/复杂慢病等数据访问和专业路由。
+[B166 R9] API/DDL/事件正式版本 | 架构/技术负责人 | Schema、迁移、兼容、回滚和测试 manifest。
+[B168] 最终结论
+[B169 R1] M02/HFG 的工程定位 / M02 是唯一健康事实主库，HFG 是唯一事实写入门禁。M02 必须能解释每条事实从哪里来、属于谁、何时发生、如何核验、当前能否用于某个目的、是否冲突、被谁更正、影响哪些下游任务。只有这些能力被实现并通过合成验收，综合健康管理 Agent 才有可靠的个人状态底座。
+[B171] 文档状态：V0.1 候选详细工程规格；未完成 CR/P0 签核、DDL/API 冻结和合成实测前，不可标记 IMPLEMENTED、VERIFIED 或 RELEASE_READY。

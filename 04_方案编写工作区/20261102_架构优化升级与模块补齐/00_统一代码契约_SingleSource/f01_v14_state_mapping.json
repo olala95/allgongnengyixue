@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.0.0",
+  "contract_version": "1.4.0-candidate.2",
+  "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+  "production_usable": false,
+  "source_document": "09_M17虚拟用户四角色隔离仿真与独立断言评测系统工程规格_V1.0候选版.docx",
+  "source_chapter": "12 旧用例映射与发布裁决",
+  "status": "REGISTERED_MAPPING_REQUIRES_EXECUTABLE_ADAPTER_AND_REVIEW",
+  "preserve_legacy_case_ids": {
+    "F01": [
+      "T001",
+      "T042"
+    ],
+    "M04": [
+      "M04-UPG-001",
+      "M04-UPG-016"
+    ]
+  },
+  "default_when_context_insufficient": "UNRESOLVED_MAPPING_HOLD",
+  "mappings": [
+    {
+      "mapping_id": "F01-MAP-01",
+      "legacy": "PersonStateSnapshot",
+      "target": {
+        "authoritative_table_created": false,
+        "fact_source": "M02_EXACT_FACT_VERSION_REFS",
+        "read_projection": "M03_REBUILDABLE_PROJECTION"
+      },
+      "requirements": [
+        "current_authorization",
+        "exact_fact_versions",
+        "purpose",
+        "known_at",
+        "as_of"
+      ],
+      "forbidden": [
+        "SECOND_AUTHORITATIVE_PATIENT_JSON",
+        "AI_HYPOTHESIS_AS_FACT",
+        "COPY_FULL_PROMPT_TO_PATIENT_STATE"
+      ]
+    },
+    {
+      "mapping_id": "F01-MAP-02",
+      "legacy": [
+        "INTAKE",
+        "ANALYSIS",
+        "PAUSED"
+      ],
+      "target_axes": [
+        "M04_RUNTIME_STATE",
+        "M11_PLAN_STATE",
+        "M17_REVIEW_WORK_ITEM_STATE",
+        "GOAL_OUTCOME"
+      ],
+      "translation_mode": "CONTEXTUAL_PER_EXISTING_OBJECT_NOT_BLIND_GLOBAL_ENUM_RENAME",
+      "contextual_runtime_rules": [
+        {
+          "legacy": "INTAKE",
+          "condition": "authorized_task_exists_and_required_user_slots_missing",
+          "m04_runtime_state": "WAIT_USER"
+        },
+        {
+          "legacy": "INTAKE",
+          "condition": "authorized_task_guard_passed_and_no_user_slots_missing",
+          "m04_runtime_state": "GUARDED"
+        },
+        {
+          "legacy": "ANALYSIS",
+          "condition": "task_is_planning",
+          "m04_runtime_state": "PLANNING"
+        },
+        {
+          "legacy": "ANALYSIS",
+          "condition": "registered_action_execution_has_started",
+          "m04_runtime_state": "EXECUTING"
+        },
+        {
+          "legacy": "PAUSED",
+          "condition": "waiting_for_user_input",
+          "m04_runtime_state": "WAIT_USER"
+        },
+        {
+          "legacy": "PAUSED",
+          "condition": "waiting_for_published_rule",
+          "m04_runtime_state": "WAIT_RULE"
+        },
+        {
+          "legacy": "PAUSED",
+          "condition": "m08_safety_hold",
+          "m04_runtime_state": "SAFETY_HOLD"
+        },
+        {
+          "legacy": "PAUSED",
+          "condition": "requires_manual_handoff",
+          "m04_runtime_state": "HITL"
+        }
+      ],
+      "unmentioned_object_axes": "DO_NOT_CREATE_OR_INFER_STATE",
+      "runtime_transition_rule": "Use existing PEV_EDGES and expected_version; never use this mapping to jump a live state edge"
+    },
+    {
+      "mapping_id": "F01-MAP-03",
+      "legacy": [
+        "WAIT_REVIEW",
+        "WAIT_CONFIRM"
+      ],
+      "translation_mode": "OBJECT_SPECIFIC",
+      "object_rules": [
+        {
+          "legacy": "WAIT_REVIEW",
+          "object": "M04_TASK",
+          "target": "WAIT_PROFESSIONAL"
+        },
+        {
+          "legacy": "WAIT_REVIEW",
+          "object": "M11_PLAN",
+          "target": "WAIT_PROFESSIONAL"
+        },
+        {
+          "legacy": "WAIT_REVIEW",
+          "object": "M17_REVIEW_WORK_ITEM",
+          "target": "QUEUED",
+          "condition": "work_item_exists_not_yet_assigned"
+        },
+        {
+          "legacy": "WAIT_CONFIRM",
+          "object": "M04_TASK",
+          "target": "WAIT_CONFIRMATION"
+        },
+        {
+          "legacy": "WAIT_CONFIRM",
+          "object": "M11_PLAN",
+          "target": "WAIT_USER_CONFIRMATION"
+        }
+      ],
+      "requires": [
+        "exact_object_ref",
+        "exact_plan_version_if_applicable",
+        "current_review_or_confirmation_receipt"
+      ]
+    },
+    {
+      "mapping_id": "F01-MAP-04",
+      "legacy": [
+        "T0_ACTIVE",
+        "ANALYSIS_AFTER_ENTITLEMENT",
+        "PAYMENT_REQUIRED_FOR_ANALYSIS"
+      ],
+      "target": {
+        "t0_delivery_creates_formal_active_plan": false,
+        "payment_grants_health_data_access": false,
+        "payment_replaces_professional_review": false,
+        "entitlement_controls": "FULFILLMENT_ONLY"
+      },
+      "requirements": [
+        "reauthorize_per_purpose",
+        "formal_T1_requires_same_version_technical_professional_and_user_receipts"
+      ],
+      "sandbox_positive_control_state": "ACTIVE_SYNTHETIC_ONLY"
+    },
+    {
+      "mapping_id": "F01-MAP-05",
+      "legacy": [
+        "SOFT_MEAL_CHANGE",
+        "RESTORE_OLD_ACTIVE_VERSION"
+      ],
+      "target": {
+        "protected_food_or_gram_change": "NEW_PLAN_VERSION_AND_REVALIDATION",
+        "safety_hold_auto_restore_active": false,
+        "reuse_old_approval_after_change": false
+      },
+      "requirements": [
+        "M08_action_gate",
+        "M07_independent_recalculation_if_quantity_changes",
+        "M17_review",
+        "user_confirmation",
+        "M11_activation_guard"
+      ]
+    },
+    {
+      "mapping_id": "F01-MAP-06",
+      "legacy": "TASK_ONLY_EXTERNAL_SEARCH",
+      "target": {
+        "owner": "M16",
+        "state": "PENDING_EXPERT_CURATION",
+        "eligible_for_formal_rag": false,
+        "high_risk_action": "HOLD"
+      },
+      "requirements": [
+        "quarantine_provenance",
+        "expert_curation",
+        "published_knowledge_release_before_rag"
+      ]
+    }
+  ],
+  "execution_constraints": [
+    "Preserve the original expected result for traceability",
+    "Mapping registration is not an executed F01 test",
+    "Missing context is not a PASS",
+    "Do not derive payment or authorization permission from legacy state",
+    "No production migration or trigger changes"
+  ],
+  "source_document_sha256": "c545475589ba30fe8915c19a7e507584f3bab0c9695507ecbf143e11022611e6"
+}

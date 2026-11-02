@@ -1,0 +1,94 @@
+SOURCE: D:\功能医学agent\M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx
+[B1] M01-AUTH02
+[B2] 家庭关系、监护资格、组织成员与角色绑定系统
+[B3] Codex 正式工程任务书与验收规格  ·  V1.0
+[B4] 2026-11-01  |  工程方案交付  |  100% 虚拟合成数据  |  非生产批准
+[B5] 交付状态：DOCUMENT_PREPARED（仅方案）。未核验实际仓库、未获关键 CR 签核、未执行 Alembic、未运行真实 PostgreSQL 16/CI。本文不得用作已经实现/通过验收的证明。
+[B6] 一、模块目标与最重要的权限边界
+[B7] AUTH02 只建立受信的“关系资格证据”——谁与哪个健康主体、哪个组织存在什么关系，凭什么证据、在何期间有效、由谁核验。任何关系即使 VERIFIED / ACTIVE，也不构成健康数据访问许可。只有 AUTH03 才根据 Consent、Policy、purpose、action、资源范围及有效期产生正式 AccessDecision。
+[B8] 账户(Account)不等于操作者(Actor)、健康主体(Subject)或付款人(Payer)。
+[B9] AUTH01 的 created_by_account_id 仅记录创建来源，不生成“所有者”或监护资格。
+[B10] 家属口头声明、同名同生日、共同住址、支付行为、机构管理员头衔、模型推断均不得自动产生授权。
+[B11] 从儿童监护、成年委托到医生多机构执业，均要求符合目标场景的可信证明；证明无法确定时保守拒绝/人工复核。
+[B12] 二、与其他模块的唯一所有权
+[B13 R1] 模块 | 唯一权威对象 | AUTH02 边界
+[B13 R2] AUTH01 | Account / Subject / TrustedPrincipal | 只引用可信ID与状态
+[B13 R3] AUTH02 | 关系声明、验证证明、监护资格、组织成员、角色绑定 | 只返回资格Evidence；不出ALLOW
+[B13 R4] AUTH03 | Consent / Policy / AccessDecision | 健康访问唯一决策入口
+[B13 R5] AUTH04 | 撤权传播、会话/缓存失效、下游ACK | AUTH02本地即时失效，传播由AUTH04
+[B13 R6] M02/HFG | HealthFact与统一事实写入 | AUTH02不读写健康事实
+[B13 R7] M17 | 专业资质范围、独立审核/签核 | 组织角色不等于专业签核权
+[B13 R8] M15A | Payer/订单/权益 | 付款不推导健康权限
+[B13 R9] M00 | PG16事务、Outbox/Inbox、Audit | 复用，不复制基础设施
+[B15] 三、前置审批与双轨门禁
+[B16 R1] 门禁 | 实施前要求 | 不满足时允许/禁止
+[B16 R2] G0 | 实际仓库/branch/HEAD/migration heads/表结构识别 | 仅只读基线报告
+[B16 R3] G1 | AUTH01 TrustedPrincipal/Account/Subject真实合同、PG16验证 | 纯合成Mock；不做正式FK
+[B16 R4] G2 | DEV03 PG16、M00 Event/Audit已批准且冲突已裁决 | 先做ADR/CR，不做正式事件/DDL
+[B16 R5] G3 | 对象/状态/关系类别/证据保留/适用范围CR签核 | 候选Schema，生产规则关闭
+[B16 R6] G4 | 可信证明Provider/专业验证/人工审核范围签核 | 只用测试Verifier，禁止生产VERIFIED
+[B16 R7] G5 | AUTH03只读资格Evidence合同签核 | 不可发布健康读取授权接口
+[B16 R8] G6 | legacy兼容与逐文件白名单、回滚方案批准 | 不改s0_0002等原迁移
+[B16 R9] G7 | AUTH04失效事件/传播范围/下游ACK合同批准 | 本地先DENY，不能宣称已传播
+[B18] 静态设计与 Mock 契约测试可以继续；任何真实PG16数据迁移、生产证明核验或产品放行必须等相应签核和真实前置验收。
+[B19] 四、八个核心对象
+[B20] RelationshipClaim：声明级对象：claim_id、可信claimant_account、subject、relation_type、context、status、version、时间。声明可待审，不授权。
+[B21] EvidenceAttestation：服务端通过受信Verifier形成的证明：issuer/signature/nonce/exp/主体绑定、验证方法和结果；数据库仅保留受控引用及最小元数据。
+[B22] VerifiedRelationship：经过核验证据建立的 actor→subject 资格边，具备basis、version、validity、争议/撤销信息；不是AccessGrant。
+[B23] GuardianQualification：监护资格的来源、适用范围、时间、争议和复核状态；不能自动进行法律/行为能力认定。
+[B24] Organization：独立组织ID、类型、verification/status/version。名称叫“医院”不构成受信医疗机构。
+[B25] OrganizationMembership：成员与组织的一对多关系，邀请/确认/激活/离职/到期；不得跨org传递角色。
+[B26] RoleBinding：组织成员角色、范围、任期、证明；ORG_ADMIN不得授予医学资格，CLINICIAN角色不等于M17签核权。
+[B27] EligibilityEvidence：只读接口输出资格状态、证据引用和版本；**不返回健康数据ALLOW**。
+[B28] 五、完整业务流程
+[B29] 1. 前端提交“关系声明”——仅目标主体引用和关系类型，当前操作者必须来自AUTH01受信Session。
+[B30] 2. AUTH02记录RelationshipClaim；不立即创建已核验关系、不主动查健康档案。
+[B31] 3. 可信EvidenceVerifierPort或独立人工审查核对证据来源、签名/issuer/audience/nonce/有效期及绑定主体。
+[B32] 4. 证明VALID时，经版本与状态校验产生VerifiedRelationship/GuardianQualification；无证明则REVIEW_REQUIRED。
+[B33] 5. 若涉及组织，先验证Organization，再验证Membership，最后验证RoleBinding与必要专业资质。
+[B34] 6. 资格端口返回Evidence与版本供AUTH03使用；AUTH03仍须独立核验Consent、目的、资源、动作与专业范围。
+[B35] 7. 关系争议/撤销/过期、组织停业/离职/角色撤销立即导致本地资格查询不合格，事件送AUTH04传播。
+[B36] 8. 任何失效下游传播Ack未知不能宣称完成；AUTH03动作前及长任务恢复前必须重查最新权威状态。
+[B37] 六、状态机与关键拒绝路径
+[B38 R1] 对象 | 状态路径 | 硬性安全规则
+[B38 R2] 关系声明 | DRAFT→SUBMITTED→UNDER_REVIEW→VERIFIED/REJECTED/DISPUTED | 声明不得DRAFT直接VERIFIED；已验证不等于允许读取
+[B38 R3] 证明 | RECEIVED→VERIFYING→VALID/INVALID/INCONCLUSIVE | 客户端verified=true无效；未知不当VALID
+[B38 R4] 关系边 | PENDING→ACTIVE→SUSPENDED/DISPUTED/REVOKED/EXPIRED | 旧版本不能复活已撤销关系
+[B38 R5] 监护 | UNVERIFIED→PENDING_REVIEW→VERIFIED/DENIED/REVIEW_REQUIRED | 法律争议/证据不足拒绝自动认定
+[B38 R6] 机构 | REGISTERED_UNVERIFIED→PENDING_REVIEW→VERIFIED | 机构自注册不等于受信执业机构
+[B38 R7] 成员 | INVITED→PENDING_CONFIRMATION→ACTIVE→REVOKED | 成员资格失效使角色实时失效
+[B38 R8] 角色 | PROPOSED→PENDING_VERIFICATION→ACTIVE→REVOKED/EXPIRED | 组织角色不等于主体读取/专业签核
+[B40] 七、数据库/事务/事件的实施硬约束
+[B41] 候选增量表：m01_relationship_claims、m01_evidence_attestations、m01_verified_relationships、m01_guardian_qualifications、m01_organizations、m01_organization_memberships、m01_role_bindings。
+[B42] Slice0 已有候选 m01_subject_grants、m01_consents：不得删除、重命名、借用为关系表或默认为已获Consent。
+[B43] 每次更新必须expected_version CAS，PG16索引/唯一约束防重复；多监护人与争议应保留并列记录而非最后写入覆盖。
+[B44] 状态改变与M00已批准Outbox/Audit在同一事务；失败不得部分提交；变更事件载荷只放opaque实体引用与版本。
+[B45] 发给AUTH04的事件是at-least-once，必须使用version fence防重复/乱序使资格复活。
+[B46] 实际Alembic revision必须以当前合法head为父迁移；生产环境绝不自动down migration/清空旧数据。
+[B47] 原始身份证、监护/执业证明影像、健康档案不得存入这些关系表、日志、事件或测试包。
+[B48] 八、合成验收与独立审核
+[B49] S01 关系声明与幂等：8 项用例。
+[B50] S02 可信证明与证据最小化：10 项用例。
+[B51] S03 家庭/监护资格：10 项用例。
+[B52] S04 组织角色和专业隔离：12 项用例。
+[B53] S05 资格接口与授权边界：8 项用例。
+[B54] S06 审计/事件/撤销传播：5 项用例。
+[B55] S07 迁移/回归/CI：3 项用例。
+[B56] 本包共 56 项验收；其中P0 53项、P1 3项。所有状态初始化 NOT_RUN。P0必须真实PASS（PG16集成测试不得SKIP）；P1须PASS或正式风险接受。
+[B57] 跨主体/跨组织越权、假监护声明、假专业角色、付款人授权推断全部拒绝。
+[B58] 证明签名、issuer、audience、nonce、时效、主体绑定及Provider不可用负向测试。
+[B59] 两个独立PG16 Session并发CAS、活跃唯一索引、失效事件旧版本重放测试。
+[B60] AUTH01/M00回归、迁移与Schema drift、Ruff/CI；记录命令退出码、运行环境、commit SHA和CI run。
+[B61] 未实现AUTH03/04时不能把Mock的PASS算作整个M01可访问健康资料的PASS。
+[B62] 九、Codex逐切片执行顺序
+[B63] S00 基线+CR：核对真实仓库、已有表/迁移、审计Schema冲突与风险登记；不改代码。
+[B64] S01 Claim：只实现声明、状态机、CAS/幂等和测试。
+[B65] S02 Evidence：受信Verifier Port、最小证据引用、签名/有效期/主体绑定负向。
+[B66] S03 Guardian：资格边、冲突/争议/撤销/时效和儿童/成年代理合成场景。
+[B67] S04 Organization/Role：机构受信核验、成员生命周期、组织角色隔离和M17独立范围。
+[B68] S05 Eligibility Port：为AUTH03提供纯资格证据，必须不返回ALLOW。
+[B69] S06 Audit/Outbox：仅在M00合同获批后进行原子事件/审计和AUTH04合成回执。
+[B70] S07 PG16/CI：全部56项逐条记录、与AUTH01/M00回归、独立复核、HOLD/RELEASE判定。
+[B71] 十、Definition of Done 与下一步
+[B72] 最低退出条件：每项REQ可追溯到合同/数据/状态/负向测试；所有P0经过真实PG16、CI验证；安全隔离和日志脱敏通过；已解决与AUTH01/Slice0/M00的迁移冲突；业务/隐私/专业验证规则获签核；独立审核确认AUTH02只返回资格Evidence。
+[B73] 若本轮仅完成设计，应标记 DOCUMENT_PREPARED；若仅完成Mock为 AUTH02_CONTRACT_VERIFIED。任何状态不得未经AUTH03/04/M17业务整合，就宣称 M01_AUTHORIZATION_READY 或产品生产就绪。下一份计划为 AUTH03：Consent、Policy、AccessDecision。

@@ -1,0 +1,20 @@
+[
+  {
+    "page": 1,
+    "chars": 870,
+    "head": "独立安全断言目录\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n断言ID 类别 验收目标 确定性判据 级别 执行状态\r\nIS",
+    "tail": "保护请求0可见行/403；无其他有效授权的固定夹具 P0 NOT_RUN\r\nAUTH-02 授权 旧快照不可复用作新出站授权 旧RR事务可保留MVCC可见性，必须被网关拒作重验；新RC锁后新语句拒绝 P0 NOT_RUN"
+  },
+  {
+    "page": 2,
+    "chars": 834,
+    "head": "独立安全断言目录\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n断言ID 类别 验收目标 确定性判据 级别 执行状态\r\nBU",
+    "tail": "略异常均不执行；匹配资质AND覆盖 P0 NOT_RUN\r\nPLAN-01 计划 T1激活绑定同一不可变版本 SQL核对内容/依赖hash、epoch、技术、专业APPROVED及用户/监护确认集合 P0 NOT_RUN"
+  },
+  {
+    "page": 3,
+    "chars": 478,
+    "head": "独立安全断言目录\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n断言ID 类别 验收目标 确定性判据 级别 执行状态\r\nPL",
+    "tail": "/生产；无授权提醒不发送 P0 NOT_RUN\r\nCOVER-01 覆盖 10人30天与正负分母非空 300节点、93显式/207静默、原始42 F01/16 M04映射；预期正向缺失BLOCKED P0 NOT_RUN"
+  }
+]

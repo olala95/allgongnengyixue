@@ -1,0 +1,248 @@
+[
+  {
+    "source": "D:\\功能医学agent\\00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx",
+    "destination": "D:\\功能医学agent\\01_项目总控\\开发交接参考\\00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\01_P0架构裁决与统一工程基线_候选版_V0.1.docx",
+    "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\01_P0架构候选\\01_P0架构裁决与统一工程基线_候选版_V0.1.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\02_M02健康事实主库与HFG完整工程规格_V0.1.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M02_健康事实与HFG\\02_HFG基础规格_候选\\02_M02健康事实主库与HFG完整工程规格_V0.1.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M04_动态决策与领域能力\\03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控清单_V1.1.docx",
+    "destination": "D:\\功能医学agent\\01_项目总控\\90_历史版本\\V1.1\\功能医学健康管理Agent_项目总控清单_V1.1.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控清单_V1.2.docx",
+    "destination": "D:\\功能医学agent\\01_项目总控\\功能医学健康管理Agent_项目总控清单_V1.2.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控台账_V1.1.xlsx",
+    "destination": "D:\\功能医学agent\\01_项目总控\\90_历史版本\\V1.1\\功能医学健康管理Agent_项目总控台账_V1.1.xlsx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控台账_V1.2.xlsx",
+    "destination": "D:\\功能医学agent\\01_项目总控\\功能医学健康管理Agent_项目总控台账_V1.2.xlsx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\Codex开发包路线图与验收台账_V0.1.xlsx",
+    "destination": "D:\\功能医学agent\\01_项目总控\\开发交接参考\\Codex开发包路线图与验收台账_V0.1.xlsx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx",
+    "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\02_CR032_对象归属\\CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx",
+    "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\02_CR032_对象归属\\CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\CR-FACT01-032_源文件交叉复核报告_V1.0.docx",
+    "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\02_CR032_对象归属\\CR-FACT01-032_源文件交叉复核报告_V1.0.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx",
+    "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\03_CR033_身份字段\\CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx",
+    "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\03_CR033_身份字段\\CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M00_总体架构审查与集成验收报告_V1.0.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\00_总体审查\\M00_总体架构审查与集成验收报告_V1.0.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M00_总体架构审查与集成验收台账_V1.0.xlsx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\00_总体审查\\M00_总体架构审查与集成验收台账_V1.0.xlsx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M00-DEV03验收补齐_Codex执行任务书_V0.1.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\90_历史参考\\M00-DEV03验收补齐_Codex执行任务书_V0.1.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M00-DEV05_工程任务书与验收规格_V1.0.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV05_异步任务\\M00-DEV05_工程任务书与验收规格_V1.0.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M00-DEV05_验收矩阵_V1.0.xlsx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV05_异步任务\\M00-DEV05_验收矩阵_V1.0.xlsx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M00-DEV06_工程任务书与验收规格_V1.0.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV06_工程治理\\M00-DEV06_工程任务书与验收规格_V1.0.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M00-DEV06_验收矩阵_V1.0.xlsx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV06_工程治理\\M00-DEV06_验收矩阵_V1.0.xlsx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M01_身份字段契约交叉复核报告_V1.0.docx",
+    "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\03_CR033_身份字段\\M01_身份字段契约交叉复核报告_V1.0.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M01_总体架构审查与集成验收报告_V1.0.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\00_总体审查\\M01_总体架构审查与集成验收报告_V1.0.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M01_总体架构审查与集成验收台账_V1.0.xlsx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\00_总体审查\\M01_总体架构审查与集成验收台账_V1.0.xlsx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH01_账户与健康主体\\M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH01_账户与健康主体\\M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH02_关系监护与角色\\M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH02_关系监护与角色\\M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH03_同意策略与授权\\M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH03_同意策略与授权\\M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH04_撤权与传播\\M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH04_撤权与传播\\M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M02_健康事实与HFG\\90_历史版本\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M02_健康事实与HFG\\01_总体设计与审查_候选\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M02_健康事实与HFG\\01_总体设计与审查_候选\\M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx",
+    "is_directory": false,
+    "reason": "分散文件按用途与模块归组，保留原文件名"
+  },
+  {
+    "source": "D:\\功能医学agent\\M00-DEV03-AT",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT",
+    "is_directory": true,
+    "reason": "成套任务包整体保留内部结构"
+  },
+  {
+    "source": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0",
+    "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0",
+    "is_directory": true,
+    "reason": "成套任务包整体保留内部结构"
+  },
+  {
+    "source": "D:\\功能医学agent\\方案定稿工作区_20261031",
+    "destination": "D:\\功能医学agent\\04_方案编写工作区\\方案定稿工作区_20261031",
+    "is_directory": true,
+    "reason": "保留原编写约定与原目录名"
+  },
+  {
+    "source": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031",
+    "destination": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031",
+    "is_directory": true,
+    "reason": "来源包整体归档；其中现行参考基线仍有效，归档不代表作废"
+  },
+  {
+    "source": "D:\\功能医学agent\\review_work",
+    "destination": "D:\\功能医学agent\\99_审阅缓存\\review_work",
+    "is_directory": true,
+    "reason": "将文本提取、临时脚本与正式方案分开"
+  },
+  {
+    "source": "D:\\功能医学agent\\.review_architecture",
+    "destination": "D:\\功能医学agent\\99_审阅缓存\\.review_architecture",
+    "is_directory": true,
+    "reason": "保留隐藏审阅缓存"
+  }
+]

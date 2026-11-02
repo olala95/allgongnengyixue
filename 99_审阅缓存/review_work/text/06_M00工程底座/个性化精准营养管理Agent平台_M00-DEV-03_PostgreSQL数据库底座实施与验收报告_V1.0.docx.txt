@@ -1,0 +1,72 @@
+SOURCE: D:\功能医学agent\Agent项目_当前工作资料包_20261031\06_M00工程底座\个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx
+[B1] 个性化精准营养管理 Agent 平台
+[B2] M00-DEV-03｜PostgreSQL 数据库底座实施与验收报告
+[B3] 版本：V1.0  |  日期：2026-10-31  |  状态：代码及离线验收完成，真实PostgreSQL验收待执行
+[B4] 继承：M00-DEV-02正式工程骨架、V1.4-P0架构候选、原16接口OpenAPI候选。文档所描述的DDL、命令和测试均对应本次ZIP内的实际文件。
+[B5] 执行结论
+[B6] 本轮已经在DEV-02代码基础上添加 PostgreSQL 16 连接配置、SQLAlchemy 2事务封装、Alembic首版迁移、M00基础设施3张表、数据库健康与迁移版本核验、Windows本地启动说明及GitHub Actions集成测试模板。未接入任何个人健康事实、支付、正式专业审核和厨房生产业务路由。
+[B7 R1] 验证类别 | 本轮结果 | 应如何理解
+[B7 R2] 单元/HTTP/离线迁移自动测试 | 49 PASS | 真实执行的本地测试；包含旧DEV-02回归与DEV-03无数据库条件测试。
+[B7 R3] 真实PostgreSQL16集成 | 7 SKIP | 当前运行环境无PostgreSQL服务、Docker与psycopg；不能宣称连接、迁移、并发已实测。
+[B7 R4] Alembic PostgreSQL离线DDL | 通过 | 生成m00_0001的CREATE TABLE/INDEX SQL；没有对数据库执行。
+[B7 R5] 16接口候选OpenAPI | 结构检查通过 | 保留原契约文件；正式应用仍只开放三个工程接口。
+[B7 R6] 源码语法检查 | 通过 | Python 3.13.5 compileall；不等于静态代码质量全面审核。
+[B7 R7] Ruff / GitHub Actions / 真实迁移降级 | 未执行 | 已提供CI工作流与命令，须在用户本地/联网CI补跑。
+[B9] 1. 技术基线与安全范围
+[B10 R1] 要素 | 候选实现 | 固定限制
+[B10 R2] 运行环境 | Python 3.13、FastAPI | 仅local/test；staging/production拒绝运行。
+[B10 R3] 数据库 | PostgreSQL 16；psycopg 3 | 依赖由pyproject声明；本轮环境无法下载驱动。
+[B10 R4] ORM/连接池 | SQLAlchemy 2；QueuePool、pool_pre_ping、超时 | 无自动SQLite替代；默认DB_ENABLED=false。
+[B10 R5] 迁移管理 | Alembic 1；revision m00_0001 | 无启动自动迁移；降级仅针对可丢弃测试库。
+[B10 R6] 实际持久化对象 | Outbox/Inbox/Idempotency的结构表 | 不代表Outbox Worker、事件投递和真实幂等服务已实现。
+[B10 R7] 业务接口 | 正式服务仅3个工程接口 | 16个业务Mock位于独立sandbox_mock，不导入正式应用。
+[B12] 2. 代码与数据对象落实情况
+[B13 R1] 文件/对象 | 本轮已实现的具体内容
+[B13 R2] settings.py | PN_DB_ENABLED、SecretStr连接URL、连接池/超时参数、严格PostgreSQL驱动校验、仅local/test。
+[B13 R3] db.py | create_db_engine、sessionmaker、transaction_scope、check_database、显式数据库会话依赖。
+[B13 R4] main.py | 数据库启用时启动阶段执行SELECT 1和Alembic版本检查；失败拒绝启动，退出时dispose连接池。
+[B13 R5] models.py | M00 Outbox、Inbox、Idempotency 3个表模型；无健康、用户、资金或厨房表。
+[B13 R6] migrations/versions/m00_0001 | 首个PostgreSQL JSONB/UUID/约束/索引迁移，包含有损降级函数；不自动调用。
+[B13 R7] scripts/db_check.py | 真实连接、schema版本核验；不输出凭据和数据库异常全文。
+[B13 R8] scripts/db_migrate.py | 显式current/upgrade命令；拒绝downgrade快捷入口。
+[B13 R9] compose.dev03.yml | 绑定127.0.0.1:55432的本地PostgreSQL16，仅合成数据。
+[B13 R10] .github/workflows/dev03.yml | PG16服务、迁移、模型漂移检查、7项集成测试、可丢弃CI库降级重升。
+[B15] 3. 数据库结构与事务边界
+[B16 R1] 表名 | 主键/关键字段 | 边界说明
+[B16 R2] m00_outbox_events | event_id UUID、aggregate_*、payload JSONB、status、attempt_count | 仅定义事件存储与唯一约束；消费/投递属于DEV04。
+[B16 R3] m00_inbox_receipts | consumer_name + event_id复合主键 | 未来消费去重证据；当前无Worker。
+[B16 R4] m00_idempotency_records | scope + key复合主键、request_hash、state | 未来幂等请求映射；当前无任何业务端点调用。
+[B18] 事务通过“with transaction_scope(factory)”管理：正常退出提交，发生异常执行回滚，最终释放Session。SQLite内存库只验证Python/SQLAlchemy事务封装；7项真实PG测试另外验证原子提交、回滚、主键/唯一约束、JSONB和CHECK约束。
+[B19] 数据库不会因健康检查或应用启动自动执行建表。启动时只有数据库显式启用才建立连接池，并要求实际SELECT 1与迁移版本都满足m00_0001；否则拒绝启动。/health/ready依然503，因为鉴权、Worker等全局依赖尚未完成。
+[B20] 4. Windows本地开发与验收指令
+[B21] 在项目根目录打开PowerShell。先创建Python环境，再启动可丢弃的本地PG16：
+[B22] py -3.13 -m venv .venv
+[B23] .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+[B24] docker compose -f compose.dev03.yml up -d db
+[B25] $env:PN_ENVIRONMENT = 'local'
+[B26] $env:PN_DB_ENABLED = 'true'
+[B27] $env:PN_DATABASE_URL = 'postgresql+psycopg://dev03:dev03_only_local@127.0.0.1:55432/nutrition_dev03'
+[B28] .\.venv\Scripts\python.exe scripts\db_migrate.py upgrade
+[B29] .\.venv\Scripts\python.exe scripts\db_check.py
+[B30] .\.venv\Scripts\python.exe -m pytest -q -m pg
+[B31] 预期状态：升级命令报告UPGRADE_OK；数据库检查报告DEV03_DB_CHECK=READY；7项PG集成测试真实通过且没有SKIP。迁移前必须再次确认数据库确为本地可丢弃库。
+[B32] 只有在上述均通过后才能执行“scripts/run_local.ps1”，此时liveness应200，但readiness仍503。禁止把本地示例密码用于任何真实部署。
+[B33] 5. 需要专门防止的工程风险
+[B34] 误连正式库：生产禁止运行本版本；迁移前核对HOST、DB、USER和实际目标；不要运行在阿里云/正在经营的旧PHP数据库上。
+[B35] 自动迁移事故：应用启动只检查版本，不执行upgrade；databaseURL不会写入alembic.ini或日志。
+[B36] 回滚丢数据：m00_0001降级包含删表；只有GitHub CI的可丢弃合成测试数据库才能自动演练。
+[B37] 依赖缺失或迁移滞后：数据库启用后，任意错误会让应用启动失败，而不是退回SQLite/Mock或伪装READY。
+[B38] 并发幂等误判：本轮只创建结构和少量约束；多Worker领取、投递/确认、死信、补偿在DEV04实现。
+[B39] 隐私泄露：开发/CI不得导入真实报告、身份数据或健康事实，HTTP/SQL错误不得回显数据库连接URL。
+[B40] 6. 正式验收门禁（进入DEV04之前）
+[B41 R1] 门禁 | 当前 | 通过条件与负责岗位
+[B41 R2] P0-DB-01 真正运行PostgreSQL16 | 待执行 | 技术负责人保存PG16版号、SELECT 1/连接池行为和数据库check日志。
+[B41 R3] P0-DB-02 Alembic升降级 | 待执行 | 在可丢弃测试库升级、校验、降级及重升级；保留CI输出。
+[B41 R4] P0-DB-03 7项PG集成测试 | 待执行 | 7项全部PASS；无SKIP；通过事务、唯一约束和JSONB验证。
+[B41 R5] P0-DB-04 模型/迁移漂移 | 待执行 | 执行alembic check，不存在未覆盖迁移差异。
+[B41 R6] P0-DB-05 Ruff及CI | 待执行 | Ruff通过，GitHub Actions绿灯，留存构建标识。
+[B41 R7] P0-DB-06 数据与权限 | 阻断生产 | M01及健康权限/专业审核/资金/厨房批准仍是独立后续门禁。
+[B43] 本轮判定：可交付Codex进行DEV03代码审查、在Windows/PostgreSQL16环境实际执行测试与修复；不得宣称真实数据库验收完成，也不得连接生产业务。
+[B44] 7. 下一切片建议｜M00-DEV-04
+[B45] 当真实PG测试与漂移检查通过后，优先实现同库业务事务 + Outbox原子写入、Worker Claim/Lease、Inbox去重、幂等处理、重试/死信/对账及重启恢复。DEV03数据库表仅为这些功能提供候选持久化结构，不能代替实际运行逻辑。
+[B46] 文档结论：M00-DEV-03本地单元和离线迁移测试通过；PostgreSQL16联机集成、迁移降级和Ruff/CI尚未在本环境执行。整体M00及生产发布门禁均未通过。

@@ -1,0 +1,269 @@
+[
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 73,
+      "row": 5
+    },
+    "filename": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\src\\nutrition_agent\\models.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from sqlalchemy import BigInteger, CheckConstraint, DateTime, Index, Integer, MetaData, String, UniqueConstraint, func",
+          "end_location": {
+            "column": 153,
+            "row": 5
+          },
+          "location": {
+            "column": 1,
+            "row": 5
+          }
+        }
+      ],
+      "message": "Remove unused import"
+    },
+    "location": {
+      "column": 63,
+      "row": 5
+    },
+    "message": "`sqlalchemy.ForeignKey` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 121,
+      "row": 5
+    },
+    "filename": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\src\\nutrition_agent\\models.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from sqlalchemy import BigInteger, CheckConstraint, DateTime, Index, Integer, MetaData, String, UniqueConstraint, func",
+          "end_location": {
+            "column": 153,
+            "row": 5
+          },
+          "location": {
+            "column": 1,
+            "row": 5
+          }
+        }
+      ],
+      "message": "Remove unused import"
+    },
+    "location": {
+      "column": 101,
+      "row": 5
+    },
+    "message": "`sqlalchemy.PrimaryKeyConstraint` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 5,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "F841",
+    "end_location": {
+      "column": 36,
+      "row": 38
+    },
+    "filename": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\src\\nutrition_agent\\settings.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 36,
+            "row": 38
+          },
+          "location": {
+            "column": 29,
+            "row": 38
+          }
+        }
+      ],
+      "message": "Remove assignment to unused variable `exc`"
+    },
+    "location": {
+      "column": 33,
+      "row": 38
+    },
+    "message": "Local variable `exc` is assigned to but never used",
+    "name": "unused-variable",
+    "noqa_row": 38,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 40,
+      "row": 14
+    },
+    "filename": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\tests\\test_dev03_database.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 15
+          },
+          "location": {
+            "column": 1,
+            "row": 14
+          }
+        }
+      ],
+      "message": "Remove unused import: `sqlalchemy.orm.sessionmaker`"
+    },
+    "location": {
+      "column": 28,
+      "row": 14
+    },
+    "message": "`sqlalchemy.orm.sessionmaker` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 14,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 36,
+      "row": 7
+    },
+    "filename": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\tests\\test_dev03_pg_integration.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from sqlalchemy import text",
+          "end_location": {
+            "column": 36,
+            "row": 7
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        }
+      ],
+      "message": "Remove unused import: `sqlalchemy.select`"
+    },
+    "location": {
+      "column": 30,
+      "row": 7
+    },
+    "message": "`sqlalchemy.select` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 7,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "E713",
+    "end_location": {
+      "column": 79,
+      "row": 17
+    },
+    "filename": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\tests\\test_dev03_pg_integration.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "os.getenv(\"PN_DB_ENABLED\", \"false\").lower() not in {\"true\", \"1\", \"yes\"}",
+          "end_location": {
+            "column": 79,
+            "row": 17
+          },
+          "location": {
+            "column": 8,
+            "row": 17
+          }
+        }
+      ],
+      "message": "Convert to `not in`"
+    },
+    "location": {
+      "column": 12,
+      "row": 17
+    },
+    "message": "Test for membership should be `not in`",
+    "name": "not-in-test",
+    "noqa_row": 17,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/not-in-test"
+  },
+  {
+    "cell": null,
+    "code": "E702",
+    "end_location": {
+      "column": 24,
+      "row": 38
+    },
+    "filename": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\tests\\test_dev03_pg_integration.py",
+    "fix": null,
+    "location": {
+      "column": 23,
+      "row": 38
+    },
+    "message": "Multiple statements on one line (semicolon)",
+    "name": "multiple-statements-on-one-line-semicolon",
+    "noqa_row": 38,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/multiple-statements-on-one-line-semicolon"
+  },
+  {
+    "cell": null,
+    "code": "E702",
+    "end_location": {
+      "column": 45,
+      "row": 80
+    },
+    "filename": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\tests\\test_dev03_pg_integration.py",
+    "fix": null,
+    "location": {
+      "column": 44,
+      "row": 80
+    },
+    "message": "Multiple statements on one line (semicolon)",
+    "name": "multiple-statements-on-one-line-semicolon",
+    "noqa_row": 80,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/multiple-statements-on-one-line-semicolon"
+  },
+  {
+    "cell": null,
+    "code": "E702",
+    "end_location": {
+      "column": 63,
+      "row": 80
+    },
+    "filename": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project\\backend\\tests\\test_dev03_pg_integration.py",
+    "fix": null,
+    "location": {
+      "column": 62,
+      "row": 80
+    },
+    "message": "Multiple statements on one line (semicolon)",
+    "name": "multiple-statements-on-one-line-semicolon",
+    "noqa_row": 80,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/multiple-statements-on-one-line-semicolon"
+  }
+]

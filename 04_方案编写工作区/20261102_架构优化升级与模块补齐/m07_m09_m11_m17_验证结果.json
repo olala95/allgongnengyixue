@@ -1,0 +1,142 @@
+{
+  "baseline_release_ref": "ARCH-20261102-V1.4-CANDIDATE",
+  "module_additions": [
+    "M07",
+    "M09",
+    "M11",
+    "M17"
+  ],
+  "checked_at": "2026-11-02T01:43:43.829632+00:00",
+  "contract_tests": {
+    "status": "PASS",
+    "count": 304,
+    "log": "tests/m07_m09_m11_m17_test_results.txt"
+  },
+  "original_protection": {
+    "status": "PASS",
+    "unexpected_changes": []
+  },
+  "new_tables": [
+    "m07_calculation_fact_inputs",
+    "m07_calculation_receipts",
+    "m07_catalog_releases",
+    "m07_cook_retention_factors",
+    "m07_cooking_profiles",
+    "m07_food_nutrients",
+    "m07_food_nutrition_catalog",
+    "m07_recipe_recalculations",
+    "m09_infeasibility_certificates",
+    "m09_solution_lines",
+    "m09_solution_nutrient_totals",
+    "m09_solver_constraints",
+    "m09_solver_requests",
+    "m09_solver_solutions",
+    "m11_activation_receipts",
+    "m11_confirmation_revocations",
+    "m11_goal_versions",
+    "m11_plan_domain_sections",
+    "m11_plan_fact_dependencies",
+    "m11_plan_hold_events",
+    "m11_plan_revision_links",
+    "m11_plan_state_events",
+    "m11_plan_states",
+    "m11_plan_versions",
+    "m11_user_confirmations",
+    "m17_credential_attestations",
+    "m17_credential_revocations",
+    "m17_decision_revocations",
+    "m17_professional_review_decisions",
+    "m17_review_work_items",
+    "m17_tech_verification_receipts"
+  ],
+  "pg16": {
+    "status": "NOT_RUN",
+    "reason": "No PG16/psql service; no executed migration, SQL trigger, RLS or concurrency evidence.",
+    "prepared_regression_script": "tests/pg16_m07_m09_m11_m17_regression.sql",
+    "prepared_assertion_count": 7
+  },
+  "solver_backends": {
+    "status": "NOT_RUN",
+    "reason": "No installed MILP/CP-SAT backend; exhaustive synthetic fixture only, not an IIS implementation."
+  },
+  "clinical_approval": "NOT_APPROVED",
+  "production_ports": "NOT_IMPLEMENTED",
+  "word_render": {
+    "status": "PASS",
+    "documents": [
+      {
+        "file": "07_M07确定性营养计算与M09多目标配餐运筹求解器工程规格_V1.0候选版.docx",
+        "docx_sha256": "4c4f233e8c10b5cd8cae72468292dde51a77fc900c623451aeb3c289224e4a13",
+        "page_count": 13,
+        "reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "pdf_sha256": "d6aedab04b47b3d0b9ab27ca15d62ed6958dfee4d69f04edd9dca935ddd17dfa",
+        "page_hashes": {
+          "page-1.png": "349f2f1f6c713b3f6bdaa3fd0bbaaa1d7196484440907d24876e0f87ea9183bb",
+          "page-2.png": "60d8904b2684dcf0ef77e4e72e8b7f42cd5f8eaa97c2338244479f66d53c39aa",
+          "page-3.png": "59faf7895ade60114095839b3f351af1623d4b565090086ef83f40828ef0e361",
+          "page-4.png": "c238ef93f255ea2e3c3526782935f070d20270ff46e6e773a965576d5a3dfc12",
+          "page-5.png": "8344cf47ebd2daf1db3e8007b68bb1706558e39d3bf43deef1328cf4929af6e3",
+          "page-6.png": "697ecf453671722d9cabaa4bd450050aafdf6bc4b6a119c5f78ab8a262a8f67d",
+          "page-7.png": "69a6f7c5d057d49c4841db74b99836262b07b7f54bbcb2dff432f321cf50f94d",
+          "page-8.png": "528ad9e990d6ea86b04fb2c6dc608066353c7cbaf9c6f5423455ab6c79edb23d",
+          "page-9.png": "826808c8495cb6bb76b740040060f1455fdb293494c242b321e9c8ac95c19034",
+          "page-10.png": "383d8428c166a03f8f5858e0a6433b3809a089e53a1499bbc28831b7cb7f624e",
+          "page-11.png": "634359643678c22d90e1199928336be54736702cb741ffa70d4ab967ca3dfd5d",
+          "page-12.png": "bb5af3bdf69c3fbee9e1162d23d440490b11719077c591e5a27da71be6f4ee46",
+          "page-13.png": "ee64823045f30624ccdd50f2779e25ae16af44c7b71c1eac1c41e0d7a8918581"
+        }
+      },
+      {
+        "file": "08_M11正式健康计划版本与M17专业审核双侧闭环工程规格_V1.0候选版.docx",
+        "docx_sha256": "47540650a2c6efb26ee19523f3eb0a3d2ac2d305782b7598057e22914e7960c1",
+        "page_count": 12,
+        "reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "pdf_sha256": "988908bd8a2c9825e6d5294925a0c4ff1aff7210f182fed3e651c4131548f847",
+        "page_hashes": {
+          "page-1.png": "573d18d9ece58dbdf5e2a475a5260ac65c0923b7c7828c07051cdf833a93ebce",
+          "page-2.png": "2e25e4bf7d64ba290982ec51a5d9842212f4019d2baf768a5c5d46890d057fec",
+          "page-3.png": "9560371eb5cea85e7e836d1c6e417d8e2e0053e3df56164f49447c0703153075",
+          "page-4.png": "c5fa5d9b2431c683345b675a1d5a6974349bd02a483251a49fb5d8ee9c87c204",
+          "page-5.png": "a430114c8021f0a2c64ba20ba4d1e2ecdada156d0d5d1b616d90c119ad1a2fd7",
+          "page-6.png": "a9e55716f8c0834c328ea96cde5bd8f6a8ae05a0339417a992814f39e6de4797",
+          "page-7.png": "0d817514ba82354c69ab7e31e76c55e793a3108cdf3cb276f7e8e2f013447083",
+          "page-8.png": "b5f547c153de4e5bee0da617f178494a1db80739d990dc2749997ba121dd0963",
+          "page-9.png": "dc71e0f9e2bf971c3b1812fb8d3dd4c06b16ede265c04ba768c0f1cf8828e593",
+          "page-10.png": "d8c85fbfb13d73a63a17f9fce450849b5ec3d2788d3e4936e5a96d6eb129276d",
+          "page-11.png": "3fa717120f6c68e226a7c48cc58b35d131f854abbfb547d3395e5cfe3d226112",
+          "page-12.png": "f99725d5dfd461758c8e6b4e587affb36611bd0a8bbe13b8f02ecfff3ec50ae6"
+        }
+      }
+    ],
+    "standard_renderer": "UNAVAILABLE_LIBREOFFICE_MISSING",
+    "fallback": "Hidden read-only Microsoft Word PDF export and pypdfium2 PNG inspection",
+    "inspection": "All 25 pages inspected; final changed pages re-inspected. Remaining final page hashes unchanged."
+  }
+}

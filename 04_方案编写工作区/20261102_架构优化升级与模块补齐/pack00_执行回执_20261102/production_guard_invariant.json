@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "baseline_sql_sha256": "d61da120ce35f851dced54ca0dda3de54498d47360d2789ba04bb40bdfd9dda0",
+  "current_sql_sha256": "d61da120ce35f851dced54ca0dda3de54498d47360d2789ba04bb40bdfd9dda0",
+  "function": "fm_v14.m11_activation_guard",
+  "function_sha256": "a82d61f09ff9211da48d70aa5eec29649b7989f7b2cfb98485f9f917cf4b5d6d",
+  "production_usable_true_required": true,
+  "sql_trigger_changed": false,
+  "live_database_trigger_checked": "NOT_RUN",
+  "basis": "Whole SQL file matches pre-Pack0 SingleSource manifest"
+}

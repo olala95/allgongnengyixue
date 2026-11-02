@@ -1,0 +1,87 @@
+SOURCE: D:\功能医学agent\03_模块方案\M00_工程底座\DEV05_异步任务\M00-DEV05_工程任务书与验收规格_V1.0.docx
+SHA256: e84eafa08b52447acccb05aaf1c7edce942331d6036dd70fb29f017b17b8328c
+[B1] M00-DEV05Worker 异步执行引擎
+[B2] Codex 正式开发任务书与验收规格 V1.0
+[B3] 2026-11-01 | 候选工程交付包 | 100% 合成数据验证
+[B4] 重要声明：本文件为候选工程规格，不代表 M00-DEC-03、M00-DEC-04、M04-CR-06 已签核，也不代表 DEV03/DEV04 已通过真实 PostgreSQL 16 验收。未取得前置放行证据时，Codex 只能只读检查、形成 CR/ADR 和合成测试，不得执行 migration、启动真实 Worker 或接入真实数据。
+[B5] 一、DEV05 工程目标
+[B6] 建立可在多个进程/实例中运行的后台 Worker 执行底座，实现 WorkItem 入队、Claim、Lease、Heartbeat、Fencing、Checkpoint Adapter、崩溃恢复、取消、重试、DLQ、背压和优雅停机。Worker 每次只执行一个有界工作切片，不长期占用任务线程。
+[B7] 二、模块所有权
+[B8 R1] 权威方 | 拥有内容 | DEV05禁止越权
+[B8 R2] M00 | Worker Lease、Heartbeat、Fencing、Worker Pool、CheckpointStorePort、WorkProviderPort、通用 Retry/DLQ adapter | 不写 AgentTask 业务状态；不拥有 TaskCheckpoint 内容
+[B8 R3] M04 | AgentTask、GoalContract、TaskPlanVersion、PlanNode、DependencyEdge、ExecutionAttempt、TaskCheckpoint、恢复/重规划决策 | Worker 不直接写 M04 Repository
+[B8 R4] M05 | 工具注册、外部调用、稳定幂等键、回执查询、UNKNOWN 对账 | Worker 不得绕过 M05
+[B8 R5] M01/M02/M08/M16/M17 | 身份授权、健康事实、安全规则、知识证据、独立验证/专业审核 | Worker 不自判授权、安全或审核通过
+[B9] 关键概念：work_id 代表一次可恢复工作单元，不等于 task_id。Worker Lease FINISHED 仅表示当前工作切片结束，绝不代表 AgentTask SUCCEEDED。用户等待、专业审核等待、外部回执等待时必须释放租约。
+[B10] 三、前置门禁
+[B11 R1] 门禁 | 要求 | 证据
+[B11 R2] G0 | 仓库/分支/迁移/表结构只读识别 | DEV05_BASELINE_REPORT
+[B11 R3] G1 | DEV03真实PG16放行 | PG16测试、迁移、Ruff、CI证据
+[B11 R4] G2 | DEV04真实PG16放行 | Outbox/Inbox并发、重试、DLQ、CI证据
+[B11 R5] G3 | M00-DEC-03锁/租约/心跳/重试参数 | 批准ADR/CR
+[B11 R6] G4 | M00-DEC-04 WorkAvailable事件 | 批准Schema与订阅
+[B11 R7] G5 | M04-CR-06 Checkpoint/Attempt/WorkProvider | M04 Owner签核
+[B11 R8] G6 | M05幂等、回执与UNKNOWN对账接口 | M05 Owner签核/Stub计划
+[B11 R9] G7/G8 | 旧数据预检与文件白名单 | schema/rows报告、修改文件授权
+[B12] 任一门禁未通过：标记 BLOCKED/HOLD；不得把 SKIP 或 NOT_RUN 写成 PASS。
+[B13] 四、总体运行链路
+[B14] M04 在同一业务事务内保存合法任务变化并写入 WorkAvailable Outbox event。
+[B15] DEV04 Publisher/Inbox 可靠投递该事件。
+[B16] DEV05 WorkDispatchConsumer 在同一事务内创建 Worker Lease QUEUED 行，并提交 Inbox Receipt/Delivery 完成。
+[B17] WorkerPool 只为有空闲槽位的 work item 发起 Claim；PG16 SKIP LOCKED 防并发双领。
+[B18] LeaseCoordinator 生成随机 lease_token、递增 fencing_token；同一 UoW 调用 M04 WorkProvider 校验授权、状态、依赖和版本，并写 M04 ExecutionAttempt。
+[B19] Worker 执行一个有界工作切片；外部副作用全部经 M05。
+[B20] 到安全边界后由 M04 Checkpoint Adapter 保存 TaskCheckpoint；M00 更新 checkpoint_ref/version 指针。
+[B21] Worker 按 M04 返回结果完成、让出、重试、停止或进入对账；等待状态立即释放租约。
+[B22] 五、Lease / Heartbeat / Fencing
+[B23] Claim 使用 PostgreSQL FOR UPDATE SKIP LOCKED 或经真实 PG16 并发验证的等效方案。
+[B24] 每次 Claim/Reclaim 生成新的 lease_token；fencing_token 单调递增；claim_attempt 递增。
+[B25] lease_until 和 heartbeat_at 由数据库 clock_timestamp() 决定，不依赖 Worker 本地时钟。
+[B26] Heartbeat 使用独立短数据库 Session；续租必须匹配 work_id、owner、token、fence、LEASED 状态且尚未过期。
+[B27] 租约过期后不能续活；旧 Worker 即使仍运行，也不能提交业务结果或 checkpoint。
+[B28] 每个 M04 结果/Checkpoint 提交边界都校验 lease fence；M04 再校验 task_version、plan_version、授权和业务状态。
+[B29] Heartbeat 结果未知时进入 lease uncertainty，不再发起新副作用；明确 lease lost 后触发 cooperative cancellation。
+[B30] 生产 lease duration、heartbeat interval、renewal margin、并发和退避参数必须由 M00-DEC-03 批准；测试只用显式 fixture。
+[B31] 六、Checkpoint / Resume
+[B32] M04 是 TaskCheckpoint 内容和业务语义的唯一所有者。M00 不建立第二份 checkpoint 主表，只定义 CheckpointStorePort、LeaseGuardPort，并在 worker_lease 保存 checkpoint_ref/version 指针。
+[B33] Checkpoint 仅在安全边界保存：一个原子动作完成且工具回执持久化，或任务准备等待/交接/安全暂停。
+[B34] Checkpoint 采用版本号 CAS 和 content hash；旧版本不能覆盖新版本。
+[B35] 最小引用包括 task_ref/task_version、plan_version、current_node_ref、next_action_ref、snapshot refs/version、consent version、rule/knowledge/tool registry versions、预算/截止时间、wait/handoff refs、最后完成的 action/receipt 引用。
+[B36] 禁止保存完整健康档案、报告原文、Token、完整 Prompt、模型 Chain-of-Thought。
+[B37] 恢复前重新核验 M01授权/Consent、M04 task/plan/dependencies、M02 snapshot、M08 rule、M16 knowledge、M05 tool registry/receipt、预算和 deadline。
+[B38] 任一关键版本过期时，M04 决定刷新、局部重规划或 BLOCKED；不得静默继续旧计划。
+[B39] 外部副作用状态 UNKNOWN 时，先 M05 reconciliation，不可盲目重发。
+[B40] 七、Retry / DLQ / 外部副作用
+[B41] DEV05 Worker Work DLQ 与 DEV04 Event Delivery DLQ 分开。Worker 只对明确可安全重试的错误使用有界指数退避 + jitter。生产 retry 参数由 DEC-03 和 M04 D-24/D-35 批准。
+[B42] TRANSIENT_SAFE：确认没有外部副作用或 M05 明确 NOT_EXECUTED 时重试。
+[B43] PERMANENT / AUTH_DENIED / CONSENT_REVOKED / SCHEMA_INVALID：不自动重试。
+[B44] VERSION_CONFLICT：交 M04 刷新或重规划，不盲重试。
+[B45] EXTERNAL_STATE_UNKNOWN：进入 reconciliation，不自动重发。
+[B46] 预算耗尽进入 Worker DLQ；人工重放需可信身份与审计。建议创建新 work_id，保留旧失败记录。
+[B47] 租约本身不能保证支付/生产/通知等外部副作用恰好一次；稳定 action idempotency key 和外部回执由 M05 负责。
+[B48] 八、数据库增量方案
+[B49] 候选新增 `m00_worker_leases` 和 `m00_worker_dead_letters`。不新增 m00_task_checkpoints、m00_execution_attempts、m00_agent_tasks。DEV04 Event DLQ 不改语义。所有 migration 只追加 revision；真实表名、FK、约束必须从实际 DEV04 PG16 schema 核验。
+[B50] 九、验收要求
+[B51] 独立 Excel 与 ZIP 内 CSV 共 40 项验收，覆盖双 Worker 并发、租约过期恢复、token/fence、心跳 DB 故障、DB 时间、Worker 崩溃、外部调用后崩溃、Checkpoint CAS、授权/版本重验、等待释放、撤权取消、重试/DLQ、UNKNOWN 对账、重复 WorkAvailable、未知 WorkType、载荷隐私、优雅停机、背压和全链路回归。
+[B52] PG16 真实集成和并发测试 0 SKIP、0 FAIL。
+[B53] 至少两个独立 Worker 进程/Session 进行竞争领取测试。
+[B54] 所有 P0 负向安全用例零失败。
+[B55] DEV03/DEV04 回归全部通过；Ruff、类型检查、迁移检查、CI 全绿。
+[B56] 每项 PASS 必须有命令、退出码、DB 断言、日志或 CI 证据。
+[B57] 十、非目标
+[B58] 不开发 M04 AgentTask/GoalContract/DAG/ExecutionAttempt/TaskCheckpoint 主表和业务状态机。
+[B59] 不开发 M05 工具网关和外部厂商 SDK。
+[B60] 不开发 M01身份授权、M02健康事实、M17审核。
+[B61] 不开发 Scheduler（M00-F14 P1，后续独立切片）。
+[B62] 不引入 Kafka、RabbitMQ、Redis、Celery、Temporal 或 Kubernetes。
+[B63] 不接入真实模型、用户、健康报告、支付、厨房或外部系统。
+[B64] 十一、Codex交付物
+[B65] DEV05_BASELINE_REPORT.md / DEV05_IMPLEMENTATION_REPORT.md / DEV05_ACCEPTANCE_REPORT.md
+[B66] 增量 Alembic migration 与 ORM 模型（门禁批准后）
+[B67] WorkerSupervisor、WorkDispatchConsumer、LeaseCoordinator、HeartbeatLoop、Fencing
+[B68] WorkProviderPort、CheckpointStorePort、LeaseGuardPort、M05 ToolPort 契约与测试 Adapter
+[B69] RetryPolicy、Worker DLQ、Backpressure、Graceful Shutdown
+[B70] 40项验收证据、PG16并发/故障注入日志、CI Run ID、Commit SHA
+[B71] 修改文件清单、未解决问题和 HOLD/RELEASE 建议
+[B72] 十二、最终放行规则
+[B73] DEV05-AT-001 至 DEV05-AT-040 全部按批准标准通过，PG16集成0 SKIP，DEV03/DEV04回归全绿，fencing/checkpoint/授权重验/外部UNKNOWN对账通过，生产Worker默认fail-closed，方可建议 RELEASE DEV06。否则 HOLD DEV05。

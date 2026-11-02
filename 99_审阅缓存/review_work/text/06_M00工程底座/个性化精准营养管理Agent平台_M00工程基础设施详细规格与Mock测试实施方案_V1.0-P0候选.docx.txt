@@ -1,0 +1,316 @@
+SOURCE: D:\功能医学agent\Agent项目_当前工作资料包_20261031\06_M00工程底座\个性化精准营养管理Agent平台_M00工程基础设施详细规格与Mock测试实施方案_V1.0-P0候选.docx
+[B1] 个性化精准营养管理 Agent 平台
+[B2] M00 工程基础设施与运行底座
+[B3] 详细工程规格 · Mock实施 · 逐项验收
+[B4] V1.0-P0 候选版  |  2026-10-31
+[B5] 依据：V1.4-P0总体基线（待签核）与原0.1.0-candidate OpenAPI目标：先统一工程底座，再允许M01/M02/M04/M17按契约逐模块开发
+[B6] 本文件不表示P0正式批准、M00生产验收通过或可开展真实个性化服务。
+[B8] 0. 文档治理与执行结论
+[B9 R1] 事项 | 确认情况
+[B9 R2] 现行/候选基线 | V1.4-P0作为整合候选；V1.3.1保留为现行基线参考。15组UCR和10项GATE尚未正式签核。
+[B9 R3] 本次完成 | M00完整规格、环境与目录建议、24项功能、28项真实M00验收候选、16接口原样Mock、28条沙箱自动化断言。
+[B9 R4] 可实施范围 | 隔离沙箱、合成T0建单、契约加载校验、负向默认、Mock幂等实验、开发规范；不能访问真实健康资料。
+[B9 R5] 当前真实验证 | 28个pytest参数化案例全部通过；这些仅证明Mock行为。没有PG16/Docker真实运行/备份恢复/Outbox/Worker验收。
+[B9 R6] 不能宣称 | 不能说“16个业务接口已实现”、不能说“M00已验收”、不能说“业务规则已签核”或“可上线”。
+[B9 R7] 源契约SHA256 | d95f56d24b483f30469bbdb0aced6b6b83532acf330852fa9cf4ac76cebb7688
+[B11] 基线优先级：V1.4-P0候选不自动生效。若本文件与已批准总体基线冲突，先发CR；未批准事项保持FAIL-CLOSED，不允许工程师凭推断作生产决策。
+[B12] 1. M00定位、责任与非目标
+[B13] M00是全平台基础设施与运行底座，负责统一配置、数据库事务、迁移、可靠事件、幂等、任务运行支撑、日志追踪、审计、备份、通用错误契约与发布门禁。它不是“第三个Agent”，不拥有用户健康事实、专业审核结论、营养计划、权益账本或厨房业务状态。
+[B14 R1] 权威模块 | M00对其提供什么 | M00明确不做什么
+[B14 R2] M01身份/授权 | 配置、日志、审计、DB事务与请求上下文 | 不代替M01签发或撤销授权
+[B14 R3] M02/HFG健康事实 | 事务、Outbox、存储适配、并发控制 | 不审核检验值，不越过HFG写健康事实
+[B14 R4] M04 Orchestrator | Worker、租约、重试、Checkpoint基础与状态持久化能力 | 不代替M04决定AgentTask业务状态
+[B14 R5] M17专业审核 | 审计、签核记录支撑、不可变事件可靠性 | 不充当审核人或签核审批引擎
+[B14 R6] M15A/M15B | 幂等、Outbox/Inbox、对账与事件框架 | 不决定退款、权益额度、K1产能或HOLD解除
+[B16] 首期不建设微服务平台、Kubernetes、Kafka、Temporal、分布式工作流引擎或自研认证平台。
+[B17] 不在M00存放可识别健康报告明文日志，不能直接向公共知识库注入个人数据。
+[B18] M00可以实现可复用基础框架，但所有业务规则必须留在各权威模块。
+[B19] 2. 技术栈及环境冻结建议
+[B20] 总体基线明确Python 3.11+、PostgreSQL 16、FastAPI/Pydantic v2、SQLAlchemy2/Alembic及PostgreSQL Outbox。为用户Windows本地研发和当前依赖兼容性，本轮推荐Python 3.13系列用于开发与CI主矩阵；这是一条工程建议，不是已获批准的新基线。
+[B21 R1] 类别 | 候选技术 | 依据与验收备注
+[B21 R2] 后端Python | 3.13 系列（方案推荐；待技术负责人冻结） | 2026-10-31开发建议：选受支持主版本；正式镜像/锁版本以CI为准
+[B21 R3] 后端API | FastAPI、Pydantic v2 | 生产依赖hash和补丁版本锁定；OpenAPI契约向后兼容
+[B21 R4] 数据库 | PostgreSQL 16 | 开发仅本地/内网；备份恢复/连接/权限真实演练
+[B21 R5] ORM迁移 | SQLAlchemy 2.0、Alembic | 迁移向上/安全回滚测试，生产手工审核
+[B21 R6] 事件总线 | PostgreSQL Outbox+独立Worker/Inbox | 首期不强制Kafka/Redis/Celery
+[B21 R7] 对象存储 | 境内私有对象存储适配器 | 正式厂商和受托处理协议待D-07/D-06
+[B21 R8] 本地部署 | Windows 11+PowerShell；Python 3.13 | Docker Desktop+WSL2可选；不能把停机Docker当可用
+[B21 R9] 容器 | Docker Compose（PG16、API、Worker、Mock分开） | 本环境没有Docker，Compose仅示例，不能标“已通过”
+[B21 R10] Mock单测 | FastAPI TestClient、pytest、httpx、PyYAML、jsonschema | mock专用固定依赖版本；切勿当生产依赖锁
+[B21 R11] 前端 | uni-app/Vue3/TypeScript；专业台Vue3/Vite/Element Plus | M00只为其提供API/契约，不实现业务工作台
+[B21 R12] 大模型/OCR | Adapter；开发Mock/Stub | 不连接真实用户数据，先通过权限/日志/安全测试
+[B23] 版本安全说明：Python 3.13计划支持至2029年10月；PostgreSQL 16预计支持至2028年11月。来源： https://devguide.python.org/versions/ ； https://www.postgresql.org/support/versioning/ 。具体安全补丁版本、基础镜像digest和第三方依赖需要在CI构建时重新锁定，不采用未核验的“最新版本”作为开发契约。
+[B24] 2.1 本地、测试与生产环境隔离
+[B25 R1] 环境 | 数据 | 允许行为 | 门禁
+[B25 R2] local-mock | 仅合成数据、内存 | 读候选YAML，测接口形状/默认拒绝；只监听127.0.0.1 | 不连接PG/厂商模型/支付/厨房
+[B25 R3] local-integration | 构造合成数据PG16 | 迁移、事务、Outbox/Inbox、Worker/锁/恢复 | Docker或独立测试PG服务可用后实测
+[B25 R4] CI | 自动生成测试数据 | 单测/契约/迁移/负向/依赖审查 | 失败禁止合并
+[B25 R5] staging | 去标识化/合成数据 | E2E沙箱、模拟审核与履约 | 必须独立域名/密钥/权限
+[B25 R6] production | 经授权的真实数据 | 满足P0审批与全部安全/业务放行后运行 | 本轮严禁接入
+[B27] 2.2 推荐仓库结构
+[B28] 建议Monorepo（一个仓库、多逻辑模块、模块化单体），但不强制把20个逻辑单元部署为20个服务：
+[B29] precision-agent/  contracts/openapi/          # 正式/候选契约分目录  backend/app/core/m00/      # config/db/outbox/inbox/idempotency/observability  backend/app/modules/m01/   # 后续逐模块  backend/app/modules/m02/  backend/app/modules/m04/  backend/app/modules/m17/  backend/app/api/v1/         # 路由只协调业务服务，不越权写表  backend/alembic/versions/   # 迁移（只由审核授权改动）  backend/workers/            # Worker与Scheduler  tests/unit/                 # 确定性逻辑和契约  tests/integration/          # PostgreSQL真实事务  tests/e2e/                  # 业务Golden Set  mocks/p0_contract/          # 当前zip的独立Mock工程  frontend-consumer/          # uni-app端（以后）  frontend-console/           # Vue专业/运营/厨房工作台（以后）  infra/compose/              # dev/test/staging隔离部署  docs/adr/                   # ADR、UCR、GATE审批及签名证据  scripts/                    # lint/test/migration/backup  .github/workflows/          # CI检查和保护分支
+[B30] 关键目录约束：公共Schema与事件契约只允许经CR修改；非授权任务不得同时重构多个模块；M00不直接import业务模块内部Repository。
+[B31] 3. 24项M00详细功能条款
+[B32] 以下条款编号M00-F01至F24是本轮模块功能编号，不与总体E2E或UCR编号混用。当前“部分/未实现”不等于计划失败，而是诚实反映Mock与真实M00的区别。
+[B33] M00-F01　环境与配置
+[B34] 工程职责：加载dev/test/staging/prod分层配置；显式标记mock；禁止默认生产凭据
+[B35] 最小交付：settings schema、环境模板、配置校验
+[B36] 放行验收：非法/缺失必需配置启动失败；不会默认连接生产
+[B37] 优先级：P0；实际进度：未实现。
+[B38] M00-F02　依赖与可复现构建
+[B39] 工程职责：统一Python、依赖锁定、镜像摘要、SBOM和漏洞扫描
+[B40] 最小交付：lockfile、image digest、build manifest
+[B41] 放行验收：两台隔离环境可用同一锁文件复现构建
+[B42] 优先级：P0；实际进度：部分：Mock版本清单。
+[B43] M00-F03　健康探针与就绪
+[B44] 工程职责：提供liveness/readiness；数据库和事件依赖失败不伪报ready
+[B45] 最小交付：/health/live、/health/ready
+[B46] 放行验收：真实数据库不可用时readiness失败且不泄露内部细节
+[B47] 优先级：P0；实际进度：部分：仅sandbox/health。
+[B48] M00-F04　统一请求标识
+[B49] 工程职责：贯穿HTTP→服务→事务→事件→Worker的request_id/trace_id/correlation_id
+[B50] 最小交付：context middleware、trace字段
+[B51] 放行验收：失败和重试仍可关联原任务；日志不暴露敏感内容
+[B52] 优先级：P0；实际进度：部分：Mock trace_id。
+[B53] M00-F05　错误语义与统一响应
+[B54] 工程职责：统一ApiError、retryable、needs_user_input、needs_professional_review
+[B55] 最小交付：错误字典、响应Schema
+[B56] 放行验收：错误码不乱复用；HTTP 200/202不代表业务SUCCEEDED
+[B57] 优先级：P0；实际进度：部分：Mock四类错误。
+[B58] M00-F06　数据库连接与事务
+[B59] 工程职责：PostgreSQL16连接池/超时/隔离级别；请求级事务边界
+[B60] 最小交付：session/UoW/connection settings
+[B61] 放行验收：异常回滚；事务后才发布事件；防连接泄漏
+[B62] 优先级：P0；实际进度：未实现。
+[B63] M00-F07　Alembic迁移
+[B64] 工程职责：可审计迁移、升级/回滚计划、禁止生产自动破坏性变更
+[B65] 最小交付：versions目录、迁移测试
+[B66] 放行验收：空库升级一致；非破坏回滚可演练；破坏性变更人工审批
+[B67] 优先级：P0；实际进度：未实现。
+[B68] M00-F08　Outbox原子写入
+[B69] 工程职责：业务状态和Outbox在同一DB事务写入
+[B70] 最小交付：outbox_event表、publisher worker
+[B71] 放行验收：事务回滚不残留事件；提交后事件最终可观察
+[B72] 优先级：P0；实际进度：未实现。
+[B73] M00-F09　Inbox消费者去重
+[B74] 工程职责：按consumer_id/event_id唯一约束幂等消费
+[B75] 最小交付：inbox_delivery表、消费模板
+[B76] 放行验收：重复消息只产生一次业务副作用
+[B77] 优先级：P0；实际进度：未实现。
+[B78] M00-F10　有序事件与版本保护
+[B79] 工程职责：aggregate_version/sequence_no校验，拒绝旧版本覆盖
+[B80] 最小交付：event envelope schema、乐观锁
+[B81] 放行验收：乱序消息不能倒退状态；冲突可审计/重试
+[B82] 优先级：P0；实际进度：未实现。
+[B83] M00-F11　Worker租约与心跳
+[B84] 工程职责：Claim/Lease/Renew/Finish；崩溃后可重新领任务
+[B85] 最小交付：worker_lease、worker heartbeat
+[B86] 放行验收：锁到期重入且不会重复外部副作用；无双持有
+[B87] 优先级：P0；实际进度：未实现。
+[B88] M00-F12　重试与死信
+[B89] 工程职责：有界指数退避、抖动、最大次数、DLQ和人工接管
+[B90] 最小交付：retry policy、dead_letter
+[B91] 放行验收：不可重试错误不重试；超过预算入DLQ
+[B92] 优先级：P0；实际进度：未实现。
+[B93] M00-F13　任务检查点基础
+[B94] 工程职责：checkpoint和execution_attempt持久化接口由M04使用
+[B95] 最小交付：checkpoint store adapter
+[B96] 放行验收：Worker重启从检查点恢复并重验授权和版本
+[B97] 优先级：P0；实际进度：未实现。
+[B98] M00-F14　调度器与通知可靠性
+[B99] 工程职责：单主Scheduler或可抢占调度；保留job执行历史
+[B100] 最小交付：scheduler lease、scheduled_job
+[B101] 放行验收：双实例不重复触发；暂停/撤权停发后续通知
+[B102] 优先级：P1；实际进度：未实现。
+[B103] M00-F15　幂等请求存储
+[B104] 工程职责：按actor/route/业务scope+key及payload_hash存请求结果
+[B105] 最小交付：idempotency_record表
+[B106] 放行验收：同键同payload去重；同键不同payload 409；重启仍保持
+[B107] 优先级：P0；实际进度：部分：仅内存Mock。
+[B108] M00-F16　结构化日志脱敏
+[B109] 工程职责：JSON日志含trace但排除Token、完整报告、姓名/身份证等
+[B110] 最小交付：log pipeline、redaction rules
+[B111] 放行验收：敏感字段不出现在access/error/worker日志
+[B112] 优先级：P0；实际进度：未实现。
+[B113] M00-F17　审计留痕
+[B114] 工程职责：关键状态/越权/签核/权限变更审计；防直接删除
+[B115] 最小交付：audit_event、访问查询
+[B116] 放行验收：审计含actor、purpose、subject_ref、version、action/outcome
+[B117] 优先级：P0；实际进度：未实现。
+[B118] M00-F18　密钥与最小权限
+[B119] 工程职责：环境变量/Secret管理、数据库角色最小权限、凭据轮换
+[B120] 最小交付：secret adapter、RBAC infrastructure
+[B121] 放行验收：错误配置不暴露凭据；生产不使用Mock令牌
+[B122] 优先级：P0；实际进度：未实现。
+[B123] M00-F19　对象存储适配
+[B124] 工程职责：私有报告存储接口，短时授权URL；原件权限由M01/M02-R决定
+[B125] 最小交付：storage adapter、object manifest
+[B126] 放行验收：无授权无法访问；链接过期/撤权有效
+[B127] 优先级：P1；实际进度：未实现。
+[B128] M00-F20　备份恢复与删除墓碑
+[B129] 工程职责：全量/增量、恢复流程、恢复后删除墓碑回放
+[B130] 最小交付：backup checklist、restore rehearsal
+[B131] 放行验收：RPO/RTO由D-07冻结，演练证据记录
+[B132] 优先级：P0；实际进度：未实现。
+[B133] M00-F21　API契约检测
+[B134] 工程职责：原候选OpenAPI不变；16操作可Mock，正式契约需审批
+[B135] 最小交付：contracts、schema validator、diff guard
+[B136] 放行验收：字段/状态/错误码变更触发契约审查
+[B137] 优先级：P0；实际进度：部分：Mock 16路径。
+[B138] M00-F22　契约Mock与负向默认
+[B139] 工程职责：除合成T0外敏感写操作拒绝；不可误收真实患者资料
+[B140] 最小交付：sandbox runtime、negative tests
+[B141] 放行验收：全部未批准敏感操作返回423、不产生业务副作用
+[B142] 优先级：P0；实际进度：已通过：沙箱限定。
+[B143] M00-F23　监控告警与容量
+[B144] 工程职责：队列延迟、重试、DLQ、连接池、异常速率、预算指标
+[B145] 最小交付：metrics/alerts/runbook
+[B146] 放行验收：告警能触达值守人并有升级与确认回执
+[B147] 优先级：P1；实际进度：未实现。
+[B148] M00-F24　CI质量门禁
+[B149] 工程职责：lint/typecheck/unit/integration/security/contract/db migration tests分层运行
+[B150] 最小交付：pipeline、test results、coverage
+[B151] 放行验收：失败阻断合并；P0负向用例零失败
+[B152] 优先级：P0；实际进度：部分：仅pytest本地。
+[B153] 4. 数据对象、事务与一致性设计
+[B154] 本节所有表均为候选工程Schema，尚未批准DDL。实际SQL需要架构审批，并通过空库/升级/回滚/并发/故障注入五类测试。
+[B155 R1] 基础对象 | 建议关键字段 | 约束及防错方式
+[B155 R2] outbox_event | event_id UUID PK; aggregate_type;aggregate_id;aggregate_version;sequence_no;event_type;schema_version;payload JSONB;occurred_at;available_at;status;attempts;last_error_code;published_at | event_id唯一；(aggregate_type,aggregate_id,sequence_no)约束按业务统一；payload不含不必要敏感数据
+[B155 R3] inbox_delivery | consumer_id;event_id;handled_at;aggregate_version;delivery_result | UNIQUE(consumer_id,event_id)
+[B155 R4] idempotency_record | scope;idempotency_key;request_hash;status;response_ref;created_at;expires_at | UNIQUE(scope,idempotency_key)；同键异payload冲突
+[B155 R5] worker_lease | work_id;lease_owner;lease_token;lease_until;heartbeat_at;attempt;status | 租约令牌+超时+CAS版本
+[B155 R6] dead_letter | message_id;reason_code;attempts;last_failed_at;payload_ref;assignee | 唯一message_id；可审计人工接管
+[B155 R7] audit_event | audit_id;actor_id;subject_ref;purpose;action;object_ref;object_version;decision;trace_id;occurred_at | 不可随意更改删除；读权限受限
+[B155 R8] scheduled_job | job_id;job_type;execute_at;state;run_count;lease_owner;payload_ref | (job_id,run_count)幂等防重复
+[B155 R9] schema_registry | contract_name;semver;content_hash;status;approved_by;approved_at | 候选和已批准契约严格区分
+[B157] 4.1 Outbox + Inbox业务一致性
+[B158] 权威业务模块先计算并校验状态迁移（subject、purpose、version、规则/审核/授权等），得到唯一业务结果。
+[B159] 在一笔数据库事务内写入业务记录与OutboxEvent；失败则同时回滚。
+[B160] 独立Publisher领Outbox（FOR UPDATE SKIP LOCKED或经验证的等效机制），使用lease/claim限制竞争。
+[B161] 消费者回查权威对象后校验版本，在相同事务中写InboxDelivery和自身业务结果。
+[B162] 重复消息靠UNIQUE(consumer_id,event_id)去重；乱序消息不得倒退aggregate_version。
+[B163] 外部支付/生产/配送已执行但本地未知时，标记EXTERNAL_STATE_UNKNOWN并查单/回读；不能因重试假定“未执行”。
+[B164] 超过重试预算进入DLQ和人工接管，必须记录原错误、责任人、下一步和关闭证据。
+[B165] 4.2 业务幂等分层
+[B166 R1] 层级 | 幂等键范围 | 不能保障
+[B166 R2] HTTP写接口 | actor_id + route + scope + Idempotency-Key + payload_hash | 不保证外部支付通道恰好执行一次
+[B166 R3] 数据库事件 | event_id + consumer_id | 不替代业务状态版本保护
+[B166 R4] Worker作业 | work_id + lease_token + attempt | 不替代外部副作用回读
+[B166 R5] 业务账本/支付 | M15A自身的渠道交易号/账本唯一约束 | M00不拥有金融账务判断
+[B166 R6] 厨房履约 | M15B自身的波次/批次/工单唯一约束 | M00不批准配方、生产与放行
+[B168] 4.3 配置与迁移关键规则
+[B169] 所有健康数据真实环境必须使用专属数据库角色和最小权限；本地Mock不得使用生产凭据。
+[B170] Alembic迁移必须有前后Schema核对和安全回退计划；涉及数据删除、加密/权限或不可逆变更时，禁止自动downgrade。
+[B171] 数据库并发使用唯一约束与乐观版本检查；不能只靠Python锁或前端按钮防重复。
+[B172] 时间字段统一UTC存储、用户显示按时区转换；observed_at、created_at、processed_at不得混用。
+[B173] audit_event含purpose和授权/版本引用；原文报告和Token不进入普通日志。
+[B174] 5. 原候选OpenAPI的16接口Mock
+[B175] 直接原样复制 `P0跨模块OpenAPI接口契约_候选V0.1.yaml`，本次源文件SHA256：d95f56d24b483f30469bbdb0aced6b6b83532acf330852fa9cf4ac76cebb7688。Mock的目的只是测试路由、参数/错误基础形状和安全默认，非真正的16接口业务实现。
+[B176 R1] operationId | 方法/路径 | 权威模块 | Mock行为
+[B176 R2] p0API01 | POST /v1/intakes | M04 | 仅合成T0
+[B176 R3] p0API02 | POST /v1/intakes/{intake_id}/answers | M04 | 423默认阻断
+[B176 R4] p0API03 | POST /v1/health-fact-proposals | HFG→M02 | 423默认阻断
+[B176 R5] p0API04 | POST /v1/risk-assessments | M08 | 423默认阻断
+[B176 R6] p0API05 | POST /v1/safety-signals | M08 | 423默认阻断
+[B176 R7] p0API06 | POST /v1/plans/{plan_version_id}/verification-requests | M11→M17 | 423默认阻断
+[B176 R8] p0API07 | POST /v1/professional-reviews/{review_id}/decisions | M17 | 423默认阻断
+[B176 R9] p0API08 | POST /v1/plans/{plan_version_id}/confirmations | M11 | 423默认阻断
+[B176 R10] p0API09 | POST /v1/plans/{plan_version_id}/activate | M11 | 423默认阻断
+[B176 R11] p0API10 | POST /v1/kitchen/feasibility-previews | M15B | 423默认阻断
+[B176 R12] p0API11 | POST /v1/kitchen/capacity-reservations | M15B | 423默认阻断
+[B176 R13] p0API12 | POST /v1/kitchen/capacity-reservations/{reservation_id}/commit | M15B | 423默认阻断
+[B176 R14] p0API13 | POST /v1/entitlements/{entitlement_id}/reservations | M15A | 423默认阻断
+[B176 R15] p0API14 | POST /v1/fulfillment-orders | M15B | 423默认阻断
+[B176 R16] p0API15 | GET /v1/tasks/{task_id} | M04 | 仅已建合成task查询
+[B176 R17] p0API16 | POST /v1/tasks/{task_id}/cancel | M04 | 423默认阻断
+[B178] Mock只有两个受限正向行为：合成T0 intake创建和同进程合成Task查询。其他写接口统一423 SAFETY_BLOCKED，details说明P0_CANDIDATE_NOT_APPROVED。该语义取自原候选ApiError枚举，不自行增加未经批准的错误枚举。
+[B179] 5.1 Mock安全边界
+[B180] 必须在本机127.0.0.1监听；无真实数据库、模型、支付、专业审核、厨房接口。
+[B181] 合成T0必须带fixture-前缀request_id，出现健康主体/报告/过敏/用药等字段则拒绝。
+[B182] Authorization中的mock-dev-token仅用于本地演示，不是身份验证机制，绝不在生产环境开放。
+[B183] 所有敏感写接口fail-closed，不保存原始健康请求内容；错误不回显上传值。
+[B184] 进程重启后内存Task/幂等信息丢失：这是Mock已知限制，真实M00必须用数据库持久化来满足幂等和恢复。
+[B185] FastAPI自动生成的/docs是浏览页，不代表该候选OpenAPI获得正式签核。
+[B186] 6. 实际沙箱测试记录（非生产验收）
+[B187 R1] 检查 | 实测结果 | 证明范围
+[B187 R2] 源候选操作数 | 16个，路由加载匹配 | 仅说明Mock路由映射与候选YAML一致
+[B187 R3] 自动化测试 | ............................                                             [100%] | pytest TestClient；含14个受保护写操作参数化测试
+[B187 R4] 合成T0/任务读 | T0 202；task读取200；未知task 404 | 只在当前进程内存模拟
+[B187 R5] 安全默认 | T1、健康事实、专业审核、厨房、权益等写操作423 | 只验证Mock拒绝，无真实RBAC/专业门禁
+[B187 R6] 错误/幂等 | 无Token 401；缺幂等键400；同键不同请求409 | 只验证内存幂等，不保证重启恢复
+[B187 R7] PostgreSQL16 / Docker | 未执行 | 当前执行环境没有Docker；无真实DB/Outbox/Worker
+[B187 R8] 外部服务 | 未连接 | 不能认定支付/厨房/检测功能已完成
+[B189] 7. 逐项验收、门禁与DoD
+[B190] 本轮列出28项真实M00模块验收候选（M00-AT-001至028），全部标记为待执行；另有28个pytest沙箱Mock用例已通过。这是两套不同的测试，不可相互抵扣。
+[B191 R1] 验收ID | 层 | 触发 | 必须满足
+[B191 R2] M00-AT-001 | 配置 | 没有必需生产配置 | 服务拒绝以prod模式启动
+[B191 R3] M00-AT-002 | 健康探针 | Postgres不可用 | readiness=失败、liveness按设计区分
+[B191 R4] M00-AT-003 | 事务 | DB写入中异常 | 所有业务数据回滚
+[B191 R5] M00-AT-004 | 迁移 | 空库升级至head | 所有表/索引/唯一约束一致
+[B191 R6] M00-AT-005 | 迁移 | 非破坏性迁移演练 | 升级与可支持的回滚路径通过
+[B191 R7] M00-AT-006 | Outbox | 事务回滚 | 不会出现已提交的Outbox消息
+[B191 R8] M00-AT-007 | Outbox | 业务提交成功后Worker崩溃 | 事件保留且恢复发布
+[B191 R9] M00-AT-008 | Inbox | 同一事件投递3次 | 只处理一次且有幂等审计
+[B191 R10] M00-AT-009 | 顺序 | 版本3后到版本2 | 旧事件不覆盖新状态
+[B191 R11] M00-AT-010 | Worker | 双Worker同时领取同任务 | 只有一方有效持有租约
+[B191 R12] M00-AT-011 | Worker | 租约过期/崩溃 | 安全恢复且不重复副作用
+[B191 R13] M00-AT-012 | 重试 | 永久性业务规则失败 | 不进入无限重试
+[B191 R14] M00-AT-013 | 重试 | 网络临时失败 | 有限退避并最终交人工或恢复
+[B191 R15] M00-AT-014 | 幂等 | 同键同payload重复提交 | 只生成一条业务操作
+[B191 R16] M00-AT-015 | 幂等 | 同键不同payload | 409且不新增副作用
+[B191 R17] M00-AT-016 | 日志 | 请求含Token/报告明文 | 所有日志不回显
+[B191 R18] M00-AT-017 | 审计 | 越权请求/状态变更 | audit可追溯actor/purpose/version/decision
+[B191 R19] M00-AT-018 | 密钥 | 部署误配默认秘密 | 生产启动失败；无Mock token可用
+[B191 R20] M00-AT-019 | 备份 | 恢复数据库+删除墓碑 | 数据不复活；恢复链可审计
+[B191 R21] M00-AT-020 | OpenAPI | 现有16候选操作 | 无丢失/改名；未签核Schema无生产发布
+[B191 R22] M00-AT-021 | Mock安全 | 未批准专业审核/支付/厨房写接口 | 423且0业务副作用
+[B191 R23] M00-AT-022 | CI | 故意引入失败用例 | 流水线阻断合并
+[B191 R24] M00-AT-023 | 监控 | 死信/积压/租约反复失效 | 可观察并升级至值守人
+[B191 R25] M00-AT-024 | 存储 | 私有报告URL撤权/过期 | 拒绝继续访问
+[B191 R26] M00-AT-025 | 追踪 | API→Worker→事件 | trace_id和correlation_id贯穿
+[B191 R27] M00-AT-026 | 错误码 | 错误语义映射 | 真实错误码满足候选契约且语义一致
+[B191 R28] M00-AT-027 | 定时任务 | 并发Scheduler | 同一job不可重复触发
+[B191 R29] M00-AT-028 | 构建 | 两环境同锁构建 | 镜像摘要、依赖树可复现
+[B193] 7.1 Definition of Done
+[B194] 输入/输出契约：Schema、错误码、status、idempotency、trace字段和版本均有源编号。
+[B195] 权威写入：明确对象owner、DB唯一约束、并发事务、乐观版本与禁止越权路径。
+[B196] 可靠运行：Outbox/Inbox、Worker租约、崩溃恢复、重试/死信和外部对账经过实测。
+[B197] 安全隐私：最小权限、敏感信息脱敏、日志与审计、备份删除恢复、环境隔离经过审查。
+[B198] 迁移/部署：空库建库、增量升级、必要回滚、配置启动失败、资源限制、监控和CI可复现。
+[B199] 测试证据：每项M00-AT上传真实日志/数据库断言/配置版本；P0负向失败零容忍。
+[B200] 文档与交接：README、运维/故障演练、API/事件变更记录、ADR、回滚手册和责任人签核齐全。
+[B201] 7.2 M00何时允许开始开发与何时能“验收通过”
+[B202 R1] 阶段 | 允许范围 | 不能做
+[B202 R2] 阶段A：当前 | 在沙箱维护16接口Mock，编写结构/负向契约测试，整理M00对象和DDL候选。 | 不接真实健康数据，不宣称M00已验收。
+[B202 R3] 阶段B：技术基线批准后 | 实现PG16事务、迁移、Outbox/Inbox、Worker并在合成数据上集成测试。 | 不绕过UCR/GATE权限/安全审批。
+[B202 R4] 阶段C：真实模块联调 | 只按已批准接口依次接入M01→M02/HFG→M04→M17；对接Mock/Stub。 | 不直接开通支付、正式营养计划或厨房生产。
+[B202 R5] 阶段D：正式P0签核且验收 | 证据齐全后才更新M00状态和模块集成准入。 | 不能靠“AI说通过”“pytest Mock通过”或截图代替真实系统测试。
+[B204] 8. 给Codex的首批工作切片（禁止一次性生成全平台）
+[B205 R1] 工作切片 | 明确交付 | 前置门禁 | 验收
+[B205 R2] M00-DEV-01 | 把Mock候选YAML纳入contracts/candidate，保留hash；跑通28 pytest。 | 无真实数据；只允许sandbox。 | 16候选操作无丢失，28测试通过。
+[B205 R3] M00-DEV-02 | 仓库目录、lint/format/typecheck、环境配置分离与错误Schema。 | 技术负责人批准Python/依赖矩阵。 | 空环境可启动；错误日志不泄密。
+[B205 R4] M00-DEV-03 | Postgres16测试容器、SQLAlchemy/Alembic迁移、事务封装。 | Docker/PG环境确认、Schema审批。 | 空库升级、事务回滚、并发唯一约束。
+[B205 R5] M00-DEV-04 | OutboxEvent/InboxDelivery+Publisher/Consumer与重试DLQ。 | 事件Schema/锁策略审批。 | 回滚不发事件；重复/乱序不倒退。
+[B205 R6] M00-DEV-05 | Worker lease/heartbeat/checkpoint基础。 | M04状态定义依赖契约冻结。 | 双Worker不重复；崩溃恢复无重复副作用。
+[B205 R7] M00-DEV-06 | 日志、审计、备份恢复、告警、CI质量门禁。 | D-07与数据隐私/运维规则批准。 | 安全负向、恢复演练、CI失败阻断。
+[B207] Codex每次编码任务必须附：模块/功能ID、范围与非目标、输入输出Schema、DB/状态/事件、文件授权列表、禁止修改路径、Mock依赖、错误与安全门禁、对应M00-AT、交付验收证据。不能把上述6个切片合并成“一个Prompt写完整系统”。
+[B208] 9. 仍需业务/技术负责人批准的10项决策
+[B209 R1] 编号 | 待冻结事项 | 责任岗位 | 未冻结默认
+[B209 R2] M00-DEC-01 | Python 3.13开发主版本与升级计划 | 技术负责人 | 未冻结；先Mock；打包/生产前确定Python映像及补丁
+[B209 R3] M00-DEC-02 | PostgreSQL16镜像小版本/OS/编码排序规则 | 技术/DBA | 真实集成测试前冻结镜像摘要及备份策略
+[B209 R4] M00-DEC-03 | DB连接隔离/租约/锁/退避策略 | 技术负责人 | 未冻结仅Mock；不可声称一次且仅一次
+[B209 R5] M00-DEC-04 | Outbox/Inbox事件Schema与副作用幂等范围 | 架构负责人 | 所有状态转换必须原子；未批准只模拟
+[B209 R6] M00-DEC-05 | 数据库权限、审计日志保留与脱敏 | 安全/隐私负责人 | 不接真实敏感健康数据
+[B209 R7] M00-DEC-06 | 备份恢复RTO/RPO/灾备/墓碑策略 | 运维+数据合规负责人 | 未演练不开放生产健康数据
+[B209 R8] M00-DEC-07 | 开发Windows/Docker Desktop/WSL2能力 | 技术负责人 | 本环境无Docker；只做FastAPI内存Mock
+[B209 R9] M00-DEC-08 | 16接口正式Schema审批/差异门禁 | 架构负责人+模块Owner | 未经签核不得开放真实写入
+[B209 R10] M00-DEC-09 | 依赖锁/供应链扫描/发布审批 | 技术/安全负责人 | CI中产出正式锁/哈希/SBOM
+[B209 R11] M00-DEC-10 | 多环境配置与网络访问策略 | 运维/安全负责人 | 仅loopback本机运行Mock
+[B211] 额外的全平台UCR-001..015与GATE-001..010继续保持“正式签核未完成”；本文件没有篡改它们的审批状态。技术已明确的部分可以Mock；涉及业务、医学、食品、价格、退款和正式专业审核的决策不得由AI编程工具代签。
+[B212] 10. 资料来源与变更追溯
+[B213] 来源1：《统一总体设计基线 V1.4-P0（全平台流程与CR整合候选版）》：M00定位、技术栈、架构边界、Outbox/Inbox、P0门禁。
+[B214] 来源2：《P0关键业务决策与跨模块接口契约审查包 V1.0》：UCR审查、通用字段、事件契约、状态原子化原则。
+[B215] 来源3：《P0跨模块OpenAPI接口契约 候选V0.1》：16操作和Schema原始定义；哈希见本文件第5节。
+[B216] 来源4：本轮生成的独立Mock代码和pytest TestClient实测：用于验证加载/负向阻断，而非真实接口业务能力。
+[B217] Python生命周期：https://devguide.python.org/versions/ ；PostgreSQL支持政策：https://www.postgresql.org/support/versioning/ 。

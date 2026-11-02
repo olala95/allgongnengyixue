@@ -1,0 +1,45 @@
+SOURCE: D:\功能医学agent\M01_身份字段契约交叉复核报告_V1.0.docx
+[B1] M01 身份字段契约交叉复核报告
+[B2] CR-033 源文件复核｜AUTH01–AUTH04 × M02/HFG
+[B3] V1.0 · 2026-11-01 · DOCUMENT_REVIEWED / CR-033仍PROPOSED-OPEN-NOT_APPROVED
+[B4] 一、结论
+[B5] 复核结论：现有源文件足以支持建立 CR-033 的字段级候选 Crosswalk，但不足以批准最终字段契约或生成正式 DDL。M02 FACT01 V1.3 附录 F.2 已列出关键身份字段及映射候选；该附录明确要求 CR-033 签核后才能成为正式契约。
+[B6] CR-033 不是新造需求：M02 FACT01 第三轮复审将其列为 M02 R3-P0-03，并要求 Subject/Actor/Principal/Account 的 API、领域、DB、TrustedPrincipal 映射一致，且客户端伪造字段负向测试通过。
+[B7] 最核心的两个 P0：M01-REV-001（TrustedPrincipal 条件字段不完整）与 M01-REV-002（AccountRef/ActorRef/PrincipalRef 映射未冻结）。
+[B8] 必须明确 Account、Subject、Actor、Principal、Session、Payer、ResourceOwner 七种语义；不能把它们统一压成 user_id。
+[B9] 现有 AUTH01～AUTH04 均为候选工程规格；M01 原 233 项与新增 48 项验收仍为 NOT_RUN；本次不将文档复核当成代码或 PG16 运行验收。
+[B10] 本轮只使用既有文档与合成验收设计；未访问真实仓库、未执行 SQL/DDL/Alembic、未接入真实身份 Provider。
+[B11] 二、源文件交叉复核
+[B12 R1] 源文件/问题 | 已核实内容 | 复核结论
+[B12 R2] M01 总体架构审查 V1.0 | AUTH01–AUTH04 权威边界：AUTH01 Account/Subject/TrustedPrincipal；AUTH02 关系/监护/组织/角色资格；AUTH03 Consent/Policy/AccessDecision/ConsumerGuard；AUTH04 撤权传播。 | 确认四层分工；不能把资格、登录或付款直接转换为健康数据 ALLOW。
+[B12 R3] M01-REV-001 | TrustedPrincipal Schema 对 ACCOUNT/AUTHENTICATED 未强制 account_ref、provider_verified=true、有效 session_ref；要求服务端可信 Provider 与条件 Schema。 | P0 已确认契约缺口；需由 AUTH01 Owner 修订条件字段与信任校验。
+[B12 R4] M01-REV-002 | AccountRef/ActorRef/PrincipalRef 映射未冻结；原审查建议批准 ActorRef 与认证 AccountRef 的人类场景映射，同时定义 service actor 和 PUBLIC 路径。 | P0 开放架构决策；不能直接把 actor_ref=account_ref 当成既定事实。
+[B12 R5] M01 AUTH01 任务书 V1.0 | Account.account_id 为 UUID；Subject.subject_id 独立于 account_id；Account 可无 Subject，Subject 可无 Account；Subject 候选字段 subject_type/record_state/verification_state/subject_version/created_by_account_id/timestamps。 | 支持 Account 与 Subject 分离；created_by_account_id 只是创建来源，不是主体所有权或访问授权。
+[B12 R6] M01 AUTH01 任务书与验收矩阵 | 客户端 actor_id/subject_id/role/account_id/payer_id 不可信；TrustedPrincipal 由后端验证 Issuer/Audience/Expiry/Signature/Nonce 后生成；身份绑定只保留 provider_code + HMAC digest。 | 客户端身份字段必须忽略或作为不可信意图对照；禁止存原始 Provider subject、Token。
+[B12 R7] M01 AUTH02 任务书 V1.0 | RelationshipClaim 具有可信 claimant_account、subject、relation_type、status、version；VerifiedRelationship 是 actor→subject 资格边；GuardianQualification 是资格证据，不是 AccessGrant。 | 关系字段必须引用 AUTH01 可信身份；口述、付款、同名、组织头衔均不产生授权。
+[B12 R8] M01-REV-003～006 | AUTH02 EvidenceAttestation 的 verification_version 与 DDL attestation_version 不一致；Organization verification_state 与 DDL org_state 不一致；GuardianQualification 字段命名与 DDL 不一致；RelationshipRecord 缺 evaluated_at。 | 均为已登记的相邻 Schema/DDL 漂移；CR-033 记录映射与阻断，但不代替 AUTH02 专项 CR 的签核。
+[B12 R9] M01 AUTH03 任务书 V1.0 | AccessCheckRequest 由服务端受信上下文构造，含 actor_ref、subject_ref、resource_owner_ref、action、purpose、fields、classification、策略/同意/资格/资源版本和 request_hash。 | 关键身份、资源归属、策略与版本字段不能由客户端决定；必须区分客户端意图和服务端评估上下文。
+[B12 R10] M01-REV-008/009 | PUBLIC T0 与 AccessCheckRequest 必填身份字段不匹配；resource_owner_subject_ref / policy version / classification 存在客户端与服务端信任边界歧义。 | 必须建立独立 PUBLIC T0 Schema；敏感 AccessCheck 由服务端重新解析主体、资源 Owner、策略与分类。
+[B12 R11] M01 AUTH04 任务书 V1.0 | 撤权由源 Owner 即时阻断，AUTH04 协调传播；SourceChange 需要可信 Envelope、source_ref/source_type/version 和消费者 ACK。 | 身份/资格/Consent 版本失效后执行点重新 Guard；不同 source 的版本不可直接跨域比较。
+[B12 R12] M02 FACT01 V1.3 附录 F.2 | 已列出 subject_ref、subject_id、actor_ref、principal_ref、account_ref、session_ref、resource_owner_ref、asserted_by_actor_ref、recorded_by_actor_ref、submitted_by_actor_ref、legacy actor_id/subject_id 等候选映射。 | CR-033 必须逐字段落地 API/领域/DB/TrustedPrincipal/信任规则；附录明确属于候选，需 CR-033 签核。
+[B12 R13] M02 FACT01 V1.3 R3-P0-03 / V13-AT-002 | 要求 Subject/Actor 字段映射、DB/API/TrustedPrincipal 一致、客户端伪造负向测试通过且 CR-033 签核。 | 这是 CR-033 的直接源要求；未完成前 FACT01 不得冻结或进入正式编码。
+[B12 R14] M01 AUTH01～AUTH04 验收矩阵 | 原 233 项验收全部保留原 ID；M01 总体台账另有 48 项跨模块验收；当前全部 NOT_RUN。 | CR-033 新增测试必须引用原 ID，不得重编号或把设计项计为 PASS。
+[B14] 三、必须遵守的身份语义
+[B15 R1] 概念 | 语义 | 权威 Owner | 不可混同规则
+[B15 R2] Account | 登录/账户身份及生命周期 | AUTH01 | 不是健康主体、不是自动数据所有者、不是付款人、不是授权决定。
+[B15 R3] Subject | 健康资料所描述/归属的主体 | AUTH01 | 独立于 Account；允许无 Account 的 Subject；M02 只能使用 M01 解析后的 Subject。
+[B15 R4] Actor | 本次动作的责任/发起者 | M01 ARCH / AUTH01 | 可能是人类 Account 对应的 Actor，也可能是受信服务主体；映射规则待批准，不能默认等于 Account。
+[B15 R5] Principal | 经认证验证器确认的安全上下文/凭据主体 | AUTH01 Provider Verifier | 证明谁/什么身份经过认证；不是健康主体，也不必与 Actor 一一同值。
+[B15 R6] Session | 短期认证会话 | AUTH01 Session | 可过期、可撤销；不代表 Consent 或健康访问授权。服务主体路径须单独定义。
+[B15 R7] Payer | 付款人/订单付款责任方 | M15A | 付款行为不生成 Relationship、Guardian 或健康资料访问权。
+[B15 R8] ResourceOwner | 某一资源实际所属者 | 资源 Owner 模块，健康资源通常由 M02 解析 Subject | 由资源 Owner 服务端查证；不能信任请求 body 中同名字段。
+[B17] 四、已确认缺口与未决事项
+[B18] AUTH01 TrustedPrincipal Schema 必须补充 ACCOUNT/AUTHENTICATED 条件字段要求；具体字段/版本结构需由 AUTH01 Owner 冻结。
+[B19] ActorRef 与 AccountRef 的关系必须经过 M01 ARCH 签核；服务主体、匿名 PUBLIC、代理/代操作路径不能靠同一字段猜测。
+[B20] AUTH03 文档同时出现 resource_owner_ref 与 resource_owner_subject_ref；应决定 health-specific SubjectRef 与 generic ResourceOwnerRef 的关系。
+[B21] AUTH01 任务书未给出完整 Session Schema/物理表字段；session_ref 可先作为受信 Port 引用，但不能凭空补出生产 DDL。
+[B22] AUTH02 有已确认 Schema/DDL 漂移（REV-003～006）；CR-033 可登记并建立验收依赖，但不能替 AUTH02 专项 CR 作决定。
+[B23] 历史 actor_id/subject_id 必须按表、接口、功能和审计证据逐项判定；不能做全库字符串替换。
+[B24] HMAC Key 轮换、匿名登录后历史上下文归属、M00 Event Envelope 仍需各自 Owner 签核。
+[B25] 五、放行结论
+[B26] 状态：DOCUMENT_REVIEWED / RECOMMEND_CR033_V1.0_CANDIDATE / NOT_APPROVED。可以进入 Owner 审议与合成契约 Fixture 准备；不允许生成生产 Schema/DDL、不允许真实身份接入、不允许交 Codex 执行。CR-032 尚未批准，CR-033 与 CR-032 需联合签核后才能回写 V1.3.1 与 M01/M02 正式规格。

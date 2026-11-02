@@ -1,0 +1,20 @@
+# Non-production, synthetic local PostgreSQL 16 only. Bound to loopback.
+services:
+  db:
+    image: postgres:16
+    restart: "no"
+    environment:
+      POSTGRES_USER: dev03
+      POSTGRES_PASSWORD: dev03_only_local
+      POSTGRES_DB: nutrition_dev03
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata_dev03:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dev03 -d nutrition_dev03"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  pgdata_dev03:

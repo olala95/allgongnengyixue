@@ -1,0 +1,111 @@
+SOURCE: D:\功能医学agent\M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx
+[B1] M01-AUTH03Consent · Policy · AccessDecision
+[B2] 授权决策系统工程任务书与验收规格 V1.0
+[B3] 2026-11-01   |   候选研发规格   |   100% 合成数据
+[B4] 文档属性：候选工程开发规范，不是架构批准、源码实现或真实 PostgreSQL 16 验收。全部 62 项验收初始 NOT_RUN。任何实际生产健康数据、模型调用、身份核验供应商、支付/厨房/医疗服务均不参与开发测试。
+[B5] 01 目标与不可变原则
+[B6] 将 AUTH01 的可信登录者、健康主体与 AUTH02 的家属/监护/组织角色资格证据，结合经审批的目的、处理依据、同意、资源归属、字段权限、有效期和策略版本，生成后端确定性的 AccessDecision，并确保实际操作点再次校验。
+[B7] 认证通过 ≠ 资格可信 ≠ 同意成立 ≠ 此次健康资源访问已授权。
+[B8] 角色/关系/付款凭据绝不可直接变成健康数据访问 ALLOW。
+[B9] DENY 优先；不确定、冲突、旧版本、服务不可用时一律拒绝敏感动作或 HOLD。
+[B10] LLM 只能提出用途/动作候选，不能批准 PolicyRelease、Consent 或放宽 DENY。
+[B11] 对外通用拒绝原因；内部原因码和版本证据受限审计。
+[B12] 所有个人健康动作只用合成数据；早期不缓存 ALLOW。
+[B13] 02 模块唯一所有权
+[B14 R1] 模块 | 权威对象 | AUTH03约束
+[B14 R2] AUTH01 | Account / Subject / TrustedPrincipal / Session | AUTH03只能读取受信身份；不实现认证
+[B14 R3] AUTH02 | Family/Guardian/Organization/Role/EligibilityEvidence | 关系和角色只是资格证据，不签健康访问权限
+[B14 R4] AUTH03 | Consent / PolicyRelease / AccessDecision / Obligations | 本任务的唯一权威写入者
+[B14 R5] AUTH04 | 撤权传播 / Session失效 / ACK / 删除墓碑 | AUTH03负责本地即时阻断、变更事件；AUTH04负责传播
+[B14 R6] M02 / HFG | 健康事实及权限执行点 | AUTH03不修改M02事实，不跳过HFG
+[B14 R7] M04 / M05 | AgentTask / 工具与副作用 | 在执行点调用AUTH03 Guard；AUTH03不替其执行
+[B14 R8] M17 | 专业审核与签核 | AUTH03许可不能替代专业人员签核
+[B14 R9] M00 | UoW / Outbox / Audit / Migration | 不另建事件、审计与DB基础设施
+[B15] 03 开发前 G0-G8 门禁
+[B16 R1] Gate | 放行要求 | 未通过行为
+[B16 R2] G0 | 真实仓库/HEAD/PG16 schema和migration heads | 只读分析、不执行DDL
+[B16 R3] G1 | M00 P0冲突与DEV03/04 PG16/CI验收 | 不接正式Outbox/审计
+[B16 R4] G2 | AUTH01可信Principal/Subject端口冻结 | 只用合成Mock
+[B16 R5] G3 | AUTH02 EligibilityEvidence及关系版本冻结 | 家属/监护/机构健康权限DENY
+[B16 R6] G4 | purpose/action/resource、合法依据、敏感处理政策审批 | 敏感访问DENY
+[B16 R7] G5 | 旧m01_consents/m01_subject_grants兼容方案批准 | 不建同名异构表、不改旧migration
+[B16 R8] G6 | Consent事件/AUTH04撤权与传播ACK合同冻结 | 不宣称全链路撤权完成
+[B16 R9] G7 | M02/M04/M05 ConsumerGuard/Obligations合同冻结 | 仅Mock对接
+[B16 R10] G8 | 白名单/留存/删除/密钥/CI安全签核 | 不改代码/生产数据
+[B17] M00总体审查仍有22项静态问题（16项P0），实际PG16平台验收证据缺失；这不会因完成AUTH03规格而自动解除。开发与批准必须分开，Mock通过不等于生产集成。
+[B18] 04 核心对象与契约
+[B19] AccessCheckRequest
+[B20] 由服务端受信上下文构造：actor_ref、subject_ref、resource_owner_ref、action、purpose、fields、classification、policy/consent/eligibility/resource版本与request_hash。客户端身份字段不能被信任。
+[B21] ConsentRecord
+[B22] 主体、确认者/代表资格、用途、处理类别、动作范围、接收方、告知版本、证明引用/哈希、法律依据、有效期、状态和单调版本。
+[B23] PolicyRelease
+[B24] 目的/动作/资源/地区/数据分类版本，批准人与签名/摘要，发布状态和适用时间；只有ACTIVE已审批版本可参与决定。
+[B25] AccessDecision
+[B26] ALLOW/DENY/HOLD、公开理由码、内部审计原因、request_hash、policy/consent/eligibility版本、约束与有效期；决策不是可重用的长期授权凭证。
+[B27] AccessObligation
+[B28] allowed_fields、redaction_profile、max_records、export_allowed、external_transfer_allowed、purpose_bound、enforce_at_sink。消费方必须执行。
+[B29] ConsumerGuard
+[B30] 在M02读写、M04恢复/新动作、M05工具副作用和M14导出点重新验证版本/资源归属/Consent与政策；拒绝旧ALLOW。
+[B31] 05 AccessEvaluator 硬门禁顺序
+[B32] 验证请求Schema、已注册Action/Purpose/Resource/Field；未知即拒绝。
+[B33] 仅明确PUBLIC T0可匿名处理，且不读取任何个人健康数据。
+[B34] 从AUTH01会话取可信actor、认证强度和有效期；不信body.actor_id。
+[B35] 从M02或领域资源服务权威查询真实owner/subject/tenant/classification；不信body owner。
+[B36] 验证PolicyRelease ACTIVE、签名摘要、适用范围及版本。
+[B37] 由已批准地区/用途/数据分类Policy判断必需的处理依据；未批/缺失→拒绝。
+[B38] 按操作要求查AUTH02资格/监护/组织/分配状态与版本；资格≠许可。
+[B39] 查AUTH03有效Consent/受信代表资格/用途/范围/接收方/证明与有效期。
+[B40] 按DENY优先进行角色/分配/数据分类/专业审核前置检查。
+[B41] 计算字段级Obligation；不允许合并出更宽的权限。
+[B42] 记录可审计DecisionReceipt及受控错误码，消费方在执行点重新Guard。
+[B43] 06 Consent与Policy生命周期
+[B44] Consent：DRAFT → PENDING_CONFIRMATION → ACTIVE；ACTIVE → NARROWED / WITHDRAWN / EXPIRED / DISPUTED / SUPERSEDED。撤回/过期/争议本地立即阻断；重新同意需要新的可信确认和版本，不得重放旧确认Token。
+[B45] Policy：DRAFT → UNDER_REVIEW → APPROVED → ACTIVE → RETIRED / REVOKED。策略只由批准Owner发布；重叠ACTIVE策略不明确时DENY。策略回滚不能使已撤权人员复活权限。
+[B46] 如果仅有Consent但缺少所需处理依据、合法监护/代理、角色任务范围或业务审核，不能因为Consent.ACTIVE就放行。
+[B47] 07 数据库与迁移兼容
+[B48] Slice0 候选库曾包含 m01_consents 与 m01_subject_grants。不能重复建同名表，也不能把历史Grant自动升级成新的有效Consent。须先查真实PG16结构，审批采用保留旧表增量扩展、v2主表+兼容层或按真实分支新建三种路线之一。
+[B49] 只增加Alembic revision，不改DEV03/04/05/06、AUTH01/02及s0_0002旧migration。
+[B50] PolicyRelease与DecisionReceipt为候选表，Consent物理主表在兼容CR批准前不定义可执行CREATE。
+[B51] Consent变化与Outbox在同一UoW，必要审计通过批准的M00 AuditPort实现。
+[B52] 旧Consent状态/来源不明时一律REVIEW_REQUIRED或DENY，不静默变为ACTIVE。
+[B53] 生产库不能以破坏性down migration“回滚权限”；旧拒绝/撤回版本必须保持。
+[B54] 08 竞争、失败与隐私保护
+[B55] ALLOW后Consent撤回，读取/导出/工具调用前必须重新Guard。
+[B56] Guardian资格过期/争议、机构成员角色撤销、M02资源归属变化，都使旧ALLOW失效。
+[B57] 用户同意缩小范围与并发扩大请求必须采用版本CAS，不能发生“宽权限覆盖撤回”。
+[B58] 暂不缓存ALLOW；若未来启用短期DecisionTicket，单独CR批准绑定 actor/subject/action/resource/purpose/versions/TTL/nonce。
+[B59] Outbox至少一次/乱序时，旧ConsentRecorded事件不能使已Withdrawn的新版本复活。
+[B60] 日志和事件payload禁止健康明文、身份证/报告全文、Consent完整告知原文、Token和敏感凭据。
+[B61] AUTH04传播尚未完成时，本地必须DENY，但不得声称缓存、其他模块和备份中的权限已全部失效。
+[B62] 09 研发切片与Codex执行纪律
+[B63 R1] 切片 | 唯一任务
+[B63 R2] S00 | 只读基线/现有表兼容/门禁
+[B63 R3] S01 | 可信Principal/资格/资源归属Ports
+[B63 R4] S02 | 用途资源登记/PolicyRelease
+[B63 R5] S03 | Consent生命周期/受信确认
+[B63 R6] S04 | 确定性AccessEvaluator
+[B63 R7] S05 | Obligations/ConsumerGuard
+[B63 R8] S06 | Outbox/Audit原子写入
+[B63 R9] S07 | M02/M04/M05/M17合成适配
+[B63 R10] S08 | PG16并发/对抗/合成回归
+[B63 R11] S09 | 独立审查与交付
+[B64] 每一切片必须先读取真实代码库及已有接口，列出拟修改文件/数据库/事件影响与回滚；未批准时仅完成Mock/合同测试。不得顺手重构M00/AUTH01/02或提前建设AUTH04。
+[B65] 10 验收、状态与交付
+[B66] 共62项验收（58项P0，4项P1），覆盖受信身份与跨主体、监护/机构资格、用途和处理依据、Consent生命周期、Policy版本、Deny-overrides、字段最小披露、TOCTOU、Outbox/Audit原子性、真实PG16并发、M17独立审核及全量回归。
+[B67] 每项必须记录命令、退出码、真实断言、CI Run、Git SHA（若有）、负责人和状态。PASS只有实际执行后才可写；NOT_RUN/SKIP/BLOCKED都不算PASS。
+[B68] 分层放行：AUTH03_CONTRACT_MOCK_VERIFIED（仅合同Mock）→ AUTH03_PG16_PLATFORM_VERIFIED（平台层真实PG16）→ AUTH03_BUSINESS_INTEGRATED（真实M01/M02/M04/M05消费者集成）；生产可用还需AUTH04撤权传播、M17审核和整体产品门禁。
+[B69] 11 需签核的12项CR摘要
+[B70 R1] 编号 | 待裁决事项
+[B70 R2] CR01 | 用途/资源/动作/数据分类/处理依据
+[B70 R3] CR02 | Consent证明/告知/监护确认与版本
+[B70 R4] CR03 | Policy签核/签名/Deny-overrides
+[B70 R5] CR04 | Decision+Obligation+Guard接口
+[B70 R6] CR05 | Slice0旧Consent/Grant表兼容
+[B70 R7] CR06 | 关键审计事务与保留
+[B70 R8] CR07 | 事件Outbox与AUTH04失效传播
+[B70 R9] CR08 | 监护/机构资格与M17边界
+[B70 R10] CR09 | 多Processing basis/同意冲突
+[B70 R11] CR10 | ALLOW缓存/短时凭证/TOCTOU
+[B70 R12] CR11 | 数据删除/恢复墓碑
+[B70 R13] CR12 | 告警/发布/合成验收责任人
+[B71] 最终结论：本文件为“可进入CR审批与合成契约实施”的候选任务书，不是实现或放行证明。

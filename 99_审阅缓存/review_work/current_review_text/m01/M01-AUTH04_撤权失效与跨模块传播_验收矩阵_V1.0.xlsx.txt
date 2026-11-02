@@ -1,0 +1,126 @@
+SOURCE: D:\功能医学agent\M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx
+SHEET: 进度总览
+A1=M01-AUTH04｜撤权与跨模块失效传播验收总览
+A2=候选开发规格 V1.0 · 合成测试 · 未实际运行 · 不代表生产放行
+A4=验收项目 | B4=数量 | D4=状态 | E4=数量
+A5=全部 | B5=74 [FORMULA: COUNTA(验收矩阵!A2:A75)] | D5=NOT_RUN | E5=74 [FORMULA: COUNTIF(验收矩阵!I2:I75,D5)]
+A6=P0 | B6=63 [FORMULA: COUNTIF(验收矩阵!H2:H75,"P0")] | D6=BLOCKED | E6=0 [FORMULA: COUNTIF(验收矩阵!I2:I75,D6)]
+A7=P1 | B7=11 [FORMULA: COUNTIF(验收矩阵!H2:H75,"P1")] | D7=PASS | E7=0 [FORMULA: COUNTIF(验收矩阵!I2:I75,D7)]
+A8=当前PASS | B8=0 [FORMULA: COUNTIF(验收矩阵!I2:I75,"PASS")] | D8=FAIL | E8=0 [FORMULA: COUNTIF(验收矩阵!I2:I75,D8)]
+D9=SKIP | E9=0 [FORMULA: COUNTIF(验收矩阵!I2:I75,D9)]
+A11=当前工程结论：SPEC_ONLY。M00/AUTH01-03 真实PG16/CI以及数据删除、外部墓碑法律与技术审批未完成，生产Worker与敏感访问不得放行。
+A13=变更提示：验收表“状态”列只有实际执行并取得证据后才可改为PASS；SKIP/BLOCKED不计通过。
+SHEET: 验收矩阵
+A1=验收ID | B1=领域 | C1=测试场景 | D1=前置条件 | E1=执行步骤 | F1=预期结果 | G1=测试类型 | H1=优先级 | I1=状态 | J1=证据链接/路径 | K1=责任Owner
+A2=AUTH04-AT-001 | B2=源端事件 | C2=AUTH03撤权事件契约兼容 | D2=冻结AUTH03原ConsentChangedPayload与候选Normalizing Adapter | E2=消费Withdrawn v9 | F2=规范化为SourceChangeEvent且不改AUTH03原协议 | G2=CONTRACT | H2=P0 | I2=NOT_RUN | K2=AUTH04
+A3=AUTH04-AT-002 | B3=源端事件 | C3=Producer白名单 | D3=伪造producer=untrusted | E3=投递撤权事件 | F3=拒绝并安全审计；不能创建Run | G3=NEGATIVE | H3=P0 | I3=NOT_RUN | K3=AUTH04
+A4=AUTH04-AT-003 | B4=源端事件 | C4=未批准事件名不注册 | D4=仅启用现有已批准事件注册表 | E4=尝试注册候选expired/eligibility event | F4=未批准保持BLOCKED，不悄悄投递 | G4=CONTRACT | H4=P1 | I4=NOT_RUN | K4=DEV04
+A5=AUTH04-AT-004 | B5=源端事件 | C5=Schema未知字段隔离 | D5=payload注入合成健康字段 | E5=消费事件 | F5=拒绝/quarantine；日志无原始值 | G5=NEGATIVE | H5=P0 | I5=NOT_RUN | K5=AUTH04
+A6=AUTH04-AT-005 | B6=源端事件 | C6=AUTH03源端原子性 | D6=合成PG16更新Consent+Outbox | E6=注入Outbox失败 | F6=Consent回滚或批准原子模式；绝无仅写Consent | G6=PG16+FAULT | H6=P0 | I6=NOT_RUN | K6=AUTH03
+A7=AUTH04-AT-006 | B7=源端事件 | C7=同意撤回源端立即DENY | D7=AUTH04消费者全部断线 | E7=AUTH03提交Withdrawn后访问 | F7=AUTH03 Guard立即DENY，不等待ACK | G7=INTEGRATION | H7=P0 | I7=NOT_RUN | K7=AUTH03
+A8=AUTH04-AT-007 | B8=源端事件 | C8=到期无需等定时任务 | D8=Consent valid_until<DB now但状态ACTIVE | E8=调用Guard | F8=直接DENY，AUTH04协调可异步 | G8=UNIT | H8=P0 | I8=NOT_RUN | K8=AUTH03
+A9=AUTH04-AT-008 | B9=版本栅栏 | C9=源版本单调递增 | D9=同consent v8/v9事件 | E9=先v9后v8 | F9=高水位保持v9，旧事件不重开 | G9=PG16+PROPERTY | H9=P0 | I9=NOT_RUN | K9=AUTH04
+A10=AUTH04-AT-009 | B10=版本栅栏 | C10=同源不同范围变更 | D10=同subject不同purpose | E10=仅撤销PURPOSE_A | F10=不能影响独立PURPOSE_B的合法请求；均需重新Guard | G10=CONTRACT | H10=P1 | I10=NOT_RUN | K10=AUTH04
+A11=AUTH04-AT-010 | B11=版本栅栏 | C11=不同source version不可直接比 | D11=consent version 9和relation version 100 | E11=混合投递 | F11=按source key/作用域分别维护Barrier | G11=UNIT | H11=P1 | I11=NOT_RUN | K11=AUTH04
+A12=AUTH04-AT-011 | B12=版本栅栏 | C12=旧Allow重放禁止复活 | D12=v9 Withdrawn后replay v8 Recorded | E12=启动replay | F12=AuthGuard仍DENY；无恢复ALLOW逻辑 | G12=PG16+NEGATIVE | H12=P0 | I12=NOT_RUN | K12=AUTH04
+A13=AUTH04-AT-012 | B13=版本栅栏 | C13=重新授权必须新证明 | D13=源先withdrawn v9再被确认v10新Consent | E13=尝试旧token和新证明访问 | F13=旧token DENY，新证明由AUTH03重新判定非AUTH04赋权 | G13=CONTRACT | H13=P0 | I13=NOT_RUN | K13=AUTH03
+A14=AUTH04-AT-013 | B14=传播协调 | C14=事件重复100次 | D14=一个change_ref正常事件 | E14=重复投递100次 | F14=只创建1 Run/同消费者1 action | G14=PG16+CONCURRENCY | H14=P0 | I14=NOT_RUN | K14=AUTH04
+A15=AUTH04-AT-014 | B15=传播协调 | C15=来源事件异序 | D15=v7后v9后v8 | E15=乱序接收 | F15=run可留痕、投影不降级 | G15=PG16+PROPERTY | H15=P0 | I15=NOT_RUN | K15=AUTH04
+A16=AUTH04-AT-015 | B16=传播协调 | C16=无订阅游标回补 | D16=新消费者首次版本/序号非1 | E16=订阅并backfill | F16=按DEV04真实顺序域补游标，无永久缺口 | G16=PG16+INTEGRATION | H16=P0 | I16=NOT_RUN | K16=DEV04
+A17=AUTH04-AT-016 | B17=传播协调 | C17=来源缺口保持HOLD | D17=source v6后直接v9缺中间对账 | E17=调度消费者 | F17=发出order gap并HOLD，禁止时间戳猜序 | G17=FAULT | H17=P0 | I17=NOT_RUN | K17=AUTH04
+A18=AUTH04-AT-017 | B18=传播协调 | C18=Run创建与Intent持久化一致 | D18=PG16中断于计划提交前 | E18=执行消费 | F18=无“已ACK但没有Intent” | G18=PG16+FAULT | H18=P0 | I18=NOT_RUN | K18=AUTH04
+A19=AUTH04-AT-018 | B19=传播协调 | C19=Consumer集合版本冻结 | D19=注册表v1后切到v2 | E19=先处理v1事件再切换 | F19=旧Run保留v1审计；新Run使用v2 | G19=UNIT | H19=P1 | I19=NOT_RUN | K19=AUTH04
+A20=AUTH04-AT-019 | B20=传播协调 | C20=消费者重复执行幂等 | D20=固定idempotency key同一ACTION | E20=重复call apply | F20=效果一次；返回相同ACK | G20=PG16+INTEGRATION | H20=P0 | I20=NOT_RUN | K20=AUTH04
+A21=AUTH04-AT-020 | B21=传播协调 | C21=ACK必须在动作持久化后 | D21=消费者事务中注入crash | E21=在动作为提交前发送ACK | F21=不允许ACK_APPLIED，Run保持待确认 | G21=PG16+FAULT | H21=P0 | I21=NOT_RUN | K21=AUTH04
+A22=AUTH04-AT-021 | B22=传播协调 | C22=ACK丢失后安全查询 | D22=动作已持久化但ACK丢失 | E22=重投同key | F22=回查已有动作/ACK，副作用无重复 | G22=PG16+FAULT | H22=P0 | I22=NOT_RUN | K22=AUTH04
+A23=AUTH04-AT-022 | B23=传播协调 | C23=ACK来自错误消费者 | D23=伪造consumer_id/认证 | E23=提交ACK_APPLIED | F23=拒绝；保持未确认 | G23=NEGATIVE | H23=P0 | I23=NOT_RUN | K23=AUTH04
+A24=AUTH04-AT-023 | B24=传播协调 | C24=ACK引用不同Run | D24=有效consumer但run_id错 | E24=提交ACK | F24=拒绝且审计 | G24=NEGATIVE | H24=P0 | I24=NOT_RUN | K24=AUTH04
+A25=AUTH04-AT-024 | B25=传播协调 | C25=超时不等于完成 | D25=消费者未ACK直到超时 | E25=状态转换 | F25=STALLED/HOLD和告警，不得CLOSED | G25=FAULT | H25=P1 | I25=NOT_RUN | K25=AUTH04
+A26=AUTH04-AT-025 | B26=会话与权限 | C26=资格撤销触发scope级失效 | D26=子女已绑定父母角色 | E26=撤销家属资格 | F26=对父母健康访问失效，不注销其本人独立访问 | G26=INTEGRATION | H26=P0 | I26=NOT_RUN | K26=AUTH01/02
+A27=AUTH04-AT-026 | B27=会话与权限 | C27=监护争议HOLD | D27=未成年人监护状态DISPUTED | E27=读取受保护健康事实 | F27=受争议范围HOLD，提交人工核验 | G27=CONTRACT | H27=P0 | I27=NOT_RUN | K27=AUTH02
+A28=AUTH04-AT-027 | B28=会话与权限 | C28=医生离开机构 | D28=机构A医生资格撤销，另在机构B仍有效 | E28=尝试访问A/B | F28=A拒绝；B不能自动放行，需独立Guard | G28=INTEGRATION | H28=P0 | I28=NOT_RUN | K28=AUTH02/03
+A29=AUTH04-AT-028 | B29=会话与权限 | C29=付款者不能靠付款取得健康访问 | D29=仅payer关系 | E29=请求查看报告 | F29=DENY | G29=NEGATIVE | H29=P0 | I29=NOT_RUN | K29=AUTH03
+A30=AUTH04-AT-029 | B30=会话与权限 | C30=会话泄露走安全注销 | D30=AUTH01标记session compromised | E30=执行invalidate | F30=按已批准策略注销相关session/refresh token | G30=CONTRACT | H30=P0 | I30=NOT_RUN | K30=AUTH01
+A31=AUTH04-AT-030 | B31=会话与权限 | C31=Consent撤回不强制全局登出 | D31=正常登录，只有健康purpose失效 | E31=执行invalidate_scope | F31=健康purpose被拒，普通无关合法访问仍可用 | G31=INTEGRATION | H31=P0 | I31=NOT_RUN | K31=AUTH01
+A32=AUTH04-AT-031 | B32=会话与权限 | C32=JWT旧权限不可长效 | D32=旧JWT含角色快照 | E32=撤权后携JWT请求 | F32=执行点Guard DENY，不信任token旧role | G32=NEGATIVE | H32=P0 | I32=NOT_RUN | K32=AUTH03
+A33=AUTH04-AT-032 | B33=会话与权限 | C33=刷新token不能复活授权 | D33=refresh token轮换发生在Consent撤回后 | E33=请求敏感访问 | F33=新token本身不携带健康ALLOW | G33=NEGATIVE | H33=P0 | I33=NOT_RUN | K33=AUTH01/03
+A34=AUTH04-AT-033 | B34=会话与权限 | C34=缓存失效延迟安全 | D34=cache unreachable/版本旧 | E34=尝试敏感读取 | F34=DENY/HOLD，不用旧allow | G34=FAULT | H34=P0 | I34=NOT_RUN | K34=AUTH04
+A35=AUTH04-AT-034 | B35=会话与权限 | C35=无权消费者不得查询传播详情 | D35=普通未认证actor | E35=读取status/change_ref | F35=拒绝或最小披露，不泄露subject存在 | G35=SECURITY | H35=P1 | I35=NOT_RUN | K35=AUTH04
+A36=AUTH04-AT-035 | B36=执行点竞态 | C36=M04下一slice前撤权 | D36=已领取Lease、Consent v3→v4撤权 | E36=继续Worker slice | F36=M04 Guard阻止推进，Task状态由M04变更 | G36=PG16+INTEGRATION | H36=P0 | I36=NOT_RUN | K36=M04
+A37=AUTH04-AT-036 | B37=执行点竞态 | C37=M04断线恢复撤权 | D37=任务checkpoint旧auth版本 | E37=断线重启resume | F37=复核新版本失败→停在WAITING_AUTH/PAUSED | G37=FAULT | H37=P0 | I37=NOT_RUN | K37=M04
+A38=AUTH04-AT-037 | B38=执行点竞态 | C38=M05外部副作用提交前重新Guard | D38=先ALLOW后撤权 | E38=准备外部执行 | F38=M05拒绝提交新动作 | G38=INTEGRATION | H38=P0 | I38=NOT_RUN | K38=M05
+A39=AUTH04-AT-038 | B39=执行点竞态 | C39=M05 UNKNOWN不能重做副作用 | D39=外部已收到操作但无回执 | E39=AUTH04协调撤权 | F39=交M05对账；不自动重复调用 | G39=NEGATIVE | H39=P0 | I39=NOT_RUN | K39=M05
+A40=AUTH04-AT-039 | B40=执行点竞态 | C40=M05已完成不可逆动作真实标注 | D40=外部记录COMPLETED | E40=撤权后发阻断请求 | F40=未来动作阻断，已完成注明不可逆 | G40=CONTRACT | H40=P0 | I40=NOT_RUN | K40=M05
+A41=AUTH04-AT-040 | B41=执行点竞态 | C41=M13未发送提醒取消 | D41=待发送通知 | E41=撤权同时调度 | F41=取消发送/提交点Guard阻断 | G41=INTEGRATION | H41=P0 | I41=NOT_RUN | K41=M13
+A42=AUTH04-AT-041 | B42=执行点竞态 | C42=M13已发送不可谎报撤回 | D42=已发消息ACK_RECEIVED | E42=触发撤权 | F42=标记不可撤回与风险，不报告“已删除” | G42=NEGATIVE | H42=P0 | I42=NOT_RUN | K42=M13
+A43=AUTH04-AT-042 | B43=执行点竞态 | C43=M14已下载副本限制保证 | D43=用户此前下载文件 | E43=撤回链接/输出报告 | F43=可撤的链接禁用，离线副本列UNKNOWN | G43=INTEGRATION | H43=P0 | I43=NOT_RUN | K43=M14
+A44=AUTH04-AT-043 | B44=删除与更正 | C44=撤权不能自动擦除 | D44=仅WITHDRAWN无DeletionDecision | E44=生成consumer action | F44=没有ERASE_APPROVED动作 | G44=NEGATIVE | H44=P0 | I44=NOT_RUN | K44=AUTH04
+A45=AUTH04-AT-044 | B45=删除与更正 | C45=删除决策权威验证 | D45=伪造DeletionDecision未签核 | E45=试图删除事实 | F45=拒绝，不调用M02写入/删除 | G45=NEGATIVE | H45=P0 | I45=NOT_RUN | K45=M02
+A46=AUTH04-AT-045 | B46=删除与更正 | C46=经批准部分删除 | D46=DeletionDecision APPROVED_PARTIAL | E46=分发删除范围 | F46=只处理allowed_target，记录其他对象 | G46=INTEGRATION | H46=P0 | I46=NOT_RUN | K46=M02
+A47=AUTH04-AT-046 | B47=删除与更正 | C47=法律保全限制访问 | D47=APPROVED_PARTIAL含retention exception | E47=执行并读取 | F47=保留部分仅受限保存，不因保留而可访问 | G47=CONTRACT | H47=P0 | I47=NOT_RUN | K47=M02
+A48=AUTH04-AT-047 | B48=删除与更正 | C48=拒绝删除保留证据 | D48=Decision DENIED_LEGAL_HOLD | E48=模拟删除命令 | F48=无物理删除；审计并限制使用 | G48=NEGATIVE | H48=P0 | I48=NOT_RUN | K48=M02
+A49=AUTH04-AT-048 | B49=删除与更正 | C49=缺少资料非默认同意删除 | D49=NEED_MORE_INFO | E49=执行指令 | F49=HOLD等待Data Owner裁决 | G49=UNIT | H49=P0 | I49=NOT_RUN | K49=AUTH04
+A50=AUTH04-AT-049 | B50=删除与更正 | C50=更正走M02版本链 | D50=M02决定改正已有事实 | E50=AUTH04通知派生方 | F50=事实原始与版本留M02，缓存/索引重建 | G50=INTEGRATION | H50=P0 | I50=NOT_RUN | K50=M02/M03
+A51=AUTH04-AT-050 | B51=删除与更正 | C51=M03长期记忆失效 | D51=缓存摘要引用被删事实 | E51=撤权/更正 | F51=不返回陈旧摘要；执行回执可验证 | G51=INTEGRATION | H51=P0 | I51=NOT_RUN | K51=M03
+A52=AUTH04-AT-051 | B52=删除与更正 | C52=M14生成导出文件失效 | D52=已生成但未下载报告 | E52=撤回授权 | F52=下载权限和缓存失效 | G52=INTEGRATION | H52=P0 | I52=NOT_RUN | K52=M14
+A53=AUTH04-AT-052 | B53=删除与更正 | C53=M16个体化索引处理 | D53=私有索引含synthetic source_ref | E53=删除决定 | F53=按范围清理/重建并回执 | G53=INTEGRATION | H53=P1 | I53=NOT_RUN | K53=M16
+A54=AUTH04-AT-053 | B54=删除与更正 | C54=公共RAG有个人数据应升级事故 | D54=合成PHI canary进入公共索引 | E54=执行扫描 | F54=隔离安全事件、冻结公开索引，不静默当普通撤权 | G54=SECURITY | H54=P0 | I54=NOT_RUN | K54=M16
+A55=AUTH04-AT-054 | B55=删除与更正 | C55=M17专业审核留存边界 | D55=正在审核任务、撤权/保留例外 | E55=处理撤权 | F55=停止超范围访问；审核留存按批准规则 | G55=CONTRACT | H55=P0 | I55=NOT_RUN | K55=M17
+A56=AUTH04-AT-055 | B56=恢复防复活 | C56=外部ledger与数据库备份独立 | D56=T0快照、T1签名墓碑 | E56=恢复T0 PG16 | F56=恢复前读取独立高水位，不只看T0数据库 | G56=PG16+DRILL | H56=P0 | I56=NOT_RUN | K56=AUTH04
+A57=AUTH04-AT-056 | B57=恢复防复活 | C57=独立ledger不可用拒绝Ready | D57=Mock ledger返回timeout | E57=请求/health/ready | F57=503/HOLD, Worker与敏感路由不开放 | G57=FAULT | H57=P0 | I57=NOT_RUN | K57=AUTH04
+A58=AUTH04-AT-057 | B58=恢复防复活 | C58=墓碑签名失败拒绝Ready | D58=合成签名被修改 | E58=执行restore attestation | F58=拒绝、审计和告警，不重算覆盖 | G58=SECURITY | H58=P0 | I58=NOT_RUN | K58=AUTH04
+A59=AUTH04-AT-058 | B59=恢复防复活 | C59=旧备份无高水位必须回放 | D59=snapshot seq3，external seq5 | E59=验证恢复状态 | F59=seq3不得READY；补至seq5且消费者验证通过后仅隔离合格 | G59=PG16+DRILL | H59=P0 | I59=NOT_RUN | K59=AUTH04
+A60=AUTH04-AT-059 | B60=恢复防复活 | C60=墓碑存在序号缺口 | D60=seq 1,2,4 | E60=验证链 | F60=HOLD/缺口告警，不用时间戳排序 | G60=NEGATIVE | H60=P0 | I60=NOT_RUN | K60=AUTH04
+A61=AUTH04-AT-060 | B61=恢复防复活 | C61=消费者未核验不可放行 | D61=ledger seq5、M03仍未ACK | E61=生成attestation | F61=readiness_allowed=false | G61=INTEGRATION | H61=P0 | I61=NOT_RUN | K61=AUTH04
+A62=AUTH04-AT-061 | B62=恢复防复活 | C62=恢复不重放工具副作用 | D62=旧快照中有ToolInvocation | E62=回放删除控制事件 | F62=不重做外部工具/支付/发送 | G62=NEGATIVE | H62=P0 | I62=NOT_RUN | K62=M05
+A63=AUTH04-AT-062 | B63=恢复防复活 | C63=恢复记录独立复核 | D63=验证通过但reviewer为空 | E63=尝试READY | F63=仍HOLD直至复核和批准 | G63=CONTRACT | H63=P1 | I63=NOT_RUN | K63=AUTH04
+A64=AUTH04-AT-063 | B64=恢复防复活 | C64=隔离库无生产连接 | D64=本地临时PG16 | E64=运行演练 | F64=网络/凭证安全检查通过、无真实个人数据 | G64=SECURITY | H64=P0 | I64=NOT_RUN | K64=AUTH04
+A65=AUTH04-AT-064 | B65=安全与观测 | C65=Outbox与ACK不携PHI | D65=合成健康信息canary | E65=生成事件/回执 | F65=schema拒绝未知字段、日志扫描无内容 | G65=SECURITY | H65=P0 | I65=NOT_RUN | K65=AUTH04
+A66=AUTH04-AT-065 | B66=安全与观测 | C66=trace/metrics无用户标识 | D66=user_ref/subject_ref动态注入标签 | E66=上报指标 | F66=拒绝动态标签，Trace字段最小化 | G66=SECURITY | H66=P0 | I66=NOT_RUN | K66=DEV06
+A67=AUTH04-AT-066 | B67=安全与观测 | C67=权限错误不泄露主体存在 | D67=请求陌生subject status | E67=错误响应 | F67=返回泛化错误码，不回显身份 | G67=SECURITY | H67=P1 | I67=NOT_RUN | K67=AUTH04
+A68=AUTH04-AT-067 | B68=安全与观测 | C68=生产配置禁用Mock和Replay | D68=production缺安全开关 | E68=启动Worker | F68=拒绝启动/ready503 | G68=NEGATIVE | H68=P0 | I68=NOT_RUN | K68=AUTH04
+A69=AUTH04-AT-068 | B69=安全与观测 | C69=审计链回执完整 | D69=Run从收到到CLOSED | E69=验Audit | F69=source refs、版本、动作、ACK、异常完整且无明文 | G69=PG16+INTEGRATION | H69=P0 | I69=NOT_RUN | K69=DEV06
+A70=AUTH04-AT-069 | B70=安全与观测 | C70=告警有Owner与升级 | D70=失效消费者DLQ | E70=监测 | F70=告警含Runbook/Owner/持续时间、未处理继续升级 | G70=INTEGRATION | H70=P1 | I70=NOT_RUN | K70=DEV06
+A71=AUTH04-AT-070 | B71=工程门禁 | C71=旧m01_consents未重复创建 | D71=真实PG16有/无legacy表两个分支 | E71=执行迁移计划静态校验 | F71=禁止同名重建或改旧migration | G71=MIGRATION | H71=P0 | I71=NOT_RUN | K71=DEV03
+A72=AUTH04-AT-071 | B72=工程门禁 | C72=新增DDL增量可重复校验 | D72=隔离PG16全新库+升级路径 | E72=upgrade/head/check | F72=1个真实head、FK/unique/check有效 | G72=PG16+MIGRATION | H72=P0 | I72=NOT_RUN | K72=AUTH04
+A73=AUTH04-AT-072 | B73=工程门禁 | C73=DEV04事件唯一键不冲突 | D73=DEV03已有outbox unique | E73=同版本多事件/版本变化 | F73=按CR修订，冲突显式失败不丢事件 | G73=PG16+INTEGRATION | H73=P0 | I73=NOT_RUN | K73=DEV04
+A74=AUTH04-AT-073 | B74=工程门禁 | C74=CI P0失败阻断合并 | D74=安全负向测试故意失败 | E74=触发PR CI | F74=required check失败不能合并且有设置证据 | G74=CI | H74=P0 | I74=NOT_RUN | K74=AUTH04
+A75=AUTH04-AT-074 | B75=工程门禁 | C75=四阶段放行证据分离 | D75=只有Mock报告、无PG16/正式Adapter | E75=生成验收报告 | F75=最多CONTRACT_MOCK_VERIFIED；无证据保持SPEC_ONLY | G75=REVIEW | H75=P1 | I75=NOT_RUN | K75=AUTH04
+SHEET: 放行门禁
+A1=门禁 | B1=内容 | C1=放行所需证据 | D1=当前状态 | E1=Owner
+A2=G0 | B2=真实仓库及候选契约基线 | C2=HEAD、PG16、alembic、status、事件和Audit差异 | D2=NOT_RUN | E2=Codex/架构
+A3=G1 | B3=M00平台及P0冲突 | C3=DEV03/04/05/06真实PG16、M00-REV-002/003/005/008/013裁决 | D3=BLOCKED | E3=M00 Owner
+A4=G2 | B4=AUTH01受信Session | C4=Source身份与session invalidation接口已批准 | D4=BLOCKED | E4=AUTH01 Owner
+A5=G3 | B5=AUTH02资格版本 | C5=监护/角色/组织事件版本签核 | D5=BLOCKED | E5=AUTH02 Owner
+A6=G4 | B6=AUTH03源端Guard | C6=Consent/Policy/Decision和Outbox原子性签核 | D6=BLOCKED | E6=AUTH03 Owner
+A7=G5 | B7=DEV04订阅与回补 | C7=事件名/version/sequence/cursor/ACK注册批准 | D7=PENDING_APPROVAL | E7=DEV04 Owner
+A8=G6 | B8=删除与保留合法规则 | C8=数据Owner/法务/安全批准保留/删除/申诉/儿童监护 | D8=PENDING_APPROVAL | E8=Data/Legal/Security
+A9=G7 | B9=消费者与恢复Ledger | C9=消费者动作/签名外部墓碑/RestoreGate批准 | D9=PENDING_APPROVAL | E9=M02/M03/M04/M05/M13/M14/M16/M17
+A10=G8 | B10=源码白名单/发布安全 | C10=最小迁移、CI、备份隔离演练、变更/回滚批准 | D10=NOT_RUN | E10=工程Owner
+SHEET: 消费者责任矩阵
+A1=消费者 | B1=领域 | C1=失效操作 | D1=权威Owner | E1=可能回执 | F1=禁止事项
+A2=AUTH01 | B2=SESSION/ACCESS | C2=失效特定scope；安全事件才注销session | D2=AUTH01 | E2=ACK_APPLIED / ACK_NOOP | F2=无关session不误注销
+A3=AUTH03 | B3=CONSENT/POLICY | C3=撤权源端立即DENY，Guard复核 | D3=AUTH03 | E3=guard proof | F3=不可由AUTH04授予ALLOW
+A4=M02/HFG | B4=HEALTH FACT | C4=授权失效阻断；删除需正式Decision | D4=M02 | E4=ACK_APPLIED / ACK_RETAINED_HOLD | F4=保留例外不得等于可访问
+A5=M03 | B5=MEMORY | C5=派生摘要/长期记忆失效与删除 | D5=M03 | E5=ACK_APPLIED | F5=旧摘要不得被读出
+A6=M04 | B6=TASK | C6=暂停/取消/恢复前重检 | D6=M04 | E6=ACK_APPLIED | F6=AUTH04不写task状态
+A7=M05 | B7=TOOL | C7=阻断未来工具，UNKNOWN对账 | D7=M05 | E7=ACK_APPLIED / ACK_EXTERNAL_UNKNOWN | F7=不重复执行外部副作用
+A8=M13 | B8=NOTIFY | C8=撤销未发送消息，已发需真实标记 | D8=M13 | E8=ACK_APPLIED / ACK_EXTERNAL_UNKNOWN | F8=无法回收外部已发消息
+A9=M14 | B9=EXPORT | C9=失效下载链接/预览/文件 | D9=M14 | E9=ACK_APPLIED / ACK_EXTERNAL_UNKNOWN | F9=已下载副本不可保证清除
+A10=M16 | B10=PERSONAL INDEX | C10=删除受限个体化索引，公共RAG禁止PHI | D10=M16 | E10=ACK_APPLIED | F10=发现公共泄露升级安全事故
+A11=M17 | B11=REVIEW | C11=收回超范围审核访问，保留按政策 | D11=M17 | E11=ACK_APPLIED / ACK_RETAINED_HOLD | F11=不修改专业审核结论
+A12=DEV06 | B12=BACKUP/RESTORE | C12=受控恢复/外部墓碑核验 | D12=DEV06/Data Owner | E12=RestoreAttestation | F12=旧快照不得复活已删除数据
+SHEET: 审批与风险
+A1=CR编号 | B1=待批准事项 | C1=审批Owner | D1=状态
+A2=A04-CR-01 | B2=AUTH03 Consent事件和映射 | C2=AUTH03/M00 | D2=PENDING
+A3=A04-CR-02 | B3=AUTH02监护/组织/角色事件 | C3=AUTH02 | D3=PENDING
+A4=A04-CR-03 | B4=AUTH01会话失效类型 | C4=AUTH01 | D4=PENDING
+A5=A04-CR-04 | B5=DEV04事件顺序/游标/回补 | C5=DEV04 | D5=PENDING
+A6=A04-CR-05 | B6=新传播账本与非破坏迁移 | C6=DB/Architecture | D6=PENDING
+A7=A04-CR-06 | B7=消费者动作/ACK期限/回执 | C7=各模块Owner | D7=PENDING
+A8=A04-CR-07 | B8=撤权与删除独立裁决 | C8=Data/Legal | D8=PENDING
+A9=A04-CR-08 | B9=外部签名墓碑与RestoreGate | C9=Security/DB | D9=PENDING
+A10=A04-CR-09 | B10=敏感字段不得入事件/审计 | C10=Security | D10=PENDING
+A11=A04-CR-10 | B11=M05 UNKNOWN对账 | C11=M05 | D11=PENDING
+A12=A04-CR-11 | B12=保留义务/地区政策 | C12=Legal/Data | D12=PENDING
+A13=A04-CR-12 | B13=生产发布门禁与回滚 | C13=Engineering | D13=PENDING

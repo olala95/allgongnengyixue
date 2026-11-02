@@ -1,0 +1,120 @@
+{
+  "mapping_release_ref": "M03-FIELD-MAP-1.0-CANDIDATE",
+  "baseline_release_ref": "ARCH-20261102-V1.4-CANDIDATE",
+  "cr032_status": "OPEN_NOT_APPROVED",
+  "cr033_status": "OPEN_NOT_APPROVED",
+  "fields": [
+    {
+      "field_code": "subject_ref",
+      "source_owner": "M01",
+      "source_field_path": "m01_subjects.subject_ref",
+      "physical_mapping_state": "CANDIDATE_FIELD_MAPPING",
+      "transform_code": "IDENTITY",
+      "writable_via_m03": false,
+      "requires_current_guard": true
+    },
+    {
+      "field_code": "subject_version",
+      "source_owner": "M01",
+      "source_field_path": "m01_subjects.subject_version",
+      "physical_mapping_state": "CANDIDATE_FIELD_MAPPING",
+      "transform_code": "IDENTITY",
+      "writable_via_m03": false,
+      "requires_current_guard": true
+    },
+    {
+      "field_code": "date_of_birth",
+      "source_owner": "M02",
+      "source_field_path": "m02_health_facts[metric_code=DOB].raw_value",
+      "physical_mapping_state": "CANDIDATE_FIELD_MAPPING",
+      "transform_code": "IDENTITY",
+      "writable_via_m03": false,
+      "requires_current_guard": true
+    },
+    {
+      "field_code": "age_years",
+      "source_owner": "M02",
+      "source_field_path": "m02_health_facts[metric_code=DOB].raw_value",
+      "physical_mapping_state": "CANDIDATE_FIELD_MAPPING",
+      "transform_code": "AGE_COMPLETED_YEARS_V1",
+      "writable_via_m03": false,
+      "requires_current_guard": true
+    },
+    {
+      "field_code": "latest_weight",
+      "source_owner": "M02",
+      "source_field_path": "m02_health_facts[metric_code=WEIGHT].normalized_value",
+      "physical_mapping_state": "CANDIDATE_FIELD_MAPPING",
+      "transform_code": "IDENTITY",
+      "writable_via_m03": false,
+      "requires_current_guard": true
+    },
+    {
+      "field_code": "latest_height",
+      "source_owner": "M02",
+      "source_field_path": "m02_health_facts[metric_code=HEIGHT].normalized_value",
+      "physical_mapping_state": "CANDIDATE_FIELD_MAPPING",
+      "transform_code": "IDENTITY",
+      "writable_via_m03": false,
+      "requires_current_guard": true
+    },
+    {
+      "field_code": "medication_statement_refs",
+      "source_owner": "M02",
+      "source_field_path": "m02_health_facts[fact_type=MEDICATION_STATEMENT].fact_version_id",
+      "physical_mapping_state": "CANDIDATE_FIELD_MAPPING",
+      "transform_code": "REFERENCE_SET",
+      "writable_via_m03": false,
+      "requires_current_guard": true
+    },
+    {
+      "field_code": "allergy_statement_refs",
+      "source_owner": "M02",
+      "source_field_path": "m02_health_facts[fact_type=ALLERGY_STATEMENT].fact_version_id",
+      "physical_mapping_state": "CANDIDATE_FIELD_MAPPING",
+      "transform_code": "REFERENCE_SET",
+      "writable_via_m03": false,
+      "requires_current_guard": true
+    },
+    {
+      "field_code": "condition_statement_refs",
+      "source_owner": "M02",
+      "source_field_path": "m02_health_facts[fact_type=CONDITION_HISTORY].fact_version_id",
+      "physical_mapping_state": "CANDIDATE_FIELD_MAPPING",
+      "transform_code": "REFERENCE_SET",
+      "writable_via_m03": false,
+      "requires_current_guard": true
+    },
+    {
+      "field_code": "goal_version_refs",
+      "source_owner": "M11",
+      "source_field_path": "M11GoalPlanReadPort.goal_version_refs",
+      "physical_mapping_state": "PORT_ONLY_NO_M11_TABLE",
+      "transform_code": "REFERENCE_SET",
+      "writable_via_m03": false,
+      "requires_current_guard": true
+    },
+    {
+      "field_code": "active_plan_version_ref",
+      "source_owner": "M11",
+      "source_field_path": "M11GoalPlanReadPort.active_plan_version_ref",
+      "physical_mapping_state": "PORT_ONLY_NO_M11_TABLE",
+      "transform_code": "IDENTITY",
+      "writable_via_m03": false,
+      "requires_current_guard": true
+    }
+  ],
+  "unresolved_fields": [
+    "display_name",
+    "contact",
+    "M01 GuardianQualification exact legacy columns",
+    "M03 communication preferences dictionary",
+    "PersonStateSnapshot"
+  ],
+  "forbidden_sources": [
+    "m04_clinical_hypotheses",
+    "m16_kg_nodes",
+    "m16_kg_edges",
+    "LLM_SUMMARY_AS_FACT"
+  ]
+}

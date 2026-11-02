@@ -1,0 +1,95 @@
+{
+  "baseline_release_ref": "ARCH-20261102-V1.4-CANDIDATE",
+  "module_addition": "M08-1.0-candidate.1",
+  "checked_at": "2026-11-02T08:22:35.374486+08:00",
+  "contract_tests": {
+    "status": "PASS",
+    "count": 165,
+    "exit_code": 0,
+    "log": "tests/m08_test_results.txt",
+    "scope": "synthetic reference and original contracts only"
+  },
+  "original_protection": {
+    "status": "PASS",
+    "unexpected_changes": []
+  },
+  "schema": {
+    "status": "PASS"
+  },
+  "pg16": {
+    "status": "NOT_RUN",
+    "reason": "No available PG16/psql service. SQL text checks do not prove syntax, permissions, triggers or transactions.",
+    "prepared_script": "tests/pg16_m08_regression.sql",
+    "assertions_prepared": 9
+  },
+  "production_implementation": {
+    "status": "NOT_IMPLEMENTED",
+    "ports": [
+      "M01/M02 authentication",
+      "M08 publisher/seal/signature",
+      "Atomic receipt/suspension/outbox",
+      "M17 review queue",
+      "M11 activation",
+      "Current rule revocation barrier"
+    ]
+  },
+  "clinical_approval": {
+    "status": "NOT_APPROVED",
+    "synthetic_pack_only": true
+  },
+  "word_render": {
+    "status": "PASS",
+    "page_count": 16,
+    "reviewed_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "method": "All pages inspected as full page PNGs; final changed pages reinspected; unchanged PNG hashes compared.",
+    "standard_renderer": "NOT_AVAILABLE_BUNDLED_LIBREOFFICE_MISSING",
+    "fallback": "Microsoft Word hidden read-only export plus pypdfium2",
+    "docx_sha256": "33d0e0985df6e1744d45eaf9028dd427f6b991873a5f9485e9a7e5293986e4d1",
+    "review_pdf_sha256": "2483002178c5a408e1797cf59fd3e46d043a6df5cfe40e14667650d438e7f7b4",
+    "page_hashes": {
+      "page-1.png": "2221b1f7851c4ba56dd1565381d871732bb08a43bad608cfcdbfc9990e739e16",
+      "page-2.png": "987e91a55851b02403d645fe065087501d06abcd20c633ca75cc7cc1cf4149a6",
+      "page-3.png": "36c26b9ba21f086dd8a9b0d5cfb2ebc7479baa8d3dacabfb2ccbcd2da53ce363",
+      "page-4.png": "79eebc3bf3d1a31a8a8ace54d1c4995dfabd4cd486ceef3fa0740d1e2922a5d4",
+      "page-5.png": "4ae3f080174424bf5fe8568d72f4b48435ac792ed0dfb26b28dad6830dd4876a",
+      "page-6.png": "e40209e285ed905b4b456239eb1b25401622b3197d8544d8de8f87e557f6d9a3",
+      "page-7.png": "f13d51c19ae26a39e6976c8be2d17f75419f44353827c46f1cd9f3675d794bef",
+      "page-8.png": "102415d818dfbd635cf7f7bb92447f777d5cedf5d859aeff77ebd0f9c8b5fd20",
+      "page-9.png": "704bf3e6ea707e47f031d40f92a03ade524dcedd5c2b78bad20ca9140d1b5140",
+      "page-10.png": "111138a32de91eb1487eb34acc965b18d1ee471287159e7f6e863df5064b8c08",
+      "page-11.png": "0e3a88dffa2798854100c2742cb0fe1d285b9cbfa3e92c40debe2b6fdd26e8c9",
+      "page-12.png": "85f2feee53849facacbad62a211b4a067a01c89d8e07e6ade935529e5a101440",
+      "page-13.png": "e8a534461f8bd8e62a35c5501ce38e1fe78e46287ffc5401bdbd3d986002a8d9",
+      "page-14.png": "e296a769fd4c40a813dc11519d369446cc21244857942ff3b1dc6ed9f77a118f",
+      "page-15.png": "18d1efbd1978977fec467bfc48504e7b6e185feb149615dac5d80284fa049b09",
+      "page-16.png": "6ef388a59f05ca3bc996fe8d08b13664aecb528b7aa7c71ca5a1454fd8fb5def"
+    }
+  },
+  "rule_counts": {
+    "red_flag_rules": 20,
+    "special_population_gates": 5,
+    "dssi_rules": 30,
+    "nutrient_ul_bounds": 13,
+    "freshness_rules": 5,
+    "metric_change_rules": 1,
+    "action_evidence_preconditions": 3,
+    "safe_ingredient_codes": 9
+  }
+}

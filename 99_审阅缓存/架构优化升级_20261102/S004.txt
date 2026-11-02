@@ -1,0 +1,135 @@
+SOURCE: D:\功能医学agent\01_项目总控\功能医学健康管理Agent_项目总控台账_V1.2.xlsx
+SHA256: f432366c7f59a042ac69494f7033796f65ba8ba2ff0872737035d13211fc389c
+
+SHEET: 00_项目总览
+A1=工作流 | B1=核心材料 | C1=当前真实状态 | D1=状态码 | E1=当前边界/下一步
+A2=总体架构 | B2=V1.3.1-REV1 | C2=现行引用基线；文件索引列为当前采用基线。正式冻结签核状态仍须按决策台账逐项核实。 | D2=REFERENCE_BASELINE | E2=不另起一套架构；后续模块规格必须引用该基线。
+A3=业务流程 | B3=V1.0.1 一致性修订版 | C3=与 V1.3.1 配套的流程参考文件；自身声明仍为候选稿，不替代总体架构或数据权属裁决。 | D3=REFERENCE_CANDIDATE | E3=用于流程对照、节点和端到端验收，不可自行改模块权属。
+A4=总体架构候选修订 | B4=V1.4-P0 | C4=候选整合稿；文件明确写明签核前唯一已采纳现行总体基线仍为 V1.3.1。 | D4=CANDIDATE_ONLY | E4=只作差异审查输入，不能直接覆盖 V1.3.1。
+A5=P0 架构裁决 | B5=P0 架构裁决与统一工程基线 V0.1 | C5=候选裁决；OPEN 条目不视为 APPROVED。 | D5=PROPOSED_OPEN | E5=逐项确认 Owner、审批人、日期、证据后才能回写基线。
+A6=M00-DEV02 | B6=工程骨架实施与验收报告 V1.0 | C6=本地正式工程测试 28 passed；隔离 Mock 28 passed；Ruff/CI 未执行；ready=503 符合当前安全阻断。 | D6=LOCAL_TESTED_PARTIAL | E6=不能据此认定 M00 或生产就绪。
+A7=M00-DEV03 | B7=PostgreSQL 数据库底座报告 V1.0 | C7=本地离线/非 PG 测试 49 PASS；7 项 PG 测试 SKIP；真实 PG16、Ruff、CI、真实迁移降级尚未执行。 | D7=PG16_NOT_VERIFIED | E7=DEV03-AT 任务书可用于后续执行准备；当前不能放行 DEV04。
+A8=M00-DEV03-AT | B8=真实 PG16 验收补齐任务书 V1.0 | C8=任务书已生成，执行状态 NOT_RUN；必须先核对真实仓库和唯一 migration head。 | D8=TASKBOOK_NOT_RUN | E8=不是验收报告，不能把任务书视为通过。
+A9=M00-DEV04 | B9=Outbox / Inbox 可靠事件系统 V1.0 | C9=候选任务书；依赖 DEV03 PG16 放行及 DEC-03/04、旧数据预检和文件白名单。 | D9=SPEC_ONLY_BLOCKED | E9=目前只可文档审查；不运行迁移、不启用事件运行时。
+A10=M00-DEV05 | B10=Worker 异步执行引擎 V1.0 | C10=候选任务书；依赖 DEV03/04、DEC-03/04、M04-CR-06、M05 对账接口。 | D10=SPEC_ONLY_BLOCKED | E10=不得自建 M04 Task/Checkpoint 主表或接入真实工具。
+A11=M00-DEV06 | B11=工程治理与生产可靠性 V1.0 | C11=候选规格；依赖 DEV03/04/05、审计 Schema、SecretProvider、备份恢复和发布审批。 | D11=SPEC_ONLY_BLOCKED | E11=不得按候选 DDL 创建同名异构审计表；不执行生产恢复。
+A12=M00 总体审查 | B12=总体架构审查与集成验收报告 V1.0 | C12=DOCUMENT_REVIEWED；22 项静态问题（P0 16、P1 6）；新增 41 项跨模块验收，原 139 项保留；非真实 PG16 验收。 | D12=DOC_REVIEWED_NOT_RUNTIME_PASS | E12=先解决 P0 架构/迁移/事件冲突，再谈平台放行。
+A13=M01 AUTH01-AUTH04 | B13=M01 总体审查与 AUTH 工程包 | C13=DOCUMENT_REVIEWED / NOT_APPROVED；30 项问题（P0 24、P1 6）；原 233 项验收 + 新增 48 项跨模块验收；真实 PG16/CI/E2E 未执行。 | D13=DOC_REVIEWED_NOT_RUNTIME_PASS | E13=AUTH01～04 的规格/任务包不是实际运行通过；依赖 M00 与身份字段契约签核。
+A14=M02/HFG | B14=HFG V0.1、FACT01 V1.3、第三轮复审 | C14=FACT01 V1.3 为 S1 候选、NOT PASS、NOT_READY_FOR_FREEZE；第三轮列 3 P0、8 P1、2 P2；禁止进入 FACT01-SPEC-01 编码。 | D14=S1_NOT_READY | E14=先处理上位架构、对象权属、身份字段、验收追溯和独立 Fixture。
+A15=CR-FACT01-032 | B15=V1.0 源文件交叉复核报告；V1.1 候选修订提案；V1.1 对象权属/验收矩阵 | C15=源文件交叉复核已完成；V1.1 候选稿已生成；仍待平台架构及各 Owner 签核；18 项 AT 仍 DESIGN_ONLY / NOT_RUN | D15=REVIEW_COMPLETE / PROPOSED_OPEN_NOT_APPROVED | E15=提交 Owner 审议；批准前不得回写基线、生成 DDL/API 或交 Codex
+A16=M03-M17 其他模块 | B16=总体基线、流程文件及分散候选规格 | C16=本轮未完成全部模块文件逐项盘点；不得据此推断已完成或已冻结。 | D16=INVENTORY_PENDING | E16=后续按模块 Owner、SPEC、任务书、验收和证据逐项补齐。
+A17=CR-M01-033 | B17=源文件交叉复核报告 V1.0；身份字段规范映射提案 V1.0；字段 Crosswalk 与 30 项验收矩阵 | C17=源文件复核完成；候选 Crosswalk 已生成；30 项均 DESIGN_ONLY / NOT_RUN；等待 CR-032 联合签核及 M01/M02/M00 Owner 审批 | D17=DOCUMENT_REVIEWED / PROPOSED_OPEN_NOT_APPROVED | E17=联合审议 Account/Subject/Actor/Principal/Session/ResourceOwner；批准前不得生成正式 Schema/DDL/API 或交 Codex
+
+SHEET: 01_核心文件目录
+A1=类别 | B1=核心文件 | C1=使用状态 | D1=用途 | E1=注意
+A2=核心基线 | B2=个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版.docx | C2=现行引用基线 | D2=唯一架构参照；签核/冻结记录仍需核实 | E2=不被 V1.4-P0 静默替代
+A3=业务流程 | B3=个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版.docx | C3=配套流程参考 | D3=节点、角色、交接、状态与完成证据 | E3=不单独改变模块权属/数据 Owner
+A4=业务验收 | B4=个性化精准营养管理Agent平台_业务流程节点与端到端验收矩阵_V1.0.1_一致性修订版.xlsx | C4=配套验收矩阵 | D4=流程节点和 E2E 追溯 | E4=需与业务流程版本一致
+A5=候选总体架构 | B5=个性化精准营养管理Agent平台_统一总体设计基线_V1.4-P0_全平台流程与CR整合候选版.docx | C5=候选审查材料 | D5=只用于差异比对和修订建议 | E5=不能作为已批准新基线
+A6=候选流程 | B6=个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.1-P0_五流程CR整合候选版.docx | C6=候选审查材料 | D6=只用于差异比对 | E6=不得覆盖 V1.0.1，除非正式批准
+A7=P0 裁决 | B7=01_P0架构裁决与统一工程基线_候选版_V0.1.docx | C7=候选/待签核 | D7=D/UCR/GATE/CR 的裁决输入 | E7=OPEN 不得视为批准
+A8=文件索引 | B8=文件索引.csv | C8=资料导航 | D8=文件目录及当时使用状态 | E8=索引不是架构批准文件；需持续更新
+A9=M00 DEV02 | B9=M00-DEV-02正式工程骨架实施与验收报告_V1.0.docx | C9=局部实现报告 | D9=本地测试/工程骨架证据 | E9=不代表 DB/Worker/生产就绪
+A10=M00 DEV03 | B10=M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx | C10=局部实现报告 | D10=DB 结构和离线测试说明 | E10=PG16 真实验收、Ruff/CI 尚缺
+A11=M00 DEV03-AT | B11=M00-DEV03-AT_Codex正式任务书_V1.0.docx；M00-DEV03验收补齐_Codex执行任务书_V0.1.docx | C11=待执行任务书 | D11=真实仓库只读基线、PG16、迁移、测试、Ruff/CI 取证 | E11=NOT_RUN；不等于通过
+A12=M00 DEV04-06 | B12=M00-DEV04/05/06_工程任务书与验收规格_V1.0.docx | C12=候选工程规格 | D12=事件、Worker、治理底座逐功能范围与验收 | E12=前置门禁未过不得执行
+A13=M00 总体审查 | B13=M00_总体架构审查与集成验收报告_V1.0.docx | C13=文档审查报告 | D13=22 项静态问题、41 项跨模块验收和放行门禁 | E13=不是 PG16/CI 运行证据
+A14=M00 台账 | B14=M00模块需求_状态数据_契约Mock与验收台账_V1.0.xlsx | C14=候选需求/验收台账 | D14=24 项 M00 功能、Mock、接口和验收矩阵 | E14=需与 DEV02-06 现状对账
+A15=M01 AUTH01 | B15=M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx | C15=候选任务书 | D15=Account/Subject/TrustedPrincipal 基础 | E15=M00/CR/身份契约门禁未过不得执行
+A16=M01 总体审查 | B16=M01_总体架构审查与集成验收报告_V1.0.docx | C16=文档审查报告 | D16=30 项问题、原 233 + 新 48 验收和 G0-G9 | E16=NOT_APPROVED / NOT_RUN
+A17=M02/HFG | B17=02_M02健康事实主库与HFG完整工程规格_V0.1.docx | C17=候选详细规格 | D17=HFG 目标、边界、事实接入与治理 | E17=字段/API/DDL/枚举须审批
+A18=M02 FACT01 | B18=M02-FACT01-00_健康事实模型总体设计与架构说明_V1.3候选修订版.docx | C18=S1 候选设计 | D18=健康事实概念、对象、语义、8 份 SPEC DoD | E18=第三轮 NOT PASS，不可冻结/编码
+A19=M02 FACT01 追溯 | B19=M02-FACT01-00_V1.3全量追溯与合成验收矩阵.xlsx | C19=候选追溯台账 | D19=源问题、SYN、Fixture、SPEC 和验收映射 | E19=需修复独立 Fixture 和 322 项验收源追溯
+A20=M02 第三轮复审 | B20=M02-FACT01-00_V1.3第三轮独立架构复审报告_V1.0.docx | C20=独立文档审查 | D20=3 P0、8 P1、2 P2 整改依据 | E20=NOT PASS / S1 / NOT_READY_FOR_FREEZE
+A21=CR-032 | B21=CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.0.docx；配套 Excel | C21=本轮新建候选提案 | D21=对象 Owner、投影、快照、14 项合成验收 | E21=NOT APPROVED / NOT_RUN
+A22=CR-032复核 | B22=CR-FACT01-032_源文件交叉复核报告_V1.0.docx | C22=文档复核完成 | D22=对照 V1.3.1/V1.4-P0/P0/M01/FACT01 源文件的 KEEP/REVISE/OWNER_DECISION 结论 | E22=不等于 CR 批准
+A23=CR-032修订 | B23=CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx | C23=PROPOSED / OPEN / NOT APPROVED | D23=修订后的对象唯一归属、投影/快照边界、18 项验收设计 | E23=不得作为已批准架构或 Codex 任务
+A24=CR-032矩阵 | B24=CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx | C24=候选矩阵 / NOT_RUN | D24=19 类对象权属维度、PersonProfile 字段映射、验收设计、审批与缺口 | E24=Owner 签核前不得生成 DDL
+A25=CR-033复核 | B25=M01_身份字段契约交叉复核报告_V1.0.docx | C25=DOCUMENT_REVIEWED | D25=对照 AUTH01～AUTH04、M01 总体审查、FACT01 V1.3 附录 F.2 的源文件复核 | E25=不等于 CR-033 批准
+A26=CR-033提案 | B26=CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx | C26=PROPOSED / OPEN / NOT APPROVED | D26=Account/Subject/Actor/Principal/Session/ResourceOwner 语义与跨层字段裁决候选 | E26=不得当作正式字段契约或 Codex 指令
+A27=CR-033矩阵 | B27=CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx | C27=30项验收设计 / NOT_RUN | D27=核心字段映射、模块对象映射、Schema-DDL漂移、审批、未决和源追溯 | E27=所有验收均为设计项，不是 PASS
+
+SHEET: 02_阶段路线图
+A1=阶段 | B1=目标 | C1=主要工作 | D1=阶段交付 | E1=通过标准 | F1=当前状态
+A2=阶段 0 | B2=项目文件总控与唯一版本管理 | C2=建立本总控清单；确认唯一现行基线、候选文件、历史文件和重复文件；更新文件索引。 | D2=本总控文件 + 文件索引 + 决策/问题台账 | E2=权威文件层级明确；每份关键文件有状态、Owner、版本、用途；无两个文件同时声称唯一有效。 | F2=进行中（本文件完成初版）
+A3=阶段 1 | B3=总体架构与跨模块边界统一 | C3=逐项审查 V1.3.1、业务流程 V1.0.1、P0 裁决台账、V1.4-P0；处理已确认 P0 冲突；CR-032/CR-033 等按需裁决；统一对象 Owner、formal slice、引用边界。 | D3=批准后的架构基线 + 对象目录 + CR/ADR 台账 + 变更记录 | E3=所有 P0 决策有明确 Owner/审批证据；模块职责、对象、接口和流程互相一致。 | F3=CR-032 源文件复核与 V1.1 候选稿完成；CR-033 源文件复核与 V1.0 候选 Crosswalk 完成；两项 CR 联合 Owner 审批未完成，正式基线尚未回写
+A4=阶段 2 | B4=M00 工程底座文件收口 | C4=统一 DEV02-06 任务书、实际实现报告、M00 静态审查、41 项 XAT、139 项原验收；明确 DEV03真实验收和 DEV04-06 的依赖门禁、冲突修复、证据模板。 | D4=M00 总体规格 + DEV03-06 最终任务包 + 验收矩阵 + CR/ADR | E4=每个 DEV 切片范围、前置条件、文件白名单、迁移/回滚、逐项验收和退出条件完整；不把 Mock/静态审查计为实测。 | F4=部分文件已具备，尚未统一冻结
+A5=阶段 3 | B5=M01 身份与授权文件收口 | C5=统一 AUTH01-04 字段 Crosswalk、TrustedPrincipal、Account/Subject/Actor/Principal、关系监护、Consent/Policy、ConsumerGuard、撤权传播；处理 30 项审查问题及 233+48 验收追溯。 | D5=M01 总体规格 + AUTH01-04 逐功能任务包 + 统一验收矩阵 | E5=字段、Schema、ORM、DDL、API、事件、状态机、负向测试一致；M00 依赖和安全门禁明确。 | F5=M01 AUTH01～AUTH04 已完成文档静态审查；CR-033 候选字段矩阵已生成；30 项专项验收设计未运行；M00/Owner/PG16/CI 门禁仍阻断正式实施
+A6=阶段 4 | B6=M02/HFG 与 FACT01-06 文件收口 | C6=先完成 FACT01 总体设计整改，再逐项形成 SPEC-01～08 的功能规格、数据语义、API/事件、错误恢复、权限、迁移和逐功能验收；同步 HFG 写入治理与 FACT02-06 边界。 | D6=M02 总体规格 + FACT01-SPEC-01～08 + FACT02-06 接口/任务与验收包 | E6=第三轮 P0/P1 全部关闭；322 项源验收逐项追溯；Fixture 独立；专业/隐私 Owner 签核；独立复审 PASS。 | F6=S1 候选，当前阻断
+A7=阶段 5 | B7=其余模块规格补齐 | C7=按总体基线和流程地图，盘点 M03-M17（含 M02-R、M15A/B）的详细规格、Owner、依赖、任务、异常与验收；不遗漏跨模块能力。 | D7=逐模块规格目录、功能任务书、验收矩阵、接口/事件映射 | E7=每个模块均有完整 SPEC 和逐功能验收；模块之间无重复权威数据和隐性依赖。 | F7=本轮尚未全面盘点
+A8=阶段 6 | B8=全平台集成与虚拟用户验收文件 | C8=将 5 条业务流程、A-J 能力、跨模块事件/任务/审核/知识/营养计算/交易履约串联；建立合成用户多轮/长周期/异常恢复测试。 | D8=E2E 场景库、虚拟用户包、Golden Set、集成验收矩阵、故障注入计划 | E8=每个关键流程有成功/失败/等待/撤权/冲突/过期/人工审核分支；不使用真实用户试验。 | F8=部分资料存在，需统一
+A9=阶段 7 | B9=最终文档冻结与 Codex 交接 | C9=独立审查全部文档；冻结版本；按切片生成 Codex 执行包、文件白名单、执行顺序和证据模板。 | D9=唯一基线 + 模块开发包 + 总体验收包 + Codex 总控手册 | E9=P0=0 open；所有源需求和验收 100% 可追溯；每份任务书可独立执行；独立复审 PASS；用户批准后再交 Codex。 | F9=尚未达到
+
+SHEET: 03_阻断问题台账
+A1=级别 | B1=来源/编号 | C1=问题 | D1=责任范围 | E1=状态 | F1=处理原则
+A2=P0 | B2=M00-DEV03 | C2=真实 PG16/迁移/并发/Ruff/CI 未有当前仓库实测证据 | D2=DEV03-AT / M00 | E2=NOT_RUN / BLOCKED | F2=本阶段只把任务书与证据模板收口；最终 Codex 阶段执行。
+A3=P0 | B3=M00-REV-001 | C3=DEV05/06 前置依赖与 M04/M05 正式业务模块存在循环门禁 | D3=M00 架构 Owner | E3=OPEN | F3=拆分平台 Mock 验收与正式业务适配验收。
+A4=P0 | B4=M00-REV-002 | C4=DEV06 候选审计表与 Slice0 同名异构 | D4=DEV06 / M00 DB | E4=OPEN | F4=真实 head/表结构盘点后裁决；禁止直接 CREATE 同名表。
+A5=P0 | B5=M00-REV-003 | C5=DEV03 Outbox 唯一约束与 DEV04 多事件/sequence 语义冲突 | D5=DEV03/04 Owner | E5=OPEN | F5=先批准每事件递增 aggregate_version 或 sequence_no 唯一规则。
+A6=P0 | B6=M00-REV-004/005 | C6=旧 CHECK 名称、订阅游标/sequence gap 语义未冻结 | D6=DEV04 Owner | E6=OPEN | F6=从真实 PG16 约束取证；冻结 stream/subscription cursor 规则。
+A7=P0 | B7=M02 R3-P0-01 | C7=UNKNOWN/DECLINED 与幂等成功/冲突 Fixture 输入和断言仍合并 | D7=FACT01 QA | E7=OPEN | F7=拆成四个独立 Fixture，分别 API/DB/Event 断言。
+A8=P0 | B8=M02 R3-P0-02 / CR-032 | C8=GoalVersion 在 M02/M11 双重列举；PersonProfile 权威实体/投影边界未回写基线 | D8=平台架构 / M02 / M11 | E8=OPEN; CR-032 PROPOSED | F8=审查候选裁决，批准后同步所有上位文件。
+A9=P0 | B9=M02 R3-P0-03 / CR-033 | C9=Subject/Actor/Principal/Account 字段契约尚未达到字段级冻结 | D9=M01 ARCH / AUTH01-03 / M02 | E9=OPEN | F9=形成完整 Crosswalk；不得仅写概念说明。
+A10=P1 | B10=M02 R3-P1-01 | C10=module_owner、formal_slice、write_owner、reference-only 维度混淆 | D10=平台架构 / FACT01 | E10=OPEN | F10=统一对象目录并用于所有 SPEC/路线图。
+A11=P1 | B11=M02 R3-P1-02 | C11=M00 41 + M01 48 + AUTH 原 233 项验收缺少逐项完整追溯 | D11=M02 QA / M00 QA / M01 QA | E11=OPEN | F11=322 项源验收逐项 DIRECT/DEPENDENCY/REFERENCE_ONLY/OUT_OF_SCOPE 分类。
+A12=P1 | B12=M02 R3-P1-03 | C12=CR 台账缺少来源、影响、依赖、审批、测试、关闭证据字段 | D12=架构治理 Owner | E12=OPEN | F12=统一 CR 治理模板，不重复编号，不把建议写成批准。
+A13=P1 | B13=M01 REV-028 | C13=AUTH01-04 原验收 CSV 列结构不一致，缺统一只读归一映射 | D13=M01 QA | E13=OPEN | F13=保留原 ID/原文，增加统一追溯层，不重编号原验收。
+A14=P0 | B14=CR-032 GAP-02 | C14=FACT05 formal_slice、PersonStateSnapshot 独立用途仍待 Owner 裁决；当前仅候选 | D14=平台架构 / M02 / FACT05 / M04 | E14=OWNER_DECISION_OPEN | F14=未批准前不得生成 Snapshot DDL/API；先完成三方字段/用途/TTL/授权 Crosswalk。
+A15=P0 | B15=CR-032 GAP-06 | C15=AT-007 原将 UNKNOWN/DECLINED/NOT_ASKED 合并；V1.1 已拆分为三个设计项，但均未执行 | D15=FACT01 QA / M02 | E15=DESIGN_ONLY_NOT_RUN | F15=接口批准后生成独立合成 Fixture；不得把设计项计为 PASS。
+A16=P1 | B16=CR-032 GAP-01 | C16=V1.0 对象矩阵缺 projection_writer、read_contract_owner、migration_owner 等独立维度；V1.1 已补候选列，Owner 仍待确认 | D16=平台架构 / 数据架构 / 各模块 Owner | E16=CANDIDATE_NOT_APPROVED | F16=每个对象逐项确认六类 Owner/权属维度；不得默认投影写入者等于权威写入者。
+A17=P1 | B17=CR-032 GAP-05 | C17=FactRelation 基础关系记录与 FACT04 关系/更正治理的权属仍未拆分 | D17=FACT01 / FACT04 / 数据架构 | E17=OWNER_DECISION_OPEN | F17=拆分关系记录存储与治理流程；未裁决前不冻结 DDL/API/迁移。
+A18=P0 | B18=CR-032 GAP-02 | C18=FACT05 formal_slice、PersonStateSnapshot 独立用途仍待 Owner 裁决；当前仅候选 | D18=平台架构 / M02 / FACT05 / M04 | E18=OWNER_DECISION_OPEN | F18=未批准前不得生成 Snapshot DDL/API；先完成三方字段/用途/TTL/授权 Crosswalk。
+A19=P0 | B19=CR-032 GAP-06 | C19=AT-007 原将 UNKNOWN/DECLINED/NOT_ASKED 合并；V1.1 已拆分为三个设计项，但均未执行 | D19=FACT01 QA / M02 | E19=DESIGN_ONLY_NOT_RUN | F19=接口批准后生成独立合成 Fixture；不得把设计项计为 PASS。
+A20=P1 | B20=CR-032 GAP-01 | C20=V1.0 对象矩阵缺 projection_writer、read_contract_owner、migration_owner 等独立维度；V1.1 已补候选列，Owner 仍待确认 | D20=平台架构 / 数据架构 / 各模块 Owner | E20=CANDIDATE_NOT_APPROVED | F20=每个对象逐项确认六类 Owner/权属维度；不得默认投影写入者等于权威写入者。
+A21=P1 | B21=CR-032 GAP-05 | C21=FactRelation 基础关系记录与 FACT04 关系/更正治理的权属仍未拆分 | D21=FACT01 / FACT04 / 数据架构 | E21=OWNER_DECISION_OPEN | F21=拆分关系记录存储与治理流程；未裁决前不冻结 DDL/API/迁移。
+
+SHEET: 04_Codex交接门禁
+A1=门禁 | B1=必须满足的条件 | C1=当前是否满足 | D1=当前依据/缺口 | E1=不满足时的处理
+A2=GATE-01 | B2=唯一有效总体基线已确认并有版本/签核记录 | C2=否 | D2=当前引用 V1.3.1；冻结签核仍须核对 | E2=任何模块不得自行选择 V1.4-P0 覆盖基线
+A3=GATE-02 | B3=业务流程、总体架构、模块职责、对象 Owner 完全一致 | C3=否 | D3=V1.3.1 与 V1.4-P0/FACT01 仍有权属冲突 | E3=先完成阶段 1
+A4=GATE-03 | B4=所有 P0 架构 CR/ADR 均有责任 Owner 正式批准 | C4=否 | D4=CR-032 为 PROPOSED；CR-033 字段契约未关闭 | E4=OPEN/PROPOSED 不得进入开发
+A5=GATE-04 | B5=模块 SPEC 完整，逐功能描述输入/输出/状态/错误/权限/数据/依赖 | C5=否 | D5=M02 FACT01 仍 S1；其他模块需逐一盘点 | E5=每个 SPEC 可独立阅读和执行
+A6=GATE-05 | B6=API、Event、Schema、ORM/DDL、字段映射一致 | C6=否 | D6=M00/M01 已有候选差异 | E6=先契约冻结，后生成 DDL
+A7=GATE-06 | B7=数据 Owner、formal slice、write Owner、read Owner、migration Owner 唯一 | C7=否 | D7=FACT01 第三轮 R3-P1-01 未关闭 | E7=跨切片只引用，不重复建权威表
+A8=GATE-07 | B8=每项源需求/验收均可追溯到 SPEC、任务、测试和证据 | C8=否 | D8=322 项验收源尚未完成逐项追溯 | E8=未适用项也需理由与 Owner
+A9=GATE-08 | B9=Fixture 输入、请求、断言和证据独立，负向用例覆盖 | C9=否 | D9=FACT01 至少四个 Fixture 需拆分 | E9=禁止一个 Fixture 混合两个语义分支
+A10=GATE-09 | B10=迁移、回滚、幂等、并发、恢复和数据安全均有验收方案 | C10=部分 | D10=M00/M01 已有候选，但未统一冻结 | E10=破坏性迁移必须独立批准
+A11=GATE-10 | B11=100% 合成虚拟用户和虚构健康数据验证方案完备 | C11=部分 | D11=多套合成测试资产已存在，需统一索引 | E11=不招募真实用户，不用去标识化真实资料
+A12=GATE-11 | B12=专业审核、安全、隐私、数据 Owner 签核到位 | C12=否 | D12=专业审核/特殊人群/权限等仍有 OPEN 决策 | E12=AI 自评不能代替专业或架构签核
+A13=GATE-12 | B13=独立复审 PASS，P0=0 OPEN，关键 P1 有关闭计划 | C13=否 | D13=M00/M01/M02 均为文档审查或候选状态 | E13=NOT PASS 不得进入 Codex 正式实施
+A14=GATE-13 | B14=用户明确批准交接，Codex 包含任务书/白名单/验收/证据模板 | C14=否 | D14=用户明确希望先完成文件 | E14=没有明确交接，不启动 Codex 开发
+
+SHEET: 05_模块文件标准
+A1=编号 | B1=每份模块文件必须具备的内容 | C1=说明
+A2=DOC-01 | B2=文档控制：编号、版本、状态、Owner、审批人、依赖版本、适用范围 | C2=所有模块统一
+A3=DOC-02 | B3=模块职责：做什么、不做什么、上下游、权威对象和禁止越权边界 | C3=对象必须唯一归属
+A4=DOC-03 | B4=逐功能规格：ID、触发、输入、前置校验、流程分支、输出、状态、幂等、失败恢复 | C4=不可只写概念
+A5=DOC-04 | B5=数据契约：字段、类型、必填/可空、枚举、来源、可信级别、版本、时间语义、约束 | C5=Schema/ORM/DDL一致
+A6=DOC-05 | B6=接口/事件：请求响应、错误码、权限、幂等、Envelope、订阅顺序、兼容 | C6=引用M00平台契约
+A7=DOC-06 | B7=安全隐私：主体/Actor/Principal、用途、最小字段、敏感数据、审计、撤权、删除 | C7=不自建授权机制
+A8=DOC-07 | B8=工程边界：文件白名单、禁止修改、依赖、配置、迁移、回滚、环境隔离 | C8=Codex可控修改
+A9=DOC-08 | B9=逐功能验收：正常、边界、拒绝、冲突、重复、并发、超时、重启、撤权 | C9=每个Fixture独立
+A10=DOC-09 | B10=追溯：源需求→决策→SPEC→任务→测试→证据，且可反向查询 | C10=追溯率100%
+A11=DOC-10 | B11=关闭条件：P0/P1、未决、审批、独立复审和冻结记录 | C11=没有证据不得标PASS
+
+SHEET: 06_状态词典
+A1=状态 | B1=含义 | C1=Codex使用规则
+A2=DRAFT | B2=草稿，未完成自检 | C2=不得开发
+A3=PROPOSED / OPEN | B3=候选提案，待审批 | C3=不得开发
+A4=DOCUMENT_REVIEWED | B4=文档静态审查完成，不代表批准或运行通过 | C4=不得开发
+A5=SPEC_ONLY | B5=只有规格/任务书，无实现证据 | C5=不得视为已完成
+A6=LOCAL_TESTED_PARTIAL | B6=限定本地范围测试通过，仍有未执行项目 | C6=不等于模块验收
+A7=NOT_RUN / SKIP / BLOCKED | B7=未执行、跳过或阻断 | C7=不得折算 PASS
+A8=APPROVED | B8=责任 Owner 正式批准且有记录 | C8=只可进入批准范围
+A9=IMPLEMENTED | B9=实现完成，尚待独立验证 | C9=不等于验收通过
+A10=VERIFIED | B10=验收证据齐全且独立复核通过 | C10=可申请下一门禁
+A11=FROZEN | B11=基线/规格冻结，变更走 CR | C11=可按冻结范围交接
+
+SHEET: 07_下一步行动
+A1=顺序 | B1=行动 | C1=目的 | D1=完成标准 | E1=当前状态
+A2=1 | B2=CR-032 与 CR-033 联合 Owner 审议 | C2=确定唯一对象 Owner 与身份字段语义 | D2=平台架构、M01、M02、M00、数据架构、安全/隐私、QA 留存签核记录；未决项明确决策/延期理由 | E2=NEXT / NOT_APPROVED
+A3=2 | B3=回写 V1.3.1 / AUTH01～04 / FACT01 上位基线 | C3=让对象权属与身份字段契约一致 | D3=仅在 CR-032/033 APPROVED 后更新字段、对象目录和版本差异 | E3=WAIT_FOR_1
+A4=3 | B4=补齐 CR-033 30 项独立合成 Fixture | C4=把字段映射候选变成可执行负向/正向验收 | D4=每项有 JSON 输入、Principal/Session Mock、API/DB/Event 断言、故障注入与证据路径 | E4=DESIGN_ONLY
+A5=4 | B5=完成 M00 PG16 / DEV04 Event / DEV06 Audit 前置门禁 | C5=保证真实迁移和事件/审计路径可靠 | D5=真实仓库只读盘点、PG16、迁移 head、事件/审计 CR 和 CI 证据齐全 | E5=BLOCKED
+A6=5 | B6=继续收口 M01 AUTH01～AUTH04 与 M02/HFG | C6=完成模块规格和原验收追溯 | D6=原 233+48 验收保留原 ID；FACT01 第三轮 P0/P1 与 322 项源追溯闭环 | E6=WAIT_FOR_1_4
+A7=6 | B7=最终独立复审与 Codex 交接 | C7=避免候选文档直接进入代码实现 | D7=P0=0 OPEN、必要 P1 有关闭证据、所有门禁通过、用户明确批准 | E7=NOT_READY

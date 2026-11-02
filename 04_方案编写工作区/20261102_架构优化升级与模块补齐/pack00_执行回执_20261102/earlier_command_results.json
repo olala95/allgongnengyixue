@@ -1,0 +1,366 @@
+[
+  {
+    "id": "python_version",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "--version"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:02:51.311937+08:00",
+    "seconds": 0.031,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "python_version.log",
+    "log_sha256": "5010265ba00163b07c6e111c9f86e64041c26589ad059bf741f116c1643542a8"
+  },
+  {
+    "id": "dependency_check",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "-m",
+      "pip",
+      "check"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:02:51.331872+08:00",
+    "seconds": 1.109,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "dependency_check.log",
+    "log_sha256": "f224655f1ff1d95e2b2a3014fe5560b31fa92ad15dac4fd90897e156ebeac2fd"
+  },
+  {
+    "id": "dependency_freeze",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "-m",
+      "pip",
+      "freeze",
+      "--all"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:02:52.440713+08:00",
+    "seconds": 1.078,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "dependency_freeze.log",
+    "log_sha256": "f8bf316b60515d1aad5a72e805c7b2d3768e7b5e4286e400dbd50e057564e861"
+  },
+  {
+    "id": "alembic_heads",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "-m",
+      "alembic",
+      "heads"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:02:53.531517+08:00",
+    "seconds": 1.453,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "alembic_heads.log",
+    "log_sha256": "f68a8c7248c8b7ea152a60d78958f0c2f0f1d5916944d9b7f0ae12e71e5ab4f5"
+  },
+  {
+    "id": "alembic_history",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "-m",
+      "alembic",
+      "history"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:02:54.983249+08:00",
+    "seconds": 1.391,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "alembic_history.log",
+    "log_sha256": "c5558624a3ae0ecca084374531745d1ae9282276e14eef15e042fda8b1b8742d"
+  },
+  {
+    "id": "collect_pg",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "--collect-only",
+      "-q",
+      "-m",
+      "pg",
+      "-o",
+      "cache_dir=D:\\功能医学agent\\04_方案编写工作区\\20261102_架构优化升级与模块补齐\\pack00_执行回执_20261102\\pytest_cache"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:02:56.363208+08:00",
+    "seconds": 2.688,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "collect_pg.log",
+    "log_sha256": "bbeb835493f3de3613e19b0722282f91b749c2c2e736b4a55857a944260b02d7"
+  },
+  {
+    "id": "collect_all",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "--collect-only",
+      "-q",
+      "-o",
+      "cache_dir=D:\\功能医学agent\\04_方案编写工作区\\20261102_架构优化升级与模块补齐\\pack00_执行回执_20261102\\pytest_cache"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:02:59.052303+08:00",
+    "seconds": 2.671,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "collect_all.log",
+    "log_sha256": "a6720e4b8eb7b8d4ea9024a34025f7689d79aeaac47bf785a9bec609c9b7b86a"
+  },
+  {
+    "id": "compileall",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "-m",
+      "compileall",
+      "-q",
+      "backend/src",
+      "scripts",
+      "migrations"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:03:01.721237+08:00",
+    "seconds": 0.188,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "compileall.log",
+    "log_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+  },
+  {
+    "id": "check_contract",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "scripts/check_contract.py"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:03:01.912497+08:00",
+    "seconds": 0.234,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "check_contract.log",
+    "log_sha256": "ec2ea776dff26079946ce72c92d20be94f2cfa42142a59d24957060687910ebc"
+  },
+  {
+    "id": "pytest_non_pg",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-m",
+      "not pg",
+      "-o",
+      "cache_dir=D:\\功能医学agent\\04_方案编写工作区\\20261102_架构优化升级与模块补齐\\pack00_执行回执_20261102\\pytest_cache",
+      "--junitxml=D:\\功能医学agent\\04_方案编写工作区\\20261102_架构优化升级与模块补齐\\pack00_执行回执_20261102\\non_pg.junit.xml"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:03:02.142454+08:00",
+    "seconds": 120.016,
+    "exit_code": 124,
+    "expected_exit_code": 0,
+    "status": "FAIL",
+    "log": "pytest_non_pg.log",
+    "log_sha256": "dac730f1478bc834bf2f8a8d31f21adc681bf996aab34bb641105aab1a3ab093"
+  },
+  {
+    "id": "ruff",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "backend/src",
+      "backend/tests",
+      "scripts",
+      "migrations"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:05:02.160233+08:00",
+    "seconds": 0.281,
+    "exit_code": 1,
+    "expected_exit_code": 0,
+    "status": "FAIL",
+    "log": "ruff.log",
+    "log_sha256": "1bd3ff333d6802097c3172e1601a8a992325731d8e654ff7f61914f2c2c003c2"
+  },
+  {
+    "id": "ruff_migrations_explicit",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--include",
+      "*.py",
+      "migrations"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:05:02.444524+08:00",
+    "seconds": 0.156,
+    "exit_code": 2,
+    "expected_exit_code": 0,
+    "status": "FAIL",
+    "log": "ruff_migrations_explicit.log",
+    "log_sha256": "ca7b7cbd5a572200933236eb24244581fd61809acd946f2b91aff0f6b51a7372"
+  },
+  {
+    "id": "pytest_all_db_disabled",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-o",
+      "cache_dir=D:\\功能医学agent\\04_方案编写工作区\\20261102_架构优化升级与模块补齐\\pack00_执行回执_20261102\\pytest_cache",
+      "--junitxml=D:\\功能医学agent\\04_方案编写工作区\\20261102_架构优化升级与模块补齐\\pack00_执行回执_20261102\\all_db_disabled.junit.xml"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:05:02.597455+08:00",
+    "seconds": 120.0,
+    "exit_code": 124,
+    "expected_exit_code": 0,
+    "status": "FAIL",
+    "log": "pytest_all_db_disabled.log",
+    "log_sha256": "dac730f1478bc834bf2f8a8d31f21adc681bf996aab34bb641105aab1a3ab093"
+  },
+  {
+    "id": "alembic_offline_ddl",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "-m",
+      "alembic",
+      "upgrade",
+      "head",
+      "--sql"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:07:02.606630+08:00",
+    "seconds": 1.641,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "alembic_offline_ddl.log",
+    "log_sha256": "8ffededc470ca38612cdcdf41e42345b7133554c7359512cf900d3cceaa06faf"
+  },
+  {
+    "id": "db_disabled_negative",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "scripts/db_check.py"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:07:04.238639+08:00",
+    "seconds": 1.844,
+    "exit_code": 2,
+    "expected_exit_code": 2,
+    "status": "PASS",
+    "log": "db_disabled_negative.log",
+    "log_sha256": "0697e3f730a1f4ca2af6cb87b96cef51d734d2dace3d29cae38d357a94376078"
+  },
+  {
+    "id": "migration_disabled_negative",
+    "command": [
+      "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\.venv-pack00\\Scripts\\python.exe",
+      "scripts/db_migrate.py",
+      "upgrade"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:07:06.094857+08:00",
+    "seconds": 1.641,
+    "exit_code": 2,
+    "expected_exit_code": 2,
+    "status": "PASS",
+    "log": "migration_disabled_negative.log",
+    "log_sha256": "8d572a8aaebaa83292135f6d6b4cadb2729e24049866048cb54bef930c3d73f1"
+  },
+  {
+    "id": "git_top",
+    "command": [
+      "git",
+      "--no-optional-locks",
+      "rev-parse",
+      "--show-toplevel"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:07:07.747674+08:00",
+    "seconds": 0.031,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "git_top.log",
+    "log_sha256": "1964c4b1b95ffd9878c1e108acf2807a0d1548e4ade92243958ccb2209d68f85"
+  },
+  {
+    "id": "git_branch",
+    "command": [
+      "git",
+      "--no-optional-locks",
+      "branch",
+      "--show-current"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:07:07.782463+08:00",
+    "seconds": 0.031,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "git_branch.log",
+    "log_sha256": "c14db3c35d100840789d6ced5de07393f4c7ccaa776be64a1fc17955535b7960"
+  },
+  {
+    "id": "git_head",
+    "command": [
+      "git",
+      "--no-optional-locks",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:07:07.818352+08:00",
+    "seconds": 0.031,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "git_head.log",
+    "log_sha256": "968bfcec406a35ffd1dc230cf4e727567f469a5e6156c6c582e9fffdaf897aa7"
+  },
+  {
+    "id": "git_status",
+    "command": [
+      "git",
+      "--no-optional-locks",
+      "status",
+      "--short"
+    ],
+    "cwd": "D:\\功能医学agent\\99_审阅缓存\\code_workspace_dev03\\M00_DEV03_project",
+    "started_at": "2026-11-02T21:07:07.854640+08:00",
+    "seconds": 0.047,
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "status": "PASS",
+    "log": "git_status.log",
+    "log_sha256": "941552d5530c861ab35a5751dce87738b6ea60dae73c250edc10bf71983389be"
+  }
+]

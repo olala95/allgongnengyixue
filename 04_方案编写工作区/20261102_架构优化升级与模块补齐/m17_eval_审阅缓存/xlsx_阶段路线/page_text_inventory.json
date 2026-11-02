@@ -1,0 +1,8 @@
+[
+  {
+    "page": 1,
+    "chars": 1186,
+    "head": "开发包路线与放行汇总\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\nPack 开发包 前置包 原子任务数 已放行任务 包结论",
+    "tail": "\nPack 9 M17四角色独立仿真与30天回归 Pack 8 4 0 HOLD EVAL, PLAN, BASE 业务进程无真值/判分库/裁判密钥；业务不可改判据；不得用聊天自评、平均分或\r\n零分母PASS替代硬断言。"
+  }
+]

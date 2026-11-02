@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "manifest": "SHA256_全套交付清单.json",
+  "manifest_sha256": "ccd88f7c260c88e5b49e8c5374ad2c856827f9d651958ffdfac12936fde45850",
+  "checked_file_count": 132,
+  "missing_files": [],
+  "hash_mismatches": [],
+  "original_protection": "PASS",
+  "checked_at": "2026-11-02T20:53:53.532185+08:00",
+  "statement": "File integrity only; no clinical approval, PG integration, deployment or E2E acceptance implied."
+}

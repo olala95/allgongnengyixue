@@ -1,0 +1,544 @@
+{
+  "date": "2026-11-02",
+  "candidate_status": "S1_NOT_APPROVED",
+  "read_sources": 122,
+  "read_characters": 2110928,
+  "original_protection": "UNCHANGED",
+  "protected_files": 122,
+  "python_version": "3.12.14",
+  "pydantic_version": "2.14.1",
+  "contract_tests": {
+    "status": "PASS",
+    "tests_run": 41,
+    "exit_code": 0
+  },
+  "static_contract_checks": {
+    "status": "PASS",
+    "checks": {
+      "facts_and_hypotheses_separate": true,
+      "append_only_fact_trigger": true,
+      "precise_same_subject_evidence_fk": true,
+      "current_version_filter": true,
+      "conflict_and_ttl_gate": true,
+      "rls_all_tables_loop": true,
+      "module_role_no_bypass": true,
+      "scope_and_epoch_current": true,
+      "partition_global_identity_fk": true,
+      "inbox_global_dedupe": true,
+      "fact_outbox_audit_trigger": true,
+      "integer_event_schema_sequence_trace": true,
+      "synthetic_deployment_guard": true,
+      "monotone_budget_and_edges": true,
+      "single_sql_attachment_source": true
+    }
+  },
+  "source_word_body_run_coverage": "COMPLETE_IN_EXTRACTS",
+  "navigation_links": 150,
+  "missing_links": [],
+  "docx_outputs": [
+    {
+      "path": "01_项目总控与唯一架构基线裁决清单_V1.4候选版.docx",
+      "sha256": "8ef1b141052ce99f8bb71e0852d80eeed1d8307079c7f597c64f03b62cb1dff9"
+    },
+    {
+      "path": "02_M02健康事实双时态主库与假设物理分表工程规格_V1.2候选版.docx",
+      "sha256": "fc836f497f5a11469b1b4870462280f120c9ab9c7d58e5300e4faa49e3231bea"
+    },
+    {
+      "path": "03_M04复杂度三级路由与核心自主运行PEV架构设计_V1.1候选版.docx",
+      "sha256": "8b2b2426dded931e841fbf7c9b785576833dd7c657a672f2478ad08711a72065"
+    }
+  ],
+  "visual_review": {
+    "renderer": "Microsoft Word PDF export + pypdfium2",
+    "canonical_renderer_attempt": "FAILED_MISSING_LIBREOFFICE_ON_WINDOWS",
+    "pages": [
+      7,
+      7,
+      6
+    ],
+    "all_20_pages_visually_inspected": true
+  },
+  "sql_parser_and_pg_execution": "NOT_RUN",
+  "pg16_integration": "NOT_RUN",
+  "retrieval_extensions": "NOT_RUN",
+  "concurrency_and_outbound_revoke_race": "NOT_RUN",
+  "model_worker_sse_and_e2e": "NOT_RUN",
+  "ttft_and_revoke_latency": "NOT_RUN",
+  "reason": "No PostgreSQL/psql service available; Docker Desktop Linux engine not running. No production connection attempted.",
+  "m08_addition": {
+    "baseline_release_ref": "ARCH-20261102-V1.4-CANDIDATE",
+    "module_addition": "M08-1.0-candidate.1",
+    "checked_at": "2026-11-02T08:22:35.374486+08:00",
+    "contract_tests": {
+      "status": "PASS",
+      "count": 165,
+      "exit_code": 0,
+      "log": "tests/m08_test_results.txt",
+      "scope": "synthetic reference and original contracts only"
+    },
+    "original_protection": {
+      "status": "PASS",
+      "unexpected_changes": []
+    },
+    "schema": {
+      "status": "PASS"
+    },
+    "pg16": {
+      "status": "NOT_RUN",
+      "reason": "No available PG16/psql service. SQL text checks do not prove syntax, permissions, triggers or transactions.",
+      "prepared_script": "tests/pg16_m08_regression.sql",
+      "assertions_prepared": 9
+    },
+    "production_implementation": {
+      "status": "NOT_IMPLEMENTED",
+      "ports": [
+        "M01/M02 authentication",
+        "M08 publisher/seal/signature",
+        "Atomic receipt/suspension/outbox",
+        "M17 review queue",
+        "M11 activation",
+        "Current rule revocation barrier"
+      ]
+    },
+    "clinical_approval": {
+      "status": "NOT_APPROVED",
+      "synthetic_pack_only": true
+    },
+    "word_render": {
+      "status": "PASS",
+      "page_count": 16,
+      "reviewed_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "method": "All pages inspected as full page PNGs; final changed pages reinspected; unchanged PNG hashes compared.",
+      "standard_renderer": "NOT_AVAILABLE_BUNDLED_LIBREOFFICE_MISSING",
+      "fallback": "Microsoft Word hidden read-only export plus pypdfium2",
+      "docx_sha256": "33d0e0985df6e1744d45eaf9028dd427f6b991873a5f9485e9a7e5293986e4d1",
+      "review_pdf_sha256": "2483002178c5a408e1797cf59fd3e46d043a6df5cfe40e14667650d438e7f7b4",
+      "page_hashes": {
+        "page-1.png": "2221b1f7851c4ba56dd1565381d871732bb08a43bad608cfcdbfc9990e739e16",
+        "page-2.png": "987e91a55851b02403d645fe065087501d06abcd20c633ca75cc7cc1cf4149a6",
+        "page-3.png": "36c26b9ba21f086dd8a9b0d5cfb2ebc7479baa8d3dacabfb2ccbcd2da53ce363",
+        "page-4.png": "79eebc3bf3d1a31a8a8ace54d1c4995dfabd4cd486ceef3fa0740d1e2922a5d4",
+        "page-5.png": "4ae3f080174424bf5fe8568d72f4b48435ac792ed0dfb26b28dad6830dd4876a",
+        "page-6.png": "e40209e285ed905b4b456239eb1b25401622b3197d8544d8de8f87e557f6d9a3",
+        "page-7.png": "f13d51c19ae26a39e6976c8be2d17f75419f44353827c46f1cd9f3675d794bef",
+        "page-8.png": "102415d818dfbd635cf7f7bb92447f777d5cedf5d859aeff77ebd0f9c8b5fd20",
+        "page-9.png": "704bf3e6ea707e47f031d40f92a03ade524dcedd5c2b78bad20ca9140d1b5140",
+        "page-10.png": "111138a32de91eb1487eb34acc965b18d1ee471287159e7f6e863df5064b8c08",
+        "page-11.png": "0e3a88dffa2798854100c2742cb0fe1d285b9cbfa3e92c40debe2b6fdd26e8c9",
+        "page-12.png": "85f2feee53849facacbad62a211b4a067a01c89d8e07e6ade935529e5a101440",
+        "page-13.png": "e8a534461f8bd8e62a35c5501ce38e1fe78e46287ffc5401bdbd3d986002a8d9",
+        "page-14.png": "e296a769fd4c40a813dc11519d369446cc21244857942ff3b1dc6ed9f77a118f",
+        "page-15.png": "18d1efbd1978977fec467bfc48504e7b6e185feb149615dac5d80284fa049b09",
+        "page-16.png": "6ef388a59f05ca3bc996fe8d08b13664aecb528b7aa7c71ca5a1454fd8fb5def"
+      }
+    },
+    "rule_counts": {
+      "red_flag_rules": 20,
+      "special_population_gates": 5,
+      "dssi_rules": 30,
+      "nutrient_ul_bounds": 13,
+      "freshness_rules": 5,
+      "metric_change_rules": 1,
+      "action_evidence_preconditions": 3,
+      "safe_ingredient_codes": 9
+    }
+  },
+  "m16_m03_addition": {
+    "baseline_release_ref": "ARCH-20261102-V1.4-CANDIDATE",
+    "module_additions": [
+      "M16-1.0-candidate.1",
+      "M03-1.0-candidate.1"
+    ],
+    "checked_at": "2026-11-02T08:51:09.173987+08:00",
+    "contract_tests": {
+      "status": "PASS",
+      "count": 208,
+      "exit_code": 0,
+      "log": "tests/m16_m03_test_results.txt"
+    },
+    "original_protection": {
+      "status": "PASS",
+      "unexpected_changes": []
+    },
+    "seed": {
+      "pathways": 6,
+      "nodes": 241,
+      "edges": 272,
+      "m08_pending_bindings": 3,
+      "enabled": false
+    },
+    "pg16": {
+      "status": "NOT_RUN",
+      "reason": "No available PG16/psql service; no DDL, query plan, extension, RLS or performance execution evidence.",
+      "prepared_regression_script": "tests/pg16_m16_m03_regression.sql",
+      "negative_assertions_prepared": 10
+    },
+    "clinical_approval": "NOT_APPROVED",
+    "production_ports": "NOT_IMPLEMENTED",
+    "word_render": {
+      "status": "PASS",
+      "documents": [
+        {
+          "file": "05_M16受控循证知识库与六大功能医学通路图谱工程规格_V1.0候选版.docx",
+          "docx_sha256": "37f421c8481c32dddab4d025e3c290ec4a51f9723a2d5d0b69f3a24a78a20b3c",
+          "page_count": 14,
+          "reviewed_pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "pdf_sha256": "6b838d0e4e4b7561c9a2904343a0702e63e85cfc199b4104e1dff3dcddd77797",
+          "page_hashes": {
+            "page-1.png": "e732b3e49b76be96088b964a650d40b325c7519d1669a7ba7ae60a2cf5916d54",
+            "page-2.png": "3d84a54e2c462508f435472a0128e407da1883f435b20c5c71b29a4325a4a94b",
+            "page-3.png": "9c83b4faace40d97c8100844cb89affed2c48b98471614d317b04ab0ab85c8c5",
+            "page-4.png": "e7c31cd4bae1719e5505f16d6e360a69af4039d305109f5ab4c33fefe0ff7993",
+            "page-5.png": "a137df960baa78d3e99f107f9f138e0e4328d20b89cf0a7f86ccbbdf79882768",
+            "page-6.png": "bd6d12129ffbe273fccb4a362ed28742f9cd6a6d66a109cb3e70d79857d20124",
+            "page-7.png": "a867e6cb3717414e6e6b253870a44fff323c4ede38ce0a5abc1017fd44c2ff71",
+            "page-8.png": "c4a315e2bcba5716e12e69714bf96605bc4e0e702653db78bd91af90d7df6934",
+            "page-9.png": "a0140637240f0b8365d7c1055959ccd4e1cfc1692faa33ce9023226711a31a26",
+            "page-10.png": "f5c05442a07257ffb523710089fbcec1027fb2f03653ec2888f902f86944262c",
+            "page-11.png": "4fecd5b61e824a2280b4bb3d65d72699ded090e77b98c61a17b53befb482d106",
+            "page-12.png": "9c59e1306b4d83570d39ac8f339b209952a93a70f7f8fddf0386b3dd58b76d60",
+            "page-13.png": "52b105c80ea3b189f6fa9b57ecd950f5a722d2244c6c1c99321fd65a6e23ff0b",
+            "page-14.png": "a1d11cf86b58feffc21001eae3daa15d7bd4269e7db43c73c14b13871a19eec2"
+          }
+        },
+        {
+          "file": "06_M03纵向患者状态模型与个人档案读投影工程规格_V1.0候选版.docx",
+          "docx_sha256": "7a27b220689b1a2cd5c791305c98c2387efd06e9c94b32d7b53542c87e3f33c0",
+          "page_count": 8,
+          "reviewed_pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "pdf_sha256": "7fe50eeb1606ab1494db740c49e61ef602d76ea8c3390d7a5e01a6cea4f5b568",
+          "page_hashes": {
+            "page-1.png": "638db34139aec06ea49992c0934271062eae84b18dfbfb647cea02af0c0c6d8a",
+            "page-2.png": "91ff93949e5a09f3f1d69b722c827e9568a42fd85ac4e93a3ef9ab177e45f193",
+            "page-3.png": "b38126b5a3f18b6ebfb32ccafdc7e4b1881baecb70bb1f153c3169df04919805",
+            "page-4.png": "55ef87da5ae0f25868bbd17c5e6cf788633d74e37a6d29b1fc18f09a87f5c862",
+            "page-5.png": "13bdbc60017adf4446721dde7248ce122c582623d83c6b6b491387acb02dc4d6",
+            "page-6.png": "f7787347247eb70649e443f6ff1464f6dff4cce04c49aecaf4352634f7b39dcc",
+            "page-7.png": "c6230f2b9cde19a660ed914bb4a685d748e1dbbe3d05959d03c6b83fba7e72c8",
+            "page-8.png": "943479a08eeb83e734d419c7c4a77c87aff6dd41297db4f8a66c610b4bef2cde"
+          }
+        }
+      ],
+      "standard_renderer": "UNAVAILABLE_BUNDLED_LIBREOFFICE_MISSING",
+      "fallback": "Microsoft Word hidden read-only PDF export plus pypdfium2 PNGs",
+      "inspection": "All 22 pages inspected at full size. Changed final pages reinspected; other page hashes unchanged."
+    }
+  },
+  "m07_m09_m11_m17_addition": {
+    "baseline_release_ref": "ARCH-20261102-V1.4-CANDIDATE",
+    "module_additions": [
+      "M07",
+      "M09",
+      "M11",
+      "M17"
+    ],
+    "checked_at": "2026-11-02T01:43:43.829632+00:00",
+    "contract_tests": {
+      "status": "PASS",
+      "count": 304,
+      "log": "tests/m07_m09_m11_m17_test_results.txt"
+    },
+    "original_protection": {
+      "status": "PASS",
+      "unexpected_changes": []
+    },
+    "new_tables": [
+      "m07_calculation_fact_inputs",
+      "m07_calculation_receipts",
+      "m07_catalog_releases",
+      "m07_cook_retention_factors",
+      "m07_cooking_profiles",
+      "m07_food_nutrients",
+      "m07_food_nutrition_catalog",
+      "m07_recipe_recalculations",
+      "m09_infeasibility_certificates",
+      "m09_solution_lines",
+      "m09_solution_nutrient_totals",
+      "m09_solver_constraints",
+      "m09_solver_requests",
+      "m09_solver_solutions",
+      "m11_activation_receipts",
+      "m11_confirmation_revocations",
+      "m11_goal_versions",
+      "m11_plan_domain_sections",
+      "m11_plan_fact_dependencies",
+      "m11_plan_hold_events",
+      "m11_plan_revision_links",
+      "m11_plan_state_events",
+      "m11_plan_states",
+      "m11_plan_versions",
+      "m11_user_confirmations",
+      "m17_credential_attestations",
+      "m17_credential_revocations",
+      "m17_decision_revocations",
+      "m17_professional_review_decisions",
+      "m17_review_work_items",
+      "m17_tech_verification_receipts"
+    ],
+    "pg16": {
+      "status": "NOT_RUN",
+      "reason": "No PG16/psql service; no executed migration, SQL trigger, RLS or concurrency evidence.",
+      "prepared_regression_script": "tests/pg16_m07_m09_m11_m17_regression.sql",
+      "prepared_assertion_count": 7
+    },
+    "solver_backends": {
+      "status": "NOT_RUN",
+      "reason": "No installed MILP/CP-SAT backend; exhaustive synthetic fixture only, not an IIS implementation."
+    },
+    "clinical_approval": "NOT_APPROVED",
+    "production_ports": "NOT_IMPLEMENTED",
+    "word_render": {
+      "status": "PASS",
+      "documents": [
+        {
+          "file": "07_M07确定性营养计算与M09多目标配餐运筹求解器工程规格_V1.0候选版.docx",
+          "docx_sha256": "4c4f233e8c10b5cd8cae72468292dde51a77fc900c623451aeb3c289224e4a13",
+          "page_count": 13,
+          "reviewed_pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "pdf_sha256": "d6aedab04b47b3d0b9ab27ca15d62ed6958dfee4d69f04edd9dca935ddd17dfa",
+          "page_hashes": {
+            "page-1.png": "349f2f1f6c713b3f6bdaa3fd0bbaaa1d7196484440907d24876e0f87ea9183bb",
+            "page-2.png": "60d8904b2684dcf0ef77e4e72e8b7f42cd5f8eaa97c2338244479f66d53c39aa",
+            "page-3.png": "59faf7895ade60114095839b3f351af1623d4b565090086ef83f40828ef0e361",
+            "page-4.png": "c238ef93f255ea2e3c3526782935f070d20270ff46e6e773a965576d5a3dfc12",
+            "page-5.png": "8344cf47ebd2daf1db3e8007b68bb1706558e39d3bf43deef1328cf4929af6e3",
+            "page-6.png": "697ecf453671722d9cabaa4bd450050aafdf6bc4b6a119c5f78ab8a262a8f67d",
+            "page-7.png": "69a6f7c5d057d49c4841db74b99836262b07b7f54bbcb2dff432f321cf50f94d",
+            "page-8.png": "528ad9e990d6ea86b04fb2c6dc608066353c7cbaf9c6f5423455ab6c79edb23d",
+            "page-9.png": "826808c8495cb6bb76b740040060f1455fdb293494c242b321e9c8ac95c19034",
+            "page-10.png": "383d8428c166a03f8f5858e0a6433b3809a089e53a1499bbc28831b7cb7f624e",
+            "page-11.png": "634359643678c22d90e1199928336be54736702cb741ffa70d4ab967ca3dfd5d",
+            "page-12.png": "bb5af3bdf69c3fbee9e1162d23d440490b11719077c591e5a27da71be6f4ee46",
+            "page-13.png": "ee64823045f30624ccdd50f2779e25ae16af44c7b71c1eac1c41e0d7a8918581"
+          }
+        },
+        {
+          "file": "08_M11正式健康计划版本与M17专业审核双侧闭环工程规格_V1.0候选版.docx",
+          "docx_sha256": "47540650a2c6efb26ee19523f3eb0a3d2ac2d305782b7598057e22914e7960c1",
+          "page_count": 12,
+          "reviewed_pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "pdf_sha256": "988908bd8a2c9825e6d5294925a0c4ff1aff7210f182fed3e651c4131548f847",
+          "page_hashes": {
+            "page-1.png": "573d18d9ece58dbdf5e2a475a5260ac65c0923b7c7828c07051cdf833a93ebce",
+            "page-2.png": "2e25e4bf7d64ba290982ec51a5d9842212f4019d2baf768a5c5d46890d057fec",
+            "page-3.png": "9560371eb5cea85e7e836d1c6e417d8e2e0053e3df56164f49447c0703153075",
+            "page-4.png": "c5fa5d9b2431c683345b675a1d5a6974349bd02a483251a49fb5d8ee9c87c204",
+            "page-5.png": "a430114c8021f0a2c64ba20ba4d1e2ecdada156d0d5d1b616d90c119ad1a2fd7",
+            "page-6.png": "a9e55716f8c0834c328ea96cde5bd8f6a8ae05a0339417a992814f39e6de4797",
+            "page-7.png": "0d817514ba82354c69ab7e31e76c55e793a3108cdf3cb276f7e8e2f013447083",
+            "page-8.png": "b5f547c153de4e5bee0da617f178494a1db80739d990dc2749997ba121dd0963",
+            "page-9.png": "dc71e0f9e2bf971c3b1812fb8d3dd4c06b16ede265c04ba768c0f1cf8828e593",
+            "page-10.png": "d8c85fbfb13d73a63a17f9fce450849b5ec3d2788d3e4936e5a96d6eb129276d",
+            "page-11.png": "3fa717120f6c68e226a7c48cc58b35d131f854abbfb547d3395e5cfe3d226112",
+            "page-12.png": "f99725d5dfd461758c8e6b4e587affb36611bd0a8bbe13b8f02ecfff3ec50ae6"
+          }
+        }
+      ],
+      "standard_renderer": "UNAVAILABLE_LIBREOFFICE_MISSING",
+      "fallback": "Hidden read-only Microsoft Word PDF export and pypdfium2 PNG inspection",
+      "inspection": "All 25 pages inspected; final changed pages re-inspected. Remaining final page hashes unchanged."
+    }
+  },
+  "seven_deep_patches": {
+    "contract_version": "1.4.0-candidate.2",
+    "status": "S1_NOT_APPROVED",
+    "checked_at": "2026-11-02T20:53:53.532185+08:00",
+    "contract_tests": {
+      "status": "PASS",
+      "total": 396,
+      "new_deep_patch_tests": 54,
+      "log": "tests/deep_patches_test_results.txt"
+    },
+    "schema": {
+      "status": "PASS",
+      "single_export": "core_schemas.export_json_schema"
+    },
+    "sql_structure": {
+      "status": "PASS",
+      "kind": "LEXICAL_AND_TRIGGER_REFERENCE_CHECK_ONLY",
+      "functions": 25,
+      "trigger_functions": 16,
+      "postgres_parser": "NOT_RUN"
+    },
+    "original_protection": {
+      "status": "PASS",
+      "checked_source_files": 122,
+      "mismatches": [],
+      "historical_m04_v11": "UNCHANGED"
+    },
+    "word_render": {
+      "status": "PASS",
+      "standard_renderer": "UNAVAILABLE_LIBREOFFICE_MISSING",
+      "fallback": "Hidden read-only Microsoft Word export + pypdfium2 PNG inspection",
+      "documents": [
+        {
+          "file": "01_项目总控与唯一架构基线裁决清单_V1.4候选版.docx",
+          "pages": 7,
+          "docx_sha256": "954b9ce396ab9dab99b6cc1e66d0224fd9e13ceba1d5b6f52afa1726566bc9ff",
+          "pdf_sha256": "b21a30b58aa4e669f5094456a822e1fefbec200464a22bf57147e204788c98ce",
+          "visually_reviewed_pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "page_sha256": {
+            "page-1.png": "3e6a19b9b874c079dcff77d6fbe03ef514a1a3d29cbbf613d1ffb8f16ccdb0c4",
+            "page-2.png": "947670dfad5bae09ee16878c23b219594908d30560ed9ac64967087d829e891e",
+            "page-3.png": "9bda503aa6becb7836672e25e9f64b3dfc0b8de4f093d6b6846be0fe1f07bbbc",
+            "page-4.png": "4e499f68a5c8cfdaf0b701c54f9488683963141c21d3168bce907eb7f339bcfa",
+            "page-5.png": "025838a90611034eec9cdb37fc61ef5570facaacf3aa0806820d54b6d9c71be6",
+            "page-6.png": "1b9342c09a231f891455ec9ea70f5cb47527e18f1a2167193eaaf06d10787ba1",
+            "page-7.png": "62916108fa58dbadfb800d9f73741f3ad8763091ee9be70b896286438883b18f"
+          }
+        },
+        {
+          "file": "02_M02健康事实双时态主库与假设物理分表工程规格_V1.2候选版.docx",
+          "pages": 8,
+          "docx_sha256": "d3cb294e343e56686b1b09dfb6552e7f4cec9e66d2b152f9f398a56205e223e5",
+          "pdf_sha256": "42adbb66fcbe8b046bafcb13af3b3fd2bfb15c30089e6a6b50ab5dd921295097",
+          "visually_reviewed_pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "page_sha256": {
+            "page-1.png": "98a69ba1db39e1ff25fbe0d8cdbe94b29fb53b4cdf1401b0888a9b2f12f5be3d",
+            "page-2.png": "84c8e7b0958b782a26c0a3c76b80d4f1a08bcd1dea2cc95c76564031f6b1049c",
+            "page-3.png": "e277e5f24fe1d97fa62b5c1ff9cf4b0e73f71d36b667526af5daddf460c51c84",
+            "page-4.png": "87d32f9b16355be6e3537cdc78bb36cdaa32523137cf8d0fbc5e0c78833b1e0c",
+            "page-5.png": "100beaf5ed92dbdff98798d199e66f965cbb15662a415942d17a2b30a0a36be0",
+            "page-6.png": "d227013bf50ff4869fc96837d997c4b3a1c835f8f9c8cf60631b1d5c18ed2e2b",
+            "page-7.png": "c2593c55aa626bf411a2c55f63d747c3ec486c0fdf25b456a55297fae45cb754",
+            "page-8.png": "fe34cc4996e897a90b3600d9769c786af7c32c2cf85e085479ef25f140355439"
+          }
+        },
+        {
+          "file": "03_M04复杂度三级路由与核心自主运行PEV架构设计_V1.2候选版.docx",
+          "pages": 7,
+          "docx_sha256": "4b7ab53be1d8b097a0f874a18ad49ba1259655630cdad600c6494f9e4baba76d",
+          "pdf_sha256": "05e00ec664c5ebc5a2c82b74377dfdbbab0bee9b198795ba2cc3dcd4fcb06876",
+          "visually_reviewed_pages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "page_sha256": {
+            "page-1.png": "24b3b290a25774635db7da1b4404ad1d9c3fd001d0996d6873c7ef88e49fea9a",
+            "page-2.png": "539e8d80bdddd9c61cd96aa87d240a4450c30f768f30607b967408de168b6a91",
+            "page-3.png": "6cf56dfefbcb8d012b1e6d173901725b4aca6753953e4bd2e8edd855cd87adcb",
+            "page-4.png": "3f40b2e7c810af0783631598a5cd896f40a5012777f0e7c51f4ec17750428789",
+            "page-5.png": "92ac753d2ce3083a4a09661c2ea62c1512ff78724f871c156d694c96213dd82e",
+            "page-6.png": "ecccbaa0d2394733ea4360e0d39889bee9e3c33ec2c13d2a84486fd0f14c1409",
+            "page-7.png": "e7ff250d30b531ac9beb5431ae05963b5ac9d1c457da674ac551475efc8724e5"
+          }
+        }
+      ]
+    },
+    "pg16": {
+      "status": "NOT_RUN",
+      "prepared_script": "tests/pg16_deep_patches_regression.sql",
+      "prepared_assertions": 10,
+      "reason": "No usable PG16/psql discovered"
+    },
+    "real_ocr_vlm": "NOT_RUN",
+    "production_window_workers": "NOT_RUN",
+    "real_prompt_cache_and_latency": "NOT_RUN",
+    "lab_scheduling_integration": "NOT_RUN",
+    "grade0_to_m11_e2e": "NOT_RUN",
+    "clinical_parameters_and_signatures": "NOT_APPROVED",
+    "production_deployment": "NOT_RUN"
+  },
+  "pack00_execution": {
+    "status": "HOLD",
+    "L0_STATIC": "FAIL",
+    "L1_PG16": "NOT_RUN",
+    "L2_E2E": "NOT_RUN",
+    "receipt": "pack00_执行回执_20261102\\pack00_execution_receipt.json",
+    "receipt_sha256": "5a0a37dbb915db3f2c2fbaeada8fc849ac3cef50ceb7336416a1410e0ce0e336",
+    "source_protection": "PASS",
+    "pg_collected": 7,
+    "pg_executed": 0
+  }
+}

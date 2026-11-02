@@ -1,0 +1,14 @@
+[
+  {
+    "page": 1,
+    "chars": 644,
+    "head": "单任务交付与证据要求\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n编号 检查维度 必交证据 失败处理\r\nDOD-01 需求",
+    "tail": "ade 回滚不得复活撤权\r\nDOD-10 独立验收 技术、专业、用户确认同版；独立签名与证据 生成者不能自批\r\nDOD-11 评测隔离 真值/Actor/报告/Judge运行身份与挂载网络证明 分Prompt不能代替隔离"
+  },
+  {
+    "page": 2,
+    "chars": 545,
+    "head": "单任务交付与证据要求\r\nARCH-20261102-V1.4-CANDIDATE V0.2 执行状态初值 NOT_RUN\r\n编号 检查维度 必交证据 失败处理\r\nDOD-12 覆盖",
+    "tail": "ateSnapshot/付款门禁与V1.4显式映射需审查 OPEN_NOT_APPROVED\r\nG-EVAL-05 Pack 9 部署隔离、模型数据留存及沙箱医学oracle需独立签核 OPEN_NOT_APPROVED"
+  }
+]

@@ -1,0 +1,81 @@
+SOURCE: D:\功能医学agent\03_模块方案\M01_身份与授权\AUTH01_账户与健康主体\M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx
+SHA256: cfd1ffa2ce6fa0876347828a20bd4b17f6b6d96ac84824dc1f407147e409a6db
+[B1] M01-AUTH01账户与健康主体基础标识
+[B2] Codex 正式开发任务书与逐项验收规范 V1.0
+[B3] 2026-11-01   |   独立新项目   |   100% 合成虚拟用户   |   候选待批准
+[B4] 文档状态：本文件是完整工程实施规格与验收计划，不代表源码已编码、M00完成真实PG16验收、架构裁决已签字或系统可用于真实用户。所有测试初始状态为NOT_RUN。
+[B5] 一、定位、目标与交付边界
+[B6] M01由AUTH01～AUTH04四份独立开发包组成。AUTH01先建立Account/Subject身份基础；AUTH02负责角色、关系与监护；AUTH03负责Consent和逐请求AccessDecision；AUTH04负责撤权、会话失效和传播。
+[B7 R1] 阶段 | 开发内容 | 验收重点
+[B7 R2] AUTH01（本包） | Account、Subject、IdentityBinding、TrustedPrincipal Port | Account≠Subject；认证≠授权
+[B7 R3] AUTH02（后续） | 家庭/监护、组织/角色关系与凭据 | 口述关系无权限；资格证据可追溯
+[B7 R4] AUTH03（后续） | Consent、RBAC+ABAC AccessDecision | 逐请求用途/主体/资源/动作判断
+[B7 R5] AUTH04（后续） | 撤权与 AuthEpoch/传播回执 | 撤权阻断新访问、任务、缓存和恢复
+[B8] 核心原则：Account≠Subject≠Actor≠Payer。Account创建者不因此成为Subject健康资料的Owner；未完成AUTH02/03时对个体健康资料一律DENY。
+[B9] 二、来源基线与前置问题
+[B10] 来自M00总体静态审查：真实DEV03 PG16/CI证据仍缺；不能把静态审查当代码放行。
+[B11] 原DEV03 head=m00_0001；Slice0候选head=s0_0002，含m01_subject_grants/m01_consents等表。AUTH01只能从实际head增量迁移，不得重建或改义候选表。
+[B12] M00 Event版本/顺序与旧唯一约束冲突、DEV06审计表同名异构，需CR裁决；AUTH01不得自行绕过。
+[B13] 全部开发/评测使用独立设计的合成虚拟用户，不使用真实健康记录或去标识化真实报告。
+[B14] 三、门禁（A0～A5）
+[B15 R1] 门禁 | 放行条件 | 缺失时处理
+[B15 R2] A0 | 真实独立新项目、Git分支、PG表、migration heads识别 | 只读报告
+[B15 R3] A1 | DEV03真实PG16/CI与相关M00 P0裁决 | 禁止迁移
+[B15 R4] A2 | M00 Event/Audit兼容契约签核 | 仅合成Adapter
+[B15 R5] A3 | AUTH01对象状态/DDL/合并删除/保留CR批准 | 仅Schema/Mock
+[B15 R6] A4 | 可信IdP/Session Provider/SecretProvider审批 | 生产认证关闭
+[B15 R7] A5 | 修改文件白名单/迁移影响/回滚批准 | 禁止修改
+[B16] 四、Account：账户唯一标识与生命周期
+[B17] account_id采用UUID，不用手机号/身份证/外部ID做主键；只存最少状态与审计元数据。
+[B18] 候选状态PENDING→ACTIVE→SUSPENDED→CLOSED；所有修改校验可信actor与account_version CAS。
+[B19] ACTIVE不授予健康资料读取权；CLOSED不级联删除其他健康主体、事实或审计。
+[B20] 真实认证交给批准的Identity Provider；本包不写自制密码学、短信OTP、OAuth商用SDK。
+[B21] 五、Subject：健康服务对象独立主键
+[B22] subject_id独立于account_id；允许一个Account无Subject，也允许未注册Subject无Account。
+[B23] 候选字段：subject_id、subject_type、record_state、verification_state、subject_version、created_by_account_id、created_at/updated_at。
+[B24] created_by_account_id仅为来源信息，既不是监护关系，也不是健康数据授权。
+[B25] 未经AUTH02证明不能置VERIFIED；同名同生日不能自动合并；不提供默认主体合并接口。
+[B26] Subject表不存姓名/手机/身份证/出生日期/健康事实；这些属其他受控资料与M02/HFG。
+[B27] 六、TrustedPrincipal、外部身份绑定及会话边界
+[B28] 客户端提供的actor_id、subject_id、role、account_id、payer_id均不可信，不得直接进入授权。
+[B29] 由后端验证Issuer/Audience/Expiry/Signature/Nonce后生成VerifiedIdentityAssertion，继而形成TrustedPrincipal。
+[B30] 仅持久化provider_code + 经批准HMAC digest，不记录原始Provider subject或认证Token；密钥由SecretProvider管理。
+[B31] 同provider身份仅能绑定一个Account；并发冲突由PG16唯一约束和事务保护。
+[B32] 生产环境缺受信IdP/SecretProvider或误启Mock Provider必须fail-closed。
+[B33] 七、SubjectResolution与个人资料隔离
+[B34] AUTH01 SubjectResolution候选结果只允许UNRESOLVED、SUBJECT_UNVERIFIED、RELATIONSHIP_PENDING、AUTHORIZATION_PENDING，allow_health_access固定false。本切片没有AccessDecision ALLOW。
+[B35] 零信息/“你好”匿名访客可进行不读取个体数据的T0通用对话；不强制建档。
+[B36] “帮妈妈/孩子看报告”：只登记关系声明，等待AUTH02证据与AUTH03授权，不能读报告。
+[B37] “我替他付款”：payer不等于健康主体或监护人，不开放HealthFactRef。
+[B38] “我是医生/营养师”：仅口述身份不授予专业审核资格。
+[B39] 八、数据结构、事务与兼容迁移
+[B40] 候选新增m01_accounts、m01_subjects、m01_account_identities三表。
+[B41] 仅追加由真实Alembic head继承的新revision；严禁修改s0_0002及其m01_subject_grants/m01_consents。
+[B42] 并发绑定使用唯一约束；账户/主体状态修改使用版本CAS；禁止用最后一次写入覆盖版本冲突。
+[B43] 关键审计/Outbox事件必须与业务记录在同一事务或M00批准的可靠路径；M00审计冲突未裁决前只用Mock。
+[B44] 数据合并、主体身份核验、关系/角色、Consent、撤权传播均留后续模块，不从数据库字段暗中推导。
+[B45] 九、与其他模块集成界面
+[B46 R1] 相邻模块 | AUTH01只提供 | 禁止越权
+[B46 R2] M00 | PG16 UoW / EventPort / AuditPort / SecretProvider适配 | 不复制事件/审计表
+[B46 R3] AUTH02 | AccountRef/SubjectRef及可信证据引用 | 不自动赋家属/监护权限
+[B46 R4] AUTH03 | TrustedPrincipal+SubjectRef候选 | 不输出ALLOW或Consent
+[B46 R5] AUTH04 | 账户/绑定状态变化与候选事件 | 不假装完成撤权传播
+[B46 R6] M02/HFG | 稳定SubjectRef | 不写/读健康事实
+[B46 R7] M04/F01 | 可信actor与受服务人候选 | 不建AgentTask
+[B46 R8] M15A | 可引用payer身份 | 支付不产生健康授权
+[B46 R9] M17 | 认证账户引用 | 不授予审核资质
+[B47] 十、Codex小切片执行顺序
+[B48] AUTH01-00 仓库与冲突只读盘点
+[B49] AUTH01-01 Account/Subject候选Schema与状态机
+[B50] AUTH01-02 TrustedPrincipal与合成Provider
+[B51] AUTH01-03 IdentityBinding/HMAC/并发
+[B52] AUTH01-04 批准后PG16 migration/Repository
+[B53] AUTH01-05 Event/Audit接口、回归、独立验收
+[B54] 十一、逐项验收与禁止结论
+[B55] 正式验收台账共41项（AUTH01-AT-001～041），包括字段白名单、匿名T0、认证伪造/过期、身份绑定并发、主体与账户分离、家属/付款人/专业越权、CAS、迁移、审计和M00回归。所有状态初始NOT_RUN。
+[B56] PASS必须有命令、退出码、PG16数据库断言、CI Run ID、Git SHA及安全证据。
+[B57] 任何P0失败/SKIP/NOT_RUN或必须批准的CR未签核，都不能宣布AUTH01真实验收通过。
+[B58] AUTH01_PLATFORM_VERIFIED不能代替AUTH03授权能力，也不能据此使产品/health/ready返回200。
+[B59] 十二、交付物与放行建议
+[B60] Codex必须提交AUTH01_BASELINE_REPORT.md、实施报告、验收报告、Schema/ORM/Migration diff、单元与PG16并发测试、风险清单、CR签核依据、文件清单、CI证据、回滚方案。正式审批与执行前结论保持SPEC_PREPARED / NOT_RUN。
+[B61] 推荐后续AUTH02重点：Relationship与GuardianProof、组织/专业角色关系、监护证明、未成年人及授权代理、关系终止、交叉主体隔离和可信审计。

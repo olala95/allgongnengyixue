@@ -1,0 +1,212 @@
+[
+  {
+    "source": "D:\\功能医学agent\\00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx.txt",
+    "lines": 108,
+    "chars": 8768
+  },
+  {
+    "source": "D:\\功能医学agent\\01_P0架构裁决与统一工程基线_候选版_V0.1.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\01_P0架构裁决与统一工程基线_候选版_V0.1.docx.txt",
+    "lines": 267,
+    "chars": 19054
+  },
+  {
+    "source": "D:\\功能医学agent\\02_M02健康事实主库与HFG完整工程规格_V0.1.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\02_M02健康事实主库与HFG完整工程规格_V0.1.docx.txt",
+    "lines": 356,
+    "chars": 25032
+  },
+  {
+    "source": "D:\\功能医学agent\\03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx.txt",
+    "lines": 443,
+    "chars": 30356
+  },
+  {
+    "source": "D:\\功能医学agent\\Codex开发包路线图与验收台账_V0.1.xlsx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\Codex开发包路线图与验收台账_V0.1.xlsx.txt",
+    "lines": 50,
+    "chars": 6897
+  },
+  {
+    "source": "D:\\功能医学agent\\CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx.txt",
+    "lines": 101,
+    "chars": 17071
+  },
+  {
+    "source": "D:\\功能医学agent\\CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx.txt",
+    "lines": 138,
+    "chars": 15682
+  },
+  {
+    "source": "D:\\功能医学agent\\CR-FACT01-032_源文件交叉复核报告_V1.0.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\CR-FACT01-032_源文件交叉复核报告_V1.0.docx.txt",
+    "lines": 76,
+    "chars": 9067
+  },
+  {
+    "source": "D:\\功能医学agent\\CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx.txt",
+    "lines": 146,
+    "chars": 28568
+  },
+  {
+    "source": "D:\\功能医学agent\\CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx.txt",
+    "lines": 204,
+    "chars": 30207
+  },
+  {
+    "source": "D:\\功能医学agent\\M00-DEV03验收补齐_Codex执行任务书_V0.1.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M00-DEV03验收补齐_Codex执行任务书_V0.1.docx.txt",
+    "lines": 95,
+    "chars": 9403
+  },
+  {
+    "source": "D:\\功能医学agent\\M00-DEV05_工程任务书与验收规格_V1.0.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M00-DEV05_工程任务书与验收规格_V1.0.docx.txt",
+    "lines": 86,
+    "chars": 5712
+  },
+  {
+    "source": "D:\\功能医学agent\\M00-DEV05_验收矩阵_V1.0.xlsx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M00-DEV05_验收矩阵_V1.0.xlsx.txt",
+    "lines": 71,
+    "chars": 8701
+  },
+  {
+    "source": "D:\\功能医学agent\\M00-DEV06_工程任务书与验收规格_V1.0.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M00-DEV06_工程任务书与验收规格_V1.0.docx.txt",
+    "lines": 93,
+    "chars": 4840
+  },
+  {
+    "source": "D:\\功能医学agent\\M00-DEV06_验收矩阵_V1.0.xlsx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M00-DEV06_验收矩阵_V1.0.xlsx.txt",
+    "lines": 82,
+    "chars": 10113
+  },
+  {
+    "source": "D:\\功能医学agent\\M00_总体架构审查与集成验收台账_V1.0.xlsx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M00_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+    "lines": 234,
+    "chars": 35523
+  },
+  {
+    "source": "D:\\功能医学agent\\M00_总体架构审查与集成验收报告_V1.0.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M00_总体架构审查与集成验收报告_V1.0.docx.txt",
+    "lines": 86,
+    "chars": 5674
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx.txt",
+    "lines": 80,
+    "chars": 4470
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx.txt",
+    "lines": 83,
+    "chars": 7830
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx.txt",
+    "lines": 94,
+    "chars": 5621
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx.txt",
+    "lines": 103,
+    "chars": 14218
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx.txt",
+    "lines": 111,
+    "chars": 5904
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx.txt",
+    "lines": 128,
+    "chars": 16286
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx.txt",
+    "lines": 79,
+    "chars": 4092
+  },
+  {
+    "source": "D:\\功能医学agent\\M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx.txt",
+    "lines": 126,
+    "chars": 15916
+  },
+  {
+    "source": "D:\\功能医学agent\\M01_总体架构审查与集成验收台账_V1.0.xlsx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M01_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+    "lines": 372,
+    "chars": 67821
+  },
+  {
+    "source": "D:\\功能医学agent\\M01_总体架构审查与集成验收报告_V1.0.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M01_总体架构审查与集成验收报告_V1.0.docx.txt",
+    "lines": 147,
+    "chars": 10891
+  },
+  {
+    "source": "D:\\功能医学agent\\M01_身份字段契约交叉复核报告_V1.0.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M01_身份字段契约交叉复核报告_V1.0.docx.txt",
+    "lines": 45,
+    "chars": 5288
+  },
+  {
+    "source": "D:\\功能医学agent\\M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx.txt",
+    "lines": 184,
+    "chars": 16541
+  },
+  {
+    "source": "D:\\功能医学agent\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx.txt",
+    "lines": 409,
+    "chars": 26902
+  },
+  {
+    "source": "D:\\功能医学agent\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx.txt",
+    "lines": 610,
+    "chars": 41299
+  },
+  {
+    "source": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控台账_V1.1.xlsx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\功能医学健康管理Agent_项目总控台账_V1.1.xlsx.txt",
+    "lines": 121,
+    "chars": 13771
+  },
+  {
+    "source": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控台账_V1.2.xlsx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\功能医学健康管理Agent_项目总控台账_V1.2.xlsx.txt",
+    "lines": 126,
+    "chars": 15214
+  },
+  {
+    "source": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控清单_V1.1.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\功能医学健康管理Agent_项目总控清单_V1.1.docx.txt",
+    "lines": 155,
+    "chars": 14054
+  },
+  {
+    "source": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控清单_V1.2.docx",
+    "text": "D:\\功能医学agent\\review_work\\current_review_text\\功能医学健康管理Agent_项目总控清单_V1.2.docx.txt",
+    "lines": 175,
+    "chars": 16768
+  }
+]

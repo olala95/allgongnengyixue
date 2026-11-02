@@ -1,0 +1,42 @@
+# Candidate error taxonomy; final codes require DEC-04 approval.
+errors:
+  EVENT_SCHEMA_INVALID:
+    retryable: false
+    meaning: "Envelope or payload does not match registered schema."
+  EVENT_TYPE_UNREGISTERED:
+    retryable: false
+    meaning: "Event type is not in the approved registry."
+  EVENT_SCHEMA_VERSION_UNSUPPORTED:
+    retryable: false
+    meaning: "Consumer does not support this schema version."
+  EVENT_NO_SUBSCRIBER:
+    retryable: false
+    meaning: "No registered consumer for this event type."
+  EVENT_SEQUENCE_GAP:
+    retryable: true
+    meaning: "Expected prior aggregate sequence has not been processed."
+  EVENT_SEQUENCE_STALE:
+    retryable: false
+    meaning: "Event sequence is already behind the consumer cursor."
+  EVENT_CLAIM_LOST:
+    retryable: true
+    meaning: "Claim token is no longer current."
+  EVENT_DB_TRANSIENT:
+    retryable: true
+    meaning: "Transient database failure."
+  EVENT_HANDLER_TRANSIENT:
+    retryable: true
+    meaning: "Consumer handler reports a retryable failure."
+  EVENT_HANDLER_PERMANENT:
+    retryable: false
+    meaning: "Consumer handler reports a permanent failure."
+  EVENT_IDEMPOTENCY_CONFLICT:
+    retryable: false
+    meaning: "Same idempotency key was reused with different payload hash."
+  EVENT_SENSITIVE_PAYLOAD:
+    retryable: false
+    meaning: "Payload violates approved minimization / sensitive-data policy."
+  EVENT_DLQ_REPLAY_FORBIDDEN:
+    retryable: false
+    meaning: "Replay lacks trusted operator, reason, or audit adapter."
+

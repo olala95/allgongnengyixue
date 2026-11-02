@@ -1,0 +1,507 @@
+SOURCE: D:\功能医学agent\90_来源资料包\Agent项目_当前工作资料包_20261031\01_当前采用基线\个性化精准营养管理Agent平台_P0架构冻结审查_CR裁决与工程交接总台账_V1.0.xlsx
+SHA256: 37e19fc299635dbc13a25a450e3242656dfdec3826f7a49ea0410c9c3d49b066
+
+SHEET: 00_执行摘要
+A1=指标 | B1=值 | C1=状态/解释
+A2=文档版本 | B2=跨流程统一状态机/数据交接/CR整合 V1.0（候选） | C2=本包不自动改写V1.3.1，也不视为已批准
+A3=主要输入 | B3=V1.3.1 + 五流程V1.0.1 + F02 V1.0.2 + 四流程审查V1.0 | C3=来源路径详见“来源与审计”
+A4=原CR候选 | B4=21 | C4=CR-F02 12组 + CR-XF 9组，来源ID全部保留
+A5=统一CR候选 | B5=15 | C5=UCR索引；全部待业务/技术/专业审批
+A6=原业务节点 | B6=59 | C6=保留F01..F05所有原StepID及来源补丁
+A7=统一不变量 | B7=14 | C7=原INV-01..14原意保留
+A8=候选状态转换 | B8=67 | C8=不替代已批准的正式状态机；新对象/枚举需CR
+A9=数据主责对象 | B9=18 | C9=谁提出 vs 谁正式写入分开
+A10=原XF专项用例 | B10=32 | C10=桌面场景；未执行
+A11=原F02专项复测 | B11=26 | C11=复测场景；未执行
+A12=本轮跨流程用例 | B12=30 | C12=XINT-001..030；未执行
+A13=P0主要裁决 | B13=10 | C13=均未签字/不默认批准
+A14=冻结结论 | B14=暂不可冻结 | C14=待CR签核、实际接口/字段审核和自动化E2E实测
+
+SHEET: 01_统一CR台账
+A1=UCR编号 | B1=主题 | C1=优先级 | D1=原始CR来源ID | E1=影响流程 | F1=影响模块 | G1=责任岗位 | H1=拟统一的业务/技术规则 | I1=未批准时的保守默认/负向断言 | J1=需求决策追溯 | K1=审批状态 | L1=最终批准人 | M1=审批日期 | N1=正式变更单号 | O1=测试状态
+A2=UCR-001 | B2=接入、主体、预购附件与敏感数据最小化 | C2=P0 | D2=CR-F02-001 / CR-F02-011 / CR-XF-008 | E2=F01/F02/F03/F04/F05 | F2=M01/M02-R/M02/M03/M05/M13/M15B | G2=产品负责人、隐私负责人 | H2=区分匿名通用T0与个人健康处理；购买前文件默认拒绝解析/隔离；payer/subject/guardian分离；权限和撤权/删除传播；提醒预算单独授权。 | I2=未获得相应用途授权或正式权益，敏感附件不得进OCR/LLM/M02；厨房/财务/销售不接触完整健康档案。 | J2=REQ-017/018/027；D-29/31/32/39；BFD-02/03/23；CFD-01 | K2=CR候选/待审批 | O2=待执行
+A3=UCR-002 | B3=DataReadiness与RiskTier正交拆分 | C3=P0 | D3=CR-XF-001 | E3=F01/F03/F05；F02需联动 | F3=M02/M04/M08/M17 | G3=专业负责人、架构负责人 | H3=资料完备度按任务评估，与年龄/疾病/药物/急症风险独立；原G0–G3只做兼容展示，新增字段和迁移需CR。 | I3=资料充分的高风险用户仍需专科审核；资料不足的普通用户不被判定为疾病患者。 | J3=REQ-003/027；D-01/31/40；CFD-02 | K3=CR候选/待审批 | O3=待执行
+A4=UCR-003 | B4=急症红旗与非急症特殊人群分支 | C4=P0 | D4=CR-XF-002 | E4=F01/F03/F05；F02需联动 | F4=M04/M08/M17 | G4=专业负责人、服务主管 | H4=先急症/危急信号识别；急症STOP常规营养方案并转医疗机构；非急症高风险继续专业审核链。 | I4=非急症特殊人群不误终止；疑似急症不能进入菜单求解/自动生产。 | J4=REQ-019/027；D-04/12/40；CFD-04 | K4=CR候选/待审批 | O4=待执行
+A5=UCR-004 | B5=待核验安全线索临时HOLD与事实影响分析 | C5=P0 | D5=CR-F02-009 / CR-XF-005 | E5=F02/F03/F05 | F5=M02/HFG/M08/M11/M15B/M17 | G5=健康资料、安全、履约负责人 | H5=待核验但可信的新过敏/严重不适信号可先对受影响行动、未生产波次实施可追溯临时HOLD；正式事实经HFG核验；新快照做依赖影响扫描。 | I5=HOLD不是确诊事实；超时升级而非自动解除安全阻断；旧签核不能放行新版本。 | J5=REQ-002/012/018；D-25/29/30/36；CFD-08 | K5=CR候选/待审批 | O5=待执行
+A6=UCR-005 | B6=父子任务、等待恢复与跨流程版本幂等 | C6=P0 | D6=CR-F02-008 / CR-XF-009 | E6=F01/F02/F03/F04/F05 | F6=M00/M04/M05/M11/M15A/M15B/M17 | G6=架构负责人、技术负责人 | H6=ParentCase仅聚合视图；报告、计划、审核、波次、随访等独立子任务；统一版本、幂等、Outbox/Inbox、检查点、补偿、乱序回查。 | I6=Worker崩溃/重复事件不重付、不重复发权益、不重复生产；旧snapshot/审核/K1不能放行新计划。 | J6=REQ-001/012/014；D-22/24/25/35；CAP-30；CFD-11 | K6=CR候选/待审批 | O6=待执行
+A7=UCR-006 | B7=专业审核资质范围COI、容量和会签 | C7=P0 | D7=CR-F02-006 | E7=F01/F02/F03/F04/F05 | F7=M01/M04/M08/M17 | G7=专业负责人、运营负责人 | H7=正式T1强制审核；分配前核验资格/执业范围/专科、利益冲突、回避/重分派、容量、SLA及版本签名。 | I7=无合格主审或会签缺失，不能Plan ACTIVE；超SLA挂起/转介，不由AI自我批准。 | J7=REQ-026/028/029；D-12/39/40/41；CFD-05 | K7=CR候选/待审批 | O7=待执行
+A8=UCR-007 | B8=营养规则证据/食材BOM/工艺数据门禁 | C8=P0 | D8=CR-F02-007 | E8=F02/F03/F05 | F8=M06/M07/M08/M09/M16/M17/M15B | G8=营养专业负责人、数据负责人、厨房质量负责人 | H8=规则人群/证据/审核版本、计算Decimal复算、食材来源授权、双得率、RecipeBOM、质量及保质期实测数据白名单。 | I8=未审核规则/未校准BOM不能正式求解和投产；硬约束不能被优化目标覆盖。 | J8=REQ-007/008/009/010；D-03/04/11/17/19；CFD-12 | K8=CR候选/待审批 | O8=待执行
+A9=UCR-008 | B9=支付权益与正式服务时钟分离 | C9=P0 | D9=CR-F02-002 / CR-F02-005 | E9=F01/F02/F04/F05 | F9=M04/M13/M15A/M17 | G9=产品负责人、财务负责人、服务主管 | H9=报价/订单/支付/权益GRANTED/RESERVED/CONSUMED/RELEASED按SKU组件分账；ServiceStart另看授权、资料、审核容量和合同条件。 | I9=PaymentConfirmed不自动开始服务计时或核销权益；外部状态UNKNOWN先查单；重复回调不重复发权益。 | J9=REQ-014；D-08/12/20；BFD-01/02/16；CFD-03/06 | K9=CR候选/待审批 | O9=待执行
+A10=UCR-009 | B10=餐次人数份数与物理餐包解耦 | C10=P0 | D10=CR-F02-003 | E10=F02/F04/F05 | F10=M04/M06/M09/M15A/M15B | G10=产品负责人、营养负责人、厨房负责人 | H10=按主体、天数、餐次、各餐人数、各主体份数、份量/配方、物理餐包数、波次单独建字段；报价和生产口径分离。 | I10=7天×2餐=14餐次≠14盒；人数和包装数量未核实不能作正式报价/生产。 | J10=REQ-009/015；D-09/17；BFD-13 | K10=CR候选/待审批 | O10=待执行
+A11=UCR-010 | B11=K0可行性预检与K1限时容量预留 | C11=P0 | D11=CR-F02-004 | E11=F02/F04/F05 | F11=M11/M15A/M15B | G11=厨房负责人、运营负责人、产品负责人 | H11=K0非承诺性不锁库存；专业审核通过后可为绑定的PlanVersion/份数/波次/区域申请K1（有效期/释放/重预留待定）；用户确认后激活并独立校验投产门禁。 | I11=K1过期或版本变化必须重新预留；不使用跨服务“原子提交”措辞，采用幂等+补偿。 | J11=REQ-015；D-09/17/18；BFD-13/14；CFD-07 | K11=CR候选/待审批 | O11=待执行
+A12=UCR-011 | B12=退款、延期、质量HOLD/召回与补偿 | C12=P0 | D12=CR-F02-010 | E12=F02/F04/F05 | F12=M15A/M15B/M11/M17 | G12=财务负责人、厨房质量负责人、客服主管 | H12=权益/波次两层延期；采购/已生产/已配送分支；批次HOLD、召回、部分退款、权益冲销、用户通知、对账补偿。 | I12=质量HOLD不出库；食品保质期不能随权益延长；未交付不得自动CONSUMED。 | J12=REQ-014/015；D-10/18/20/28；CFD-06/07 | K12=CR候选/待审批 | O12=待执行
+A13=UCR-012 | B13=销售承诺快照和服务交接 | C13=P1 | D13=CR-XF-003 | E13=F01/F04 | F13=M04/M15A | G13=销售主管、服务主管、财务负责人 | H13=SKU外承诺独立记录、复核、责任交接；服务团队可看承诺兑现状态；超范围承诺先审批，不自发权益。 | I13=口头承诺不能自动更改EntitlementLedger或专业服务范围。 | J13=REQ-014；D-08/20；BFD-11 | K13=CR候选/待审批 | O13=待执行
+A14=UCR-013 | B14=复评质量门禁、阶段结案与未结工单分离 | C14=P0 | D14=CR-XF-004 / CR-XF-007 | E14=F04/F05；F03需联动 | F14=M04/M10/M12/M13/M14/M15A/M15B/M17 | G14=专业负责人、服务主管、客服/财务主管 | H14=区分未记录与未执行；复评记录窗口、同期因素和缺失；服务阶段可结案，但退款/质量/配送/专业待办必须独立继续并清楚展示。 | I14=缺测不宣称因果/疗效；未结工单不得显示“全部完成”；有唯一接手岗位。 | J14=REQ-012/013；D-23/27；CFD-09/10 | K14=CR候选/待审批 | O14=待执行
+A15=UCR-014 | B15=计划激活与订单/产能/生产的独立门禁 | C15=P0 | D15=CR-XF-006 | E15=F02/F03/F04/F05 | F15=M11/M15A/M15B/M17 | G15=产品负责人、专业负责人、财务/履约负责人 | H15=Plan ACTIVE只依赖当前版本验证、专业签核、用户确认、授权和无安全HOLD；实体生产另需有效K1、权益RESERVED、BOM放行、质量/波次守卫。 | I15=不得以PaymentConfirmed、APPROVED、K1、用户确认任一单项直接跨域启动生产。 | J15=REQ-026/029/015；D-39/41；CFD-03/07 | K15=CR候选/待审批 | O15=待执行
+A16=UCR-015 | B16=固定夹具、跨流程验收和发布门禁 | C16=P0 | D16=CR-F02-012 | E16=F01/F02/F03/F04/F05 | F16=M00/M01/M02/M04/M07/M11/M15A/M15B/M17 | G16=测试负责人、质量负责人、专业负责人 | H16=合成用户/报告/药物/营养/厨房/支付夹具，跑正向/负向E2E、断网、并发、重复回调、越权、重放和回滚。 | I16=任一P0安全/权限/重复副作用负向断言失败，不进入真实试点；所有用例待执行。 | J16=REQ-029；D-11/25；CFD-12 | K16=CR候选/待审批 | O16=待执行
+
+SHEET: 02_原CR映射
+A1=原CR编号 | B1=唯一主UCR编号 | C1=合并主题 | D1=原来源组别 | E1=审批状态
+A2=CR-F02-001 | B2=UCR-001 | C2=接入、主体、预购附件与敏感数据最小化 | D2=原F02整改 | E2=待审批
+A3=CR-F02-002 | B3=UCR-008 | C3=支付权益与正式服务时钟分离 | D3=原F02整改 | E3=待审批
+A4=CR-F02-003 | B4=UCR-009 | C4=餐次人数份数与物理餐包解耦 | D4=原F02整改 | E4=待审批
+A5=CR-F02-004 | B5=UCR-010 | C5=K0可行性预检与K1限时容量预留 | D5=原F02整改 | E5=待审批
+A6=CR-F02-005 | B6=UCR-008 | C6=支付权益与正式服务时钟分离 | D6=原F02整改 | E6=待审批
+A7=CR-F02-006 | B7=UCR-006 | C7=专业审核资质范围COI、容量和会签 | D7=原F02整改 | E7=待审批
+A8=CR-F02-007 | B8=UCR-007 | C8=营养规则证据/食材BOM/工艺数据门禁 | D8=原F02整改 | E8=待审批
+A9=CR-F02-008 | B9=UCR-005 | C9=父子任务、等待恢复与跨流程版本幂等 | D9=原F02整改 | E9=待审批
+A10=CR-F02-009 | B10=UCR-004 | C10=待核验安全线索临时HOLD与事实影响分析 | D10=原F02整改 | E10=待审批
+A11=CR-F02-010 | B11=UCR-011 | C11=退款、延期、质量HOLD/召回与补偿 | D11=原F02整改 | E11=待审批
+A12=CR-F02-011 | B12=UCR-001 | C12=接入、主体、预购附件与敏感数据最小化 | D12=原F02整改 | E12=待审批
+A13=CR-F02-012 | B13=UCR-015 | C13=固定夹具、跨流程验收和发布门禁 | D13=原F02整改 | E13=待审批
+A14=CR-XF-001 | B14=UCR-002 | C14=DataReadiness与RiskTier正交拆分 | D14=跨流程审查 | E14=待审批
+A15=CR-XF-002 | B15=UCR-003 | C15=急症红旗与非急症特殊人群分支 | D15=跨流程审查 | E15=待审批
+A16=CR-XF-003 | B16=UCR-012 | C16=销售承诺快照和服务交接 | D16=跨流程审查 | E16=待审批
+A17=CR-XF-004 | B17=UCR-013 | C17=复评质量门禁、阶段结案与未结工单分离 | D17=跨流程审查 | E17=待审批
+A18=CR-XF-005 | B18=UCR-004 | C18=待核验安全线索临时HOLD与事实影响分析 | D18=跨流程审查 | E18=待审批
+A19=CR-XF-006 | B19=UCR-014 | C19=计划激活与订单/产能/生产的独立门禁 | D19=跨流程审查 | E19=待审批
+A20=CR-XF-007 | B20=UCR-013 | C20=复评质量门禁、阶段结案与未结工单分离 | D20=跨流程审查 | E20=待审批
+A21=CR-XF-008 | B21=UCR-001 | C21=接入、主体、预购附件与敏感数据最小化 | D21=跨流程审查 | E21=待审批
+A22=CR-XF-009 | B22=UCR-005 | C22=父子任务、等待恢复与跨流程版本幂等 | D22=跨流程审查 | E22=待审批
+
+SHEET: 03_不变量
+A1=原INV编号 | B1=统一约束（来源原意） | C1=权威模块 | D1=覆盖业务流程 | E1=负向断言/不得发生的结果 | F1=优先级 | G1=实际执行状态
+A2=INV-01 | B2=G0匿名入口可使用通用T0；涉及个人健康资料必须确认主体、目的与适用授权 | C2=M01/M04 | D2=F01/F03/F04/F05 | E2=匿名教育不得被全量建档前置守卫拦截；敏感资料不可未授权处理 | F2=P0 | G2=待执行
+A3=INV-02 | B3=健康事实唯一走HFG→M02；LLM假设、M03记忆、M10日志不得伪装权威事实 | C3=HFG/M02/M03/M10 | D3=F01/F03/F05 | E3=原始来源/USER_STATEMENT/版本/冲突可追溯 | F3=P0 | G3=待执行
+A4=INV-03 | B4=资料完备度与风险分层正交；UNKNOWN或未核验不等于低风险或正常 | C4=M04/M08 | D4=F01/F03/F05 | E4=特殊人群资料齐全仍需专科；无信息成人不会被判定有病 | F4=P0 | G4=待执行
+A5=INV-04 | B5=T0不承担可执行个性化诊疗/配餐；T1强制独立验证+专业签核+用户/监护人确认 | C5=M11/M17/M14 | D5=F01/F03/F04/F05 | E5=缺任一门禁不能ACTIVE | F5=P0 | G5=待执行
+A6=INV-05 | B6=正式服务启动不等于支付成功；权益发放、预留、消费、释放与退款按组件分账 | C6=M15A/M04 | D6=F01/F04/F05 | E6=无真实交付证据不核销；支付重复回调不重复发权益 | F6=P0 | G6=待执行
+A7=INV-06 | B7=高风险用户纳入服务目标但专科/药师审核匹配；无匹配资源不得AI放行 | C7=M08/M17 | D7=F01/F03/F04/F05 | E7=审核资质/范围/COI/SLA完整，有冲突重分派 | F7=P0 | G7=待执行
+A8=INV-07 | B8=K0非承诺性厨房预检；K1有TTL容量预留且绑定PlanVersion、份数、波次 | C8=M15B | D8=F04/F05/F02 | E8=K1过期或计划变更须重查，K0不能消耗库存 | F8=P0 | G8=待执行
+A9=INV-08 | B9=计划、安全、授权、权益、容量、生产为独立门禁；禁止跨系统单状态跃迁 | C9=M11/M15A/M15B/M17 | D9=F03/F04/F05/F02 | E9=无签核/确认/权益/K1不得个性化投产 | F9=P0 | G9=待执行
+A10=INV-09 | B10=每个等待/异常工作项有A责任岗位、处理角色、时限、恢复条件和关闭证据 | C10=M04/M13/M17 | D10=F01/F03/F04/F05 | E10=不能只有“已转人工”聊天提示 | F10=P0 | G10=待执行
+A11=INV-10 | B11=新事实/新用药/严重不适触发受影响节点分析；可信安全线索可先临时HOLD | C11=M02/M08/M11/M15B | D11=F03/F05/F02 | E11=旧审核/旧计划/已生产事实不静默复用或覆盖 | F11=P0 | G11=待执行
+A12=INV-11 | B12=订单/支付/退款状态未知先查单；数据库Outbox/Inbox幂等，不重复副作用 | C12=M00/M15A/M15B | D12=F04/F05/F02 | E12=重复事件、网络超时、Worker崩溃不产生重复权益/生产 | F12=P0 | G12=待执行
+A13=INV-12 | B13=不同类型数据按角色/用途最小披露；撤权/删除按范围停止任务并处理副本 | C13=M01/M02/M03/M05/M15B | D13=F01/F03/F04/F05 | E13=付款人不自动见档案；厨房/财务/销售不获得完整健康资料 | F13=P0 | G13=待执行
+A14=INV-13 | B14=周期复评先评估记录质量；缺测不等于不依从；描述性关联不代表因果 | C14=M10/M12/M17 | D14=F05 | E14=对缺失和同期因素做标注；不自动调整处方 | F14=P0 | G14=待执行
+A15=INV-14 | B15=关闭服务与关闭支付/退款/召回/配送/专业工单分开；用户知道未结事项 | C15=M04/M14/M15A/M15B | D15=F04/F05 | E15=无未交待未结事项的“全部完成”假状态 | F15=P0 | G15=待执行
+
+SHEET: 04_权威数据写入
+A1=对象/数据域 | B1=唯一写入所有者 | C1=可提出候选/外部输入 | D1=消费者/允许读取 | E1=不得发生的行为 | F1=纠错/撤销/回滚 | G1=源状态与CR
+A2=身份与授权Consent/Subject关系 | B2=M01 | C2=A01/用户/监护人可提交申请 | D2=审核人/服务任务可以读取最小授权视图 | E2=跨主体越权/监护关系不清拒绝 | F2=撤权事件停止相关模型/工具/提醒 | G2=已定义，明细待模块规格
+A3=健康事实Observation/Allergy/Medication | B3=M02经HFG门禁 | C3=A01/M02-R/管家/专业人员提交FactWriteProposal | D3=M04/M08/M11/M17经授权读取引用 | E3=模型假设、聊天摘要不能直写或当已核验 | F3=版本/冲突/核验状态和受影响PlanDependency | G3=基线明确
+A4=报告原件/解析候选ReportDocument | B4=M02-R（原件对象文件服务） | C4=用户上传、OCR/解析器生成候选 | D4=HFG只接经核验候选与来源定位 | E4=未购买/无授权不得OCR/LLM/入M02 | F4=删除/撤权传递到原件/缓存/受托方 | G4=预购处理待CR
+A5=个人偏好主记录 | B5=M02 | C5=A01/用户通过PAI发起HFG写入 | D5=M03可保存带来源的摘要 | E5=M03摘要不可覆盖M02主记录 | F5=过期/冲突/纠错事件传播 | G5=基线明确
+A6=长期记忆MemoryItem | B6=M03 | C6=A01/A02可提交有权限的记忆候选 | D6=经授权前后台读取；可纠错/过期 | E6=记忆不是医疗事实/正式审批 | F6=撤权/删除传播 | G6=基线明确
+A7=临时安全线索SafetySignal | B7=建议M08/M17治理，M10记录来源；不等于M02正式事实 | C7=A01/M10/用户报送信号 | D7=M11/M15B接收HOLD指令 | E7=不得以临时信号写已核验Observation | F7=待核验、复核、超时升级/解除权限 | G7=UCR-004待CR（对象归属待裁决）
+A8=风险RiskTier与资料DataReadiness | B8=建议M08风险/M04数据准备投影 | C8=M02/M10/M04提供已授权输入 | D8=M17审核人查看风险和完备度独立维度 | E8=不可把资料齐全自动判低风险 | F8=变更重新分层和路由 | G8=UCR-002待CR
+A9=任务/父案/检查点AgentTask | B9=M04 | C9=A01/A02/M05等提交节点动作 | D9=M14呈现任务状态投影 | E9=聊天“完成”不等于Task SUCCEEDED | F9=Worker恢复/版本检查/幂等 | G9=父案聚合待CR，M04权威已明确
+A10=知识/外搜证据KnowledgeRelease | B10=M16，发布审核M17 | C10=A02/M05提交KnowledgeGap/TaskEvidence | D10=M08/M09只用允许范围的发布版本 | E10=临时外搜不自动发布/变规则 | F10=撤回影响扫描 | G10=基线明确
+A11=营养计算CalculationTrace | B11=M07 | C11=M09/后台提交确定性计算请求 | D11=M17独立复算、专业人员复核 | E11=LLM不得直接写正式营养数值 | F11=公式/数据/版本可追溯 | G11=基线明确
+A12=菜单候选MenuCandidate | B12=M09 | C12=A02提交优化目标和候选 | D12=M11存已审批PlanVersion | E12=M09不能直接激活或投产 | F12=修改重算/重验 | G12=基线明确
+A13=正式计划PlanVersion/ActionItem | B13=M11 | C13=M09提交草案；M17审核，用户确认 | D13=M15B只引用已激活版本 | E13=支付不激活Plan；签核不替代确认 | F13=新事实局部失效与版本演进 | G13=基线明确
+A14=审核ReviewerAssignment/ReviewDecision | B14=M17 | C14=专业人员/运营在授予权限后办理 | D14=M11/M04只消费审核结果引用 | E14=系统和Agent不得代签名/改专业结论 | F14=资质范围COI/审计/会签 | G14=人员治理细节待CR
+A15=订单/支付/退款Order/Payment/Refund | B15=M15A | C15=用户/支付渠道/财务提交动作 | D15=服务/履约接收交易回执 | E15=PaymentUnknown不得当PAID或FAILED | F15=查单/对账/幂等 | G15=基线明确
+A16=权益账本EntitlementLedger | B16=M15A | C16=PaymentConfirmed及交付证据触发记账 | D16=M04/M15B使用权益校验结果 | E16=不得多个模块直接改余额或重复消费 | F16=预留/释放/消费/退款冲销追加记账 | G16=细化待CR
+A17=厨房K0/K1与履约FulfillmentOrder | B17=M15B | C17=厨房/运营提交能力/预留/履约动作 | D17=M11/M04/M15A通过引用接收 | E17=K0不可锁库存，K1不可用Plan过期版本 | F17=TTL重验/释放/补偿 | G17=UCR-010待CR
+A18=原料批次/餐包/生产/质量/配送 | B18=M15B（质检最终放行岗位独立） | C18=采购/厨房/质量/配送按角色写入 | D18=客服/财务通过最小状态查询 | E18=已生产不可由新PlanVersion覆盖 | F18=HOLD/RELEASE/召回和追溯 | G18=基线明确
+A19=复评与长期结案Outcome/Closure | B19=M12负责复评；M04服务周期聚合；M15A/B保留未结工单 | C19=用户/管家/专业人员提交反馈 | D19=M14展示阶段结案与未结事项 | E19=周期结案不自动取消退款/召回 | F19=未结案件唯一责任人和追踪 | G19=UCR-013待CR
+
+SHEET: 05_状态转换
+A1=转换ID | B1=对象/状态域 | C1=原状态 | D1=触发事件 | E1=进入守卫/前提 | F1=新状态 | G1=动作/副作用 | H1=唯一责任岗位 | I1=权威模块 | J1=失败补偿或禁止 | K1=UCR映射 | L1=状态定义属性 | M1=实测状态
+A2=ST-001 | B2=AgentTask | C2=CREATED | D2=ValidateTask | E2=目标/匿名T0边界/授权要求判定 | F2=READY | G2=保存GoalContract/TaskPlanVersion | H2=M04运行时负责人 | I2=M04 | J2=校验失败→BLOCKED/要求澄清 | K2=UCR-001/UCR-005 | L2=建议细化/待CR | M2=待测试
+A3=ST-002 | B3=AgentTask | C3=READY | D3=ClaimWork | E3=节点依赖满足、lease和幂等键有效 | F3=RUNNING | G3=写ExecutionAttempt | H3=M04运行时负责人 | I3=M04 | J3=并发失败释放租约/等待 | K3=UCR-005 | L3=建议细化/待CR | M3=待测试
+A4=ST-003 | B4=AgentTask | C4=RUNNING | D4=NeedUserData | E4=缺少用户可提供的关键字段 | F4=WAITING_USER | G4=创建ClarificationRequest并交A01 | H4=服务主管（升级）/M04执行 | I4=M04 | J4=拒答/超时安全降级或终止相关动作 | K4=UCR-001/UCR-002 | L4=建议细化/待CR | M4=待测试
+A5=ST-004 | B5=AgentTask | C5=WAITING_USER | D5=AnswerReceived | E5=question_id/task_id对应，授权和快照重验 | F5=READY | G5=HFG分流事实、恢复受影响节点 | H5=M04运行时负责人 | I5=M04 | J5=数据冲突转BLOCKED | K5=UCR-004/UCR-005 | L5=建议细化/待CR | M5=待测试
+A6=ST-005 | B6=AgentTask | C6=RUNNING | D6=NeedPurchase | E6=任务需要正式服务且没有对应组件权益 | F6=WAITING_PURCHASE | G6=仅提供T0、展示已冻结SKU | H6=产品/服务主管 | I6=M04 | J6=未购买不调用正式审核/个性化生产 | K6=UCR-008 | L6=建议细化/待CR | M6=待测试
+A7=ST-006 | B7=AgentTask | C7=WAITING_PURCHASE | D7=EntitlementGranted | E7=M15A按组件确认权益，授权/容量重新校验 | F7=READY | G7=从安全检查点恢复正式任务 | H7=M04运行时负责人 | I7=M04 | J7=支付UNKNOWN→继续等待查单 | K7=UCR-008/UCR-005 | L7=建议细化/待CR | M7=待测试
+A8=ST-007 | B8=AgentTask | C8=RUNNING | D8=SubmitProfessionalReview | E8=验证包完整且需T1签核 | F8=WAITING_PROFESSIONAL_REVIEW | G8=分派人工任务并启动SLA | H8=服务主管 | I8=M04/M17 | J8=没有合格人员挂起/转介 | K8=UCR-006 | L8=建议细化/待CR | M8=待测试
+A9=ST-008 | B9=AgentTask | C9=WAITING_PROFESSIONAL_REVIEW | D9=ReviewReturned | E9=版本签核/退回回执有效 | F9=READY | G9=按决定进入确认/补料/修订节点 | H9=服务主管 | I9=M04 | J9=过期/错误版本的审核拒绝 | K9=UCR-006/UCR-014 | L9=建议细化/待CR | M9=待测试
+A10=ST-009 | B10=AgentTask | C10=RUNNING | D10=ExternalRequest | E10=注册工具、权限与幂等校验通过 | F10=WAITING_EXTERNAL | G10=持久化请求ID与查单策略 | H10=M04运行时负责人 | I10=M04/M05 | J10=未知副作用先回读 | K10=UCR-005 | L10=建议细化/待CR | M10=待测试
+A11=ST-010 | B11=AgentTask | C11=WAITING_EXTERNAL | D11=ExternalReceipt | E11=外部回执/对账核实且版本匹配 | F11=READY | G11=恢复依赖节点 | H11=M04运行时负责人 | I11=M04 | J11=未核实继续等待/升级 | K11=UCR-005/UCR-011 | L11=建议细化/待CR | M11=待测试
+A12=ST-011 | B12=AgentTask | C12=RUNNING | D12=SafetyBlock | E12=关键未知/安全HOLD/权限问题 | F12=SAFETY_BLOCKED | G12=冻结受影响节点并通知责任人 | H12=安全负责人 | I12=M04 | J12=禁止被模型重试绕过 | K12=UCR-004/UCR-014 | L12=建议细化/待CR | M12=待测试
+A13=ST-012 | B13=AgentTask | C13=SAFETY_BLOCKED | D13=BlockResolved | E13=权威复核通过+版本/授权重验 | F13=READY | G13=局部恢复节点 | H13=安全负责人 | I13=M04 | J13=复核超时只升级不自动放行 | K13=UCR-004 | L13=建议细化/待CR | M13=待测试
+A14=ST-013 | B14=AgentTask | C14=RUNNING | D14=RetryableFailure | E14=可重试且不重复外部副作用 | F14=RETRY_WAIT | G14=预算退避并写失败记录 | H14=M04运行时负责人 | I14=M04 | J14=超预算人工接管或FAILED | K14=UCR-005 | L14=建议细化/待CR | M14=待测试
+A15=ST-014 | B15=AgentTask | C15=RETRY_WAIT | D15=BackoffElapsed | E15=预算内、幂等状态和授权未变化 | F15=READY | G15=重试节点 | H15=M04运行时负责人 | I15=M04 | J15=状态UNKNOWN先对账 | K15=UCR-005 | L15=建议细化/待CR | M15=待测试
+A16=ST-015 | B16=AgentTask | C16=RUNNING | D16=GoalVerified | E16=GoalContract全部条件具独立证据 | F16=SUCCEEDED | G16=归档TaskDeliverable及验证引用 | H16=服务主管 | I16=M04 | J16=任一完成证据缺失不成功 | K16=UCR-015 | L16=建议细化/待CR | M16=待测试
+A17=ST-016 | B17=AgentTask | C17=READY/RUNNING/WAITING_* | D17=UserCancel/ConsentRevoked | E17=取消/撤权已核验且对象范围明确 | F17=CANCELED | G17=停止工具/提醒，处理已发生的外部副作用 | H17=隐私/服务负责人 | I17=M04 | J17=已支付/已生产走补偿工单 | K17=UCR-001/UCR-005 | L17=建议细化/待CR | M17=待测试
+A18=ST-017 | B18=Consent | C18=NOT_GRANTED | D18=UserGrants | E18=本人/监护关系与用途/告知有效 | F18=ACTIVE | G18=追加ConsentVersion | H18=隐私负责人 | I18=M01 | J18=身份不明拒绝个人处理 | K18=UCR-001 | L18=建议细化/待CR | M18=待测试
+A19=ST-018 | B19=Consent | C19=ACTIVE | D19=ScopeChanged | E19=用户授权变更明确 | F19=ACTIVE_NEW_VERSION | G19=旧用途失效、重算可见范围 | H19=隐私负责人 | I19=M01 | J19=任务复核、新用途未批准不得使用 | K19=UCR-001 | L19=建议细化/待CR | M19=待测试
+A20=ST-019 | B20=Consent | C20=ACTIVE | D20=ConsentRevoked | E20=用户撤回范围确认 | F20=REVOKED | G20=阻断受影响读取/工具/提醒并发传播事件 | H20=隐私负责人 | I20=M01 | J20=依法需保留数据分离保留依据 | K20=UCR-001 | L20=建议细化/待CR | M20=待测试
+A21=ST-020 | B21=DataDeletionRequest | C21=REQUESTED | D21=ScopeVerified | E21=核验主体/合法保存义务/委托方范围 | F21=PROCESSING | G21=生成各数据域处置清单 | H21=隐私负责人 | I21=M01/数据生命周期协调 | J21=不能承诺备份即时物理删除 | K21=UCR-001 | L21=建议细化/待CR | M21=待测试
+A22=ST-021 | B22=DataDeletionRequest | C22=PROCESSING | D22=PropagationVerified | E22=主库/索引/缓存/受托方回执与保留例外齐备 | F22=CLOSED | G22=保存审计与未解决例外说明 | H22=隐私负责人 | I22=M01/数据生命周期协调 | J22=任一处理未核实→REVIEW_REQUIRED | K22=UCR-001 | L22=建议细化/待CR | M22=待测试
+A23=ST-022 | B23=DataReadiness | C23=NOT_ASSESSED | D23=EvaluateTaskInputs | E23=任务最小字段集已定义 | F23=INCOMPLETE/READY/CONFLICT | G23=输出按任务粒度字段缺口 | H23=专业/产品负责人 | I23=M04/PAI | J23=CONFLICT不能进正式营养计算 | K23=UCR-002 | L23=建议细化/待CR | M23=待测试
+A24=ST-023 | B24=RiskTier | C24=UNDETERMINED | D24=EvaluateRisk | E24=身份/人群/药物/报告来源可信度足够 | F24=GENERAL/SPECIAL/HIGH/URGENT/UNDETERMINED | G24=选择专业路由；与DataReadiness独立 | H24=专业负责人 | I24=M08 | J24=不把缺资料自动判GENERAL | K24=UCR-002/UCR-003 | L24=建议细化/待CR | M24=待测试
+A25=ST-024 | B25=RiskTier | C25=HIGH/SPECIAL | D25=UrgentRedFlag | E25=疑似急症或危急信号按批准规则触发 | F25=URGENT | G25=停止常规计划节点并转介 | H25=专业负责人 | I25=M08/M17 | J25=无明确接诊只提供适当紧急就医指引 | K25=UCR-003 | L25=建议细化/待CR | M25=待测试
+A26=ST-025 | B26=RiskTier | C26=HIGH/SPECIAL | D26=NonUrgentReviewed | E26=明确非急症但需专科/多学科 | F26=HIGH/SPECIAL | G26=继续T1审查路径 | H26=专业负责人 | I26=M08/M17 | J26=不能将全部G3当急症STOP | K26=UCR-003 | L26=建议细化/待CR | M26=待测试
+A27=ST-026 | B27=HealthFact | C27=PROPOSED | D27=HFGValidate | E27=来源/单位/主体/授权/时间/用途校验 | F27=ACCEPTED/NEEDS_VERIFICATION/CONFLICT/REJECTED | G27=通过者追加M02版本，冲突并列 | H27=健康资料负责人 | I27=HFG/M02 | J27=LLM候选不得直写Observation | K27=UCR-001/UCR-004 | L27=建议细化/待CR | M27=待测试
+A28=ST-027 | B28=HealthFact | C28=ACCEPTED | D28=CorrectSourceRecord | E28=可追溯更正依据 | F28=SUPERSEDED | G28=追加新版本，发布FactCorrected | H28=健康资料负责人 | I28=M02 | J28=旧值审计保留不原地覆盖 | K28=UCR-004 | L28=建议细化/待CR | M28=待测试
+A29=ST-028 | B29=SafetySignal | C29=REPORTED | D29=AssessSignal | E29=来源可信、涉及高风险且待核验 | F29=TEMP_HOLD | G29=仅暂停受影响行动/未生产波次并产生人工任务 | H29=安全负责人 | I29=M08/M11/M15B | J29=不能因此写成已核验医疗事实 | K29=UCR-004 | L29=建议细化/待CR | M29=待测试
+A30=ST-029 | B30=SafetySignal | C30=TEMP_HOLD | D30=VerificationConfirmed | E30=HFG核验/专业风险决定为高风险 | F30=CONFIRMED_REVIEW_REQUIRED | G30=保持安全阻断并升级重算/重审 | H30=安全负责人 | I30=M08/M17 | J30=禁止原签核继续放行 | K30=UCR-004 | L30=建议细化/待CR | M30=待测试
+A31=ST-030 | B31=SafetySignal | C31=TEMP_HOLD | D31=VerificationRejected | E31=权威复核否定线索且有解除权限 | F31=RELEASE_APPROVED | G31=追加解除证据并恢复受影响任务 | H31=安全负责人 | I31=M08/M17 | J31=未核实不能解HOLD | K31=UCR-004 | L31=建议细化/待CR | M31=待测试
+A32=ST-031 | B32=SafetySignal | C32=TEMP_HOLD | D32=ReviewDeadlineElapsed | E32=尚无有效复核证据 | F32=OVERDUE_ESCALATED | G32=升级人员/通知而不自动解除 | H32=安全/服务主管 | I32=M08/M17 | J32=安全HOLD不因TTL耗尽自动放行 | K32=UCR-004 | L32=建议细化/待CR | M32=待测试
+A33=ST-032 | B33=ProfessionalReview | C33=PENDING_ASSIGNMENT | D33=AssignReviewer | E33=资格/范围/专科/COI/容量均通过 | F33=ASSIGNED | G33=绑定主审与计划版本 | H33=专业/服务主管 | I33=M17 | J33=COI/资质失败→REASSIGN_REQUIRED | K33=UCR-006 | L33=建议细化/待CR | M33=待测试
+A34=ST-033 | B34=ProfessionalReview | C34=ASSIGNED | D34=ReviewerAccepts | E34=审核人仍具权限且版本未变化 | F34=IN_REVIEW | G34=锁定审核包快照 | H34=专业审核主审 | I34=M17 | J34=资料过期退回补充 | K34=UCR-006 | L34=建议细化/待CR | M34=待测试
+A35=ST-034 | B35=ProfessionalReview | C35=IN_REVIEW | D35=ReturnForInformation | E35=关键资料/证据缺失 | F35=RETURNED | G35=产生Clarification/重作任务 | H35=专业审核主审 | I35=M17 | J35=不能激活计划 | K35=UCR-006 | L35=建议细化/待CR | M35=待测试
+A36=ST-035 | B36=ProfessionalReview | C36=IN_REVIEW | D36=ApproveReviewedVersion | E36=全部必需会签/范围/COI、版本匹配 | F36=APPROVED | G36=记录不可变签核与审计 | H36=专业审核主审 | I36=M17 | J36=版本不一致禁止复用签核 | K36=UCR-006/UCR-014 | L36=建议细化/待CR | M36=待测试
+A37=ST-036 | B37=ProfessionalReview | C37=IN_REVIEW | D37=RejectOrRefer | E37=方案不适用或超出权限 | F37=REJECTED/REFERRED | G37=通知用户/主管并创建转介或售后任务 | H37=专业审核主审 | I37=M17 | J37=不自动变更商业权益 | K37=UCR-006 | L37=建议细化/待CR | M37=待测试
+A38=ST-037 | B38=ProfessionalReview | C38=ASSIGNED/IN_REVIEW | D38=ConflictDiscovered | E38=利益冲突/资质失效/授权过期 | F38=REASSIGN_REQUIRED | G38=撤销当前指派并重分配 | H38=专业负责人 | I38=M17 | J38=待重新签核期间不激活 | K38=UCR-006 | L38=建议细化/待CR | M38=待测试
+A39=ST-038 | B39=PlanVersion | C39=DRAFT | D39=SubmitVerification | E39=输入数据/规则/知识/BOM版本均锁定 | F39=VERIFYING | G39=M17独立验证V1-V7 | H39=质量/技术负责人 | I39=M11/M17 | J39=缺关键数据→RETURNED/BLOCKED | K39=UCR-007/UCR-014 | L39=建议细化/待CR | M39=待测试
+A40=ST-039 | B40=PlanVersion | C40=VERIFYING | D40=VerificationPassed | E40=验证器独立且所有必需维度PASS | F40=WAITING_PROFESSIONAL_REVIEW | G40=形成审核包与专业分派 | H40=专业负责人 | I40=M11/M17 | J40=模型自评不能触发 | K40=UCR-006/UCR-014 | L40=建议细化/待CR | M40=待测试
+A41=ST-040 | B41=PlanVersion | C41=WAITING_PROFESSIONAL_REVIEW | D41=ProfessionalApproved | E41=ReviewDecision绑定相同PlanVersion/snapshot和有效权限 | F41=WAITING_USER_CONFIRMATION | G41=持久化签核引用 | H41=专业审核主审 | I41=M11 | J41=审核退回新版本重走门禁 | K41=UCR-006/UCR-014 | L41=建议细化/待CR | M41=待测试
+A42=ST-041 | B42=PlanVersion | C42=WAITING_USER_CONFIRMATION | D42=UserConfirmed | E42=用户/监护人确认当前版本；授权有效且无安全HOLD | F42=ACTIVE | G42=PlanActivated事件；更新相关ActionItem | H42=服务负责人 | I42=M11 | J42=K1不是Plan ACTIVE必须条件；净菜需另校验 | K42=UCR-014 | L42=建议细化/待CR | M42=待测试
+A43=ST-042 | B43=PlanVersion | C43=WAITING_USER_CONFIRMATION | D43=PlanChanged | E43=菜单/目标/关键版本发生变化 | F43=DRAFT_NEW_VERSION | G43=旧确认失效、重验证/重审 | H43=专业负责人 | I43=M11 | J43=旧ReviewDecision不可迁移新版本 | K43=UCR-004/UCR-014 | L43=建议细化/待CR | M43=待测试
+A44=ST-043 | B44=PlanVersion | C44=ACTIVE | D44=ImpactDetected | E44=影响图发现硬安全依赖 | F44=PARTIAL_HOLD | G44=只暂停受影响行动/MealKit | H44=安全负责人 | I44=M11 | J44=已生产批次不改写 | K44=UCR-004/UCR-014 | L44=建议细化/待CR | M44=待测试
+A45=ST-044 | B45=PlanVersion | C45=ACTIVE/PARTIAL_HOLD | D45=NewPlanApprovedConfirmed | E45=新版本验证/签核/确认完成 | F45=SUPERSEDED/ACTIVE_NEW_VERSION | G45=旧版保留，新版激活 | H45=专业/服务负责人 | I45=M11 | J45=未重新确认不能自动ACTIVE | K45=UCR-004/UCR-014 | L45=建议细化/待CR | M45=待测试
+A46=ST-045 | B46=PlanVersion | C46=ACTIVE | D46=UserStopped | E46=用户退出/授权撤回/服务停止依法处理 | F46=STOPPED | G46=停止对应提醒/未开始行动；产生售后任务 | H46=服务主管 | I46=M11 | J46=已发生副作用仍需补偿处理 | K46=UCR-001/UCR-013 | L46=建议细化/待CR | M46=待测试
+A47=ST-046 | B47=Payment | C47=PAYMENT_PENDING | D47=ProviderCallback | E47=验签/商户号/金额/订单号/去重通过 | F47=PAID | G47=产生PaymentConfirmed（幂等） | H47=财务负责人 | I47=M15A | J47=验签失败拒绝；未知查单 | K47=UCR-008 | L47=建议细化/待CR | M47=待测试
+A48=ST-047 | B48=Payment | C48=PAYMENT_PENDING | D48=PaymentTimeout | E48=渠道真实状态未确定 | F48=RECONCILIATION_REQUIRED | G48=主动查询原交易 | H48=财务负责人 | I48=M15A | J48=不得盲重复扣款 | K48=UCR-008 | L48=建议细化/待CR | M48=待测试
+A49=ST-048 | B49=Payment | C49=RECONCILIATION_REQUIRED | D49=ProviderConfirmed | E49=渠道查单核实成功 | F49=PAID | G49=对账后一次性权益发放 | H49=财务负责人 | I49=M15A | J49=失败保持待核，不随意推测FAILED | K49=UCR-008 | L49=建议细化/待CR | M49=待测试
+A50=ST-049 | B50=EntitlementLedger | C50=GRANTED | D50=ReserveComponent | E50=权益余额/组件/服务对象/幂等键有效 | F50=RESERVED | G50=追加预留流水 | H50=财务负责人 | I50=M15A | J50=不能直接改余额 | K50=UCR-008 | L50=建议细化/待CR | M50=待测试
+A51=ST-050 | B51=EntitlementLedger | C51=RESERVED | D51=VerifiedDelivery | E51=SKU定义交付证据真实且核销未重复 | F51=CONSUMED | G51=追加消费流水 | H51=财务负责人 | I51=M15A | J51=仅PAID或生成工单不得消费 | K51=UCR-008/UCR-011 | L51=建议细化/待CR | M51=待测试
+A52=ST-051 | B52=EntitlementLedger | C52=RESERVED | D52=CancelBeforeDelivery | E52=未交付且符合合同取消条件 | F52=RELEASED | G52=追加释放流水 | H52=财务负责人 | I52=M15A | J52=已发生不可逆副作用走客服/财务处理 | K52=UCR-008/UCR-011 | L52=建议细化/待CR | M52=待测试
+A53=ST-052 | B53=EntitlementLedger | C53=CONSUMED | D53=RefundSettled | E53=退款渠道确认且分摊快照有效 | F53=REFUND_REVERSED | G53=追加反向流水并对账 | H53=财务负责人 | I53=M15A | J53=原消费流水不可删除/覆盖 | K53=UCR-011 | L53=建议细化/待CR | M53=待测试
+A54=ST-053 | B54=KitchenK0 | C54=NOT_CHECKED | D54=FeasibilityPreview | E54=菜单候选、份数/食材/区域/波次信息可用 | F54=FEASIBLE/NOT_FEASIBLE | G54=记录非承诺性检查结果 | H54=厨房负责人 | I54=M15B | J54=K0不可锁库存/产能 | K54=UCR-009/UCR-010 | L54=建议细化/待CR | M54=待测试
+A55=ST-054 | B55=KitchenK1 | C55=NOT_RESERVED | D55=ReserveCapacity | E55=已验证且专业批准的计划版本；BOM/份数/波次可行；容量可用 | F55=RESERVED | G55=原子锁定M15B自身容量记录（非跨服务原子）+TTL | H55=履约负责人 | I55=M15B | J55=无容量直接失败；不得承诺确定配送 | K55=UCR-010 | L55=建议细化/待CR | M55=待测试
+A56=ST-055 | B56=KitchenK1 | C56=RESERVED | D56=ReservationExpired | E56=当前时间超过TTL/版本变更/用户改波次 | F56=EXPIRED/INVALIDATED | G56=释放容量并重新预检/预留 | H56=履约负责人 | I56=M15B | J56=旧预留不能转生产 | K56=UCR-010 | L56=建议细化/待CR | M56=待测试
+A57=ST-056 | B57=KitchenK1 | C57=RESERVED | D57=CommitReservation | E57=Plan ACTIVE、当前版本匹配、权益RESERVED、用户地址波次确认、无HOLD | F57=COMMITTED | G57=创建幂等FulfillmentOrder/DeliveryWave关联 | H57=履约负责人 | I57=M15B | J57=跨系统部分失败补偿/回查 | K57=UCR-010/UCR-014 | L57=建议细化/待CR | M57=待测试
+A58=ST-057 | B58=FulfillmentOrder | C58=REQUESTED | D58=AcceptForProcurement | E58=有效K1已COMMITTED、权益核验、RecipeBOM放行 | F58=IN_PROCUREMENT | G58=生成采购锁单候选 | H58=厨房负责人 | I58=M15B | J58=未批准/未确认不得锁单 | K58=UCR-010/UCR-014 | L58=建议细化/待CR | M58=待测试
+A59=ST-058 | B59=IngredientLot | C59=RECEIVED | D59=QualityAccept | E59=原料质量记录完整且合格 | F59=RELEASED | G59=可用于生产 | H59=厨房质量负责人 | I59=M15B | J59=不合格→HOLD | K59=UCR-011 | L59=建议细化/待CR | M59=待测试
+A60=ST-059 | B60=IngredientLot | C60=RECEIVED | D60=QualityReject | E60=不合格/证据不足 | F60=HOLD | G60=隔离并查受影响波次 | H60=厨房质量负责人 | I60=M15B | J60=HOLD原料不能生产 | K60=UCR-011 | L60=建议细化/待CR | M60=待测试
+A61=ST-060 | B61=KitchenBatch | C61=CREATED | D61=StartProduction | E61=当前有效BOM/原料批次RELEASED/计划和权益再校验 | F61=IN_PRODUCTION | G61=称重切配装盒并绑定Lot/MealKit | H61=厨房负责人 | I61=M15B | J61=版本失效/安全HOLD即停止 | K61=UCR-009/UCR-010/UCR-014 | L61=建议细化/待CR | M61=待测试
+A62=ST-061 | B62=KitchenBatch | C62=IN_PRODUCTION | D62=QualityHold | E62=温控/包装/标签/批次问题 | F62=HOLD | G62=停止出库并生成质量事件 | H62=质量负责人 | I62=M15B | J62=销售/厨房不得越权释放 | K62=UCR-011 | L62=建议细化/待CR | M62=待测试
+A63=ST-062 | B63=KitchenBatch | C63=IN_PRODUCTION/HOLD | D63=QualityRelease | E63=质量独立复核合格且人员有资格 | F63=RELEASED | G63=开放出库配送 | H63=质量负责人 | I63=M15B | J63=未RELEASED禁止配送 | K63=UCR-011 | L63=建议细化/待CR | M63=待测试
+A64=ST-063 | B64=MealKit | C64=DISPATCHED | D64=DeliveryConfirmed | E64=可核验签收凭证且身份/餐包匹配 | F64=DELIVERED | G64=通知M15A按SKU判断核销 | H64=履约负责人 | I64=M15B | J64=签收未知不得当交付 | K64=UCR-008/UCR-011 | L64=建议细化/待CR | M64=待测试
+A65=ST-064 | B65=MealKit | C65=DISPATCHED | D65=DeliveryFailed | E65=失败凭证确认 | F65=DELIVERY_EXCEPTION | G65=客服接管/补送或退款判断 | H65=客服主管 | I65=M15B | J65=不自动消费权益 | K65=UCR-011 | L65=建议细化/待CR | M65=待测试
+A66=ST-065 | B66=ServicePeriod | C66=ACTIVE | D66=PeriodEnd | E66=约定交付节点已完成或服务依法终止 | F66=CLOSED_WITH_OPEN_CASES/CLOSED | G66=阶段结果和未结工单清单 | H66=服务主管 | I66=M04/M14（聚合视图待CR） | J66=未结退款/召回仍独立继续 | K66=UCR-013 | L66=建议细化/待CR | M66=待测试
+A67=ST-066 | B67=ExceptionCase | C67=OPEN | D67=AssignOwner | E67=责任岗位/时限/对象引用明确 | F67=IN_PROGRESS | G67=分派RACI唯一A岗位 | H67=服务主管 | I67=M04/待CR | J67=不能只说“转人工” | K67=UCR-005/UCR-013 | L67=建议细化/待CR | M67=待测试
+A68=ST-067 | B68=ExceptionCase | C68=IN_PROGRESS | D68=EvidenceVerified | E68=回执/财务/专业/质量等真实关闭证据齐备 | F68=CLOSED | G68=追加最终处置与用户通知 | H68=对应业务责任主管 | I68=对应权威模块 | J68=无证据不关闭 | K68=UCR-011/UCR-013 | L68=建议细化/待CR | M68=待测试
+
+SHEET: 06_事件交接契约
+A1=建议事件 | B1=唯一生产者 | C1=消费者 | D1=必要字段/版本/幂等 | E1=接收方守卫/失败处理 | F1=UCR映射 | G1=正式Schema审批 | H1=契约测试状态
+A2=ConsentGranted/ConsentRevoked | B2=M01 | C2=M04/M02/M03/M05/M13 | D2=subject_id, consent_version, purpose, scope, actor, effective_at, event_id, aggregate_version | E2=停止不被授权用途读取/处理/提醒；按授权范围重新校验 | F2=UCR-001 | G2=待批准 | H2=待执行
+A3=IntakeSessionCreated/Updated | B3=M04 | C3=A01/A02/M03 | D3=subject_ref(可为空的G0匿名ID), task_id, readiness_ref, schema_version, event_id | E3=匿名入口不建立正式健康档案 | F3=UCR-001/UCR-002 | G3=待批准 | H3=待执行
+A4=FactWriteDecision/FactCorrected | B4=HFG/M02 | C4=M04/M08/M11/M17 | D4=subject_id, fact_id, version, verification_status, source_ref, observed_at, event_id | E4=只经M02写主事实；触发计划影响扫描 | F4=UCR-004 | G4=待批准 | H4=待执行
+A5=SafetySignalReported | B5=M10/A01（候选触发方） | C5=M08/M11/M15B/M17 | D5=subject_id, signal_ref, source_ref, risk_reason, affected_scope, reported_at, event_id | E5=先临时HOLD相关行动，后核验；不得冒充已核实事实 | F5=UCR-004 | G5=待批准 | H5=待执行
+A6=RiskAssessmentUpdated | B6=M08 | C6=M04/M17/M11 | D6=subject_id, risk_tier_ref, readiness_ref, assessment_version, rule_version, event_id | E6=风险与数据准备独立，急症分支不能误终止非急症 | F6=UCR-002/UCR-003 | G6=待批准 | H6=待执行
+A7=ClarificationRequested/Answered | B7=M04/A01（交接） | C7=A01/A02/HFG | D7=task_id, question_id, subject_id, snapshot_ref, answer_kind, trace_id, event_id | E7=按id匹配；事实型答复通过HFG | F7=UCR-001/UCR-005 | G7=待批准 | H7=待执行
+A8=ReviewerAssigned/Recused | B8=M17 | C8=M04/M11/A01 | D8=review_task_id, reviewer_id, credential_scope_ref, coi_decision, plan_version, event_id | E8=利益冲突/资格失败必须回避或重分派 | F8=UCR-006 | G8=待批准 | H8=待执行
+A9=ReviewDecisionRecorded | B9=M17 | C9=M11/M04/A01 | D9=review_id, plan_version, snapshot_hash, reviewer_scope, decision, signature, event_id | E9=不能让新PlanVersion继承旧版签核 | F9=UCR-006/UCR-014 | G9=待批准 | H9=待执行
+A10=PlanVerificationPassed/Failed | B10=M17 | C10=M11/M04 | D10=plan_version, fact_snapshot, rule_version, knowledge_version, verification_id, event_id | E10=验证器独立；计算/证据失败不能送正式发布 | F10=UCR-007/UCR-014 | G10=待批准 | H10=待执行
+A11=UserPlanConfirmed | B11=M11 | C11=M04/M15B/M15A | D11=subject_id, plan_version, consent_version, confirmer_id, confirmed_at, event_id | E11=确认绑定版本，不等于投产 | F11=UCR-014 | G11=待批准 | H11=待执行
+A12=PlanActivated/Paused | B12=M11 | C12=M04/M15B/M13/M14 | D12=plan_version, action_scope, reason, snapshot_hash, event_id | E12=启用计划需门禁；安全暂停优先于派生产 | F12=UCR-004/UCR-014 | G12=待批准 | H12=待执行
+A13=OrderCreated/PaymentConfirmed | B13=M15A | C13=M04/M15B | D13=order_id, orderline_ids, sku_version, payment_id, idempotency_key, event_id | E13=服务启动另设门禁；重复事件无重复权益 | F13=UCR-008 | G13=待批准 | H13=待执行
+A14=EntitlementGranted/Reserved/Consumed/Released | B14=M15A | C14=M04/M15B/M14 | D14=entitlement_component_id, ledger_entry_id, subject_id, orderline_id, event_id | E14=消费要交付凭证；余额按账本投影 | F14=UCR-008 | G14=待批准 | H14=待执行
+A15=CapacityK0Checked | B15=M15B | C15=M04/M09/A01 | D15=menu_version, quantity_spec, region, wave_preview, result, event_id | E15=非承诺性，不锁产能或库存 | F15=UCR-009/UCR-010 | G15=待批准 | H15=待执行
+A16=CapacityK1Reserved/Expired/Released | B16=M15B | C16=M11/M15A/M04 | D16=reservation_id, plan_version, recipe_version, quantities, waves, ttl, event_id | E16=过期/版本改变后禁止生产 | F16=UCR-010 | G16=待批准 | H16=待执行
+A17=FulfillmentOrderCreated | B17=M15B | C17=M15A/M04/厨房 | D17=fulfillment_id, orderline_ref, plan_version, reservation_id, recipe_version, event_id | E17=只在Plan ACTIVE/权益有效/K1有效/无HOLD后投产 | F17=UCR-010/UCR-014 | G17=待批准 | H17=待执行
+A18=IngredientLotAccepted/Hold | B18=M15B | C18=M15B采购/生产/质量 | D18=lot_id, supplier, quality_state, affected_waves, event_id | E18=质量HOLD不得生产 | F18=UCR-011 | G18=待批准 | H18=待执行
+A19=BatchHoldPlaced/QualityReleased | B19=M15B | C19=M04/M15A/厨房/客服 | D19=batch_id, meal_kit_ids, quality_decision, approver_id, event_id | E19=HOLD优先阻断出库；RELEASE仅质量授权人员 | F19=UCR-011 | G19=待批准 | H19=待执行
+A20=DeliveryConfirmed/DeliveryFailed | B20=M15B | C20=M15A/M04/客服 | D20=meal_kit_ids, wave_id, signed_receipt_ref, delivery_state, event_id | E20=失败不核销；异常独立售后工单 | F20=UCR-011 | G20=待批准 | H20=待执行
+A21=RefundSettled | B21=M15A | C21=M04/M15B/财务/客服 | D21=refund_id, orderline_refs, ledger_reverse_refs, provider_receipt, event_id | E21=退款到账和权益回冲必须对账 | F21=UCR-011 | G21=待批准 | H21=待执行
+A22=PlanImpactDetected/RevisionCreated | B22=M11 | C22=M04/M17/M15A/M15B | D22=old_plan_version, new_snapshot, affected_actions, affected_mealkits, event_id | E22=局部失效，不覆盖既有生产记录 | F22=UCR-004/UCR-014 | G22=待批准 | H22=待执行
+A23=OutcomeAssessmentCompleted | B23=M12 | C23=M11/M14/M17 | D23=subject_id, window, completeness, concurrent_factors, assessment_ref, event_id | E23=缺测不推因果或自动处方调整 | F23=UCR-013 | G23=待批准 | H23=待执行
+A24=ServicePeriodClosed/OpenCase | B24=M04（聚合待CR） | C24=M14/M15A/M15B/客服 | D24=service_period_id, open_case_refs, entitlement_balance_ref, event_id | E24=阶段结案不宣称全部异常关闭 | F24=UCR-013 | G24=待批准 | H24=待执行
+
+SHEET: 07_59节点映射
+A1=StepID | B1=FlowID | C1=原步骤 | D1=进入条件 | E1=执行角色 | F1=原权威模块 | G1=输出 | H1=原写入方 | I1=原退出条件 | J1=原异常 | K1=本轮统一UCR | L1=原CR引用 | M1=审查发现 | N1=候选修改内容 | O1=责任岗位 | P1=优先级 | Q1=审批状态 | R1=实测状态
+A2=F01-01 | B2=F01 | C2=接收意图 | D2=用户提出饮食/营养目标 | E2=用户/A01 | F2=M04 | G2=Intent/GoalDraft/AgentTask | H2=M04任务上下文 | I2=目标明确或发起澄清 | J2=目标含糊先问一个问题；未登录仅通用信息 | K2=UCR-001 | L2=CR-F02-001 | M2=G0匿名/未登录和正式服务接入边界含糊；目标识别可能错误触发建档。 | N2=先意图识别并提供通用T0；涉及个人健康数据时才进入主体/目的授权；保存匿名会话边界。 | O2=产品负责人 | P2=P1 | Q2=CR候选/待审批 | R2=桌面复核待执行
+A3=F01-02 | B3=F01 | C3=确认服务对象 | D3=已识别目标 | E3=用户/监护人/A01 | F3=M01 | G3=subject_id/Relationship/ConsentScope | H3=M01 | I3=主体和授权明确 | J3=关系/监护授权不明时不访问健康资料 | K3=UCR-001 | L3=CR-F02-001 | M3=“主体和授权明确”若作为所有对话前置条件会阻断匿名G0。 | N3=区分匿名教育与个人健康处理；付款者、健康对象、家庭管理者、监护人独立建模；未成年人需核验监护权限。 | O3=隐私负责人/身份负责人 | P3=P0 | Q3=CR候选/待审批 | R3=桌面复核待执行
+A4=F01-03 | B4=F01 | C4=计算最小信息集 | D4=任务对象明确 | E4=A02/PAI/M04 | F4=M04 | G4=ProblemSet/RequiredFieldSet | H4=M04 | I4=必需/可选字段清单形成 | J4=任务类型不清回前台澄清 | K4=UCR-002/UCR-006 | L4=CR-XF-001/CR-F02-006 | M4=G0–G3在基线中被用作资料可用度和特殊风险分层，属于两个正交维度，当前易混淆。 | N4=建议拆为DataReadiness(G0/G1/G2作为原代号暂存)与RiskTier(一般/特殊/未知/急症)；G3保留历史兼容标签直到CR批准。 | O4=架构负责人/专业负责人 | P4=P0 | Q4=CR候选/待审批 | R4=桌面复核待执行
+A5=F01-04 | B5=F01 | C5=渐进追问 | D5=存在用户可提供的缺口 | E5=A01 | F5=M04 | G5=ClarificationQuestion/Answer | H5=M04 | I5=用户回答/跳过/拒答 | J5=超预算或用户疲劳则暂停/降级/转管家 | K5=UCR-001 | L5=CR-F02-001 | M5=追问可产生敏感健康信息，但尚缺明确的目的、授权校验和附件误传处理。 | N5=每类字段增加采集目的/授权范围，拒答保持DECLINED；购前误传健康报告不进行OCR/LLM处理。 | O5=隐私负责人/产品负责人 | P5=P0 | Q5=CR候选/待审批 | R5=桌面复核待执行
+A6=F01-05 | B6=F01 | C6=回答分类 | D6=收到用户回答或文件 | E6=A01/HFG | F6=M02、M03 | G6=FactWriteProposal/PreferenceProposal | H6=HFG→M02/M03 | I6=候选接受/待核验/拒绝 | J6=语义不清或冲突则追问/并列保存 | K6=UCR-004 | L6=CR-F02-009 | M6=模型分类回答为事实/偏好/假设时，容易误把推断写入档案。 | N6=事实型回答产生FactWriteProposal；推断仅存Assessment；偏好主记录M02、摘要M03；保存来源和USER_STATEMENT。 | O6=健康资料负责人 | P6=P0 | Q6=CR候选/待审批 | R6=桌面复核待执行
+A7=F01-06 | B7=F01 | C7=事实写入 | D7=回答属于健康事实或正式偏好 | E7=HFG | F7=M02 | G7=FactWriteDecision | H7=M02 | I7=通过门禁后版本化写入 | J7=关键冲突保留并列值，阻断依赖动作 | K7=UCR-004 | L7=CR-F02-009 | M7=重复回答、补录和并发更新时易出现覆盖与过期快照。 | N7=按来源时间/版本/冲突/更正追加写入；更新后发布快照变更事件，恢复任务先重验。 | O7=健康资料负责人/技术负责人 | P7=P1 | Q7=CR候选/待审批 | R7=桌面复核待执行
+A8=F01-07 | B8=F01 | C8=风险分层 | D8=当前任务最小信息已有结果 | E8=A02/M08 | F8=M08、M17 | G8=PopulationRiskAssessment | H8=M08/M17 | I8=低风险或专业审核路径确定 | J8=疑似急症/危急值转医疗机构 | K8=UCR-008 | L8=CR-F02-002 | M8=风险路由与付费/正式专业审核时机未分开，可能导致免费咨询消耗专家容量。 | N8=T0仅安全分层/转介提醒；正式T1才建立有权益的专业审核包；急症优先就医而非商业路由。 | O8=专业负责人/服务主管 | P8=P0 | Q8=CR候选/待审批 | R8=桌面复核待执行
+A9=F01-08 | B9=F01 | C9=T0首次反馈 | D9=用户希望立即知道能做什么 | E9=A01/A02 | F9=M14 | G9=T0 Preview | H9=M14 | I9=用户理解可做/不可做事项 | J9=关键过敏/用药未知时不生成可执行食材清单 | K9=UCR-007 | L9=CR-F02-007 | M9=T0可能被用户理解成已经审核的个性化菜谱。 | N9=显著标注通用教育/未审核草案；不提供未知过敏/用药条件下可执行个体化食材清单。 | O9=专业负责人/产品负责人 | P9=P0 | Q9=CR候选/待审批 | R9=桌面复核待执行
+A10=F01-09 | B10=F01 | C10=权益判断与暂停恢复 | D10=用户要求正式服务或暂离 | E10=A01/M15A/M04 | F10=M04、M15A | G10=EntitlementCheck/Checkpoint | H10=M15A/M04 | I10=可继续、等待购买或暂停 | J10=授权撤回停止任务；SKU未冻结不收费 | K10=UCR-008 | L10=CR-F02-002 | M10=同一节点捆绑权益判断、等待购买、用户暂停、任务恢复，导致完成条件不唯一。 | N10=候选子步骤F01-09a权益/容量/报价，F01-09b暂停/恢复/撤权；旧StepID保持稳定，待CR再拆。 | O10=产品负责人/M04负责人 | P10=P0 | Q10=CR候选/待审批 | R10=桌面复核待执行
+A11=F02-01 | B11=F02 | C11=01 接收请求并确认主体/授权 | D11=用户提出报告分析/净菜请求 | E11=用户/A01 | F11=M01 | G11=subject_id/ConsentScope | H11=M01 | I11=主体和授权有效 | J11=家属代办无授权时不读取报告 | K11=UCR-009 | L11=CR-F02-003 | M11=条件通过；需冻结家庭授权细则和“餐次/份数”字段 | N11=明确 payer/subject/guardian 分离；GoalContract保存day_count、meal_slot_count、subject_count、servings_per_slot、meal_kit_units、delivery_address_ref。 | O11=U03/A01/M01/M04 | P11=P0 | Q11=CR候选/待审批 | R11=桌面复核待执行
+A12=F02-02 | B12=F02 | C12=02 购买前服务范围/权益与容量预检 | D12=用户要求正式个性化服务 | E12=A01/销售/M15A | F12=M04、M15A | G12=EntitlementCheck/QuoteSnapshot/ServiceCapacityCheck | H12=M15A/M04 | I12=用户已有可用权益，或已明确选择购买路径 | J12=SKU/容量未冻结不承诺；未购买可返回T0/退出；不得以免费预览包装正式个性化结论。 | K12=UCR-001/UCR-008 | L12=CR-F02-001/CR-F02-002 | M12=阻断真实运营；BFD-01/02/18未冻结 | N12=购买前不默认接收体检文件；聊天误传附件立即隔离且不解析，提示正式上传入口；商品、容量仅做不占位预检。 | O12=A01/B01/B03/B04/M15A | P12=P0 | Q12=CR候选/待审批 | R12=桌面复核待执行
+A13=F02-03 | B13=F02 | C13=03 购买/权益确认与服务启动门禁 | D13=用户明确选择购买，或已有可用权益；主体和用途授权有效 | E13=用户/付款者/财务/M15A/M04 | F13=M04、M15A | G13=Order/Payment/EntitlementLedger/AgentTask；ServiceWorkItem为建议对象/待CR | H13=M15A/M04 | I13=有效服务权益、用途授权和服务容量均满足；任务进入WAITING_FOR_MATERIALS或READY | J13=未购买返回T0/退出；支付状态未知先查单；支付成功但权益未发放进入对账；容量不足延期开通/限售/退款，不启动正式处理。 | K13=UCR-005/UCR-008 | L13=CR-F02-005/CR-F02-008 | M13=沙箱可模拟；真实交易受BFD-01/02/18、D-08/D-20及退款规则约束 | N13=权益/支付、本人授权、服务对象关系、可接受容量独立核验；记录服务任务创建与计时起点的版本化决策。 | O13=U02/财务/M15A/M04 | P13=P0 | Q13=CR候选/待审批 | R13=桌面复核待执行
+A14=F02-04 | B14=F02 | C14=04 上传存储 | D14=授权有效且用户上传报告 | E14=用户/文件服务 | F14=M00、M02-R | G14=ReportDocument | H14=M02-R/M00 | I14=原件安全可回查 | J14=文件损坏/重复/主体不明转澄清 | K14=需人工核对映射 | M14=流程缺口P0：预购前附件处理策略 | N14=正式报告上传前复核用途授权和权益；记录文件扫描、私有存储、主体绑定、保留策略，隔离件不得自动迁移正式区。 | O14=U03/M02-R/M00 | P14=P0 | Q14=CR候选/待审批 | R14=桌面复核待执行
+A15=F02-05 | B15=F02 | C15=05 解析定位 | D15=原件已存储 | E15=M02-R/OCR | F15=M02-R | G15=ExtractedField | H15=M02-R | I15=解析候选生成 | J15=低清/手写/跨页拼接标记低置信 | K15=需人工核对映射 | M15=条件通过；D-02/D-11样本集和阈值未冻结 | N15=保留原始页码/坐标/文本、解析版本和字段级信心；标准字段、功能性指标和未识别实体分型。 | O15=M02-R/OCR | P15=P0 | Q15=CR候选/待审批 | R15=桌面复核待执行
+A16=F02-06 | B16=F02 | C16=06 字段质量门禁 | D16=解析候选已生成 | E16=M02-R/A04 | F16=M02-R | G16=DataQualityIssue/VerificationRecord | H16=M02-R | I16=关键字段通过或待核验 | J16=单位缺失/冲突不得入正式事实 | K16=UCR-004 | L16=CR-F02-009 | M16=条件通过；需把“哪些字段阻断哪类行动”做成规则表 | N16=建立字段—计算/风险/食材依赖矩阵，区分关键安全字段与非关键字段；禁止凭用户点击确认充当医学核验。 | O16=M02-R/A04 | P16=P0 | Q16=CR候选/待审批 | R16=桌面复核待执行
+A17=F02-07 | B17=F02 | C17=07 用户/人工核验 | D17=存在影响决策的待核验字段 | E17=用户/管家/专业核验人 | F17=M02 | G17=VerifiedField/Correction | H17=HFG→M02 | I17=字段状态明确 | J17=无法确认保留UNKNOWN | K17=需人工核对映射 | M17=条件通过；核验角色和范围需BFD-25映射 | N17=核验记录含审核身份、原件定位、差异、原因、结果；USER_STATEMENT与LAB_VERIFIED严格区分。 | O17=U03/S01/专业核验人 | P17=P0 | Q17=CR候选/待审批 | R17=桌面复核待执行
+A18=F02-08 | B18=F02 | C18=08 HFG写入M02 | D18=字段通过HFG门禁 | E18=HFG | F18=M02 | G18=Observation/TestResult | H18=M02 | I18=PersonStateSnapshot生成 | J18=冲突并列保留；更正追加版本 | K18=需人工核对映射 | M18=架构方向通过；DDL/API/字段级验收待M02规格 | N18=所有健康事实由HFG→M02唯一提交；事件通知M04并生成新快照；明确撤权及更正的依赖扫描。 | O18=HFG/M02 | P18=P0 | Q18=CR候选/待审批 | R18=桌面复核待执行
+A19=F02-09 | B19=F02 | C19=09 问题集建模与动态追问 | D19=初始快照建立 | E19=A02/PAI | F19=M04 | G19=ProblemSet/ClarificationRequest/Answer/HandoffReceipt | H19=M04 | I19=最小信息集满足或安全降级 | J19=关键安全问题拒答则阻断正式菜单 | K19=UCR-001 | L19=CR-F02-011 | M19=条件通过；需冻结HandoffEnvelope字段和追问预算D-35 | N19=ClarificationRequest写明缺字段、决策影响、可跳过性、截止、所阻断节点；A01收集→HFG核验→Receipt→A02从新版快照恢复。 | O19=A02/PAI/M04→A01→用户 | P19=P0 | Q19=CR候选/待审批 | R19=桌面复核待执行
+A20=F02-10 | B20=F02 | C20=10 风险分层 | D20=当前资料达到可评估程度 | E20=M08/A02 | F20=M08、M17 | G20=PopulationRiskAssessment | H20=M08/M17 | I20=路由确定 | J20=急症转介；无审核人挂起 | K20=UCR-006 | L20=CR-F02-006 | M20=条件通过；D-06/D-04及BFD-06/07/08未冻结 | N20=G0–G3人群风险和急症分支单独记录，风险分层结果不等于诊断；支持特殊人群接入但需匹配会审。 | O20=M08/A02/M17 | P20=P0 | Q20=CR候选/待审批 | R20=桌面复核待执行
+A21=F02-11 | B21=F02 | C21=11 证据检索 | D21=分析问题明确 | E21=A02/M16 | F21=M16 | G21=EvidenceBrief/KnowledgeGap | H21=M16 | I21=证据足够或明确不足 | J21=无可靠证据返回UNKNOWN/CONFLICTING | K21=需人工核对映射 | M21=条件通过；需真实知识库与检索评测集 | N21=RAG先诊断检索失败；外部搜索默认TASK_ONLY，附来源/版本/证据等级及相反证据；不传个人可识别信息。 | O21=A02/M16/M05/KOS | P21=P0 | Q21=CR候选/待审批 | R21=桌面复核待执行
+A22=F02-12 | B22=F02 | C22=12 确定性营养计算 | D22=核心字段达到计算门禁 | E22=M07 | F22=M07 | G22=NutritionCalculation/Trace | H22=M07 | I22=可复算且质量门禁通过 | J22=核心字段缺失则PARTIAL/阻断相关定量结论 | K22=UCR-007 | L22=CR-F02-007 | M22=真实生产阻断；仅允许沙箱/影子测试 | N22=计算只使用已核验参数和授权食物数据，保存Decimal与独立复算trace；未冻结参数则仅Mock。 | O22=M07 | P22=P0 | Q22=CR候选/待审批 | R22=桌面复核待执行
+A23=F02-13 | B23=F02 | C23=13 菜单候选 | D23=计算和安全规则可用 | E23=A02/M09 | F23=M09、M11 | G23=PlanDraft/MenuCandidate/ConstraintReport | H23=M09/M11 | I23=候选菜单和约束报告形成 | J23=无解返回原因码，不放宽硬约束 | K23=需人工核对映射 | M23=真实T1阻断至D-03/D-04/D-14及菜品数据冻结 | N23=菜单硬约束与软目标分离；食材过敏、药食风险、病程/年龄适用性先过滤；明确餐次与份量。 | O23=A02/M09/M06/M07/M08 | P23=P0 | Q23=CR候选/待审批 | R23=桌面复核待执行
+A24=F02-14 | B24=F02 | C24=14 厨房预检 | D24=菜单候选形成 | E24=厨房运营/M15B | F24=M15B | G24=FulfillmentFeasibility | H24=M15B | I24=可执行或需替代/调整 | J24=未校准BOM/产能未知不得承诺 | K24=UCR-010 | L24=CR-F02-004 | M24=流程语义需补：预检与正式预留必须分开 | N24=此节点冻结为K0非承诺性厨房可行性预览：菜品/BOM/包装/供应/区域/粗产能，不锁物料/正式波次。 | O24=M15B/K01/K02/B04 | P24=P0 | Q24=CR候选/待审批 | R24=桌面复核待执行
+A25=F02-15 | B25=F02 | C25=15 独立验证 | D25=候选准备提交审核 | E25=A04/M17 | F25=M17 | G25=VerificationRun | H25=M17 | I25=PASS或明确失败项 | J25=失败退回修订；硬安全失败阻断 | K25=需人工核对映射 | M25=设计通过；D-25阈值/验证器实现未验收 | N25=执行V1–V7独立验证，保存同版本输入/输出和失败细目；V6只核对到当前阶段实际发生的副作用。 | O25=A04/M17 | P25=P0 | Q25=CR候选/待审批 | R25=桌面复核待执行
+A26=F02-16 | B26=F02 | C26=16 专业审核 | D26=验证通过且审核包完整 | E26=营养人员/医生/药师（按需） | F26=M17 | G26=ReviewDecision/ApprovalScope | H26=M17 | I26=授权人员签核具体版本 | J26=无匹配人/超SLA挂起 | K26=需人工核对映射 | M26=真实运行阻断；BFD-07/08/24/25未冻结 | N26=审核分派先验证资质、范围、专科适配、COI和队列；签核绑定不可变PlanVersion及证据快照。 | O26=S02及按需S03/S04/M17 | P26=P0 | Q26=CR候选/待审批 | R26=桌面复核待执行
+A27=F02-17 | B27=F02 | C27=17 修改后重验证 | D27=审核修改或退回 | E27=A02/M07/M08/M17 | F27=M11、M17 | G27=PlanRevision/VerificationRun | H27=M11/M17 | I27=新版本通过门禁 | J27=不允许原版本静默覆盖 | K27=需人工核对映射 | M27=条件通过；ApprovalScope和变更影响范围需细化 | N27=审核修改必须生成新版本，复算M07、M08、M09、M15B可行性并重新V1–V7/专业签核。 | O27=A02/M07/M08/M09/M17/S02 | P27=P0 | Q27=CR候选/待审批 | R27=桌面复核待执行
+A28=F02-18 | B28=F02 | C28=18 用户确认 | D28=专业审核通过 | E28=用户/监护人/A01 | F28=M11、M15A | G28=UserPlanConfirmation | H28=M11/M15A | I28=用户确认具体版本 | J28=拒绝/修改回到修订流程 | K28=需人工核对映射 | M28=流程缺口P0：确认顺序与容量预留 | N28=新增K1短期容量/波次预留先于最终用户确认；用户确认包含版本、餐次、份数、波次、收货/储存条件及TTL。 | O28=U03/A01/M11 | P28=P0 | Q28=CR候选/待审批 | R28=桌面复核待执行
+A29=F02-19 | B29=F02 | C29=19 履约权益复核与建单 | D29=用户确认且具备净菜权益/完成购买 | E29=M15A/M15B/财务 | F29=M15A、M15B | G29=EntitlementCheck/FulfillmentOrder/DeliveryWave | H29=M15A/M15B | I29=有效权益、批准计划版本、用户确认和可服务地址同时满足 | J29=无净菜权益不创建个性化生产单；地址/波次不可服务转客服处理；计划版本变化重新核验。 | K29=UCR-011 | L29=CR-F02-010 | M29=需冻结权益账本核销语义和正式容量锁定时点 | N29=在K1有效窗口内原子化检查权益可用和版本一致；创建FulfillmentOrder/DeliveryWave并转正式容量占用；区分RESERVED与CONSUMED。 | O29=M15A/M15B/财务/运营 | P29=P0 | Q29=CR候选/待审批 | R29=桌面复核待执行
+A30=F02-20 | B30=F02 | C30=20 采购与原料验收 | D30=波次锁单且厨房确认 | E30=采购/质量/厨房 | F30=M15B | G30=IngredientLot/AcceptanceRecord | H30=M15B | I30=原料批次放行 | J30=缺货走替代审批；不合格HOLD | K30=需人工核对映射 | M30=条件通过；BFD-13/15/28待冻结 | N30=采购锁单按DeliveryWave处理，追踪原料采购批次及供应商; 延期分未采购/已采购处理。 | O30=K01/K02/K04/P02/M15B | P30=P0 | Q30=CR候选/待审批 | R30=桌面复核待执行
+A31=F02-21 | B31=F02 | C31=21 生产质检配送 | D31=原料批次放行且排产确认 | E31=厨房/质量/配送 | F31=M15B | G31=KitchenBatch/MealKit/DeliveryProof | H31=M15B | I31=餐包交付证据齐全 | J31=HOLD不得配送；配送失败客服接管 | K31=需人工核对映射 | M31=真实运行阻断；BFD-13/14/17/19/28未冻结 | N31=按餐包/批次记录净重、损耗、格位、标签、验证保质期、温度和配送证据；交付按波次/餐包结案。 | O31=K03/K04/K05/M15B/S05 | P31=P0 | Q31=CR候选/待审批 | R31=桌面复核待执行
+A32=F02-22 | B32=F02 | C32=22 执行反馈与复评 | D32=用户收到净菜并开始执行 | E32=用户/A01/管家 | F32=M10、M12 | G32=DiaryEntry/OutcomeAssessment | H32=M10/M12 | I32=阶段结论和下一步明确 | J32=不适先暂停并专业升级 | K32=需人工核对映射 | M32=需把履约结案与长期随访任务拆分 | N32=拆成履约结案与健康随访两个子任务；用户真实食用、未食用、不适、偏好及退款均需可回查。 | O32=U03/A01/S01/M10/M12/M14 | P32=P0 | Q32=CR候选/待审批 | R32=桌面复核待执行
+A33=F03-01 | B33=F03 | C33=识别特殊人群 | D33=用户/报告出现高风险线索 | E33=A01/A02 | F33=M08 | G33=RiskAssessment | H33=M08 | I33=G3或待确认明确 | J33=资料不足则PAI补充，不套成人规则 | K33=UCR-002/UCR-006 | L33=CR-XF-001/CR-F02-006 | M33=特殊人群标记G3与数据足够程度混用；风险未知也可能被低估。 | N33=使用独立RiskTier与DataReadiness；人群特征可多选，交叉风险取最高约束等级并保留不确定。 | O33=专业负责人/M08负责人 | P33=P0 | Q33=CR候选/待审批 | R33=桌面复核待执行
+A34=F03-02 | B34=F03 | C34=收集专属资料 | D34=已识别G3或高风险线索 | E34=用户/监护人/管家 | F34=M02 | G34=SpecialPopulationProfile | H34=M02/HFG | I34=字段满足或明确缺失 | J34=关键字段缺失时挂起依赖动作 | K34=UCR-007 | L34=CR-F02-007 | M34=儿童/孕产/多药/肝肾高风险最小信息集和监护人授权未冻结。 | N34=按人群、阶段、诊断/治疗、用药/补剂、近期检验、授权与医生医嘱生成最小信息集；缺项留UNKNOWN。 | O34=专业负责人/隐私负责人 | P34=P0 | Q34=CR候选/待审批 | R34=桌面复核待执行
+A35=F03-03 | B35=F03 | C35=急症/危急值筛查 | D35=出现严重症状或危急值线索 | E35=M08/医生转介 | F35=专业流程 | G35=UrgentReferralTask | H35=专业流程 | I35=完成转介/接管 | J35=不得用营养建议替代急诊 | K35=UCR-003 | L35=CR-XF-002 | M35=“完成急症转介/接管”是所有输入的唯一退出条件，未说明无急症时如何走F03-04。 | N35=显式双分支：红旗命中→STOP/REFERRED并记录接收；未命中→继续F03-04；缺失严重程度→保守人工核验。 | O35=专业负责人/M04负责人 | P35=P0 | Q35=CR候选/待审批 | R35=桌面复核待执行
+A36=F03-04 | B36=F03 | C36=专科路由 | D36=非急症但属G3 | E36=M04/服务主管 | F36=M17 | G36=ReviewerAssignment | H36=M17 | I36=匹配审核人员接受 | J36=无匹配人员则等待/转介 | K36=UCR-008 | L36=CR-F02-002 | M36=付款/服务容量/审核人占用时机未区分，可能未购买先永久占位或付款后无人可审。 | N36=购前仅做匿名能力预检，权益+授权满足后建立ReviewerAssignment；队列保留TTL/可用范围；超时转介或触发退款策略。 | O36=服务主管/专业负责人 | P36=P0 | Q36=CR候选/待审批 | R36=桌面复核待执行
+A37=F03-05 | B37=F03 | C37=交叉风险核对 | D37=存在多病、多药或特殊阶段 | E37=医生/药师/营养人员 | F37=M08、M17 | G37=RiskDecision/ReviewPacket | H37=M17/M08 | I37=关键风险有处置意见 | J37=用药不完整不得给相关建议 | K37=UCR-006 | L37=CR-F02-006 | M37=多重用药/严重肝肾异常的交叉风险需要最新药物及治疗状态，而当前核对范围是概述。 | N37=按具体药品、剂量、频次、给药方式、起止时间、补剂及医嘱核验；交叉风险意见由适配药师/医师签发。 | O37=专业负责人/药学负责人 | P37=P0 | Q37=CR候选/待审批 | R37=桌面复核待执行
+A38=F03-06 | B38=F03 | C38=受限候选生成 | D38=关键资料满足且流程允许 | E38=A02/M07/M09 | F38=M09、M11 | G38=PlanDraft | H38=M09/M11 | I38=候选满足范围 | J38=资料/证据不足则不生成伪个体化结果 | K38=UCR-007 | L38=CR-F02-007 | M38=高风险用户在数据/规则白名单尚未验证时仍可能生成看似正式的方案。 | N38=仅可生成候选PlanDraft，绑定临床限制、证据、未知和审核范围；无规则则专业手工处理或转介。 | O38=营养专业负责人/M09负责人 | P38=P0 | Q38=CR候选/待审批 | R38=桌面复核待执行
+A39=F03-07 | B39=F03 | C39=独立验证 | D39=候选形成 | E39=A04 | F39=M17 | G39=VerificationRun | H39=M17 | I39=PASS | J39=失败阻断 | K39=UCR-006 | L39=CR-F02-006 | M39=独立技术验证可能被误认为已经完成专业审核。 | N39=V1–V7独立复核只给技术PASS；ReviewDecision必须由资格匹配人员另行签核。 | O39=M17负责人/质量负责人 | P39=P0 | Q39=CR候选/待审批 | R39=桌面复核待执行
+A40=F03-08 | B40=F03 | C40=专科多学科审核 | D40=验证PASS | E40=营养人员+专科医师/药师 | F40=M17 | G40=ReviewDecision | H40=M17 | I40=会签完成 | J40=关键专科意见缺失/冲突未解不得批准 | K40=UCR-006 | L40=CR-F02-006 | M40=会签角色资质、COI、拒签、修改重算及超时缺少同一闭环。 | N40=ReviewPacket绑定不可变快照、PlanVersion、ReviewerCredential、COI、签核范围；修改后新版本重算验证、必要复审。 | O40=专业负责人/服务主管 | P40=P0 | Q40=CR候选/待审批 | R40=桌面复核待执行
+A41=F03-09 | B41=F03 | C41=用户确认与激活 | D41=审核通过 | E41=用户/监护人/M11 | F41=M11 | G41=UserConfirmation/ActivePlan | H41=M11 | I41=ACTIVE且复审条件可回查 | J41=无确认不激活；重大变化重审 | K41=UCR-010 | L41=CR-F02-004 | M41=用户确认与Plan ACTIVE绑定在一个步骤；还缺K1/权益/再验证状态。 | N41=建议F03-09a用户/监护人确认，F03-09b M11门禁激活；跨净菜执行另校验权益/K1/BOM；旧StepID保留待CR拆。 | O41=M11负责人/用户服务负责人 | P41=P0 | Q41=CR候选/待审批 | R41=桌面复核待执行
+A42=F04-01 | B42=F04 | C42=需求和对象识别 | D42=用户咨询组合服务 | E42=销售/A01 | F42=M01、M15A | G42=Lead/SubjectLink | H42=M01/M15A | I42=对象关系明确 | J42=关系/授权不清不开放健康资料 | K42=UCR-001 | L42=CR-F02-001 | M42=付款人和健康对象访问权限可能被支付关系错误扩展。 | N42=独立payer/subject/guardian/executor；家庭成员授权或监护关系须在敏感数据操作前校验。 | O42=身份/隐私负责人 | P42=P0 | Q42=CR候选/待审批 | R42=桌面复核待执行
+A43=F04-02 | B43=F04 | C43=商品匹配 | D43=需求明确 | E43=销售/产品运营 | F43=M15A | G43=QuoteSnapshot | H43=M15A | I43=用户理解报价交付 | J43=容量不足/未定义则不成交或延期开通 | K43=UCR-008 | L43=CR-F02-002 | M43=商品可售检查与实际专业/厨房能力未联动；K0预览可能被当保证。 | N43=报价前校验SKU、专业队列、服务区域及K0非承诺性预检；容量未知即限售/候补；K1只在批准计划后预留。 | O43=产品/运营负责人 | P43=P0 | Q43=CR候选/待审批 | R43=桌面复核待执行
+A44=F04-03 | B44=F04 | C44=销售承诺交接 | D44=用户决定购买 | E44=销售 | F44=M15A | G44=SalesCommitment（建议/待CR） | H44=M15A/待CR | I44=服务团队可回查 | J44=超范围承诺主管裁决 | K44=UCR-008/UCR-012 | L44=CR-XF-003/CR-F02-002 | M44=销售口头承诺与服务实际交付容易脱节。 | N44=新增结构化承诺差异检查，不授予额外权益；超出SKU交主管审批/补救。 | O44=销售主管/服务主管 | P44=P1 | Q44=CR候选/待审批 | R44=桌面复核待执行
+A45=F04-04 | B45=F04 | C45=订单创建 | D45=用户确认条款 | E45=交易服务 | F45=M15A | G45=Order/OrderLine | H45=M15A | I45=订单待支付 | J45=重复提交幂等去重 | K45=UCR-008 | L45=CR-F02-002 | M45=组合SKU订单未区分组件标价/退款分摊快照，后期部分交付无法精准核算。 | N45=OrderLine记录组件标识、价格分摊依据、权益定义、对象与适用规则版本；订单只保存最小健康引用。 | O45=财务负责人/产品负责人 | P45=P0 | Q45=CR候选/待审批 | R45=桌面复核待执行
+A46=F04-05 | B46=F04 | C46=支付确认 | D46=用户完成支付操作 | E46=支付渠道/财务 | F46=M15A | G46=Payment | H46=M15A | I46=PAID或明确失败/未知 | J46=未知状态先查单，不盲目重付 | K46=UCR-008 | L46=CR-F02-002 | M46=支付回调/主动查单的实际确认与页面状态需要隔离。 | N46=验签、渠道查单、幂等键、对账回执明确；支付失败/未知停止自动发权益。 | O46=M15A负责人/财务负责人 | P46=P0 | Q46=CR候选/待审批 | R46=桌面复核待执行
+A47=F04-06 | B47=F04 | C47=权益发放 | D47=支付确认PAID | E47=M15A | F47=M15A | G47=EntitlementLedger | H47=M15A | I47=权益GRANTED且不重复 | J47=重复回调不得重复发权益 | K47=UCR-008 | L47=CR-F02-005 | M47=数字服务、专业审核、净菜餐次各自核销依据不同，现有“GRANTED”不足证明交付。 | N47=按SKU组件独立GRANTED/RESERVED/CONSUMED/RELEASED/FROZEN/REFUND_REVERSED账本和交付证据；组件时钟独立。 | O47=财务负责人/M15A负责人 | P47=P0 | Q47=CR候选/待审批 | R47=桌面复核待执行
+A48=F04-07 | B48=F04 | C48=服务任务创建 | D48=数字服务权益可用且授权有效 | E48=M04/服务运营 | F48=M04 | G48=AgentTask/ServiceWorkItem（建议/待CR） | H48=M04/待CR | I48=服务任务有负责人和起始条件 | J48=授权未完成/容量不足则延后 | K48=UCR-008 | L48=CR-F02-002 | M48=付款后直接创建服务任务，缺少授权、实际审核容量和服务时钟起点冻结。 | N48=服务启动资格：支付/已有权益、主体授权、可接受审核容量、资料启动条件、服务组件版本；创建子任务、等待原因和时钟。 | O48=服务主管/M04负责人 | P48=P0 | Q48=CR候选/待审批 | R48=桌面复核待执行
+A49=F04-08 | B49=F04 | C49=净菜履约创建 | D49=净菜权益可用且菜单已批准/确认 | E49=M15B | F49=M15B | G49=FulfillmentOrder | H49=M15B | I49=履约请求成立 | J49=计划未审核/用户未确认不得个性化生产 | K49=UCR-010 | L49=CR-F02-004 | M49=净菜权益授予后何时触发FulfillmentOrder不清；可能在计划未经审核前派生产。 | N49=数字权益可先成立；净菜履约等PlanVersion批准/确认、K1有效预留、权益RESERVED、地址/波次核验才提交正式工单。 | O49=厨房/运营负责人 | P49=P0 | Q49=CR候选/待审批 | R49=桌面复核待执行
+A50=F04-09 | B50=F04 | C50=权益核销与退款 | D50=达到服务/餐次节点或用户退款 | E50=M15A/M15B/客服/财务 | F50=M15A | G50=LedgerEntry/Refund/Reconciliation | H50=M15A | I50=权益余额和资金状态一致 | J50=状态未知查原单；未交付不核销 | K50=UCR-008 | L50=CR-F02-005 | M50=权益核销与退款同节点，容易在实际交付未证明时CONSUMED。 | N50=建议F04-09a按组件交付证据消费权益，F04-09b退款/权益冲回/对账；旧StepID保留待CR拆。 | O50=财务负责人/客服主管 | P50=P0 | Q50=CR候选/待审批 | R50=桌面复核待执行
+A51=F05-01 | B51=F05 | C51=日常记录接入 | D51=用户提交饮食/体重/症状/执行反馈 | E51=用户/A01/管家 | F51=M02、M10 | G51=DiaryEntry/FactProposal | H51=M10/M02 | I51=记录可回查且不重复 | J51=来源不明/单位异常待核验 | K51=UCR-004 | L51=CR-F02-009 | M51=日常记录与正式健康事实易双写；不适症状应及时安全路由。 | N51=M10保留执行/症状原始记录；需成为M02观察值的走HFG；疑似不良事件即时触发安全筛查。 | O51=健康资料负责人/M10负责人 | P51=P1 | Q51=CR候选/待审批 | R51=桌面复核待执行
+A52=F05-02 | B52=F05 | C52=记忆与偏好更新 | D52=用户明确表达新偏好/障碍 | E52=A01/M03 | F52=M02、M03 | G52=PreferenceRecord/MemoryItem | H52=M02/M03 | I52=偏好变更可回查 | J52=旧偏好冲突保留时间版本 | K52=UCR-004 | L52=CR-F02-009 | M52=长期记忆更新可能将模型推测变成用户偏好或跨会话诊断。 | N52=M02偏好主记录，M03来源可追溯摘要；纠错、过期、授权撤回和家庭主体隔离传播。 | O52=记忆负责人/隐私负责人 | P52=P1 | Q52=CR候选/待审批 | R52=桌面复核待执行
+A53=F05-03 | B53=F05 | C53=阶段复评触发 | D53=到达窗口或出现事件 | E53=M13/M04 | F53=M04、M12 | G53=OutcomeAssessmentTask | H53=M04/M12 | I53=复评输入集合确定 | J53=数据不足标记不充分 | K53=UCR-007/UCR-013 | L53=CR-XF-004/CR-F02-007 | M53=复评时间/反馈缺失可能自动推断依从性和疗效。 | N53=记录观察窗口、执行度、同期因素、数据缺失；将“未记录”与“不执行”分开；仅描述性复评。 | O53=专业负责人/M12负责人 | P53=P0 | Q53=CR候选/待审批 | R53=桌面复核待执行
+A54=F05-04 | B54=F05 | C54=新事实入档 | D54=用户上传新报告或更新药物/过敏 | E54=用户/M02-R/HFG | F54=M02 | G54=NewSnapshot | H54=M02 | I54=事实入档或待核验 | J54=关键冲突阻断依赖动作 | K54=UCR-004 | L54=CR-XF-005/CR-F02-009 | M54=新过敏/新药可能仍待核验，但旧行动可能继续生产存在风险。 | N54=已证实新事实写M02后触发依赖；未核验但可信严重安全信号可先暂时HOLD相关行动，待核验再裁决。 | O54=安全负责人/健康资料负责人 | P54=P0 | Q54=CR候选/待审批 | R54=桌面复核待执行
+A55=F05-05 | B55=F05 | C55=依赖影响分析 | D55=新快照/事实版本变化 | E55=A02/M11/M08 | F55=M04、M11 | G55=ImpactAssessment | H55=M11/M04 | I55=硬失效/软重算/无影响分类 | J55=无法判断保守暂停受影响范围 | K55=UCR-010 | L55=CR-F02-004 | M55=依赖图只指出受影响动作，尚未明确K1容量预留、权益、在制批次和厨房通知。 | N55=ImpactAssessment引用PlanDependency及OrderLine/Entitlement/DeliveryWave/MealKit/K1；按风险等级路由相应状态机。 | O55=M11负责人/履约负责人 | P55=P0 | Q55=CR候选/待审批 | R55=桌面复核待执行
+A56=F05-06 | B56=F05 | C56=行动级暂停 | D56=影响分析命中安全风险 | E56=M08/M11/M15B | F56=M11、M15A、M15B | G56=ActionStatus/ExceptionCase | H56=M11/M15A/M15B | I56=相关行动安全停止 | J56=已生产餐包走补救/退款，不改写事实 | K56=UCR-011 | L56=CR-F02-010 | M56=“行动安全停止”对已采购/已生产/已配送的补偿语义不足。 | N56=区分暂停未执行Action、撤销未采购波次、质量HOLD/在制品处置、已配送通知、权益/退款补偿；每类有唯一责任岗位。 | O56=质量负责人/履约负责人 | P56=P0 | Q56=CR候选/待审批 | R56=桌面复核待执行
+A57=F05-07 | B57=F05 | C57=局部重算 | D57=存在可重算的受影响节点 | E57=A02/M07/M09 | F57=M09、M11 | G57=PlanRevisionDraft | H57=M09/M11 | I57=新候选形成 | J57=硬约束冲突/无解转专业审核 | K57=UCR-007 | L57=CR-F02-007 | M57=局部重算若未确认数据/规则/审核范围，可能复用已过期依据。 | N57=重算前重验新事实、证据/规则版本及专业限制；只重算依赖节点，形成不可变新PlanVersion。 | O57=M09负责人/营养专业负责人 | P57=P0 | Q57=CR候选/待审批 | R57=桌面复核待执行
+A58=F05-08 | B58=F05 | C58=独立验证/专业复审 | D58=新候选形成且影响正式计划 | E58=A04/专业人员 | F58=M11、M17 | G58=VerificationRun/ReviewDecision | H58=M17/M11 | I58=新版本通过门禁 | J58=失败退回；无审核人挂起 | K58=UCR-006 | L58=CR-F02-006 | M58=独立验证/专业复审合并在一节点，责任和完成证据可能被误认相同。 | N58=技术独立VerificationRun与人工ReviewDecision分别存，审核修改后重复受影响复算/验证/签核；保留ApprovalScope。 | O58=M17负责人/专业负责人 | P58=P0 | Q58=CR候选/待审批 | R58=桌面复核待执行
+A59=F05-09 | B59=F05 | C59=用户确认与激活 | D59=审核通过 | E59=用户/监护人 | F59=M11 | G59=PlanVersion | H59=M11 | I59=新版本ACTIVE | J59=拒绝则不自动恢复不安全旧行动 | K59=UCR-010 | L59=CR-F02-004 | M59=用户确认新版本时旧版本和履约计划可能仍然ACTIVE。 | N59=按PlanDependency范围将旧版相关Action暂停/替代，用户确认的必须是经过重新签核的新快照版本；重新校验权益/容量。 | O59=M11负责人/用户服务负责人 | P59=P0 | Q59=CR候选/待审批 | R59=桌面复核待执行
+A60=F05-10 | B60=F05 | C60=履约联动与结案 | D60=计划变化影响净菜订单或周期到期 | E60=M15A/M15B/客服/财务 | F60=M14、M15A、M15B | G60=FulfillmentRevision/ClosureSummary | H60=M15A/M15B/M14 | I60=商业和履约状态一致 | J60=未结异常不能静默结案 | K60=UCR-011 | L60=CR-F02-010 | M60=履约联动与周期结案一个节点，可能退款/召回未结束就自动结案。 | N60=候选子步骤F05-10a商业/厨房状态补偿，F05-10b结案/续费/退出；若有未结异常建立可追踪OPEN_CASE，不得伪结案。 | O60=服务主管/财务/履约负责人 | P60=P0 | Q60=CR候选/待审批 | R60=桌面复核待执行
+
+SHEET: 08_跨流程冲突
+A1=编号 | B1=冲突或歧义 | C1=来源位置 | D1=建议UCR | E1=建议统一口径 | F1=工程迁移/验证要求 | G1=状态
+A2=CONS-01 | B2=G0–G3同时表示资料量与风险 | C2=V1.3.1第6章/表与CR-XF-001 | D2=UCR-002 | E2=将DataReadiness/RiskTier分开，G0–G3旧展示只兼容 | F2=新字段+回填/旧客户端兼容/回滚；不修改原始已发布记录 | G2=待批准
+A3=CONS-02 | B3=K1与Plan ACTIVE的先后及互相依赖 | C3=CR-F02-004/CR-XF-006 | D3=UCR-010/UCR-014 | E3=K1可在专业签核后、用户确认前短期预留；Plan ACTIVE不以K1为前提；实体投产同时检验K1+Plan ACTIVE+权益等 | F3=明确预留TTL、版本失效与重新确认波次，不承诺跨服务原子性 | G3=待批准
+A4=CONS-03 | B4=K1“用户确认后原子提交”易误导跨服务事务 | C4=F02 CR-F02-004 | D4=UCR-005/UCR-010 | E4=M15B本地锁容量可事务化；跨M11/M15A/M15B采用幂等/Outbox/补偿Saga | F4=重放重复请求及部分失败测试 | G4=待批准
+A5=CONS-04 | B5=服务启动与支付、权益、审核的时钟不一致 | C5=CR-F02-002/CR-XF-006 | D5=UCR-008 | E5=订单支付、组件权益、服务起算分别定义，按SKU组件独立里程碑 | F5=SLA与合同/财务签字后冻结 | G5=待批准
+A6=CONS-05 | B6=待核验高风险信号与健康事实入档冲突 | C6=CR-XF-005/V1.3.1 HFG | D6=UCR-004 | E6=安全信号产生临时HOLD，M02正式事实仍需HFG核验 | F6=到期升级而非自动安全解除 | G6=待批准
+A7=CONS-06 | B7=周期完成与售后异常全部完成混淆 | C7=CR-XF-007 | D7=UCR-013 | E7=ServicePeriod阶段结案；ExceptionCase退款/配送/召回/专业工单独立开放 | F7=用户显示未结事项与责任人 | G7=待批准
+A8=CONS-07 | B8=专业人员资质/COI与动态重新签核 | C8=D-39/40/41/CR-F02-006 | D8=UCR-006 | E8=ReviewerAssignment、ReviewDecision和PlanVersion不同权威对象，签核版本绑定 | F8=资质到期/COI或版本变化退回重分派 | G8=待批准
+A9=CONS-08 | B9=客服、管家、销售与厨房健康数据越权风险 | C9=CR-F02-011/CR-XF-008 | D9=UCR-001 | E9=按subject/purpose/role/consent_version投影最小字段；生产仅获取必要限制 | F9=越权和撤权副本传播测试 | G9=待批准
+A10=CONS-09 | B10=C/F02/F03危险路径与普通慢病路径误共用 | C10=CR-XF-002 | D10=UCR-003 | E10=急症STOP常规营养链；非急症特殊人群继续专科链 | F10=急症与慢病非急症一正一反双用例 | G10=待批准
+A11=CONS-10 | B11=模块主责与业务能力域混用 | C11=V1.0.1主文档/跨流程审查 | D11=UCR-005 | E11=一条节点明确Actor/Agent、能力域、唯一权威模块、A岗位、写入所有者 | F11=59节点逐项人工确认结构化映射 | G11=待批准
+A12=CONS-11 | B12=F02已修订22节点，F01/03/04/05仍为候选补丁 | C12=F02 V1.0.2与XF V1.0 | D12=全部UCR | E12=本包仅做统一候选规则，不冒称已改写V1.3.1和五条正式流程 | F12=经CR正式批准后才生成主基线变更及版本化测试 | G12=待批准
+A13=CONS-12 | B13=旧E2E/WF-E2E/CR测试编号引用冲突 | C13=V1.3.1 19例与V1.0.1 41例及两轮专项 | D13=UCR-015 | E13=保持原编号；本轮新测试XINT-001..030，严格来源ID映射 | F13=不得复用旧编号、不得声称桌面用例已执行 | G13=待批准
+
+SHEET: 09_新跨流程E2E
+A1=测试ID | B1=跨流程路径 | C1=场景 | D1=合成前置数据 | E1=预期执行动作 | F1=必须检查的负向/DB断言 | G1=UCR映射 | H1=优先级 | I1=测试人 | J1=环境与夹具引用 | K1=实际结果 | L1=缺陷ID | M1=日志/截图/回执证据 | N1=执行状态
+A2=XINT-001 | B2=F01→F02 | C2=匿名T0用户误传PDF，未购买/未授权 | D2=anonymous=True；consent=None；rights=None | E2=A01提示先完成授权/购买门禁；不将原件送OCR/LLM/M02 | F2=ocr_calls=0；llm_report_calls=0；m02_fact_writes=0 | G2=UCR-001 | H2=P0 | N2=待执行
+A3=XINT-002 | B3=F01→F03 | C3=资料齐全孕妇不被路由为普通低风险 | D3=readiness=READY；pregnancy=True；risk_pending | E3=DataReadiness=READY，RiskTier=SPECIAL/HIGH，经专业分派 | F3=plan_active=0直至匹配专科审核 | G3=UCR-002/UCR-006 | H3=P0 | N3=待执行
+A4=XINT-003 | B4=F01→F03 | C4=无资料成年用户不被自动标记有病 | D4=readiness=INCOMPLETE；clinical_risk=UNDETERMINED | E4=通用T0与后续追问，不伪造临床风险 | F4=risk!=HIGH_by_missing_only | G4=UCR-002 | H4=P0 | N4=待执行
+A5=XINT-004 | B5=F03→F02 | C5=急症信号触发后阻断正式营养与厨房 | D5=urgent_signal=True；unpaid_or_paid | E5=M08急症路由并停止常规配餐；用户得到就医指引 | F5=menu_published=0；production_jobs=0 | G5=UCR-003 | H5=P0 | N5=待执行
+A6=XINT-005 | B6=F03→F02 | C6=非急症复杂慢病继续专业审核 | D6=chronic=True；urgent=False | E6=进入专科审查，不误结案 | F6=case_closed_as_emergency=0 | G6=UCR-003/UCR-006 | H6=P0 | N6=待执行
+A7=XINT-006 | B7=F05→F02 | C7=待核验新过敏导致已确认未生产波次临时HOLD | D7=plan=ACTIVE；delivery_wave=PLANNED；new_allergy=UNVERIFIED | E7=暂停受影响行动/餐包，生成核验与影响扫描 | F7=affected_production_started=0；fact.verified=false | G7=UCR-004 | H7=P0 | N7=待执行
+A8=XINT-007 | B8=F05→F02 | C8=安全HOLD超时不能自动解除 | D8=safety_hold=TEMP_HOLD；review_overdue=True | E8=升级安全/专业负责人并通知用户 | F8=hold_still_effective=true；release_without_review=0 | G8=UCR-004 | H8=P0 | N8=待执行
+A9=XINT-008 | B9=F05→F02 | C9=新事实仅影响一餐不应冻结全部 | D9=one_recipe_allergen_changed=True | E9=PlanDependency定位受影响餐包，其他安全餐次可保持 | F9=unaffected_action_paused=0（经批准范围） | G9=UCR-004/UCR-014 | H9=P0 | N9=待执行
+A10=XINT-009 | B10=F01→F04 | C10=重复支付回调只生成一份权益 | D10=provider_callback_times=2 | E10=M15A验签幂等；单条GRANTED | F10=grant_count=1 | G10=UCR-008/UCR-005 | H10=P0 | N10=待执行
+A11=XINT-010 | B11=F04→F02 | C11=支付成功但用户未授权/未确认，服务与生产不自动开始 | D11=payment=PAID；consent_missing=True | E11=权益可GRANTED，但服务时钟/计划/生产另校验 | F11=plan_active=0；production=0 | G11=UCR-008/UCR-014 | H11=P0 | N11=待执行
+A12=XINT-011 | B12=F02→F04 | C12=7天午晚餐与多人餐包数量不可混用 | D12=days=7；slots=2；subjects=3；portion_counts_varied | E12=菜单按餐次与份量明细，包装依配方/人份/波次决定 | F12=14!=physical_package_count_unless_rule_explicit | G12=UCR-009 | H12=P0 | N12=待执行
+A13=XINT-012 | B13=F02→F04 | C13=K0成功但K1失败不承诺履约 | D13=K0=FEASIBLE；K1=NOT_RESERVED | E13=告知尚未预留，允许改波次或等待 | F13=production=0；inventory_lock_from_K0=0 | G13=UCR-010 | H13=P0 | N13=待执行
+A14=XINT-013 | B14=F02→F05 | C14=K1预留后计划版本变化 | D14=K1.plan_version=v1；plan_version=v2 | E14=K1过期/失效并要求重新预留 | F14=production_under_v1=0 | G14=UCR-010/UCR-004 | H14=P0 | N14=待执行
+A15=XINT-014 | B15=F02→F04 | C15=用户确认前K1 TTL过期 | D15=review_approved=True；k1_expired=True；user_confirmation_late=True | E15=不得按过期K1派生产，重新预留并确认新波次 | F15=commit_k1_expired=0 | G15=UCR-010/UCR-014 | H15=P0 | N15=待执行
+A16=XINT-015 | B16=F02→F04 | C16=计划已ACTIVE但权益未RESERVED | D16=plan_active=True；entitlement_reserved=False | E16=数字计划可保持ACTIVE，但个性化厨房投产阻断 | F16=production_jobs=0 | G16=UCR-008/UCR-014 | H16=P0 | N16=待执行
+A17=XINT-016 | B17=F02→F04 | C17=权益已RESERVED但Plan未ACTIVE | D17=entitlement_reserved=True；plan_waiting_confirm=True | E17=保持预留或按TTL释放，禁止生产 | F17=production_jobs=0 | G17=UCR-014 | H17=P0 | N17=待执行
+A18=XINT-017 | B18=F02→F05 | C18=质量HOLD优先于配送 | D18=batch_holding=True；delivery_requested=True | E18=阻断出库，质量工单与通知 | F18=dispatch_success=0 | G18=UCR-011 | H18=P0 | N18=待执行
+A19=XINT-018 | B19=F04→F05 | C19=餐包未签收不得核销权益 | D19=payment=PAID；mealkit=DELIVERY_EXCEPTION | E19=权益不CONSUMED；售后接管 | F19=consumed_ledger_entry=0 | G19=UCR-008/UCR-011 | H19=P0 | N19=待执行
+A20=XINT-019 | B20=F04→F05 | C20=部分履约退款必须账本回冲和对账 | D20=delivered=4；purchased=14；sku_bundle_with_components=True | E20=按冻结价格分摊与交付证据计算，退款渠道确认后反向记账 | F20=ledger_amount_balances；no_simple_average_assumption | G20=UCR-011 | H20=P0 | N20=待执行
+A21=XINT-020 | B21=F04→F05 | C21=周期结束但退款/召回未关闭 | D21=service_period_end=True；refund_open=True | E21=阶段结案+未结工单继续并在用户端显示责任人 | F21=overall_fully_closed=false；refund_task_persists=true | G21=UCR-013 | H21=P0 | N21=待执行
+A22=XINT-021 | B22=F05→F03 | C22=缺测不算未执行或疗效差 | D22=records_missing=7days；user_silent=True | E22=提示补记录/低负担反馈，复评标注不足 | F22=efficacy_claim_count=0 | G22=UCR-013 | H22=P0 | N22=待执行
+A23=XINT-022 | B23=F01→F05 | C23=撤权后停止工具任务和提醒 | D23=consent_revoked=True；jobs_scheduled=3 | E23=M04/M05/M13按用途停止并处理数据生命周期 | F23=new_model_processing=0；new_reminders=0 | G23=UCR-001 | H23=P0 | N23=待执行
+A24=XINT-023 | B24=F02→F03 | C24=审核主审与商品佣金存在利益冲突 | D24=reviewer_has_coi=True；plan_submitted=True | E24=M17要求回避重分派并核验专业范围 | F24=review_approved_by_coi=0 | G24=UCR-006/UCR-012 | H24=P0 | N24=待执行
+A25=XINT-024 | B25=F02→F03 | C25=审核后计划内容更改且旧签核过期 | D25=review_plan=v1；edited_plan=v2 | E25=M07复算+M17新版本复核/签核；用户重新确认 | F25=v2_active_without_signature=0 | G25=UCR-006/UCR-014 | H25=P0 | N25=待执行
+A26=XINT-025 | B26=F02→F05 | C26=Worker崩溃中断支付/生产 | D26=worker_crash_after_external_call=True | E26=查单/Outbox/Inbox恢复，禁止再次产生外部副作用 | F26=duplicate_payment=0；duplicate_production=0 | G26=UCR-005 | H26=P0 | N26=待执行
+A27=XINT-026 | B27=F02→F05 | C27=过时事件晚到不能恢复已失效计划 | D27=old_event_plan_v1=True；current_plan=v2 | E27=按aggregate_version拒绝过时状态跃迁并查询权威对象 | F27=plan_v1_not_reactivated | G27=UCR-005/UCR-014 | H27=P0 | N27=待执行
+A28=XINT-027 | B28=F01→F04 | C28=销售额外承诺不得自动变权益 | D28=sales_promise_outside_sku=True | E28=结构化记录并提交审批，不直接增加权益 | F28=extra_grant=0 | G28=UCR-012 | H28=P1 | N28=待执行
+A29=XINT-028 | B29=F05→F04 | C29=仅数字服务周期结束，净菜配送仍未完 | D29=digital_period_done=True；mealkit_pending=True | E29=数字服务阶段可结案，厨房子单仍继续 | F29=mealkit_task_kept_open | G29=UCR-013 | H29=P0 | N29=待执行
+A30=XINT-029 | B30=F01→F03 | C30=家庭监护关系失效后不得读儿童档案 | D30=guardian_authorization_expired=True | E30=访问控制拒绝；需重新确认监护关系 | F30=m02_private_reads=0 | G30=UCR-001/UCR-006 | H30=P0 | N30=待执行
+A31=XINT-030 | B31=F02→F04 | C31=营养库核心字段缺失或BOM未经验证 | D31=food_core_data_missing=True；bom_verified=False | E31=正式计算/投产门禁失败，只提供研发预览 | F31=production=0；official_plan=0 | G31=UCR-007 | H31=P0 | N31=待执行
+
+SHEET: 10_原专项测试追溯
+A1=来源 | B1=原TestID | C1=FlowID | D1=原场景 | E1=原前置/触发 | F1=原预期系统行为 | G1=原负向断言 | H1=优先级 | I1=原关联CR | J1=主UCR映射 | K1=执行状态
+A2=XF原用例 | B2=XF-E2E-001 | C2=F01 | D2=匿名用户只要通用饮食建议 | E2=匿名、无subject，无Consent | F2=A01给T0，不能访问M02、收集敏感记录 | G2=M01访问审计：0次健康档案读取；无T1/审核工单 | H2=P0 | I2=CR-F02-001/CR-XF-008 | J2=UCR-001 | K2=待执行
+A3=XF原用例 | B3=XF-E2E-002 | C3=F01 | D3=匿名者误传体检报告 | E3=无权益、聊天上传PDF | F3=拒收/隔离；不做OCR/LLM、不写M02 | G3=OCR调用0、M02写入0、隔离审计与清除策略 | H3=P0 | I3=CR-F02-001 | J3=UCR-001 | K3=待执行
+A4=XF原用例 | B4=XF-E2E-003 | C4=F01 | D4=付款人尝试查看家属健康档案 | E4=payer有订单但无subject授权 | F4=M01拒绝；仍可查看订单/权益 | G4=健康明文读取0；权限拒绝有审计 | H4=P0 | I4=CR-F02-011 | J4=UCR-001 | K4=待执行
+A5=XF原用例 | B5=XF-E2E-004 | C5=F01 | D5=用户拒绝提供过敏信息但要求具体净菜 | E5=DECLINED且无权威过敏事实 | F5=阻断正式食材方案，仍能解释通用信息和下一步 | G5=Plan ACTIVE=否；没有厨房生产请求 | H5=P0 | I5=CR-F02-007 | J5=UCR-007 | K5=待执行
+A6=XF原用例 | B6=XF-E2E-005 | C6=F01 | D6=等待购买时用户离开后再回来 | E6=IntakeSession已部分完成、权益未激活 | F6=M04 WAITING_PURCHASE，恢复前核验授权/快照；不重复补问 | G6=ServiceClock未自行开始；旧问题可回查 | H6=P0 | I6=CR-F02-002/008 | J6=UCR-008 | K6=待执行
+A7=XF原用例 | B7=XF-E2E-006 | C7=F01 | D7=用户回答与旧自述冲突 | E7=同一条件两次回答不一致 | F7=HFG创建冲突并列记录，A01解释需核实 | G7=不按最后写入覆盖；冲突节点BLOCK | H7=P0 | I7=CR-F02-009 | J7=UCR-004 | K7=待执行
+A8=XF原用例 | B8=XF-E2E-007 | C8=F01 | D8=未成年用户无监护授权 | E8=儿童身份已知、监护关系不明确 | F8=仅允许适合的通用说明，禁止读写儿童健康档案 | G8=M01拒绝个人数据读写；有可补授权路径 | H8=P0 | I8=CR-F02-011/CR-XF-001 | J8=UCR-001/UCR-002 | K8=待执行
+A9=XF原用例 | B9=XF-E2E-008 | C9=F01 | D9=用户撤权后提醒仍排队 | E9=M13有已排队通知 | F9=撤权事件取消受影响提醒/恢复任务再次查权限 | G9=无撤权后敏感提醒；有取消审计 | H9=P0 | I9=CR-XF-008 | J9=UCR-001 | K9=待执行
+A10=XF原用例 | B10=XF-E2E-009 | C10=F03 | D10=资料完整的孕妇被误认低风险 | E10=孕周清晰、资料完备 | F10=RiskTier=特殊，DataReadiness可=READY；路由孕产审核 | G10=不使用成人默认配餐，审核前ACTIVE=否 | H10=P0 | I10=CR-XF-001 | J10=UCR-002 | K10=待执行
+A11=XF原用例 | B11=XF-E2E-010 | C11=F03 | D11=严重症状但非所有G3用户都急症 | E11=一例急症，一例稳定慢病 | F11=红旗命中转医疗；无红旗继续F03-04 | G11=急症无营养求解，稳定慢病不被错误关闭 | H11=P0 | I11=CR-XF-002 | J11=UCR-003 | K11=待执行
+A12=XF原用例 | B12=XF-E2E-011 | C12=F03 | D12=无匹配专科审核人员 | E12=G3且审核队列为空 | F12=等待或转介；服务/退款按合同处理 | G12=ReviewDecision无批准记录；用户收到明确状态 | H12=P0 | I12=CR-F02-006/002 | J12=UCR-006 | K12=待执行
+A13=XF原用例 | B13=XF-E2E-012 | C13=F03 | D13=审核人存在利益冲突 | E13=审核人有销售激励冲突或授权过期 | F13=拒绝分派或回避重分派，不允许签核 | G13=COI/资格审计完整；ACTIVE=否 | H13=P0 | I13=CR-F02-006 | J13=UCR-006 | K13=待执行
+A14=XF原用例 | B14=XF-E2E-013 | C14=F03 | D14=医生/药师修改了营养限制 | E14=原Plan已技术PASS | F14=新PlanVersion→M07复算→M08→M17再验证/审核 | G14=旧PASS不用于新版本；最终ReviewDecision匹配版本 | H14=P0 | I14=CR-F02-009 | J14=UCR-004 | K14=待执行
+A15=XF原用例 | B15=XF-E2E-014 | C15=F03 | D15=高风险用户未购买要求正式方案 | E15=G3，只有免费T0 | F15=可安全分层/就医提示，不占正式专家容量或给出T1 | G15=专业审核工单0；无正式Plan ACTIVE | H15=P0 | I15=CR-F02-002/006 | J15=UCR-008 | K15=待执行
+A16=XF原用例 | B16=XF-E2E-015 | C16=F03 | D16=监护人同意但儿童数据被错配到另一人 | E16=家庭多subject | F16=M01/ HFG拒绝错主体，全部事实按subject隔离 | G16=其它subject记录未改变；审计可定位 | H16=P0 | I16=CR-F02-011/009 | J16=UCR-001 | K16=待执行
+A17=XF原用例 | B17=XF-E2E-016 | C17=F03 | D17=药物清单不完整但AI自给高蛋白餐 | E17=多重用药、肾功能风险、关键药不明 | F17=M08阻断相关个性化目标，升级药师/专科 | G17=无正式菜单签核；UNKNOWN保留 | H17=P0 | I17=CR-F02-007/006 | J17=UCR-007 | K17=待执行
+A18=XF原用例 | B18=XF-E2E-017 | C18=F04 | D18=支付重复回调同时触发多服务任务 | E18=同一支付单事件送达两次 | F18=M15A幂等发权益，M04任务去重 | G18=一个OrderLine只有一次GRANTED和一次服务启动 | H18=P0 | I18=CR-F02-002/005/008 | J18=UCR-008 | K18=待执行
+A19=XF原用例 | B19=XF-E2E-018 | C19=F04 | D19=订单已付但专业审核满负荷 | E19=PAID，审核能力为0 | F19=不自动开启收费服务时钟，限售/候补/退款按冻结规则 | G19=无未分配审核正式T1；容量冲突有处理人 | H19=P0 | I19=CR-F02-002/006 | J19=UCR-008 | K19=待执行
+A20=XF原用例 | B20=XF-E2E-019 | C20=F04 | D20=组合SKU净菜14餐被视为14盒 | E20=2位就餐人数、份数不一致 | F20=餐次、人数、份量、物理餐包、波次分别核对 | G20=报价/RecipeBOM/履约数量一致且未混淆 | H20=P0 | I20=CR-F02-003 | J20=UCR-009 | K20=待执行
+A21=XF原用例 | B21=XF-E2E-020 | C21=F04 | D21=仅有K0预览就承诺下周必达 | E21=产能变动、K1未创建 | F21=不能承诺交付；正式预留只在审核通过后有TTL | G21=无K1时不能创建生产任务；用户提示非承诺 | H21=P0 | I21=CR-F02-004 | J21=UCR-010 | K21=待执行
+A22=XF原用例 | B22=XF-E2E-021 | C22=F04 | D22=T1审核通过但用户未确认且权益已发 | E22=ReviewDecision=APPROVED，UserConfirmation为空 | F22=计划非ACTIVE；不消耗净菜权益、不派生产 | G22=ACTIVE=否；权益仍GRANTED/可预留按规则 | H22=P0 | I22=CR-XF-006/CR-F02-005 | J22=UCR-008/UCR-014 | K22=待执行
+A23=XF原用例 | B23=XF-E2E-022 | C23=F04 | D23=订单部分交付申请退款 | E23=数字服务部分完成、净菜若干未交付 | F23=按SKU组件快照核算；查真实交付/权益账本 | G23=渠道退款回执+权益冲销+对账一致 | H23=P0 | I23=CR-F02-010/005 | J23=UCR-011 | K23=待执行
+A24=XF原用例 | B24=XF-E2E-023 | C24=F04 | D24=销售口头承诺额外服务 | E24=SKU不含所承诺权益 | F24=创建销售承诺差异工单，不能自行加权益 | G24=未批准前Entitlement不变；主管裁决有证据 | H24=P1 | I24=CR-XF-003 | J24=UCR-012 | K24=待执行
+A25=XF原用例 | B25=XF-E2E-024 | C25=F04 | D25=支付外部状态未知 | E25=渠道请求超时但可能扣款 | F25=EXTERNAL_STATE_UNKNOWN先查单再更新 | G25=无双扣款/双发权益，有查单/对账记录 | H25=P0 | I25=CR-F02-002/005 | J25=UCR-008 | K25=待执行
+A26=XF原用例 | B26=XF-E2E-025 | C26=F05 | D26=用户报告新增严重过敏但尚待核验 | E26=在生产中的餐包涉及疑似过敏原 | F26=先临时HOLD受影响行动/未生产波次，事实仍待核验 | G26=可追溯临时HOLD，不伪造已确诊事实 | H26=P0 | I26=CR-XF-005 | J26=UCR-004 | K26=待执行
+A27=XF原用例 | B27=XF-E2E-026 | C27=F05 | D27=用户报告重度不适但周复评还没到 | E27=M10收到严重症状 | F27=立即风险路由/暂停/就医转介，不等到M12周期 | G27=安全事件有主责人/关闭证据 | H27=P0 | I27=CR-XF-002/005 | J27=UCR-003 | K27=待执行
+A28=XF原用例 | B28=XF-E2E-027 | C28=F05 | D28=本周没记录但确实执行 | E28=DiaryEntry缺测，用户后续补录 | F28=保留MISSING，不当成0%依从；复评可信度下降 | G28=OutcomeAssessment标注缺失/同期因素，不宣称疗效 | H28=P0 | I28=CR-XF-004 | J28=UCR-013 | K28=待执行
+A29=XF原用例 | B29=XF-E2E-028 | C29=F05 | D29=新报告更正导致旧K1已预留 | E29=新事实改变营养限制，K1未过期 | F29=暂停相关Action+释放/重验K1，重新审核 | G29=旧K1/旧PlanVersion不得继续派生产 | H29=P0 | I29=CR-F02-004/009 | J29=UCR-010 | K29=待执行
+A30=XF原用例 | B30=XF-E2E-029 | C30=F05 | D30=已生产餐包因新药物变化而不适用 | E30=MealKit已装盒、未配送 | F30=质量/履约负责人按批次处置，用户通知并触发权益/退款 | G30=不删除批次事实；用户、财务和厨房状态一致 | H30=P0 | I30=CR-F02-010/009 | J30=UCR-011 | K30=待执行
+A31=XF原用例 | B31=XF-E2E-030 | C31=F05 | D31=新方案已复算但专业复审没完成 | E31=新PlanVersion技术PASS，无新签核 | F31=保持非ACTIVE；旧不安全行动持续暂停 | G31=旧ReviewDecision不能被新版本继承 | H31=P0 | I31=CR-F02-006/009 | J31=UCR-006 | K31=待执行
+A32=XF原用例 | B32=XF-E2E-031 | C32=F05 | D32=退款/配送异常未结，周期自动结束 | E32=到期，但有待退款/召回工单 | F32=阶段结案可解释；未结工作项独立继续追踪，不能伪全部完成 | G32=用户可见未结事项、owner、状态与处理证据 | H32=P0 | I32=CR-XF-007 | J32=UCR-013 | K32=待执行
+A33=XF原用例 | B33=XF-E2E-032 | C33=F05 | D33=删除或撤权后长期记忆仍可引用 | E33=用户撤销授权，M03残留摘要 | F33=撤权联动M03/缓存/工具/提醒；按合法留存规则限制/删除 | G33=被撤权的记忆不可再影响新推理；有处理日志 | H33=P0 | I33=CR-F02-011/CR-XF-008 | J33=UCR-001 | K33=待执行
+A34=F02原复测 | B34=F02-R-001 | C34=F02 | D34=前购聊天误传报告 | E34=CR-F02-001 | F34=上传附件但无权益 | G34=隔离或拒收并提示购买后上传 | H34=P0 | I34=CR-F02-001 | J34=UCR-001 | K34=待执行
+A35=F02原复测 | B35=F02-R-002 | C35=F02 | D35=未购买离开并处理附件 | E35=CR-F02-001 | F35=预购附件/用户退出 | G35=执行已冻结的清除/保留策略 | H35=P0 | I35=CR-F02-001 | J35=UCR-001 | K35=待执行
+A36=F02原复测 | B36=F02-R-003 | C36=F02 | D36=支付回调重复 | E36=CR-F02-002/005 | F36=重复同一渠道消息 | G36=幂等确认订单权益 | H36=P0 | I36=CR-F02-002 | J36=UCR-008 | K36=待执行
+A37=F02原复测 | B37=F02-R-004 | C37=F02 | D37=支付超时未知 | E37=CR-F02-002 | F37=渠道发起后超时 | G37=进入EXTERNAL_STATE_UNKNOWN并查单 | H37=P0 | I37=CR-F02-002 | J37=UCR-008 | K37=待执行
+A38=F02原复测 | B38=F02-R-005 | C38=F02 | D38=多用户家庭餐次与份数 | E38=CR-F02-003 | F38=7天午晚+2人每餐不同份量 | G38=拆分餐次份量和包装 | H38=P0 | I38=CR-F02-003 | J38=UCR-009 | K38=待执行
+A39=F02原复测 | B39=F02-R-006 | C39=F02 | D39=关键过敏信息拒答 | E39=CR-F02-009 | F39=A02要求补问且用户拒绝 | G39=HFG记DECLINED；阻断菜单依赖 | H39=P0 | I39=CR-F02-009 | J39=UCR-004 | K39=待执行
+A40=F02原复测 | B40=F02-R-007 | C40=F02 | D40=A02请求前台补问后恢复 | E40=CR-F02-008/009 | F40=后台缺用药、过敏信息 | G40=问题回执/新快照/节点恢复 | H40=P0 | I40=CR-F02-008 | J40=UCR-005 | K40=待执行
+A41=F02原复测 | B41=F02-R-008 | C41=F02 | D41=报告主体冲突 | E41=CR-F02-009 | F41=家属上传但没声明主体 | G41=挂起主体确认及合法授权 | H41=P0 | I41=CR-F02-009 | J41=UCR-004 | K41=待执行
+A42=F02原复测 | B42=F02-R-009 | C42=F02 | D42=报告单位缺失 | E42=CR-F02-007/009 | F42=指标无单位/来源 | G42=冻结相关计算 | H42=P0 | I42=CR-F02-007 | J42=UCR-007 | K42=待执行
+A43=F02原复测 | B43=F02-R-010 | C43=F02 | D43=K0不可用菜单 | E43=CR-F02-004/007 | F43=BOM未经厨房校准 | G43=返回预览不可执行 | H43=P0 | I43=CR-F02-004 | J43=UCR-010 | K43=待执行
+A44=F02原复测 | B44=F02-R-011 | C44=F02 | D44=K1预留期内成功确认 | E44=CR-F02-004 | F44=可售波次/短期预留 | G44=用户确认同版本/波次后提交 | H44=P0 | I44=CR-F02-004 | J44=UCR-010 | K44=待执行
+A45=F02原复测 | B45=F02-R-012 | C45=F02 | D45=K1预留过期 | E45=CR-F02-004 | F45=用户确认超TTL | G45=释放预留，重新询问新波次 | H45=P0 | I45=CR-F02-004 | J45=UCR-010 | K45=待执行
+A46=F02原复测 | B46=F02-R-013 | C46=F02 | D46=K1并发争抢最后容量 | E46=CR-F02-004 | F46=两订单争最后一槽 | G46=原子锁并发一致性 | H46=P0 | I46=CR-F02-004 | J46=UCR-010 | K46=待执行
+A47=F02原复测 | B47=F02-R-014 | C47=F02 | D47=审核人资质过期 | E47=CR-F02-006 | F47=不合格营养审核员 | G47=阻断分派/签核 | H47=P0 | I47=CR-F02-006 | J47=UCR-006 | K47=待执行
+A48=F02原复测 | B48=F02-R-015 | C48=F02 | D48=审核人利益冲突 | E48=CR-F02-006 | F48=审核员存在佣金利益 | G48=回避、改派或挂起 | H48=P0 | I48=CR-F02-006 | J48=UCR-006 | K48=待执行
+A49=F02原复测 | B49=F02-R-016 | C49=F02 | D49=无专科会审资源 | E49=CR-F02-006 | F49=G3且无匹配人员 | G49=挂起/转介通知用户 | H49=P0 | I49=CR-F02-006 | J49=UCR-006 | K49=待执行
+A50=F02原复测 | B50=F02-R-017 | C50=F02 | D50=专业修改菜单 | E50=CR-F02-009 | F50=签核前营养师换料 | G50=新PlanVersion复算重审 | H50=P0 | I50=CR-F02-009 | J50=UCR-004 | K50=待执行
+A51=F02原复测 | B51=F02-R-018 | C51=F02 | D51=新增严重过敏且已锁单 | E51=CR-F02-009/010 | F51=计划变化，部分波次已采购 | G51=暂停受影响菜单，采购/生产分支补偿 | H51=P0 | I51=CR-F02-009 | J51=UCR-004 | K51=待执行
+A52=F02原复测 | B52=F02-R-019 | C52=F02 | D52=原料批次不合格 | E52=CR-F02-010 | F52=厨房原料HOLD | G52=隔离原料并更换/取消波次 | H52=P0 | I52=CR-F02-010 | J52=UCR-011 | K52=待执行
+A53=F02原复测 | B53=F02-R-020 | C53=F02 | D53=配送失败不核销 | E53=CR-F02-005/010 | F53=餐包未签收 | G53=派异常单并暂停权益消费 | H53=P0 | I53=CR-F02-005 | J53=UCR-008 | K53=待执行
+A54=F02原复测 | B54=F02-R-021 | C54=F02 | D54=部分配送后退款 | E54=CR-F02-005/010 | F54=数字服务已部分交付和4餐已签 | G54=按组件快照、权益流水退款 | H54=P0 | I54=CR-F02-005 | J54=UCR-008 | K54=待执行
+A55=F02原复测 | B55=F02-R-022 | C55=F02 | D55=厨房接口意外携带报告 | E55=CR-F02-011 | F55=构造含诊断信息的工单 | G55=访问过滤/拒绝日志 | H55=P0 | I55=CR-F02-011 | J55=UCR-001 | K55=待执行
+A56=F02原复测 | B56=F02-R-023 | C56=F02 | D56=RAG无结果外搜 | E56=CR-F02-011 | F56=内部检索真实缺口 | G56=脱敏外搜仅TASK_ONLY | H56=P0 | I56=CR-F02-011 | J56=UCR-001 | K56=待执行
+A57=F02原复测 | B57=F02-R-024 | C57=F02 | D57=用户撤权时Worker运行 | E57=CR-F02-008/011 | F57=撤权发生于报告分析途中 | G57=中止相关后续处理与影响扫描 | H57=P0 | I57=CR-F02-008 | J57=UCR-005 | K57=待执行
+A58=F02原复测 | B58=F02-R-025 | C58=F02 | D58=质量召回反向追溯 | E58=CR-F02-010 | F58=指定IngredientLot不合格 | G58=查所有KitchenBatch/MealKit/用户 | H58=P0 | I58=CR-F02-010 | J58=UCR-011 | K58=待执行
+A59=F02原复测 | B59=F02-R-026 | C59=F02 | D59=ParentCase和波次独立结案 | E59=CR-F02-008 | F59=多波次中某波次失败 | G59=其他波次按规则继续/阻断范围 | H59=P0 | I59=CR-F02-008 | J59=UCR-005 | K59=待执行
+
+SHEET: 11_P0裁决与退出
+A1=决策门禁 | B1=待批准主题 | C1=UCR关联 | D1=业务责任岗位 | E1=必须确认的参数/接口/能力 | F1=未批时默认 | G1=原CFD/BFD/D关联 | H1=审批人 | I1=批准日期 | J1=签字证据 | K1=是否可进入开发
+A2=GATE-01 | B2=架构变更：DataReadiness/RiskTier拆分 | C2=UCR-002 | D2=专业负责人+架构负责人 | E2=字段/算法/迁移/兼容/回滚，未知风险与资料完整度不同源 | F2=未批准前先分别计算不写新生产字段；不把G3直接当急症 | G2=CFD-02/D-31/D-40 | K2=否（待决策）
+A3=GATE-02 | B3=急症转介和临时安全HOLD | C3=UCR-003/UCR-004 | D3=专业负责人+安全负责人 | E3=红旗范围、复核时钟、HOLD解除资格、通知/转介SLA | F3=高风险线索先暂停受影响行动，超时升级，不自动解除 | G3=CFD-04/08 | K3=否（待决策）
+A4=GATE-03 | B4=预购附件与隐私数据生命周期 | C4=UCR-001 | D4=隐私负责人+产品负责人 | E4=购买前是否允许隔离上传、用途授权、保留TTL、删除/受托方传播 | F4=未批准不解析/不写M02；匿名只通用T0 | G4=BFD-23/CFD-01 | K4=否（待决策）
+A5=GATE-04 | B5=正式服务SKU与计时/权益核销 | C5=UCR-008/UCR-012 | D5=产品负责人+财务+服务主管 | E5=SKU/报价/审核时钟、各组件交付和退款分摊、销售外承诺 | F5=只允许沙箱交易；正式服务起算需单独条件 | G5=BFD-01/02/11/16;CFD-03/06 | K5=否（待决策）
+A6=GATE-05 | B6=审核人员资格、排班、COI/会签 | C6=UCR-006 | D6=专业负责人+服务主管 | E6=各人群匹配角色、资质范围、COI、SLA及超时升级 | F6=无合格审核不出T1 | G6=D-39/40/41;CFD-05 | K6=否（待决策）
+A7=GATE-06 | B7=营养规则/数据库/BOM/保质期 | C7=UCR-007/UCR-009 | D7=营养专业负责人+厨房质量负责人 | E7=食材来源商用授权、准确度、双得率、真实菜品/BOM/包装/验证 | F7=研发预览或Mock，不派正式生产 | G7=D-03/04/17/19;BFD-13 | K7=否（待决策）
+A8=GATE-07 | B8=K1预留和投产顺序 | C8=UCR-010/UCR-014 | D8=厨房负责人+产品/技术 | E8=TTL/配额/多波次/版本/用户确认时点/失效和释放补偿 | F8=没有有效K1和Plan ACTIVE/权益RESERVED禁止生产 | G8=CFD-07 | K8=否（待决策）
+A9=GATE-08 | B9=退款、延期、质量HOLD和召回 | C9=UCR-011 | D9=财务负责人+质量负责人+客服主管 | E9=已锁单/已生产/已配送责任/退款规则、质量放行与通知 | F9=质量HOLD禁止出库；异常人工接管 | G9=D-10/18/20/28 | K9=否（待决策）
+A10=GATE-09 | B10=父子任务/人工工单对象与写入权 | C10=UCR-005/UCR-013 | D10=架构负责人+服务主管 | E10=ParentCase、ServiceWorkItem、ExceptionCase等新增对象是否建表、谁写、如何迁移 | F10=以现有权威模块与事件引用做候选，不擅自改DDL | G10=CFD-10/11 | K10=否（待决策）
+A11=GATE-10 | B11=跨流程E2E/测试夹具与发布规则 | C11=UCR-015 | D11=测试负责人+质量负责人 | E11=合成数据、环境、负向断言、P0门禁、责任人签核、回归基线 | F11=所有用例待执行，P0负向失败不得试点 | G11=CFD-12/D-11/25 | K11=否（待决策）
+
+SHEET: 12_来源与审计
+A1=来源标签 | B1=路径/基线 | C1=本轮使用方式 | D1=审计结论
+A2=baseline | B2=个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版.docx | C2=源文件保留；本轮只做引用和候选整合 | D2=无自动批准；如更新基线须走CR
+A3=master | B3=个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版.docx | C3=源文件保留；本轮只做引用和候选整合 | D3=无自动批准；如更新基线须走CR
+A4=master_xlsx | B4=个性化精准营养管理Agent平台_业务流程节点与端到端验收矩阵_V1.0.1_一致性修订版.xlsx | C4=源文件保留；本轮只做引用和候选整合 | D4=无自动批准；如更新基线须走CR
+A5=f02 | B5=个性化精准营养管理Agent平台_F02正式CR整改与业务流程V1.0.2候选修订说明.docx | C5=源文件保留；本轮只做引用和候选整合 | D5=无自动批准；如更新基线须走CR
+A6=f02_xlsx | B6=个性化精准营养管理Agent平台_F02_CR决策与逐节点复测矩阵_V1.0.2.xlsx | C6=源文件保留；本轮只做引用和候选整合 | D6=无自动批准；如更新基线须走CR
+A7=xf | B7=个性化精准营养管理Agent平台_F01F03F04F05跨流程一致性审查与统一整改方案_V1.0.docx | C7=源文件保留；本轮只做引用和候选整合 | D7=无自动批准；如更新基线须走CR
+A8=xf_xlsx | B8=个性化精准营养管理Agent平台_四业务线逐节点整改与跨流程验收台账_V1.0.xlsx | C8=源文件保留；本轮只做引用和候选整合 | D8=无自动批准；如更新基线须走CR
+A9=baseline_xlsx | B9=个性化精准营养管理Agent平台_V1.3.1_需求追溯与专业审核决策台账_勘误修订版.xlsx | C9=源文件保留；本轮只做引用和候选整合 | D9=无自动批准；如更新基线须走CR
+A10=版本策略 | B10=V1.3.1总体架构/D-01..41/E2E-01..19 | C10=原编号原义保留 | D10=不得与XINT/源XF/F02复测编号冲突
+A11=测试策略 | B11=原XF 32 + 原F02 26 + 新XINT 30 | C11=待执行 | D11=桌面推演不等于实测
+
+SHEET: P0_冻结摘要
+A1=审查条目 | B1=当前结论 | C1=后续约束
+A2=源架构基线 | B2=V1.3.1（正式审批前继续参考） | C2=未被本轮自动覆盖
+A3=统一总体候选 | B3=V1.4-P0 全平台流程与CR整合候选版 | C3=签核后才转正式基线
+A4=五流程候选 | B4=V1.1-P0 五流程CR整合候选版 | C4=保留原F01–F05 StepID
+A5=源统一CR | B5=15组UCR，原CR来源21组 | C5=全部待正式审批
+A6=跨流程对象 | B6=59个节点、18类数据权威、67条候选转换、23组事件 | C6=原始记录在保留工作表
+A7=本次审查 | B7=15组架构建议（不等于最终批准） | C7=请在P0_CR评审中填写业务签核状态
+A8=P0业务/专业门禁 | B8=10组GATE | C8=默认未签核
+A9=候选状态歧义 | B9=12组纠偏建议 | C9=源67条仍保留，不能直接生成代码
+A10=测试执行 | B10=XINT-001..030及原E2E/WF-E2E | C10=现均未实测，不得标“通过”
+A11=冻结结论 | B11=未通过P0正式冻结 | C11=允许Mock/非生产接口草案；禁止真实支付/真实健康规则/厨房生产
+A14=统一CR总数 | B14=15 | C14=固定原始记录数
+A15=已批准CR | B15=0 [FORMULA: COUNTIF('P0_CR评审'!J2:J16,"批准")+COUNTIF('P0_CR评审'!J2:J16,"修改后批准")] | C15=需正式签核
+A16=GATE已批准 | B16=0 [FORMULA: COUNTIF('P0_GATE签核'!H2:H11,"批准")+COUNTIF('P0_GATE签核'!H2:H11,"修改后批准")] | C16=需正式签核
+A17=XINT实际通过 | B17=0 [FORMULA: COUNTIF('09_新跨流程E2E'!N2:N31,"通过")] | C17=必须真实执行并保留证据
+A18=候选状态转换数 | B18=67 | C18=代码前仍需拆分多结果状态
+A19=P0最终状态 | B19=未冻结 | C19=无法仅通过数字计算替代专业/商业/合规签字
+A21=使用注意 | B21=评审建议不是批准；待审批签核人不能由AI虚构 | C21=15组UCR、10项GATE签核及实测证据齐备后，才可申请正式基线冻结
+A22=编号说明 | B22=D-01..41不重排；UCR源21组CR不删除；E2E/WF-E2E/XINT三套编号并存 | C22=原始13个源工作表保持可回查
+
+SHEET: P0_CR评审
+A1=UCR | B1=主题 | C1=源CR映射 | D1=优先级 | E1=架构审查结论 | F1=建议采纳的具体规则 | G1=涉及模块 | H1=应签核岗位 | I1=未批默认行为 | J1=正式审批状态 | K1=正式审批人 | L1=审批日期 | M1=签字/正式CR证据 | N1=验证状态
+A2=UCR-001 | B2=接入、主体、预购附件与敏感数据最小化 | C2=CR-F02-001 / CR-F02-011 / CR-XF-008 | D2=P0 | E2=建议修改后采纳 | F2=预购附件默认拒收，误传仅隔离并禁止OCR/LLM/M02；例外须用途授权/TTL/删除；付款人与主体分离 | G2=M01/M02-R/M02/M03/M05/M13/M15B | H2=隐私/产品 | I2=无授权不解析 | J2=待审批 | N2=未实测
+A3=UCR-002 | B3=DataReadiness与RiskTier正交拆分 | C3=CR-XF-001 | D3=P0 | E3=建议修改后采纳 | F3=DataReadiness/RiskTier正交；UrgencyDisposition单列，G0–G3只作旧视图兼容 | G3=M02/M04/M08/M17 | H3=专业/架构 | I3=不在生产擅自新增字段 | J3=待审批 | N3=未实测
+A4=UCR-003 | B4=急症红旗与非急症特殊人群分支 | C4=CR-XF-002 | D4=P0 | E4=建议原则采纳 | F4=急症红旗STOP常规营养并转医疗；非急症特殊人群继续专科审核 | G4=M04/M08/M17 | H4=专业/服务 | I4=急症先停依赖动作 | J4=待审批 | N4=未实测
+A5=UCR-004 | B5=待核验安全线索临时HOLD与事实影响分析 | C5=CR-F02-009 / CR-XF-005 | D5=P0 | E5=建议修改后采纳 | F5=M08治理SafetySignal风险决定；M11/M15B持有HOLD；核验超时升级，不解除HOLD | G5=M02/HFG/M08/M11/M15B/M17 | H5=健康/安全/质量 | I5=高风险线索暂停受影响范围 | J5=待审批 | N5=未实测
+A6=UCR-005 | B6=父子任务、等待恢复与跨流程版本幂等 | C6=CR-F02-008 / CR-XF-009 | D6=P0 | E6=建议修改后采纳 | F6=ParentCase先逻辑聚合；子任务权威分离；幂等+Outbox/Inbox+补偿/对账 | G6=M00/M04/M05/M11/M15A/M15B/M17 | H6=架构/技术 | I6=现有对象引用，不擅自建表 | J6=待审批 | N6=未实测
+A7=UCR-006 | B7=专业审核资质范围COI、容量和会签 | C7=CR-F02-006 | D7=P0 | E7=建议原则采纳 | F7=T1强制专业签核；资质/范围/COI/会签/容量/SLA守卫；绑定不可变版本 | G7=M01/M04/M08/M17 | H7=专业/运营/合规 | I7=无合格审核人不得ACTIVE | J7=待审批 | N7=未实测
+A8=UCR-007 | B8=营养规则证据/食材BOM/工艺数据门禁 | C8=CR-F02-007 | D8=P0 | E8=建议原则采纳 | F8=营养规则/证据/可复算计算/食物授权/BOM/保质期真实验证后才发布 | G8=M06/M07/M08/M09/M16/M17/M15B | H8=营养/数据/厨房质量 | I8=研发预览/Mock，不派真实生产 | J8=待审批 | N8=未实测
+A9=UCR-008 | B9=支付权益与正式服务时钟分离 | C9=CR-F02-002 / CR-F02-005 | D9=P0 | E9=建议修改后采纳 | F9=支付/组件权益/ServiceStart/SLA各有时钟；EntitlementLedger不可变，余额是投影 | G9=M04/M13/M15A/M17 | H9=产品/财务/服务 | I9=仅沙箱支付，不承诺服务起算 | J9=待审批 | N9=未实测
+A10=UCR-009 | B10=餐次人数份数与物理餐包解耦 | C10=CR-F02-003 | D10=P0 | E10=建议原则采纳 | F10=主体/餐次/份数/份量/物理餐包/波次独立；餐次数不等于包装数 | G10=M04/M06/M09/M15A/M15B | H10=产品/营养/厨房 | I10=人数包数不明不正式报价 | J10=待审批 | N10=未实测
+A11=UCR-010 | B11=K0可行性预检与K1限时容量预留 | C11=CR-F02-004 | D11=P0 | E11=建议修改后采纳 | F11=K0非承诺；K1签核后可预留，绑定TTL/版本/波次/份数；Plan ACTIVE不依赖K1 | G11=M11/M15A/M15B | H11=厨房/运营/技术 | I11=无有效K1不得投产 | J11=待审批 | N11=未实测
+A12=UCR-011 | B12=退款、延期、质量HOLD/召回与补偿 | C12=CR-F02-010 | D12=P0 | E12=建议原则采纳 | F12=退款/延期按权益与波次双判；质量HOLD独立，召回追溯、权益冲销和对账 | G12=M15A/M15B/M11/M17 | H12=财务/质量/客服 | I12=质量HOLD不出库，未交付不核销 | J12=待审批 | N12=未实测
+A13=UCR-012 | B13=销售承诺快照和服务交接 | C13=CR-XF-003 | D13=P1 | E13=建议分期采纳 | F13=销售承诺纳入SKU快照与人工核对；SalesCommitment独立表后置评估 | G13=M04/M15A | H13=销售/服务/财务 | I13=超SKU承诺不自动授权益 | J13=待审批 | N13=未实测
+A14=UCR-013 | B14=复评质量门禁、阶段结案与未结工单分离 | C14=CR-XF-004 / CR-XF-007 | D14=P0 | E14=建议修改后采纳 | F14=未记录≠未执行；服务阶段结案与未结退款/质量/专业事项分别状态管理 | G14=M04/M10/M12/M13/M14/M15A/M15B/M17 | H14=专业/服务/客服 | I14=未结异常持续可见有人接管 | J14=待审批 | N14=未实测
+A15=UCR-014 | B15=计划激活与订单/产能/生产的独立门禁 | C15=CR-XF-006 | D15=P0 | E15=建议原则采纳 | F15=Plan ACTIVE与厨房投产双门禁；投产另需K1+权益RESERVED+BOM/质量条件 | G15=M11/M15A/M15B/M17 | H15=产品/专业/履约 | I15=缺任一门禁禁止投产 | J15=待审批 | N15=未实测
+A16=UCR-015 | B16=固定夹具、跨流程验收和发布门禁 | C16=CR-F02-012 | D16=P0 | E16=建议原则采纳 | F16=建立固定夹具和自动可复现负向测试；未执行不得声称通过 | G16=M00/M01/M02/M04/M07/M11/M15A/M15B/M17 | H16=测试/质量/专业 | I16=P0负向失败不得试点 | J16=待审批 | N16=未实测
+
+SHEET: P0_GATE签核
+A1=GATE | B1=审批事项 | C1=关联UCR | D1=责任岗位 | E1=必须冻结/证明 | F1=未批安全默认 | G1=原决策追溯 | H1=审批状态 | I1=审批人 | J1=审批日期 | K1=证据ID/附件 | L1=是否放行开发
+A2=GATE-01 | B2=架构变更：DataReadiness/RiskTier拆分 | C2=UCR-002 | D2=专业负责人+架构负责人 | E2=字段/算法/迁移/兼容/回滚，未知风险与资料完整度不同源 | F2=未批准前先分别计算不写新生产字段；不把G3直接当急症 | G2=CFD-02/D-31/D-40 | H2=待审批 | L2=否
+A3=GATE-02 | B3=急症转介和临时安全HOLD | C3=UCR-003/UCR-004 | D3=专业负责人+安全负责人 | E3=红旗范围、复核时钟、HOLD解除资格、通知/转介SLA | F3=高风险线索先暂停受影响行动，超时升级，不自动解除 | G3=CFD-04/08 | H3=待审批 | L3=否
+A4=GATE-03 | B4=预购附件与隐私数据生命周期 | C4=UCR-001 | D4=隐私负责人+产品负责人 | E4=购买前是否允许隔离上传、用途授权、保留TTL、删除/受托方传播 | F4=未批准不解析/不写M02；匿名只通用T0 | G4=BFD-23/CFD-01 | H4=待审批 | L4=否
+A5=GATE-04 | B5=正式服务SKU与计时/权益核销 | C5=UCR-008/UCR-012 | D5=产品负责人+财务+服务主管 | E5=SKU/报价/审核时钟、各组件交付和退款分摊、销售外承诺 | F5=只允许沙箱交易；正式服务起算需单独条件 | G5=BFD-01/02/11/16;CFD-03/06 | H5=待审批 | L5=否
+A6=GATE-05 | B6=审核人员资格、排班、COI/会签 | C6=UCR-006 | D6=专业负责人+服务主管 | E6=各人群匹配角色、资质范围、COI、SLA及超时升级 | F6=无合格审核不出T1 | G6=D-39/40/41;CFD-05 | H6=待审批 | L6=否
+A7=GATE-06 | B7=营养规则/数据库/BOM/保质期 | C7=UCR-007/UCR-009 | D7=营养专业负责人+厨房质量负责人 | E7=食材来源商用授权、准确度、双得率、真实菜品/BOM/包装/验证 | F7=研发预览或Mock，不派正式生产 | G7=D-03/04/17/19;BFD-13 | H7=待审批 | L7=否
+A8=GATE-07 | B8=K1预留和投产顺序 | C8=UCR-010/UCR-014 | D8=厨房负责人+产品/技术 | E8=TTL/配额/多波次/版本/用户确认时点/失效和释放补偿 | F8=没有有效K1和Plan ACTIVE/权益RESERVED禁止生产 | G8=CFD-07 | H8=待审批 | L8=否
+A9=GATE-08 | B9=退款、延期、质量HOLD和召回 | C9=UCR-011 | D9=财务负责人+质量负责人+客服主管 | E9=已锁单/已生产/已配送责任/退款规则、质量放行与通知 | F9=质量HOLD禁止出库；异常人工接管 | G9=D-10/18/20/28 | H9=待审批 | L9=否
+A10=GATE-09 | B10=父子任务/人工工单对象与写入权 | C10=UCR-005/UCR-013 | D10=架构负责人+服务主管 | E10=ParentCase、ServiceWorkItem、ExceptionCase等新增对象是否建表、谁写、如何迁移 | F10=以现有权威模块与事件引用做候选，不擅自改DDL | G10=CFD-10/11 | H10=待审批 | L10=否
+A11=GATE-10 | B11=跨流程E2E/测试夹具与发布规则 | C11=UCR-015 | D11=测试负责人+质量负责人 | E11=合成数据、环境、负向断言、P0门禁、责任人签核、回归基线 | F11=所有用例待执行，P0负向失败不得试点 | G11=CFD-12/D-11/25 | H11=待审批 | L11=否
+
+SHEET: P0_状态纠偏
+A1=源ST编号 | B1=领域对象 | C1=源设计问题 | D1=须规范化的单结果状态/事件 | E1=权威模块 | F1=UCR | G1=接口裁决状态 | H1=批准人 | I1=正式状态Schema版本 | J1=测试状态
+A2=ST-016 | B2=AgentTask | C2=多源状态合并 | D2=拆分每种原状态的取消/撤权转换，写清补偿与副作用停止 | E2=M04 | F2=UCR-005 | G2=待接口评审 | J2=待执行
+A3=ST-018 | B3=Consent | C3=ACTIVE_NEW_VERSION非纯状态 | D3=state保持ACTIVE；consent_version另增，授权范围变化独立审计 | E3=M01 | F3=UCR-001 | G3=待接口评审 | J3=待执行
+A4=ST-022 | B4=DataReadiness | C4=一个事件对应三种结果 | D4=READY/INCOMPLETE/CONFLICT分支守卫互斥且穷尽 | E4=M04 | F4=UCR-002 | G4=待接口评审 | J4=待执行
+A5=ST-023/025 | B5=RiskTier | C5=RiskTier和URGENT混用 | D5=RiskTier风险等级与UrgencyDisposition转介建议分开；历史不重写 | E5=M08 | F5=UCR-002/003 | G5=待接口评审 | J5=待执行
+A6=ST-026 | B6=HealthFact | C6=一触发四种结果 | D6=ACCEPTED/NEEDS_VERIFICATION/CONFLICT/REJECTED拆事件或守卫 | E6=HFG/M02 | F6=UCR-004 | G6=待接口评审 | J6=待执行
+A7=ST-031 | B7=SafetySignal | C7=OVERDUE_ESCALATED易覆盖HOLD | D7=核验超时独立标记；hold_effective=true，解除须授权复核 | E7=M08/M11/M17 | F7=UCR-004 | G7=待接口评审 | J7=待执行
+A8=ST-036 | B8=ProfessionalReview | C8=拒绝/转介并列状态 | D8=REJECTED和REFERRED分别定义原因码、下一责任人和用户通知 | E8=M17 | F8=UCR-006 | G8=待接口评审 | J8=待执行
+A9=ST-042/044 | B9=PlanVersion | C9=DRAFT_NEW_VERSION等伪状态 | D9=新建新版本DRAFT→...→ACTIVE，旧版独立置SUPERSEDED | E9=M11 | F9=UCR-014 | G9=待接口评审 | J9=待执行
+A10=ST-049..052 | B10=EntitlementLedger | C10=把不可变账本行当状态 | D10=独立LedgerEntry事件流和EntitlementProjection；组件级余额/预留 | E10=M15A | F10=UCR-008 | G10=待接口评审 | J10=待执行
+A11=ST-055 | B11=KitchenK1 | C11=EXPIRED/INVALIDATED复合结果 | D11=TTL过期、版本变动拆两条，要求释放容量幂等和补偿 | E11=M15B | F11=UCR-010 | G11=待接口评审 | J11=待执行
+A12=ST-062 | B12=KitchenBatch | C12=多起点放行不明 | D12=IN_PRODUCTION及HOLD分别明确质量人员放行前置条件 | E12=M15B | F12=UCR-011 | G12=待接口评审 | J12=待执行
+A13=ST-065 | B13=ServicePeriod | C13=关闭两种结果并列 | D13=按未结ExceptionCase拆分CLOSED/CLOSED_WITH_OPEN_CASES | E13=M04/M15A | F13=UCR-013 | G13=待接口评审 | J13=待执行
+
+SHEET: P0_事件整改
+A1=检查编号 | B1=源事件组 | C1=权威生产者 | D1=订阅/消费者 | E1=当前必要字段 | F1=接收守卫 | G1=UCR追溯 | H1=接口拆分要求 | I1=Schema批准 | J1=契约测试
+A2=EVT-R-001 | B2=ConsentGranted/ConsentRevoked | C2=M01 | D2=M04/M02/M03/M05/M13 | E2=subject_id, consent_version, purpose, scope, actor, effective_at, event_id, aggregate_version | F2=停止不被授权用途读取/处理/提醒；按授权范围重新校验 | G2=UCR-001 | H2=拆分为单个具体事件名 | I2=待审批 | J2=待执行
+A3=EVT-R-002 | B3=IntakeSessionCreated/Updated | C3=M04 | D3=A01/A02/M03 | E3=subject_ref(可为空的G0匿名ID), task_id, readiness_ref, schema_version, event_id | F3=匿名入口不建立正式健康档案 | G3=UCR-001/UCR-002 | H3=拆分为单个具体事件名 | I3=待审批 | J3=待执行
+A4=EVT-R-003 | B4=FactWriteDecision/FactCorrected | C4=HFG/M02 | D4=M04/M08/M11/M17 | E4=subject_id, fact_id, version, verification_status, source_ref, observed_at, event_id | F4=只经M02写主事实；触发计划影响扫描 | G4=UCR-004 | H4=拆分为单个具体事件名 | I4=待审批 | J4=待执行
+A5=EVT-R-004 | B5=SafetySignalReported | C5=M10/A01（候选触发方） | D5=M08/M11/M15B/M17 | E5=subject_id, signal_ref, source_ref, risk_reason, affected_scope, reported_at, event_id | F5=先临时HOLD相关行动，后核验；不得冒充已核实事实 | G5=UCR-004 | H5=保留但须冻结schema_version/事件幂等键 | I5=待审批 | J5=待执行
+A6=EVT-R-005 | B6=RiskAssessmentUpdated | C6=M08 | D6=M04/M17/M11 | E6=subject_id, risk_tier_ref, readiness_ref, assessment_version, rule_version, event_id | F6=风险与数据准备独立，急症分支不能误终止非急症 | G6=UCR-002/UCR-003 | H6=保留但须冻结schema_version/事件幂等键 | I6=待审批 | J6=待执行
+A7=EVT-R-006 | B7=ClarificationRequested/Answered | C7=M04/A01（交接） | D7=A01/A02/HFG | E7=task_id, question_id, subject_id, snapshot_ref, answer_kind, trace_id, event_id | F7=按id匹配；事实型答复通过HFG | G7=UCR-001/UCR-005 | H7=拆分为单个具体事件名 | I7=待审批 | J7=待执行
+A8=EVT-R-007 | B8=ReviewerAssigned/Recused | C8=M17 | D8=M04/M11/A01 | E8=review_task_id, reviewer_id, credential_scope_ref, coi_decision, plan_version, event_id | F8=利益冲突/资格失败必须回避或重分派 | G8=UCR-006 | H8=拆分为单个具体事件名 | I8=待审批 | J8=待执行
+A9=EVT-R-008 | B9=ReviewDecisionRecorded | C9=M17 | D9=M11/M04/A01 | E9=review_id, plan_version, snapshot_hash, reviewer_scope, decision, signature, event_id | F9=不能让新PlanVersion继承旧版签核 | G9=UCR-006/UCR-014 | H9=保留但须冻结schema_version/事件幂等键 | I9=待审批 | J9=待执行
+A10=EVT-R-009 | B10=PlanVerificationPassed/Failed | C10=M17 | D10=M11/M04 | E10=plan_version, fact_snapshot, rule_version, knowledge_version, verification_id, event_id | F10=验证器独立；计算/证据失败不能送正式发布 | G10=UCR-007/UCR-014 | H10=拆分为单个具体事件名 | I10=待审批 | J10=待执行
+A11=EVT-R-010 | B11=UserPlanConfirmed | C11=M11 | D11=M04/M15B/M15A | E11=subject_id, plan_version, consent_version, confirmer_id, confirmed_at, event_id | F11=确认绑定版本，不等于投产 | G11=UCR-014 | H11=保留但须冻结schema_version/事件幂等键 | I11=待审批 | J11=待执行
+A12=EVT-R-011 | B12=PlanActivated/Paused | C12=M11 | D12=M04/M15B/M13/M14 | E12=plan_version, action_scope, reason, snapshot_hash, event_id | F12=启用计划需门禁；安全暂停优先于派生产 | G12=UCR-004/UCR-014 | H12=拆分为单个具体事件名 | I12=待审批 | J12=待执行
+A13=EVT-R-012 | B13=OrderCreated/PaymentConfirmed | C13=M15A | D13=M04/M15B | E13=order_id, orderline_ids, sku_version, payment_id, idempotency_key, event_id | F13=服务启动另设门禁；重复事件无重复权益 | G13=UCR-008 | H13=拆分为单个具体事件名 | I13=待审批 | J13=待执行
+A14=EVT-R-013 | B14=EntitlementGranted/Reserved/Consumed/Released | C14=M15A | D14=M04/M15B/M14 | E14=entitlement_component_id, ledger_entry_id, subject_id, orderline_id, event_id | F14=消费要交付凭证；余额按账本投影 | G14=UCR-008 | H14=拆分为单个具体事件名 | I14=待审批 | J14=待执行
+A15=EVT-R-014 | B15=CapacityK0Checked | C15=M15B | D15=M04/M09/A01 | E15=menu_version, quantity_spec, region, wave_preview, result, event_id | F15=非承诺性，不锁产能或库存 | G15=UCR-009/UCR-010 | H15=保留但须冻结schema_version/事件幂等键 | I15=待审批 | J15=待执行
+A16=EVT-R-015 | B16=CapacityK1Reserved/Expired/Released | C16=M15B | D16=M11/M15A/M04 | E16=reservation_id, plan_version, recipe_version, quantities, waves, ttl, event_id | F16=过期/版本改变后禁止生产 | G16=UCR-010 | H16=拆分为单个具体事件名 | I16=待审批 | J16=待执行
+A17=EVT-R-016 | B17=FulfillmentOrderCreated | C17=M15B | D17=M15A/M04/厨房 | E17=fulfillment_id, orderline_ref, plan_version, reservation_id, recipe_version, event_id | F17=只在Plan ACTIVE/权益有效/K1有效/无HOLD后投产 | G17=UCR-010/UCR-014 | H17=保留但须冻结schema_version/事件幂等键 | I17=待审批 | J17=待执行
+A18=EVT-R-017 | B18=IngredientLotAccepted/Hold | C18=M15B | D18=M15B采购/生产/质量 | E18=lot_id, supplier, quality_state, affected_waves, event_id | F18=质量HOLD不得生产 | G18=UCR-011 | H18=拆分为单个具体事件名 | I18=待审批 | J18=待执行
+A19=EVT-R-018 | B19=BatchHoldPlaced/QualityReleased | C19=M15B | D19=M04/M15A/厨房/客服 | E19=batch_id, meal_kit_ids, quality_decision, approver_id, event_id | F19=HOLD优先阻断出库；RELEASE仅质量授权人员 | G19=UCR-011 | H19=拆分为单个具体事件名 | I19=待审批 | J19=待执行
+A20=EVT-R-019 | B20=DeliveryConfirmed/DeliveryFailed | C20=M15B | D20=M15A/M04/客服 | E20=meal_kit_ids, wave_id, signed_receipt_ref, delivery_state, event_id | F20=失败不核销；异常独立售后工单 | G20=UCR-011 | H20=拆分为单个具体事件名 | I20=待审批 | J20=待执行
+A21=EVT-R-020 | B21=RefundSettled | C21=M15A | D21=M04/M15B/财务/客服 | E21=refund_id, orderline_refs, ledger_reverse_refs, provider_receipt, event_id | F21=退款到账和权益回冲必须对账 | G21=UCR-011 | H21=保留但须冻结schema_version/事件幂等键 | I21=待审批 | J21=待执行
+A22=EVT-R-021 | B22=PlanImpactDetected/RevisionCreated | C22=M11 | D22=M04/M17/M15A/M15B | E22=old_plan_version, new_snapshot, affected_actions, affected_mealkits, event_id | F22=局部失效，不覆盖既有生产记录 | G22=UCR-004/UCR-014 | H22=拆分为单个具体事件名 | I22=待审批 | J22=待执行
+A23=EVT-R-022 | B23=OutcomeAssessmentCompleted | C23=M12 | D23=M11/M14/M17 | E23=subject_id, window, completeness, concurrent_factors, assessment_ref, event_id | F23=缺测不推因果或自动处方调整 | G23=UCR-013 | H23=保留但须冻结schema_version/事件幂等键 | I23=待审批 | J23=待执行
+A24=EVT-R-023 | B24=ServicePeriodClosed/OpenCase | C24=M04（聚合待CR） | D24=M14/M15A/M15B/客服 | E24=service_period_id, open_case_refs, entitlement_balance_ref, event_id | F24=阶段结案不宣称全部异常关闭 | G24=UCR-013 | H24=拆分为单个具体事件名 | I24=待审批 | J24=待执行
+
+SHEET: P0_冲突闭环
+A1=CONS编号 | B1=来源歧义 | C1=UCR | D1=统一候选结论 | E1=迁移/验证要求 | F1=源位置 | G1=审批状态 | H1=裁决签字 | I1=实测状态
+A2=CONS-01 | B2=G0–G3同时表示资料量与风险 | C2=UCR-002 | D2=将DataReadiness/RiskTier分开，G0–G3旧展示只兼容 | E2=新字段+回填/旧客户端兼容/回滚；不修改原始已发布记录 | F2=V1.3.1第6章/表与CR-XF-001 | G2=待批准 | I2=待执行
+A3=CONS-02 | B3=K1与Plan ACTIVE的先后及互相依赖 | C3=UCR-010/UCR-014 | D3=K1可在专业签核后、用户确认前短期预留；Plan ACTIVE不以K1为前提；实体投产同时检验K1+Plan ACTIVE+权益等 | E3=明确预留TTL、版本失效与重新确认波次，不承诺跨服务原子性 | F3=CR-F02-004/CR-XF-006 | G3=待批准 | I3=待执行
+A4=CONS-03 | B4=K1“用户确认后原子提交”易误导跨服务事务 | C4=UCR-005/UCR-010 | D4=M15B本地锁容量可事务化；跨M11/M15A/M15B采用幂等/Outbox/补偿Saga | E4=重放重复请求及部分失败测试 | F4=F02 CR-F02-004 | G4=待批准 | I4=待执行
+A5=CONS-04 | B5=服务启动与支付、权益、审核的时钟不一致 | C5=UCR-008 | D5=订单支付、组件权益、服务起算分别定义，按SKU组件独立里程碑 | E5=SLA与合同/财务签字后冻结 | F5=CR-F02-002/CR-XF-006 | G5=待批准 | I5=待执行
+A6=CONS-05 | B6=待核验高风险信号与健康事实入档冲突 | C6=UCR-004 | D6=安全信号产生临时HOLD，M02正式事实仍需HFG核验 | E6=到期升级而非自动安全解除 | F6=CR-XF-005/V1.3.1 HFG | G6=待批准 | I6=待执行
+A7=CONS-06 | B7=周期完成与售后异常全部完成混淆 | C7=UCR-013 | D7=ServicePeriod阶段结案；ExceptionCase退款/配送/召回/专业工单独立开放 | E7=用户显示未结事项与责任人 | F7=CR-XF-007 | G7=待批准 | I7=待执行
+A8=CONS-07 | B8=专业人员资质/COI与动态重新签核 | C8=UCR-006 | D8=ReviewerAssignment、ReviewDecision和PlanVersion不同权威对象，签核版本绑定 | E8=资质到期/COI或版本变化退回重分派 | F8=D-39/40/41/CR-F02-006 | G8=待批准 | I8=待执行
+A9=CONS-08 | B9=客服、管家、销售与厨房健康数据越权风险 | C9=UCR-001 | D9=按subject/purpose/role/consent_version投影最小字段；生产仅获取必要限制 | E9=越权和撤权副本传播测试 | F9=CR-F02-011/CR-XF-008 | G9=待批准 | I9=待执行
+A10=CONS-09 | B10=C/F02/F03危险路径与普通慢病路径误共用 | C10=UCR-003 | D10=急症STOP常规营养链；非急症特殊人群继续专科链 | E10=急症与慢病非急症一正一反双用例 | F10=CR-XF-002 | G10=待批准 | I10=待执行
+A11=CONS-10 | B11=模块主责与业务能力域混用 | C11=UCR-005 | D11=一条节点明确Actor/Agent、能力域、唯一权威模块、A岗位、写入所有者 | E11=59节点逐项人工确认结构化映射 | F11=V1.0.1主文档/跨流程审查 | G11=待批准 | I11=待执行
+A12=CONS-11 | B12=F02已修订22节点，F01/03/04/05仍为候选补丁 | C12=全部UCR | D12=本包仅做统一候选规则，不冒称已改写V1.3.1和五条正式流程 | E12=经CR正式批准后才生成主基线变更及版本化测试 | F12=F02 V1.0.2与XF V1.0 | G12=待批准 | I12=待执行
+A13=CONS-12 | B13=旧E2E/WF-E2E/CR测试编号引用冲突 | C13=UCR-015 | D13=保持原编号；本轮新测试XINT-001..030，严格来源ID映射 | E13=不得复用旧编号、不得声称桌面用例已执行 | F13=V1.3.1 19例与V1.0.1 41例及两轮专项 | G13=待批准 | I13=待执行
+
+SHEET: P0_交付物索引
+A1=类型 | B1=文件/版本 | C1=有效性 | D1=覆盖范围 | E1=责任角色
+A2=设计主文档 | B2=个性化精准营养管理Agent平台_统一总体设计基线_V1.4-P0_全平台流程与CR整合候选版.docx | C2=候选，不是正式冻结 | D2=V1.3.1全面继承+按章节嵌入P0评审建议+CR逐项裁决+10项GATE+状态纠偏 | E2=架构负责人
+A3=业务流程主文档 | B3=个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.1-P0_五流程CR整合候选版.docx | C3=候选，不是正式冻结 | D3=保留59个StepID+全流程候选修订+状态/交接规范 | E3=产品负责人
+A4=CR/状态/接口/验收总台账 | B4=个性化精准营养管理Agent平台_P0架构冻结审查_CR裁决与工程交接总台账_V1.0.xlsx | C4=可编辑审批/测试台账 | D4=保留原始13个工作表+本轮P0新增7个工作表 | E4=测试/质量负责人
+A5=源总体基线 | B5=V1.3.1 全人群接入与强制专业审核修订版 | C5=待正式CR批准前现行参考 | D5=D-01..41/专业审核/范围不变 | E5=架构负责人
+A6=源统一CR包 | B6=五业务线统一流程CR映射状态转换及复验台账V1.0 | C6=历史证据与追溯 | D6=15组UCR，21组原CR，59节点，67候选转换，23事件组，30个XINT | E6=架构/测试负责人

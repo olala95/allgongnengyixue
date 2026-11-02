@@ -1,0 +1,37 @@
+[
+  {
+    "columns": 8,
+    "sheet": "阶段路线",
+    "rows": 15
+  },
+  {
+    "columns": 12,
+    "sheet": "模块开发包",
+    "rows": 37
+  },
+  {
+    "columns": 10,
+    "sheet": "验收台账",
+    "rows": 101
+  },
+  {
+    "columns": 8,
+    "sheet": "用例映射",
+    "rows": 90
+  },
+  {
+    "columns": 6,
+    "sheet": "独立断言",
+    "rows": 30
+  },
+  {
+    "columns": 4,
+    "sheet": "单任务DoD",
+    "rows": 27
+  },
+  {
+    "stage_gate": "HOLD",
+    "first_effective": "NOT_RUN",
+    "task_layers": 0.0
+  }
+]

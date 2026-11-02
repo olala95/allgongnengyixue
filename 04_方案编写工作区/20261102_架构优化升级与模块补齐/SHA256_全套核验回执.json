@@ -1,0 +1,11 @@
+{
+  "status": "PASS_FILE_INTEGRITY_ONLY",
+  "manifest": "SHA256_全套交付清单.json",
+  "manifest_sha256": "b04b91725a53fb2aa3224ba3907ef3bb3db921e1494ef1885a5775edb0e0ca65",
+  "checked_file_count": 218,
+  "missing_files": [],
+  "hash_mismatches": [],
+  "original_protection": "PASS",
+  "pack00_release": "HOLD",
+  "statement": "Integrity only; Pack0 L0 FAIL, PG16/E2E/CI NOT_RUN, independent release NOT_APPROVED"
+}

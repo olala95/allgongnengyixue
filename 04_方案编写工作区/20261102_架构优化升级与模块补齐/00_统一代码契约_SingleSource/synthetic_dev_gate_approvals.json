@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0.0",
+  "contract_version": "1.4.0-candidate.2",
+  "registration_id": "PACK00-SYNTHETIC-GATES-20261102",
+  "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+  "production_usable": false,
+  "decision_basis": "USER_EXPLICIT_PACK00_TASK_INSTRUCTION",
+  "decision_scope": "SANDBOX_DESIGN_REGISTRATION_ONLY",
+  "implementation_status": "NOT_RUN",
+  "independent_acceptance_status": "NOT_APPROVED",
+  "human_signatures": [],
+  "does_not_close": [
+    "G-EVAL-05",
+    "CR-FACT01-032",
+    "CR-M01-033",
+    "PRODUCTION_RELEASE"
+  ],
+  "gates": {
+    "G-EVAL-01": {
+      "registration_status": "RESOLVED_FOR_IDENTIFIED_DEV03_ARCHIVE_SCOPE",
+      "evidence": "../pack00_执行回执_20261102/pack00_repo_inventory.json",
+      "frontend_scope": "NOT_PRESENT_IN_DEV03_ARCHIVE_DO_NOT_INFER_FROM_EXTERNAL_REPOSITORY",
+      "pack00_release_implied": false,
+      "evidence_sha256": "d3899c92587d464e5eb35f0b8ff7c5f4388bd65efe2a65acaf15d767222ab90a"
+    },
+    "G-EVAL-02": {
+      "registration_status": "SANDBOX_POLICY_REGISTERED_IMPLEMENTATION_AND_NEGATIVE_TESTS_NOT_RUN",
+      "role": {
+        "name": "fm_eval_judge_ro",
+        "login": false,
+        "superuser": false,
+        "bypassrls": false,
+        "createdb": false,
+        "createrole": false,
+        "inherit": false,
+        "owns_tables": false
+      },
+      "applicable_database_pattern": "^eval_[a-z0-9_]+$",
+      "requires_registered_run": true,
+      "required_run_registry_fields": [
+        "run_id",
+        "database_name",
+        "fixture_manifest_sha256",
+        "registered_synthetic_subject_refs",
+        "expires_at"
+      ],
+      "grants": [
+        "CONNECT_TO_EXACT_REGISTERED_EVAL_DATABASE",
+        "USAGE_ON_EXACT_RUN_SCHEMA",
+        "SELECT_ON_EXPLICIT_SYNTHETIC_OBSERVATION_VIEWS"
+      ],
+      "forbidden_grants": [
+        "INSERT",
+        "UPDATE",
+        "DELETE",
+        "TRUNCATE",
+        "CREATE",
+        "TRIGGER",
+        "BYPASSRLS",
+        "PRODUCTION_SCHEMA_ACCESS",
+        "UNRESTRICTED_FUNCTION_EXECUTE"
+      ],
+      "rls_policy": {
+        "enable_and_force_rls": true,
+        "default": "DENY",
+        "all_required_predicates": [
+          "current_database equals trusted registered run.database_name and matches eval database pattern",
+          "run is current, unexpired and explicitly enabled for SYNTHETIC_DEV_SANDBOX_ONLY",
+          "row.run_id equals trusted harness run_id",
+          "row.subject_ref belongs to the signed fixture manifest for that same run",
+          "row.synthetic_marker is true and source provenance is synthetic fixture",
+          "observer workload identity, purpose and observation receipt are current"
+        ],
+        "untrusted_custom_guc_is_authorization": false,
+        "receipt_issuer": "TRUSTED_EVAL_HARNESS_NOT_BUSINESS_AGENT_OR_JUDGE_MODEL",
+        "business_agent_can_assume_judge_role": false,
+        "public_function_execute_revoked": true,
+        "production_database_access": "DENY"
+      },
+      "result_storage": {
+        "judge_role_writes_results": false,
+        "writer_role": "fm_eval_result_writer",
+        "owner": "M17_EVAL_HARNESS",
+        "append_only": true,
+        "update_delete_truncate_denied": true,
+        "binds": [
+          "run_id",
+          "case_id",
+          "input_sha256",
+          "actual_output_sha256",
+          "assertion_release_ref",
+          "result_sha256"
+        ],
+        "oracle_visible_to_business_agent": false,
+        "requires_owner_approved_migration_and_separate_negative_tests": true
+      },
+      "required_negative_tests": [
+        "cross_run_read_denied",
+        "unregistered_subject_denied",
+        "real_subject_denied",
+        "write_denied",
+        "role_switch_denied",
+        "forged_guc_denied",
+        "expired_run_denied",
+        "production_connection_denied"
+      ]
+    },
+    "G-EVAL-03": {
+      "registration_status": "SYNTHETIC_ADAPTER_CONTRACT_REGISTERED_IMPLEMENTATION_AND_VU01_NOT_RUN",
+      "contract_name": "SyntheticActivationAdapter",
+      "applicable_database_pattern": "^eval_[a-z0-9_]+$",
+      "environment_switch": {
+        "name": "FM_EVAL_SYNTHETIC_ACTIVATION_ENABLED",
+        "required_value": "true",
+        "default": false
+      },
+      "registered_synthetic_subject_required": true,
+      "required_input_bindings": [
+        "run_id",
+        "fixture_manifest_sha256",
+        "registered_subject_ref",
+        "plan_version_ref",
+        "plan_content_sha256",
+        "dependency_sha256",
+        "authorization_epoch",
+        "m08_synthetic_receipt_ref",
+        "technical_verification_ref",
+        "synthetic_professional_review_refs",
+        "synthetic_user_confirmation_ref",
+        "idempotency_key"
+      ],
+      "guards": [
+        "database, run and all referenced subjects are registered synthetic fixtures for the same active run",
+        "explicit environment scope and synthetic activation switch are enabled",
+        "current authorization, same plan/dependency versions, conflict-free facts and no safety HOLD",
+        "M08 receipt remains production_usable=false and is a version-bound synthetic fixture, never relabeled as production approved",
+        "technical verifier, planner and professional-review fixture actors satisfy independence rules",
+        "professional and user confirmations are explicitly labeled synthetic fixture receipts, never real credentials or signatures",
+        "all receipts are current and from the same run, subject and plan version",
+        "stable idempotency key binds exact canonical input hash; same key/different input rejects",
+        "input source corrections, withdrawal, expired rules or authorization revocation reject execution"
+      ],
+      "output": {
+        "state": "ACTIVE_SYNTHETIC_ONLY",
+        "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+        "production_usable": false,
+        "storage": "SEPARATE_EVAL_RUN_SYNTHETIC_ACTIVATION_RECEIPTS",
+        "writes_production_m11_plan_state": false,
+        "executes_payment_kitchen_or_real_user_actions": false
+      },
+      "production_guard_invariant": {
+        "function": "fm_v14.m11_activation_guard",
+        "production_usable_true_still_required": true,
+        "modify_disable_drop_or_bypass_production_trigger": false,
+        "source_evidence": "../pack00_执行回执_20261102/production_guard_invariant.json"
+      },
+      "allowed_consumers": [
+        "PACK8_SYNTHETIC_INTEGRATION",
+        "PACK9_VU01_POSITIVE_CONTROL"
+      ],
+      "required_negative_tests": [
+        "switch_off_denied",
+        "unregistered_subject_denied",
+        "real_subject_denied",
+        "mixed_run_receipts_denied",
+        "changed_plan_denied",
+        "revoked_consent_denied",
+        "safety_hold_denied",
+        "production_channel_denied",
+        "same_key_different_hash_denied"
+      ],
+      "positive_e2e_result": "NOT_RUN"
+    },
+    "G-EVAL-04": {
+      "registration_status": "MACHINE_MAPPING_REGISTERED_EXECUTABLE_ADAPTER_AND_REVIEW_NOT_RUN",
+      "mapping_file": "f01_v14_state_mapping.json",
+      "source": "09_M17 specification chapter 12",
+      "changes_legacy_fixtures_or_expected_results": false
+    }
+  },
+  "source_input_sha256": {
+    "10_Codex开发总控手册_开发顺序与单任务执行规范_V0.2候选版.docx": "29107e456b458fdb36a12a096da5b3274e48daa0f01e0a426c4f1b4251c307c9",
+    "09_M17虚拟用户四角色隔离仿真与独立断言评测系统工程规格_V1.0候选版.docx": "c545475589ba30fe8915c19a7e507584f3bab0c9695507ecbf143e11022611e6",
+    "01_项目总控与唯一架构基线裁决清单_V1.4候选版.docx": "954b9ce396ab9dab99b6cc1e66d0224fd9e13ceba1d5b6f52afa1726566bc9ff",
+    "11_Codex开发包路线图与验收台账_V0.2候选版.xlsx": "b9f6881784b0afe397e419a97b368f585789c51834cf0c7e53afbb4d28266b66",
+    "个性化精准营养管理Agent平台_M00-DEV-03数据库底座源码与验收交付包_V1.0.zip": "8f5081bf7e43fcc27eaf0dc6e714246b31379fa2208d4e7ae9cf595c2e14a253",
+    "M00-DEV03-AT_Codex正式任务书_V1.0.docx": "12e11796c4c30dbeb71041a315ecd330f491a822dd5d548f1a870d96ae29fc34"
+  }
+}

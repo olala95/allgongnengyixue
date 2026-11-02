@@ -1,0 +1,76 @@
+SOURCE: D:\功能医学agent\CR-FACT01-032_源文件交叉复核报告_V1.0.docx
+[B1] CR-FACT01-032 源文件交叉复核报告
+[B2] 核心对象唯一归属与投影 / 引用边界｜V1.0 复核
+[B3] 2026-11-01｜REVIEW_COMPLETE / RECOMMEND_REVISION / CR仍PROPOSED-OPEN-NOT_APPROVED
+[B4] 一、最终结论
+[B5] 复核结论：CR-FACT01-032 V1.0 的核心裁决方向大体正确，但不满足直接批准条件。建议形成 V1.1 候选修订稿，再提交平台架构、相关模块 Owner、数据架构、QA 和安全/隐私责任人审议。
+[B6] 已经有多份源文件支持的方向：GoalVersion→M11；HealthFact/HealthFactVersion→M02/FACT01；PersonProfile→可重建投影；Observation→HealthFact 概念映射；Proposal/Decision→FACT02；Conflict→FACT04；TaskSnapshot→M04；专业审核决定→M17。
+[B7] 尚未得到正式批准的内容：FACT05 formal_slice、PersonStateSnapshot 是否为独立对象、FactRelation 基础存储与治理权属、PersonProfile 完整字段来源字典。
+[B8] V1.0 仍缺少对象权属矩阵的关键治理字段，且 AT-007 合并多个语义状态，测试项不能直接作为可执行验收。
+[B9] V1.3.1 是当前已采纳的总体参考基线；V1.4-P0 是候选稿。V1.3.1 的正式冻结签核状态仍须核验，不能把“已采纳”误说成“已冻结”。
+[B10] 本次只完成文档复核与候选修订，不批准 CR，不执行代码、DDL、迁移、PG16 或 CI。
+[B11] 二、交叉复核的源文件与结论
+[B12 R1] 源文件 | 关键证据 | 复核结论
+[B12 R2] V1.3.1 总体设计基线 | 当前已采纳总体参考基线；M02 和 M11 两行均列 GoalVersion；M02 还列 PersonProfile/Observation/Medication/Allergy/Snapshot。 | 确认存在上位对象权属冲突；必须修订 M02/M11/CAP-26 一致性。
+[B12 R3] V1.4-P0 总体架构候选 | 候选稿仍在 M02 与 M11 两行重复列 GoalVersion；附录对象链出现 PersonStateSnapshot。 | 不能替代 V1.3.1；候选稿自身也必须修订后才能申请升级。
+[B12 R4] P0 架构裁决候选 V0.1 | 明确 M11 拥有正式用户目标、GoalVersion、PlanVersion、ActionItem；M02/HFG 是健康事实唯一主库。 | 支持 GoalVersion→M11；属于候选决策，不是批准记录。
+[B12 R5] M02 FACT01 V1.3 候选 | PersonProfile 仅为非权威投影；Observation 为业务概念/别名；Medication/Allergy 为个人陈述事实类型；GoalVersion 由 M11 唯一管理；Proposal/Decision、Conflict、Snapshot 有 FACT02/04/05 候选映射。 | CR-032 方向大体有依据，但仍需补齐对象目录字段和 Owner 签核。
+[B12 R6] FACT01 第三轮独立复审 | R3-P0-02 要求 CR-032/ADR 批准并回写基线；R3-P1-01 要求区分 module_owner/formal_slice/reference_only/read_contract_owner/migration_owner；R3-P1-08 要求三类 Snapshot 逐字段区分。 | CR-032 V1.0 尚未满足对象目录完整性和快照字段级关闭标准。
+[B12 R7] M01 总体审查 V1.0 | AUTH01/02/03 分别负责账户主体、关系监护组织、Consent/Policy/AccessDecision/ConsumerGuard；CR-033 的身份字段级 Crosswalk 仍未批准。 | CR-032 可以确定 M01 对象边界，但不能代替 CR-033 的字段级契约。
+[B12 R8] 业务流程 V1.0.1 | 前台事实型回答走 HFG→M02；目标进入 M11；专业审核结论进入 M17；任务编排/恢复由 M04 管理。 | 流程支持对象分流；新增对象/状态仍须 CR/P0 批准。
+[B12 R9] 文件索引与 README | V1.3.1 位于当前采用基线；V1.4-P0 位于候选整合审查；README 明确 V1.4-P0 签核前 V1.3.1 仍为唯一已采纳总体基线。 | Q-032-05 原写法需修订：基线选择不是开放问题；但 V1.3.1 正式冻结签核仍待核实。
+[B14] 三、对象裁决逐项复核
+[B15 R1] 对象/对象组 | 复核标签 | 建议边界 | 依据 | 修订要求
+[B15 R2] GoalVersion | KEEP | M11 唯一权威 Owner；M02 只引用 GoalVersionRef，不建表、不写入、不维护状态。 | V1.3.1 §13 M02/M11；P0 候选；FACT01 V1.3；R3-P0-02。 | 须回写 V1.3.1、CAP-26、M11 规格和 V1.4 候选稿。
+[B15 R3] PersonProfile | KEEP DIRECTION / REVISE | 保留为可重建投影，不作为第二病历；必须区分源事实权威写入者与投影生成写入者。 | FACT01 V1.3 已写非权威投影；R3-P0-02 要求字段级来源。 | 增加 projection_writer、字段来源字典、投影失效与重建规则。
+[B15 R4] Observation | KEEP | 作为观察/陈述概念或业务别名映射到 HealthFact + HealthFactVersion；不得另建绕过 HFG 的权威 Observation 表。 | FACT01 V1.3 Appendix F 已有映射。 | 明确概念名不是数据库表名；按 FACT01 事实类型和 payload schema。
+[B15 R5] Medication / Allergy | REVISE NAME | 规范命名为 MedicationStatement / AllergyStatement（或项目统一命名）；分别映射 MEDICATION_STATEMENT / ALLERGY_STATEMENT。 | FACT01 V1.3 已将其定义为个人陈述，不是处方、医嘱或药品主数据。 | 与药品目录、处方、医嘱、临床诊断分开；未知/拒答/未问不等于阴性。
+[B15 R6] FactSnapshot / Item | OWNER_DECISION | M02 模块级归属有依据；FACT05 作为正式切片仍是候选，不能写成已批准。 | FACT01 V1.3 §12.3；R3-P1-01/P1-08。 | M02/FACT05 Owner 与平台架构负责人确认正式切片、读契约 Owner、迁移 Owner。
+[B15 R7] PersonStateSnapshot | OWNER_DECISION | 默认不新增独立权威表/API；但需核实 V1.4 对象链是否表达了独立业务聚合需求。 | V1.4-P0 附录 B；R3-P1-08。 | 若仅为读取快照则引用 FactSnapshot；若独立聚合则另立 CR。
+[B15 R8] TaskSnapshot | KEEP | 归 M04 Runtime；仅保留任务恢复所需最小上下文和 snapshot_ref，不复制完整健康事实。 | P0 候选 M04 职责；FACT01/M04 读取契约；R3-P1-08。 | M04 Owner 补字段、TTL/版本、恢复时重新授权和过期策略。
+[B15 R9] Proposal / Decision | KEEP | ProposalBatch/Item/HealthFactWriteProposal 与 FactWriteDecision/Receipt 归 FACT02；FACT01 只引用。 | FACT01 V1.3 对象映射；R3-P1-05。 | SPEC-07/08 不得将 FACT02 DDL/工作流混入 FACT01。
+[B15 R10] Conflict | KEEP | FactConflictGroup/Member 的治理对象归 FACT04；FACT01 可保留基础事实关系引用，不实现仲裁工作流。 | FACT01 V1.3 Appendix F；R3-P1-01/P1-05。 | 明确 FactRelation 与 Conflict Governance 的对象边界。
+[B15 R11] ProfessionalReviewDecision | KEEP | 权威审核决定归 M17；M02/M11 只保存引用及适用版本。 | V1.3.1 全人群专业审核边界；业务流程；M01/M02 审查。 | 引用须绑定主体、目标/事实版本、审核范围、资格、COI 和有效状态。
+[B15 R12] Account / Subject / Relationship / Guardian / Consent | KEEP SCOPE / DEFER FIELDS | 对象权威归 M01；AUTH01/02/03 分别承担账户主体、关系监护组织、Consent/Policy/Guard。 | M01 总体审查 V1.0。 | 字段级 API/DB/TrustedPrincipal 映射由 CR-033 单独处理。
+[B15 R13] FactRelation | OWNER_DECISION | 不能仅凭当前表述确定基础关系记录和更正/冲突治理是否由同一切片拥有。 | FACT01 V1.3 将 FactRelation 列入 M02；第三轮复审将关系治理映射 FACT04。 | 拆分 relation edge storage 与 relation governance；由 FACT01/FACT04 Owner 联合裁决。
+[B15 R14] HealthFact 核心对象目录 | ADD ROWS | 补列 HealthFact、HealthFactVersion、FactTypeRegistry、PayloadSchema、SourceEvidenceRef、FactVersionSource 等 FACT01 自有对象。 | FACT01 V1.3 §1.2、§4、Appendix F。 | 明确 formal_slice、read_contract_owner、migration_owner 和禁止跨切片 DDL。
+[B15 R15] GoalIntent / GoalProposal | ADD ROW | 用户表达的目标意图与正式 GoalVersion 分开；意图/提案由 M11 受控接收，正式目标须确认及适用审核。 | CR-032 自身 §6；业务流程目标进入 M11。 | 不得把原始目标意图自动升级为 GoalVersion 或 HealthFact。
+[B17] 四、V1.0 必须修订的缺口
+[B18 R1] 缺口 | 问题 | 证据/原因 | 级别 | 修订动作
+[B18 R2] GAP-01 | 对象目录缺少必需维度 | V1.0 Excel 有 module_owner/formal_slice/authoritative_write_owner/read_contract mapping，但缺独立 read_contract_owner、migration_owner、projection_writer 字段；reference_only 也未作为受控列。 | P0/P1 | 新增完整对象权属矩阵字段；不得用 read_contract 文本代替 Owner。
+[B18 R3] GAP-02 | FACT05 尚未正式批准 | FactSnapshot 的 M02 模块级责任有依据，但 M02-FACT05 formal_slice 仍标候选。 | P0 | 保持 PROPOSED；由平台架构、M02、FACT05 Owner 签核。
+[B18 R4] GAP-03 | PersonStateSnapshot 不能直接删除 | V1.4-P0 对象链包含该名称，第三轮审查要求逐字段区分；V1.0 仅提出默认不建。 | P1 | 先确认业务用途；仅在确认与 FactSnapshot 重复后才移除规范性对象。
+[B18 R5] GAP-04 | Medication / Allergy 名称有歧义 | 当前对象行使用 Medication/Allergy，可能与药品主数据、处方、诊断混淆。 | P1 | 规范成 MedicationStatement/AllergyStatement 或项目统一术语。
+[B18 R6] GAP-05 | FactRelation 权属未单独裁决 | FACT01 结构列 FactRelation；第三轮审查将关系治理归 FACT04。 | P1 | 拆分基础关系记录与关系治理/更正流程，联合裁决。
+[B18 R7] GAP-06 | AT-007 把多个采集状态合在一个测试项 | UNKNOWN、DECLINED、NOT_ASKED 目前写在同一个 AT 输入/步骤中，无法证明每种语义独立通过。 | P0 | 拆成 AT-007A UNKNOWN、007B DECLINED、007C NOT_ASKED；另保留 FACT01 R3-P0-01 四个独立 Fixture。
+[B18 R8] GAP-07 | Snapshot 过期与撤权测试仍过于粗 | AT-009 只验证版本 pinning；AT-012 把主体限制、来源更正/撤回等失效混为一项。 | P1 | 增加最新数据依赖的 stale-read 阻断；把授权撤回、主体关系变化、事实更正/撤回分开测试。
+[B18 R9] GAP-08 | 14 项 AT 是测试设计，不是可执行 Fixture | 缺具体 API operation/version、权限上下文、精确 payload/response、DB 行级断言、事件断言、命令和证据路径。 | P1 | 标记 DESIGN_ONLY；接口批准后生成可执行 Fixture。
+[B18 R10] GAP-09 | 322 项源验收追溯未闭环 | M00-XAT 41 + M01-XAT 48 + AUTH 原验收 233 尚未逐项双向追溯。 | P1 | 作为 FACT01/M02 全量追溯依赖，不得宣称 CR-032 关闭了 322 项。
+[B18 R11] GAP-10 | CR 治理字段不足 | 缺 source_ids、affected_fields/API/events、approval_owner/date、test_ids、closure_evidence、migration/rollback 的机器可查字段。 | P1 | 接入统一 CR 治理登记簿；保留原始 CR ID 与状态历史。
+[B18 R12] GAP-11 | 基线选择问题写法不准确 | 文件索引与 README 已确认 V1.3.1 是当前采用基线、V1.4-P0 是候选；V1.3.1 本身尚非正式冻结版。 | P1 | 将 Q-032-05 改为“V1.3.1 的正式冻结签核/版本状态证据是否齐全”；不再把 V1.4 是否取代当作未决基线选择。
+[B18 R13] GAP-12 | CR-033 与 CR-032 的边界需更严格 | M01 TrustedPrincipal / ActorRef / AccountRef / SubjectRef 的字段级契约仍未批准。 | P0 | CR-032 只引用 M01 可信 SubjectRef/Registry Port；字段级映射交 CR-033。
+[B20] 五、关键裁决说明
+[B21] 5.1 GoalVersion：可保留为 M11 唯一 Owner
+[B22] V1.3.1 的 M02/M11 责任矩阵确实重复列出 GoalVersion；P0 架构候选与 FACT01 V1.3 已明确由 M11 管理正式用户目标和版本。因此建议 KEEP：M11 是唯一 authoritative write owner，M02 只允许引用 GoalVersionRef。该决定仍需平台架构负责人和 M11 Owner 签核，并回写 V1.3.1。
+[B23] 5.2 PersonProfile：保留投影方向，但区分投影写入与事实权威写入
+[B24] PersonProfileProjection 可由 M02 生成、索引和查询；其字段源仍归 M01、M02、M03、M11、M17 等各自 Owner。M02 的投影构建服务可以写投影存储，但这不等于 M02 拥有身份、健康事实、目标或审核字段的权威写入权。V1.1 必须新增 projection_writer 字段，并完成字段级来源字典。
+[B25] 5.3 Snapshot：必须分清对象，不可仅靠名称推断
+[B26] FactSnapshot 是用途/范围/授权版本/事实版本固定的读取清单；TaskSnapshot 是 M04 任务恢复上下文；PersonStateSnapshot 的独立业务含义尚未证明。FACT05 作为 M02 内正式切片仍待签核。任何快照均不构成永久授权，读取/恢复时必须重验当前授权、数据版本和任务用途。
+[B27] 5.4 CR-033：本 CR 不得越权替代身份字段契约
+[B28] M01 审查仍将 AccountRef/ActorRef/PrincipalRef/SubjectRef 映射列为 P0；TrustedPrincipal 条件 Schema、匿名 PUBLIC 和 service actor 路径仍未冻结。CR-032 只确定 M01 是身份/主体/授权对象 Owner，并使用 M01 可信 Port；字段级 API/DB/旧字段映射必须交 CR-033。
+[B29] 六、建议 V1.1 修订清单
+[B30] 对象权属矩阵新增：module_owner、formal_slice、authoritative_write_owner、projection_writer/read_model_writer、read_contract_owner、migration_owner、normative_status（OWNED/REFERENCE_ONLY/PROJECTION/CONCEPT_ALIAS/OWNER_DECISION）、canonical_mapping、forbidden_operations、source_ids、approval_status。
+[B31] 补入 FACT01 核心对象行：HealthFact、HealthFactVersion、FactTypeRegistry、PayloadSchema、SourceEvidenceRef、FactVersionSource；另对 FactRelation 进行 FACT01 基础关系记录与 FACT04 治理流程拆分裁决。
+[B32] 将 Medication/Allergy 规范为 MedicationStatement/AllergyStatement（或经 Owner 批准的等价术语）。
+[B33] 将 AT-007 拆为 UNKNOWN、DECLINED、NOT_ASKED 三个独立用例；FACT01 的幂等成功/冲突四个 Fixture 仍由 R3-P0-01 独立整改，不得声称本 CR 替代它们。
+[B34] 将 AT-012 拆分授权撤回、主体/关系限制、事实更正/撤回；AT-009 增加数据版本过期且下游动作依赖最新值时的阻断/刷新断言。
+[B35] AT-008/012 必须验证实际读取/副作用提交点重新执行 ConsumerGuard；不能复用历史 ALLOW。
+[B36] 明确 V1.3.1 当前采用参考基线，V1.4-P0 仅候选；正式冻结证据仍待核验。
+[B37] 将 CR 状态、审批、影响文件/字段/API/Event、测试、迁移/回滚和关闭证据纳入结构化登记；322 项源验收追溯另行闭环。
+[B38] 七、放行结论
+[B39] 当前状态：RECOMMEND_REVISION_BEFORE_APPROVAL。CR-032 V1.0 不批准、不关闭、不进入 Codex。V1.1 仍为候选修订稿；待全部相关 Owner 签核、上位基线同步、对象目录与测试追溯完善后，才可申请 APPROVED。即使 CR 获批，也不等于代码实现、迁移或运行验收通过。
+[B40] 八、验证与安全边界
+[B41] 全部验证只使用合成虚拟主体、虚构健康档案、模拟报告和 Mock M01/M04/M11/M17 服务。
+[B42] 不招募真实用户、不导入真实健康资料或去标识化真实资料。
+[B43] 本次没有访问真实仓库、没有执行 SQL/DDL、没有运行 PG16/CI；迁移责任人必须在 M00 G1 只读盘点后确定。
+[B44] 任何 OPEN/PROPOSED/NOT_RUN/SKIP 均不得折算为 APPROVED/PASS。

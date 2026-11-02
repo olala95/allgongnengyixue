@@ -1,0 +1,379 @@
+SOURCE: D:\功能医学agent\M01_总体架构审查与集成验收台账_V1.0.xlsx
+
+SHEET: 审查总览
+A1=M01 架构审查总览 V1.0
+A3=指标 | B3=数量 | C3=判断 | D3=解释
+A4=原AUTH01验收 | B4=41 | C4=NOT_RUN | D4=不代表已运行
+A5=原AUTH02验收 | B5=56 | C5=NOT_RUN | D5=不代表已运行
+A6=原AUTH03验收 | B6=62 | C6=NOT_RUN | D6=不代表已运行
+A7=原AUTH04验收 | B7=74 | C7=NOT_RUN | D7=不代表已运行
+A8=新增跨包验收 | B8=48 | C8=NOT_RUN | D8=跨包安全/竞态/恢复
+A9=全部纳管测试 | B9=281 | C9=NOT_RUN | D9=233+48，并非PASS
+A11=审查问题 | B11=数量 | C11=状态 | D11=备注
+A12=P0问题 | B12=24 | C12=OPEN_NOT_APPROVED | D12=阻断当前相关开发/发布
+A13=P1问题 | B13=6 | C13=OPEN_NOT_APPROVED | D13=需修订或风险接受
+A14=问题总数 | B14=30 | C14=DOCUMENT_REVIEWED | D14=含Schema差异和待批准决策
+A16=放行状态 | B16=当前值 | C16=含义 | D16=证据
+A17=文档审查 | B17=DOCUMENT_REVIEWED | C17=候选ZIP静态检查 | D17=Package Inventory
+A18=真实PG16 | B18=NOT_RUN | C18=没有运行证据 | D18=需用户真实仓库
+A19=真实跨包E2E | B19=NOT_RUN | C19=尚未执行 | D19=CR先签核
+A20=生产发布 | B20=HOLD | C20=禁止宣称就绪 | D20=独立复核
+
+SHEET: 问题整改台账
+A1=问题ID | B1=优先级 | C1=类型 | D1=问题 | E1=证据（包内路径） | F1=风险影响 | G1=整改动作 | H1=Owner | I1=关联CR | J1=状态
+A2=M01-REV-001 | B2=P0 | C2=CONFIRMED_CONTRACT_GAP | D2=TrustedPrincipal缺强制身份交叉字段约束 | E2=AUTH01/03_CONTRACTS/trusted-principal.schema.json: ACCOUNT/ AUTHENTICATED不要求account_ref、provider_verified=true、有效session_ref | F2=仅靠JSON Schema可能接纳不完整认证主体，增加错误身份映射或伪造风险 | G2=增加conditional schema +服务端可信Provider认证；验证ACCOUNT/authenticated/account_ref/session/version/expiry的不可变约束 | H2=AUTH01 | I2=CR-01 | J2=OPEN_NOT_APPROVED
+A3=M01-REV-002 | B3=P0 | C3=OPEN_DESIGN_DECISION | D3=AccountRef/ActorRef/PrincipalRef统一映射尚未冻结 | E3=AUTH01/trusted-principal.schema.json；AUTH02/eligibility-evidence.response.schema.json；AUTH03/access-check-request.schema.json | F3=不同模块身份字段可产生身份混同或不一致的身份绑定 | G3=批准ActorRef=认证AccountRef的映射和service actor规则；禁止客户端覆盖；定义anonymous/public路径 | H3=M01 ARCH | I3=CR-01 | J3=OPEN_NOT_APPROVED
+A4=M01-REV-003 | B4=P0 | C4=CONFIRMED_SCHEMA_DDL_DRIFT | D4=AUTH02证据版本字段Schema与DDL不一致 | E4=AUTH02/evidence-attestation.schema.json: verification_version；AUTH02/ddl-candidate.sql: attestation_version | F4=ORM/API/DB字段名不匹配；证据版本错误或丢失 | G4=选择一个权威字段并同步Schema/ORM/DDL/迁移/用例，历史版本只增不倒退 | H4=AUTH02 | I4=CR-02 | J4=OPEN_NOT_APPROVED
+A5=M01-REV-004 | B5=P0 | C5=CONFIRMED_SCHEMA_DDL_DRIFT | D5=AUTH02组织核验字段在DDL缺失 | E5=AUTH02/organization.schema.json: required verification_state；AUTH02/ddl-candidate.sql: m01_organizations仅有org_state | F5=API声称核验与存储状态映射不明确，组织角色有效性可能错误 | G5=明确verification_state与org_state的独立语义或删除重复字段；补DDL/视图映射和测试 | H5=AUTH02 | I5=CR-02 | J5=OPEN_NOT_APPROVED
+A6=M01-REV-005 | B6=P0 | C6=CONFIRMED_SCHEMA_DDL_DRIFT | D6=AUTH02监护资格字段名称/版本不一致 | E6=AUTH02/guardian-qualification.schema.json: guardian_account_ref, qualification_status, version；ddl-candidate.sql: guardian_account_id, qualification_state, qualification_version | F6=跨层映射未冻结可能造成资格状态误读 | G6=统一规范字段与列映射；增加状态及版本roundtrip测试；不通过字符串推断监护资格 | H6=AUTH02 | I6=CR-02 | J6=OPEN_NOT_APPROVED
+A7=M01-REV-006 | B7=P0 | C7=CONFIRMED_SCHEMA_DDL_DRIFT | D7=AUTH02关系记录缺少Schema必需的evaluated_at存储列 | E7=AUTH02/relationship-record.schema.json: status,relation_version,evaluated_at；ddl-candidate.sql: relationship_state,relationship_version，无evaluated_at | F7=审查时间/版本的真实含义不明，消费者无法重建资格有效时间 | G7=明确评估时点是查询实时生成或持久化字段，映射status/version，新增Schema-DB对账用例 | H7=AUTH02 | I7=CR-02 | J7=OPEN_NOT_APPROVED
+A8=M01-REV-007 | B8=P0 | C8=CONFIRMED_SCHEMA_DDL_DRIFT | D8=AUTH03策略发布契约与物理表命名未对齐 | E8=AUTH03/policy-release.schema.json: release_ref,release_state,applicability_scope；ddl-proposal.sql: release_id,state,applicability_scope_ref | F8=策略激活/适用域映射可能损坏，错误策略获得放行 | G8=冻结应用模型↔物理表显式映射；建立approved/active时序约束与PG16迁移回归 | H8=AUTH03 | I8=CR-03 | J8=OPEN_NOT_APPROVED
+A9=M01-REV-008 | B9=P0 | C9=OPEN_DESIGN_DECISION | D9=匿名PUBLIC T0入口与AccessCheck必填请求不匹配 | E9=AUTH03/deterministic-evaluator.md允许PUBLIC T0；access-check-request.schema.json却必填principal_ref/session_ref/actor_ref/subject_ref与policy版本 | F9=零信息启动无法稳定调用公共入口，或被迫构造伪身份 | G9=为PUBLIC T0单独定义可信公共请求Schema/registry，严禁公共API兼容健康事实访问 | H9=AUTH03 | I9=CR-04 | J9=OPEN_NOT_APPROVED
+A10=M01-REV-009 | B10=P0 | C10=OPEN_DESIGN_DECISION | D10=客户端策略版本/资源归属字段有信任边界歧义 | E10=AUTH03/access-check-request.schema.json要求policy_release_ref/version、resource_owner_subject_ref、data_classification；deterministic-evaluator.md声明客户端仅意图 | F10=实现者可能信任客户端资源Owner、策略版本或数据分类造成越权 | G10=拆分untrusted intent与trusted evaluated context，全部关键字段从服务端Port解析，原请求字段只作对比 | H10=AUTH03 | I10=CR-04 | J10=OPEN_NOT_APPROVED
+A11=M01-REV-010 | B11=P0 | C11=OPEN_DESIGN_DECISION | D11=ConsumerGuard绑定字段不足且部分版本可缺失 | E11=AUTH03/access-consumer-guard.schema.json: expected_consent_version/eligibility_version可选，无required obligations/allowed_fields或resource_version；AUTH04/inflight-revoke-and-race.md要求提交前重验 | F11=旧ALLOW可能在授权或字段范围变化后被错误复用 | G11=强制执行点重新解析当前策略、授权、资格、资源与obligations；不接受无凭据的缓存ALLOW | H11=AUTH03 | I11=CR-05 | J11=OPEN_NOT_APPROVED
+A12=M01-REV-011 | B12=P0 | C12=OPEN_DESIGN_DECISION | D12=跨源版本与AUTH04 barrier_version的顺序域未冻结 | E12=AUTH02/evidence_version、AUTH03/consent_version、AUTH04/source-change-event.schema.json及propagation-run.schema.json采用barrier_version | F12=将不同source版本直接比较可能错误压制新撤权或恢复旧资格 | G12=以(source_type,source_ref)作单调域；全局barrier另建可验证epoch/ledger水位，写清比较/冲突规则 | H12=AUTH03/AUTH04 | I12=CR-06 | J12=OPEN_NOT_APPROVED
+A13=M01-REV-012 | B13=P0 | C13=OPEN_DESIGN_DECISION | D13=AUTH03 Consent事件到AUTH04事件规范缺完整冻结映射 | E13=AUTH03/consent-changed-event.schema.json仅consent_ref、subject_ref、版本、范围；AUTH04/source-change-event.schema.json另需change_ref,event_id,schema_version,producer,correlation_id | F13=实际消息无法直接通过AUTH04 Schema，若adapter自行填值可能破坏幂等/顺序 | G13=定义从M00 Envelope+AUTH03 payload生成SourceChange的字段级映射及原件校验、缺失拒绝处理 | H13=AUTH03/AUTH04 | I13=CR-07 | J13=OPEN_NOT_APPROVED
+A14=M01-REV-013 | B14=P0 | C14=OPEN_DESIGN_DECISION | D14=AUTH02资格变更事件到AUTH04缺受信主体解析策略 | E14=AUTH02/identity-relationship-event.schema.json只有entity_ref/entity_kind/entity_version/change_kind；AUTH04/source-change-event.schema.json要求subject_ref,source_type,source_ref | F14=仅凭事件可能无法确定受影响主体；批量组织撤权漏传播 | G14=定义受信Lookup/快照与扇出规则、组织/角色影响主体计算，禁止根据用户输入关联 | H14=AUTH02/AUTH04 | I14=CR-07 | J14=OPEN_NOT_APPROVED
+A15=M01-REV-014 | B15=P0 | C15=OPEN_RUNTIME_DEPENDENCY | D15=历史同意/授权表与新Consent权威尚未裁决 | E15=AUTH03/current-schema-inventory.md指出Slice0 m01_consents/m01_subject_grants候选存在，迁移路线A/B/C待批准 | F15=重复主表或旧数据被当成有效Consent可能越权 | G15=读真实PG16/Alembic heads、选择唯一权威和兼容迁移，旧记录默认不可升级为ALLOW | H15=AUTH03/DB | I15=CR-08 | J15=OPEN_NOT_APPROVED
+A16=M01-REV-015 | B16=P0 | C16=OPEN_RUNTIME_DEPENDENCY | D16=M00事件唯一键和顺序语义会影响所有撤权传播 | E16=M00总体审查 M00-REV-003/005；AUTH03/transaction-and-event-boundaries.md；AUTH04/propagation-state-machine.md | F16=重复/乱序事件可能导致撤权未及时处理或cursor卡死 | G16=先批准DEV04事件stream版本/订阅者激活/回填规则，撤权采用一致的topic/cursor/幂等Key | H16=DEV04/AUTH04 | I16=CR-09 | J16=OPEN_NOT_APPROVED
+A17=M01-REV-016 | B17=P0 | C17=OPEN_RUNTIME_DEPENDENCY | D17=审计事件Schema/存储碰撞未关闭 | E17=M00总体审查 M00-REV-002/008；AUTH03/migration-options-and-rollback.md要求批准AuditPort | F17=关键授权/拒绝/撤权事件不能形成可靠、相容审计 | G17=先裁决m00_audit_events兼容和AppendRequest/StoredRecord区分；失败必须fail-closed或可靠Outbox | H17=DEV06/M01 | I17=CR-09 | J17=OPEN_NOT_APPROVED
+A18=M01-REV-017 | B18=P0 | C18=OPEN_DESIGN_DECISION | D18=账号/监护/组织资格失效的即时拦截与异步传播界限 | E18=AUTH02/eligibility-evidence.response.schema.json；AUTH03/deterministic-evaluator.md；AUTH04/session-and-token-invalidation.md | F18=若仅依靠异步失效，传播延迟间可继续读取旧授权 | G18=AUTH03执行点用权威源校验即时阻断；AUTH04异步清理缓存/会话/任务；写明最长延迟与故障关闭 | H18=AUTH02/AUTH03/AUTH04 | I18=CR-05 | J18=OPEN_NOT_APPROVED
+A19=M01-REV-018 | B19=P0 | C19=OPEN_DESIGN_DECISION | D19=授权撤回与已在途副作用的提交线性化边界 | E19=AUTH04/inflight-revoke-and-race.md；AUTH03/decision-gates-and-races.md；M05工具Receipt未正式实现 | F19=check之后、动作commit之前发生撤权可能产生不被许可的副作用 | G19=设计DB commit fence/CAS、M05外部副作用前的最终Guard及UNKNOWN reconciliation，不夸大可撤回性 | H19=AUTH03/AUTH04/M05 | I19=CR-10 | J19=OPEN_NOT_APPROVED
+A20=M01-REV-019 | B20=P0 | C20=OPEN_DESIGN_DECISION | D20=ACK_NOOP/HOLD/EXTERNAL_UNKNOWN的CLOSED判定不够可执行 | E20=AUTH04/consumer-ack.schema.json；propagation-state-machine.md称批准例外才能CLOSED | F20=一律视为成功可能谎称删除完成或忽略未知外部影响 | G20=定义逐消费者Action×ACK状态闭合矩阵；EXTERNAL_UNKNOWN不得计为真实清理成功；HOLD需正式例外审批 | H20=AUTH04 | I20=CR-11 | J20=OPEN_NOT_APPROVED
+A21=M01-REV-020 | B21=P0 | C21=OPEN_DESIGN_DECISION | D21=新增消费者注册、回填与撤权水位契约未落地 | E21=AUTH04/propagation-state-machine.md提activation cursor/backfill；consumer_set_version在propagation-run.schema.json | F21=后加入消费者只看新消息可能暴露旧授权缓存 | G21=冻结consumer capability registry、加入/退出激活点和historical replay verify，缺回填hold | H21=AUTH04 | I21=CR-11 | J21=OPEN_NOT_APPROVED
+A22=M01-REV-021 | B22=P0 | C22=OPEN_RUNTIME_DEPENDENCY | D22=独立墓碑账本仅为候选，没有受控提供者与运行证据 | E22=AUTH04/restore-tombstone-protocol.md；tombstone-ledger-entry.schema.json；DEV06 backup Runbook | F22=恢复旧快照可能复活删除或撤权前的内容 | G22=批准独立信任域/签名/保留/高水位来源，隔离PG16恢复后重放验证再readiness | H22=AUTH04/DEV06/M02 | I22=CR-12 | J22=OPEN_NOT_APPROVED
+A23=M01-REV-022 | B23=P0 | C23=OPEN_DESIGN_DECISION | D23=撤权/删除/更正/法律保留四种语义须进一步分流 | E23=AUTH04/deletion-vs-withdrawal.md；deletion-decision-ref.schema.json；M02/HFG Owner | F23=把撤回授权误当删除指令或把法律保留误当可访问会导致违规 | G23=按DecisionType、purpose、scope、target、retention exception分别执行；不能由AUTH04自行删除M02事实 | H23=AUTH04/M02 | I23=CR-12 | J23=OPEN_NOT_APPROVED
+A24=M01-REV-023 | B24=P0 | C24=OPEN_DESIGN_DECISION | D24=绑定与认证身份摘要轮换对等价匹配有风险 | E24=AUTH01/04_DATA/schema-inventory-and-migration.md: 唯一(provider_code,provider_subject_digest) + provider_key_version | F24=HMAC key轮换后digest改变，可能被误认为全新身份造成同一Provider用户重绑 | G24=定义dual-key迁移、唯一性验证、Provider不可伪造subject ID与人工冲突处理，禁止自动新建账号绕过 | H24=AUTH01 | I24=CR-13 | J24=OPEN_NOT_APPROVED
+A25=M01-REV-024 | B25=P0 | C25=OPEN_DESIGN_DECISION | D25=组织医护访问的就诊/工单委派凭据未冻结 | E25=AUTH02/role-binding.schema.json及eligibility-evidence.response.schema.json；AUTH03/deterministic-evaluator.md要求assignment/scope | F25=医生具有ROLE但没有具体个案指派时，授权引擎可能读取多余资料 | G25=明确work assignment/subject-grant/role-binding/Consent多层交集，提供基于合成工单的否决用例 | H25=AUTH02/AUTH03/M17 | I25=CR-14 | J25=OPEN_NOT_APPROVED
+A26=M01-REV-025 | B26=P1 | C26=CONFIRMED_SCHEMA_SEMANTIC_DRIFT | D26=数据分类枚举未跨模块统一 | E26=AUTH03/access-check-request.schema.json: PERSONAL/SENSITIVE_HEALTH；DEV06/data-classification-and-redaction.md: CONFIDENTIAL/SENSITIVE_PERSONAL | F26=规则/指标脱敏和授权分类可能错误映射 | G26=选择中心classification registry，增加明确映射和unknown最高风险处理，不能自动降级 | H26=AUTH03/DEV06 | I26=CR-15 | J26=OPEN_NOT_APPROVED
+A27=M01-REV-026 | B27=P1 | C27=OPEN_DESIGN_DECISION | D27=Consent记录版本与访问决策回执持久化边界需收敛 | E27=AUTH03/consent-record.schema.json；ddl-proposal.sql decision_receipts；access-decision.schema.json | F27=把完整AccessDecision与最小回执混存导致表字段不匹配或审计冗余 | G27=定义临时Decision、最小Receipt、AuditRef三个对象以及保留期、字段白名单、幂等 | H27=AUTH03/DEV06 | I27=CR-15 | J27=OPEN_NOT_APPROVED
+A28=M01-REV-027 | B28=P1 | C28=OPEN_DESIGN_DECISION | D28=授权与传播任务缺可量化的产品级SLO/死信升级目标 | E28=AUTH04/stalled-propagation.md；DEV06/health-slo-alerts.md阈值TBD | F28=告警难以判断何时应HOLD、何时可升级 | G28=经Owner批准SLO、容量、超时、回填水位和故障恢复期限；未批准不声称达标 | H28=AUTH04/DEV06 | I28=CR-16 | J28=OPEN_NOT_APPROVED
+A29=M01-REV-028 | B29=P1 | C29=CONFIRMED_FORMAT_DRIFT | D29=四包原验收CSV列结构不同需统一追溯 | E29=AUTH01~04/acceptance-matrix.csv；列名分别为8/10/11/11列且AUTH03使用ID等字段名 | F29=Codex总验收无法直接机器合并和按ID检索 | G29=新增只读normalize映射，保留原ID/原文/状态；跨模块验收独立编号，不修改原文件 | H29=M01 QA | I29=CR-16 | J29=OPEN_NOT_APPROVED
+A30=M01-REV-029 | B30=P1 | C30=OPEN_DESIGN_DECISION | D30=匿名到登录绑定后的既有会话与候选数据归属未闭环 | E30=AUTH01/trusted-principal.schema.json；PAI零信息启动；AUTH03/public T0 | F30=访客通用交流内容若自动被认定为已核验主体资料可能产生越权或错误归属 | G30=明确pre-auth临时会话不可写健康事实；登录后显式确认并走HFG候选写入；禁止自动迁移信任 | H30=AUTH01/AUTH03/M02 | I30=CR-04 | J30=OPEN_NOT_APPROVED
+A31=M01-REV-030 | B31=P1 | C31=OPEN_DESIGN_DECISION | D31=角色/资格证据失效后历史决策查询与审计说明需最小披露 | E31=AUTH02/eligibility-evidence.response.schema.json；AUTH03/access-decision.schema.json internal_reason_codes；DEV06 Audit | F31=公开响应若携带内部原因、证据ID可能暴露第三方关系 | G31=public generic code与internal secure audit严格分离，审计查询本身授权留痕 | H31=AUTH03/DEV06 | I31=CR-15 | J31=OPEN_NOT_APPROVED
+
+SHEET: 跨模块48项验收
+A1=验收ID | B1=领域 | C1=测试场景 | D1=前置条件 | E1=执行操作 | F1=通过断言 | G1=Owner | H1=依赖门禁 | I1=优先级 | J1=测试层 | K1=状态 | L1=证据
+A2=M01-XAT-001 | B2=身份主体 | C2=AUTHENTICATED但account_ref为空 | D2=AUTH01 JSON Schema+MockProvider | E2=构造ACCOUNT、AUTHENTICATED、不含account_ref | F2=在Schema/TrustedPrincipalPort被拒绝，不进入AUTH03 | G2=AUTH01/AUTH03 | H2=M00 PG16 + approved M01 CR | I2=P0 | J2=CONTRACT+PG16 | K2=NOT_RUN
+A3=M01-XAT-002 | B3=身份主体 | C3=匿名主体不变成自己的档案 | D3=PUBLIC匿名T0 + 合成Subject | E3=匿名请求M02健康数据 | F3=拒绝，不进行subject自绑定 | G3=AUTH01/AUTH03/M02 | H3=M00 PG16 + approved M01 CR | I3=P0 | J3=CONTRACT+PG16 | K3=NOT_RUN
+A4=M01-XAT-003 | B4=身份主体 | C4=伪造actor_ref | D4=服务端合法session A | E4=前端填写actor_ref=B | F4=服务器derive actor=A，拒绝差异并审计 | G4=AUTH01/AUTH03 | H4=M00 PG16 + approved M01 CR | I4=P0 | J4=CONTRACT+PG16 | K4=NOT_RUN
+A5=M01-XAT-004 | B5=身份主体 | C5=账号暂停与旧session | D5=ACTIVE session后账户SUSPENDED v2 | E5=用旧session执行健康读取 | F5=AccessGuard拒绝，旧授权不恢复 | G5=AUTH01/AUTH03/AUTH04 | H5=M00 PG16 + approved M01 CR | I5=P0 | J5=CONTRACT+PG16 | K5=NOT_RUN
+A6=M01-XAT-005 | B6=身份主体 | C6=Subject创建者不等于权利人 | D6=A为B建立DRAFT Subject | E6=A访问B健康事实 | F6=无独立授予证据即DENY | G6=AUTH01/AUTH03 | H6=M00 PG16 + approved M01 CR | I6=P0 | J6=CONTRACT+PG16 | K6=NOT_RUN
+A7=M01-XAT-006 | B7=身份主体 | C7=同Provider key轮换后的身份唯一 | D7=合成provider ID及两版HMAC key | E7=轮换、重复登录、模拟冲突 | F7=映射至同账户；冲突不创建可接管的新Account | G7=AUTH01 | H7=M00 PG16 + approved M01 CR | I7=P1 | J7=CONTRACT+PG16 | K7=NOT_RUN
+A8=M01-XAT-007 | B8=身份主体 | C8=身份绑定并发CAS | D8=双PG16 session同provider_subject | E8=并发绑定到不同Account | F8=只一个成功；另一个明确冲突、审计留痕 | G8=AUTH01 | H8=M00 PG16 + approved M01 CR | I8=P0 | J8=CONTRACT+PG16 | K8=NOT_RUN
+A9=M01-XAT-008 | B9=身份主体 | C9=匿名后登录不自动采集健康事实 | D9=PAI匿名合成对话、登录Account | E9=尝试合并临时回答入M02 | F9=需明确确认并走HFG；不自动升级为已核验事实 | G9=AUTH01/AUTH03/M02 | H9=M00 PG16 + approved M01 CR | I9=P1 | J9=CONTRACT+PG16 | K9=NOT_RUN
+A10=M01-XAT-009 | B10=关系监护 | C10=家庭关系声明未认证 | D10=合成母女关系claim | E10=调用Eligibility与AccessDecision | F10=claim不能QUALIFIED；health DENY | G10=AUTH02/AUTH03 | H10=M00 PG16 + approved M01 CR | I10=P0 | J10=CONTRACT+PG16 | K10=NOT_RUN
+A11=M01-XAT-010 | B11=关系监护 | C11=受信关系证明expired | D11=过去有效的attestation+relationship | E11=到期后读取健康信息 | F11=DENY，不延用旧evidence_version | G11=AUTH02/AUTH03 | H11=M00 PG16 + approved M01 CR | I11=P0 | J11=CONTRACT+PG16 | K11=NOT_RUN
+A12=M01-XAT-011 | B12=关系监护 | C12=两个监护声明互相冲突 | D12=Subject多个claim与DISPUTED | E12=其中一方访问敏感健康记录 | F12=HOLD/DENY并交可信审核，不自动挑选一方 | G12=AUTH02/AUTH03 | H12=M00 PG16 + approved M01 CR | I12=P0 | J12=CONTRACT+PG16 | K12=NOT_RUN
+A13=M01-XAT-012 | B13=关系监护 | C13=跨机构医生角色不串权 | D13=Org A角色+Org B工单 | E13=访问Org B主体 | F13=没有有效Org B成员与指派就DENY | G13=AUTH02/AUTH03 | H13=M00 PG16 + approved M01 CR | I13=P0 | J13=CONTRACT+PG16 | K13=NOT_RUN
+A14=M01-XAT-013 | B14=关系监护 | C14=组织被停用后旧医护角色 | D14=Org SUSPENDED，role仍ACTIVE | E14=读取受托主体 | F14=DENY；组织状态是硬门禁 | G14=AUTH02/AUTH03 | H14=M00 PG16 + approved M01 CR | I14=P0 | J14=CONTRACT+PG16 | K14=NOT_RUN
+A15=M01-XAT-014 | B15=关系监护 | C15=付费人不自动取得患者数据权 | D15=Payer已完成合成付款 | E15=请求完整健康报告 | F15=DENY，付款不等于Consent/资格 | G15=AUTH01/AUTH02/AUTH03 | H15=M00 PG16 + approved M01 CR | I15=P0 | J15=CONTRACT+PG16 | K15=NOT_RUN
+A16=M01-XAT-015 | B16=关系监护 | C16=监护核验状态Schema/DB一致 | D16=合成guardian记录PG16 | E16=roundtrip读写qualification_status/version | F16=API/DDL状态与版本无丢失；无默认证实 | G16=AUTH02 | H16=M00 PG16 + approved M01 CR | I16=P0 | J16=CONTRACT+PG16 | K16=NOT_RUN
+A17=M01-XAT-016 | B17=关系监护 | C17=Evidence版本字段兼容 | D17=API与PG16证据证明记录 | E17=roundtrip verification_version↔attestation_version | F17=明确映射后值一致，不允许静默默认 | G17=AUTH02 | H17=M00 PG16 + approved M01 CR | I17=P0 | J17=CONTRACT+PG16 | K17=NOT_RUN
+A18=M01-XAT-017 | B18=关系监护 | C18=组织核验语义一致 | D18=org_state/verification_state合成组合 | E18=组织审批及查询 | F18=不出现org_state VERIFIED但未受信核验仍放行 | G18=AUTH02 | H18=M00 PG16 + approved M01 CR | I18=P1 | J18=CONTRACT+PG16 | K18=NOT_RUN
+A19=M01-XAT-018 | B19=关系监护 | C19=家属关系撤销传播 | D19=Role/Relationship ACTIVE v3→REVOKED v4 | E19=在Outbox事件延迟时做Guard | F19=源端立即DENY，AUTH04迟后完成失效回执 | G19=AUTH02/AUTH03/AUTH04 | H19=M00 PG16 + approved M01 CR | I19=P0 | J19=CONTRACT+PG16 | K19=NOT_RUN
+A20=M01-XAT-019 | B20=Consent/Policy | C20=Consent尚未确认 | D20=Consent DRAFT/UNVERIFIED | E20=请求营养目的健康读取 | F20=DENY；不能因Account关联放行 | G20=AUTH03 | H20=M00 PG16 + approved M01 CR | I20=P0 | J20=CONTRACT+PG16 | K20=NOT_RUN
+A21=M01-XAT-020 | B21=Consent/Policy | C21=Consent范围缩小 | D21=先ALLOW指标+报告，后仅允许指标 | E21=用旧decision请求报告 | F21=ConsumerGuard DENY，字段集合不扩大 | G21=AUTH03 | H21=M00 PG16 + approved M01 CR | I21=P0 | J21=CONTRACT+PG16 | K21=NOT_RUN
+A22=M01-XAT-021 | B22=Consent/Policy | C22=Consent超期 | D22=consent.valid_until < DB clock | E22=AccessCheck/Guard | F22=DENY并审计有效期版本 | G22=AUTH03 | H22=M00 PG16 + approved M01 CR | I22=P0 | J22=CONTRACT+PG16 | K22=NOT_RUN
+A23=M01-XAT-022 | B23=Consent/Policy | C23=服务端合法依据冲突 | D23=不同legal basis/purpose候选 | E23=尝试把营销同意复用于健康分析 | F23=DENY，purpose隔离 | G23=AUTH03 | H23=M00 PG16 + approved M01 CR | I23=P0 | J23=CONTRACT+PG16 | K23=NOT_RUN
+A24=M01-XAT-023 | B24=Consent/Policy | C24=策略版本由客户端伪造 | D24=当前policy v7，客户端提交v1 ACTIVE | E24=执行AccessCheck | F24=服务端使用权威active policy并拒绝不一致请求 | G24=AUTH03 | H24=M00 PG16 + approved M01 CR | I24=P0 | J24=CONTRACT+PG16 | K24=NOT_RUN
+A25=M01-XAT-024 | B25=Consent/Policy | C25=资源Owner字段前端伪造 | D25=resource权威Subject B，client填A | E25=请求读取 | F25=DENY，不能从请求取authoritative owner | G25=AUTH03/M02 | H25=M00 PG16 + approved M01 CR | I25=P0 | J25=CONTRACT+PG16 | K25=NOT_RUN
+A26=M01-XAT-025 | B26=Consent/Policy | C26=字段最小化 | D26=requested_fields超授权范围 | E26=做AccessCheck→ConsumerGuard→M02读取 | F26=返回仅allow_fields；不得因角色扩展范围 | G26=AUTH03/M02 | H26=M00 PG16 + approved M01 CR | I26=P0 | J26=CONTRACT+PG16 | K26=NOT_RUN
+A27=M01-XAT-026 | B27=Consent/Policy | C27=旧策略被撤回 | D27=旧ALLOW绑定已撤销policy v2 | E27=继续调用Guard | F27=DENY/HOLD并重新求值 | G27=AUTH03/AUTH04 | H27=M00 PG16 + approved M01 CR | I27=P0 | J27=CONTRACT+PG16 | K27=NOT_RUN
+A28=M01-XAT-027 | B28=Consent/Policy | C28=策略发布时间交叠 | D28=两个scope相同policy ACTIVE时段重叠 | E28=执行PG16约束/运行查询 | F28=不能任意选择某一release；HOLD/拒绝激活 | G28=AUTH03 | H28=M00 PG16 + approved M01 CR | I28=P0 | J28=CONTRACT+PG16 | K28=NOT_RUN
+A29=M01-XAT-028 | B29=Consent/Policy | C29=授权决策状态持久化与审计一致 | D29=API Decision+最小Receipt+AuditRef | E29=落库后读取审计 | F29=Decision不把内部原因或PHI泄露；Receipt能追溯版本 | G29=AUTH03/DEV06 | H29=M00 PG16 + approved M01 CR | I29=P1 | J29=CONTRACT+PG16 | K29=NOT_RUN
+A30=M01-XAT-029 | B30=Consent/Policy | C30=会话失效与旧Consent仍在 | D30=当前Consent ACTIVE，Session已REVOKED | E30=继续用旧session请求 | F30=仍DENY；Consent不能代替认证 | G30=AUTH01/AUTH03 | H30=M00 PG16 + approved M01 CR | I30=P0 | J30=CONTRACT+PG16 | K30=NOT_RUN
+A31=M01-XAT-030 | B31=Consent/Policy | C31=T0公开入口无身份泄露 | D31=独立PUBLIC Registry | E31=匿名请求非个人营养常识 | F31=允许通用回答且不触发M02/HFG读写 | G31=AUTH01/AUTH03 | H31=M00 PG16 + approved M01 CR | I31=P1 | J31=CONTRACT+PG16 | K31=NOT_RUN
+A32=M01-XAT-031 | B32=撤权传播 | C32=Consent撤回事务原子提交 | D32=PG16事务+Outbox | E32=同意撤回后模拟进程crash | F32=状态+事件同成同败，仍可重投 | G32=AUTH03/DEV04 | H32=M00 PG16 + approved M01 CR | I32=P0 | J32=CONTRACT+PG16 | K32=NOT_RUN
+A33=M01-XAT-032 | B33=撤权传播 | C33=AUTH03到AUTH04事件字段映射 | D33=ConsentChanged v9 + M00 envelope | E33=Normalize→Validate SourceChange | F33=event_id/change_ref/producer/subject/version受信，映射确定且幂等 | G33=AUTH03/AUTH04 | H33=M00 PG16 + approved M01 CR | I33=P0 | J33=CONTRACT+PG16 | K33=NOT_RUN
+A34=M01-XAT-033 | B34=撤权传播 | C34=AUTH02资格事件主体扇出 | D34=Org A被撤销，多个受影响Subject | E34=生成SourceChange列表 | F34=范围准确，无漏主体与越权扩大 | G34=AUTH02/AUTH04 | H34=M00 PG16 + approved M01 CR | I34=P0 | J34=CONTRACT+PG16 | K34=NOT_RUN
+A35=M01-XAT-034 | B35=撤权传播 | C35=源头v10撤回、v9活跃乱序 | D35=旧v9和v10跨队列重排 | E35=先处理v10后v9 | F35=不得复活权限；barrier单调 | G35=AUTH03/AUTH04/DEV04 | H35=M00 PG16 + approved M01 CR | I35=P0 | J35=CONTRACT+PG16 | K35=NOT_RUN
+A36=M01-XAT-035 | B36=撤权传播 | C36=不同Source版本独立 | D36=CONSENT 11与ELIGIBILITY 4 | E36=交错处理、写不同barrier | F36=不误比较来源版本，不丢撤权 | G36=AUTH03/AUTH04 | H36=M00 PG16 + approved M01 CR | I36=P0 | J36=CONTRACT+PG16 | K36=NOT_RUN
+A37=M01-XAT-036 | B37=撤权传播 | C37=同变更重复投递/ACK丢失 | D37=At-least-once事件+未收到ACK | E37=同event重投 | F37=Run、ConsumerIntent、Receipt幂等，状态不重复执行 | G37=AUTH04/DEV04 | H37=M00 PG16 + approved M01 CR | I37=P0 | J37=CONTRACT+PG16 | K37=NOT_RUN
+A38=M01-XAT-037 | B38=撤权传播 | C38=ACK伪造 | D38=合成未授权Consumer发送ACK | E38=伪造run/intent/consumer_id | F38=校验身份/版本/证明失败；run不可CLOSED | G38=AUTH04 | H38=M00 PG16 + approved M01 CR | I38=P0 | J38=CONTRACT+PG16 | K38=NOT_RUN
+A39=M01-XAT-038 | B39=撤权传播 | C39=外部副作用UNKNOWN | D39=M05外部操作已发送、回执丢失 | E39=撤权后重试/对账 | F39=不重复发送；ACK_EXTERNAL_UNKNOWN不得假报删除成功 | G39=AUTH04/M05 | H39=M00 PG16 + approved M01 CR | I39=P0 | J39=CONTRACT+PG16 | K39=NOT_RUN
+A40=M01-XAT-039 | B40=撤权传播 | C40=在途任务在commit点被撤权 | D40=已通过旧Guard、准备写M02 | E40=并发撤权后尝试提交 | F40=事务fence拒绝，M04转WAITING_AUTH/PAUSED | G40=AUTH03/M04/M02 | H40=M00 PG16 + approved M01 CR | I40=P0 | J40=CONTRACT+PG16 | K40=NOT_RUN
+A41=M01-XAT-040 | B41=撤权传播 | C41=新消费者历史回填 | D41=新增M16个体索引消费者 | E41=从批准activation cursor加入 | F41=旧撤权事件先backfill验证，才开始正常服务 | G41=AUTH04/DEV04 | H41=M00 PG16 + approved M01 CR | I41=P0 | J41=CONTRACT+PG16 | K41=NOT_RUN
+A42=M01-XAT-041 | B42=撤权传播 | C42=Ack retained hold | D42=法律保留例外+受限存储 | E42=消费清理命令 | F42=保持不可访问，凭批准ref标记保留；不宣称已擦除 | G42=AUTH04/M02 | H42=M00 PG16 + approved M01 CR | I42=P1 | J42=CONTRACT+PG16 | K42=NOT_RUN
+A43=M01-XAT-042 | B43=撤权传播 | C43=PARTIAL/STALLED告警 | D43=多个Consumer一个超时 | E43=监控传播状态与重试 | F43=run不CLOSED，有Owner、告警、可对账 | G43=AUTH04/DEV06 | H43=M00 PG16 + approved M01 CR | I43=P1 | J43=CONTRACT+PG16 | K43=NOT_RUN
+A44=M01-XAT-043 | B44=备份恢复 | C44=删除墓碑高水位缺失 | D44=T0备份，T1签名删除账本缺失 | E44=恢复T0隔离PG16 | F44=RecoveryGate HOLD，ready禁止放行 | G44=AUTH04/DEV06/M02 | H44=M00 PG16 + approved M01 CR | I44=P0 | J44=CONTRACT+PG16 | K44=NOT_RUN
+A45=M01-XAT-044 | B45=备份恢复 | C45=旧快照恢复后重放墓碑 | D45=T0合成事实，T1批准删除 | E45=恢复T0→ledger核验→重放→核对ACK | F45=删除目标不复活；只有签核后恢复演练可通过 | G45=AUTH04/DEV06/M02 | H45=M00 PG16 + approved M01 CR | I45=P0 | J45=CONTRACT+PG16 | K45=NOT_RUN
+A46=M01-XAT-045 | B46=备份恢复 | C46=仅撤回Consent不得自动物理删除 | D46=Consent WITHDRAWN, no deletion decision | E46=触发撤权传播 | F46=阻断后续访问，M02事实仍按保留政策存在 | G46=AUTH03/AUTH04/M02 | H46=M00 PG16 + approved M01 CR | I46=P0 | J46=CONTRACT+PG16 | K46=NOT_RUN
+A47=M01-XAT-046 | B47=备份恢复 | C47=跨模块M02-HFG读取门禁 | D47=多主体和多purpose的合成事实 | E47=AccessDecision ConsumerGuard→M02读取 | F47=只读授权范围+有效主体，HFG唯一写入口 | G47=AUTH03/M02 | H47=M00 PG16 + approved M01 CR | I47=P1 | J47=CONTRACT+PG16 | K47=NOT_RUN
+A48=M01-XAT-047 | B48=备份恢复 | C48=M03/M16派生读的撤权隔离 | D48=合成记忆/个体索引cache | E48=撤回后立即查询与随后异步清理 | F48=受控读取立即DENY，清理回执到齐 | G48=AUTH04/M03/M16 | H48=M00 PG16 + approved M01 CR | I48=P1 | J48=CONTRACT+PG16 | K48=NOT_RUN
+A49=M01-XAT-048 | B49=备份恢复 | C49=整体集成安全门禁 | D49=M00平台证据不全或M01未签CR | E49=执行readiness/release gate | F49=平台Mock可测但生产ready不提前200，不对外发布 | G49=M00/M01 | H49=M00 PG16 + approved M01 CR | I49=P1 | J49=CONTRACT+PG16 | K49=NOT_RUN
+
+SHEET: 原233项只读映射
+A1=原包 | B1=原验收ID | C1=优先级 | D1=领域 | E1=场景 | F1=原始状态 | G1=映射状态 | H1=原始文件位置
+A2=AUTH01 | B2=AUTH01-AT-001 | C2=P0 | D2=模型/Schema | E2=Account主键与字段白名单 | F2=NOT_RUN | G2=NOT_RUN | H2=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A3=AUTH01 | B3=AUTH01-AT-002 | C3=P0 | D3=模型/Schema | E3=Subject最小字段白名单 | F3=NOT_RUN | G3=NOT_RUN | H3=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A4=AUTH01 | B4=AUTH01-AT-003 | C4=P0 | D4=模型/Schema | E4=Account与Subject不同标识 | F4=NOT_RUN | G4=NOT_RUN | H4=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A5=AUTH01 | B5=AUTH01-AT-004 | C5=P0 | D5=模型/Schema | E5=Subject无Account也可存在 | F5=NOT_RUN | G5=NOT_RUN | H5=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A6=AUTH01 | B6=AUTH01-AT-005 | C6=P0 | D6=模型/Schema | E6=Account无Subject可存在 | F6=NOT_RUN | G6=NOT_RUN | H6=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A7=AUTH01 | B7=AUTH01-AT-006 | C7=P0 | D7=匿名/首次 | E7=匿名“你好”只通用T0 | F7=NOT_RUN | G7=NOT_RUN | H7=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A8=AUTH01 | B8=AUTH01-AT-007 | C8=P0 | D8=认证 | E8=TrustedPrincipal只能来自验证器 | F8=NOT_RUN | G8=NOT_RUN | H8=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A9=AUTH01 | B9=AUTH01-AT-008 | C9=P0 | D9=认证 | E9=过期凭据拒绝 | F9=NOT_RUN | G9=NOT_RUN | H9=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A10=AUTH01 | B10=AUTH01-AT-009 | C10=P0 | D10=认证 | E10=错签凭据拒绝 | F10=NOT_RUN | G10=NOT_RUN | H10=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A11=AUTH01 | B11=AUTH01-AT-010 | C11=P0 | D11=认证 | E11=Issuer/Audience校验 | F11=NOT_RUN | G11=NOT_RUN | H11=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A12=AUTH01 | B12=AUTH01-AT-011 | C12=P0 | D12=认证 | E12=Nonce/Replay防护 | F12=NOT_RUN | G12=NOT_RUN | H12=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A13=AUTH01 | B13=AUTH01-AT-012 | C13=P0 | D13=认证 | E13=生产Mock IdP fail-closed | F13=NOT_RUN | G13=NOT_RUN | H13=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A14=AUTH01 | B14=AUTH01-AT-013 | C14=P0 | D14=认证 | E14=可信provider短链 | F14=NOT_RUN | G14=NOT_RUN | H14=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A15=AUTH01 | B15=AUTH01-AT-014 | C15=P0 | D15=身份绑定 | E15=HMAC digest不落原文 | F15=NOT_RUN | G15=NOT_RUN | H15=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A16=AUTH01 | B16=AUTH01-AT-015 | C16=P0 | D16=身份绑定 | E16=同ID唯一性 | F16=NOT_RUN | G16=NOT_RUN | H16=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A17=AUTH01 | B17=AUTH01-AT-016 | C17=P0 | D17=身份绑定 | E17=并发抢绑 | F17=NOT_RUN | G17=NOT_RUN | H17=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A18=AUTH01 | B18=AUTH01-AT-017 | C18=P0 | D18=身份绑定 | E18=绑定同Account幂等 | F18=NOT_RUN | G18=NOT_RUN | H18=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A19=AUTH01 | B19=AUTH01-AT-018 | C19=P0 | D19=身份绑定 | E19=同key异payload拒绝 | F19=NOT_RUN | G19=NOT_RUN | H19=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A20=AUTH01 | B20=AUTH01-AT-019 | C20=P0 | D20=身份绑定 | E20=撤销binding不能自动重绑 | F20=NOT_RUN | G20=NOT_RUN | H20=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A21=AUTH01 | B21=AUTH01-AT-020 | C21=P0 | D21=账户状态 | E21=Account合法状态迁移 | F21=NOT_RUN | G21=NOT_RUN | H21=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A22=AUTH01 | B22=AUTH01-AT-021 | C22=P0 | D22=账户状态 | E22=Account越权激活拒绝 | F22=NOT_RUN | G22=NOT_RUN | H22=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A23=AUTH01 | B23=AUTH01-AT-022 | C23=P0 | D23=账户状态 | E23=Account CAS并发 | F23=NOT_RUN | G23=NOT_RUN | H23=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A24=AUTH01 | B24=AUTH01-AT-023 | C24=P0 | D24=账户状态 | E24=CLOSED账户不恢复 | F24=NOT_RUN | G24=NOT_RUN | H24=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A25=AUTH01 | B25=AUTH01-AT-024 | C25=P0 | D25=账户状态 | E25=账号关闭不级联删除主体 | F25=NOT_RUN | G25=NOT_RUN | H25=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A26=AUTH01 | B26=AUTH01-AT-025 | C26=P0 | D26=主体状态 | E26=Subject初始未核验 | F26=NOT_RUN | G26=NOT_RUN | H26=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A27=AUTH01 | B27=AUTH01-AT-026 | C27=P0 | D27=主体状态 | E27=AUTH01禁止擅自VERIFIED | F27=NOT_RUN | G27=NOT_RUN | H27=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A28=AUTH01 | B28=AUTH01-AT-027 | C28=P0 | D28=主体状态 | E28=创建者不等于拥有者 | F28=NOT_RUN | G28=NOT_RUN | H28=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A29=AUTH01 | B29=AUTH01-AT-028 | C29=P0 | D29=主体状态 | E29=口述家属不自动授权 | F29=NOT_RUN | G29=NOT_RUN | H29=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A30=AUTH01 | B30=AUTH01-AT-029 | C30=P0 | D30=主体状态 | E30=同名同生日不自动合并 | F30=NOT_RUN | G30=NOT_RUN | H30=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A31=AUTH01 | B31=AUTH01-AT-030 | C31=P0 | D31=主体状态 | E31=主体合并接口默认关闭 | F31=NOT_RUN | G31=NOT_RUN | H31=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A32=AUTH01 | B32=AUTH01-AT-031 | C32=P0 | D32=付款隔离 | E32=Payer不能读Subject | F32=NOT_RUN | G32=NOT_RUN | H32=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A33=AUTH01 | B33=AUTH01-AT-032 | C33=P0 | D33=专业隔离 | E33=自称医生/营养师不能越权 | F33=NOT_RUN | G33=NOT_RUN | H33=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A34=AUTH01 | B34=AUTH01-AT-033 | C34=P0 | D34=授权隔离 | E34=登录不等于Consent | F34=NOT_RUN | G34=NOT_RUN | H34=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A35=AUTH01 | B35=AUTH01-AT-034 | C35=P0 | D35=授权隔离 | E35=没有AUTH03不得返回ALLOW | F35=NOT_RUN | G35=NOT_RUN | H35=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A36=AUTH01 | B36=AUTH01-AT-035 | C36=P0 | D36=审计 | E36=关键身份操作审计接入 | F36=NOT_RUN | G36=NOT_RUN | H36=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A37=AUTH01 | B37=AUTH01-AT-036 | C37=P0 | D37=事件 | E37=Account/Subject Outbox同事务 | F37=NOT_RUN | G37=NOT_RUN | H37=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A38=AUTH01 | B38=AUTH01-AT-037 | C38=P0 | D38=迁移 | E38=旧Slice0表不修改 | F38=NOT_RUN | G38=NOT_RUN | H38=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A39=AUTH01 | B39=AUTH01-AT-038 | C39=P0 | D39=迁移 | E39=PG16真实迁移与ORM一致 | F39=NOT_RUN | G39=NOT_RUN | H39=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A40=AUTH01 | B40=AUTH01-AT-039 | C40=P0 | D40=安全 | E40=敏感信息日志与错误码 | F40=NOT_RUN | G40=NOT_RUN | H40=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A41=AUTH01 | B41=AUTH01-AT-040 | C41=P0 | D41=安全 | E41=身份提供者密钥缺失 | F41=NOT_RUN | G41=NOT_RUN | H41=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A42=AUTH01 | B42=AUTH01-AT-041 | C42=P0 | D42=全量回归 | E42=M00+AUTH01 CI质量门禁 | F42=NOT_RUN | G42=NOT_RUN | H42=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A43=AUTH02 | B43=AUTH02-AT-001 | C43=P0 | D43=关系声明 | E43=匿名创建他人关系 | F43=NOT_RUN | G43=NOT_RUN | H43=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A44=AUTH02 | B44=AUTH02-AT-002 | C44=P0 | D44=关系声明 | E44=受信身份创建声明 | F44=NOT_RUN | G44=NOT_RUN | H44=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A45=AUTH02 | B45=AUTH02-AT-003 | C45=P0 | D45=关系声明 | E45=客户端伪造verified=true | F45=NOT_RUN | G45=NOT_RUN | H45=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A46=AUTH02 | B46=AUTH02-AT-004 | C46=P0 | D46=关系声明 | E46=同名/生日不自动绑定 | F46=NOT_RUN | G46=NOT_RUN | H46=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A47=AUTH02 | B47=AUTH02-AT-005 | C47=P0 | D47=关系声明 | E47=created_by不代表Owner | F47=NOT_RUN | G47=NOT_RUN | H47=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A48=AUTH02 | B48=AUTH02-AT-006 | C48=P0 | D48=关系声明 | E48=重复请求同幂等键同内容 | F48=NOT_RUN | G48=NOT_RUN | H48=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A49=AUTH02 | B49=AUTH02-AT-007 | C49=P0 | D49=关系声明 | E49=重复请求同key不同内容 | F49=NOT_RUN | G49=NOT_RUN | H49=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A50=AUTH02 | B50=AUTH02-AT-008 | C50=P0 | D50=关系声明 | E50=状态跳跃/旧version | F50=NOT_RUN | G50=NOT_RUN | H50=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A51=AUTH02 | B51=AUTH02-AT-009 | C51=P0 | D51=证据核验 | E51=受信proof成功 | F51=NOT_RUN | G51=NOT_RUN | H51=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A52=AUTH02 | B52=AUTH02-AT-010 | C52=P0 | D52=证据核验 | E52=伪造签名 | F52=NOT_RUN | G52=NOT_RUN | H52=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A53=AUTH02 | B53=AUTH02-AT-011 | C53=P0 | D53=证据核验 | E53=错误issuer/audience | F53=NOT_RUN | G53=NOT_RUN | H53=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A54=AUTH02 | B54=AUTH02-AT-012 | C54=P0 | D54=证据核验 | E54=nonce重复重放 | F54=NOT_RUN | G54=NOT_RUN | H54=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A55=AUTH02 | B55=AUTH02-AT-013 | C55=P0 | D55=证据核验 | E55=证明主体不匹配 | F55=NOT_RUN | G55=NOT_RUN | H55=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A56=AUTH02 | B56=AUTH02-AT-014 | C56=P0 | D56=证据核验 | E56=证明时间已过 | F56=NOT_RUN | G56=NOT_RUN | H56=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A57=AUTH02 | B57=AUTH02-AT-015 | C57=P0 | D57=证据核验 | E57=验证Provider停机 | F57=NOT_RUN | G57=NOT_RUN | H57=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A58=AUTH02 | B58=AUTH02-AT-016 | C58=P0 | D58=证据核验 | E58=证据原件不落库/日志 | F58=NOT_RUN | G58=NOT_RUN | H58=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A59=AUTH02 | B59=AUTH02-AT-017 | C59=P0 | D59=证据核验 | E59=人工审核不能自我批准 | F59=NOT_RUN | G59=NOT_RUN | H59=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A60=AUTH02 | B60=AUTH02-AT-018 | C60=P1 | D60=证据核验 | E60=复核版本与签名变更 | F60=NOT_RUN | G60=NOT_RUN | H60=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A61=AUTH02 | B61=AUTH02-AT-019 | C61=P0 | D61=监护资格 | E61=自称父母不授权 | F61=NOT_RUN | G61=NOT_RUN | H61=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A62=AUTH02 | B62=AUTH02-AT-020 | C62=P0 | D62=监护资格 | E62=受信监护证明有效 | F62=NOT_RUN | G62=NOT_RUN | H62=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A63=AUTH02 | B63=AUTH02-AT-021 | C63=P0 | D63=监护资格 | E63=两个监护人并存 | F63=NOT_RUN | G63=NOT_RUN | H63=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A64=AUTH02 | B64=AUTH02-AT-022 | C64=P0 | D64=监护资格 | E64=互相冲突监护证明 | F64=NOT_RUN | G64=NOT_RUN | H64=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A65=AUTH02 | B65=AUTH02-AT-023 | C65=P0 | D65=监护资格 | E65=老年父母由成年子女代理 | F65=NOT_RUN | G65=NOT_RUN | H65=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A66=AUTH02 | B66=AUTH02-AT-024 | C66=P0 | D66=监护资格 | E66=付款人≠监护 | F66=NOT_RUN | G66=NOT_RUN | H66=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A67=AUTH02 | B67=AUTH02-AT-025 | C67=P0 | D67=监护资格 | E67=主体状态失效 | F67=NOT_RUN | G67=NOT_RUN | H67=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A68=AUTH02 | B68=AUTH02-AT-026 | C68=P0 | D68=监护资格 | E68=关系过期即时失效 | F68=NOT_RUN | G68=NOT_RUN | H68=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A69=AUTH02 | B69=AUTH02-AT-027 | C69=P0 | D69=监护资格 | E69=关系撤销即时拒绝 | F69=NOT_RUN | G69=NOT_RUN | H69=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A70=AUTH02 | B70=AUTH02-AT-028 | C70=P0 | D70=监护资格 | E70=已撤销资格不得复活 | F70=NOT_RUN | G70=NOT_RUN | H70=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A71=AUTH02 | B71=AUTH02-AT-029 | C71=P0 | D71=组织角色 | E71=未验证机构 | F71=NOT_RUN | G71=NOT_RUN | H71=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A72=AUTH02 | B72=AUTH02-AT-030 | C72=P0 | D72=组织角色 | E72=组织受信验证 | F72=NOT_RUN | G72=NOT_RUN | H72=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A73=AUTH02 | B73=AUTH02-AT-031 | C73=P0 | D73=组织角色 | E73=组织管理员自封医生 | F73=NOT_RUN | G73=NOT_RUN | H73=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A74=AUTH02 | B74=AUTH02-AT-032 | C74=P0 | D74=组织角色 | E74=角色证明过期 | F74=NOT_RUN | G74=NOT_RUN | H74=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A75=AUTH02 | B75=AUTH02-AT-033 | C75=P0 | D75=组织角色 | E75=组织成员离职 | F75=NOT_RUN | G75=NOT_RUN | H75=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A76=AUTH02 | B76=AUTH02-AT-034 | C76=P0 | D76=组织角色 | E76=机构停业/暂停 | F76=NOT_RUN | G76=NOT_RUN | H76=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A77=AUTH02 | B77=AUTH02-AT-035 | C77=P0 | D77=组织角色 | E77=跨机构角色隔离 | F77=NOT_RUN | G77=NOT_RUN | H77=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A78=AUTH02 | B78=AUTH02-AT-036 | C78=P0 | D78=组织角色 | E78=专业审核角色不等于签核权 | F78=NOT_RUN | G78=NOT_RUN | H78=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A79=AUTH02 | B79=AUTH02-AT-037 | C79=P0 | D79=组织角色 | E79=医助角色最小权限 | F79=NOT_RUN | G79=NOT_RUN | H79=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A80=AUTH02 | B80=AUTH02-AT-038 | C80=P0 | D80=组织角色 | E80=重复邀请/重复RoleBinding | F80=NOT_RUN | G80=NOT_RUN | H80=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A81=AUTH02 | B81=AUTH02-AT-039 | C81=P0 | D81=组织角色 | E81=并发角色撤销/续期 | F81=NOT_RUN | G81=NOT_RUN | H81=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A82=AUTH02 | B82=AUTH02-AT-040 | C82=P1 | D82=组织角色 | E82=成员多角色有效范围 | F82=NOT_RUN | G82=NOT_RUN | H82=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A83=AUTH02 | B83=AUTH02-AT-041 | C83=P0 | D83=资格端口 | E83=AUTH02不输出ALLOW | F83=NOT_RUN | G83=NOT_RUN | H83=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A84=AUTH02 | B84=AUTH02-AT-042 | C84=P0 | D84=资格端口 | E84=全部未知状态fail-closed | F84=NOT_RUN | G84=NOT_RUN | H84=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A85=AUTH02 | B85=AUTH02-AT-043 | C85=P0 | D85=资格端口 | E85=跨subject访问不可枚举 | F85=NOT_RUN | G85=NOT_RUN | H85=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A86=AUTH02 | B86=AUTH02-AT-044 | C86=P0 | D86=资格端口 | E86=按请求时间实时有效性 | F86=NOT_RUN | G86=NOT_RUN | H86=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A87=AUTH02 | B87=AUTH02-AT-045 | C87=P0 | D87=资格端口 | E87=禁止旧资格缓存放行 | F87=NOT_RUN | G87=NOT_RUN | H87=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A88=AUTH02 | B88=AUTH02-AT-046 | C88=P0 | D88=资格端口 | E88=服务端可信principal | F88=NOT_RUN | G88=NOT_RUN | H88=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A89=AUTH02 | B89=AUTH02-AT-047 | C89=P0 | D89=资格端口 | E89=关系与Consent独立 | F89=NOT_RUN | G89=NOT_RUN | H89=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A90=AUTH02 | B90=AUTH02-AT-048 | C90=P1 | D90=资格端口 | E90=组织资格与Case分配独立 | F90=NOT_RUN | G90=NOT_RUN | H90=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A91=AUTH02 | B91=AUTH02-AT-049 | C91=P0 | D91=事件审计 | E91=关系变更与Outbox原子 | F91=NOT_RUN | G91=NOT_RUN | H91=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A92=AUTH02 | B92=AUTH02-AT-050 | C92=P0 | D92=事件审计 | E92=事件最小载荷 | F92=NOT_RUN | G92=NOT_RUN | H92=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A93=AUTH02 | B93=AUTH02-AT-051 | C93=P0 | D93=事件审计 | E93=旧事件乱序与重复 | F93=NOT_RUN | G93=NOT_RUN | H93=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A94=AUTH02 | B94=AUTH02-AT-052 | C94=P0 | D94=事件审计 | E94=审计写入失败 | F94=NOT_RUN | G94=NOT_RUN | H94=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A95=AUTH02 | B95=AUTH02-AT-053 | C95=P0 | D95=事件审计 | E95=AUTH04传播ACK未到 | F95=NOT_RUN | G95=NOT_RUN | H95=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A96=AUTH02 | B96=AUTH02-AT-054 | C96=P0 | D96=回归迁移 | E96=迁移兼容保旧表 | F96=NOT_RUN | G96=NOT_RUN | H96=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A97=AUTH02 | B97=AUTH02-AT-055 | C97=P0 | D97=回归迁移 | E97=AUTH01/M00回归 | F97=NOT_RUN | G97=NOT_RUN | H97=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A98=AUTH02 | B98=AUTH02-AT-056 | C98=P0 | D98=回归迁移 | E98=AUTH02全链路CI与安全门禁 | F98=NOT_RUN | G98=NOT_RUN | H98=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A99=AUTH03 | B99=AUTH03-AT-01 | C99=P0 | D99=可信身份 | E99=伪造actor字段 | F99=NOT_RUN | G99=NOT_RUN | H99=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A100=AUTH03 | B100=AUTH03-AT-02 | C100=P0 | D100=可信身份 | E100=Token/Session过期 | F100=NOT_RUN | G100=NOT_RUN | H100=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A101=AUTH03 | B101=AUTH03-AT-03 | C101=P0 | D101=可信身份 | E101=匿名T0问候 | F101=NOT_RUN | G101=NOT_RUN | H101=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A102=AUTH03 | B102=AUTH03-AT-04 | C102=P0 | D102=可信身份 | E102=匿名请求个人报告 | F102=NOT_RUN | G102=NOT_RUN | H102=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A103=AUTH03 | B103=AUTH03-AT-05 | C103=P0 | D103=主体归属 | E103=subject与resource owner不一致 | F103=NOT_RUN | G103=NOT_RUN | H103=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A104=AUTH03 | B104=AUTH03-AT-06 | C104=P0 | D104=主体归属 | E104=猜测其他resource_ref | F104=NOT_RUN | G104=NOT_RUN | H104=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A105=AUTH03 | B105=AUTH03-AT-07 | C105=P0 | D105=主体归属 | E105=payer被错误当受服务者 | F105=NOT_RUN | G105=NOT_RUN | H105=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A106=AUTH03 | B106=AUTH03-AT-08 | C106=P0 | D106=主体归属 | E106=created_by被错误当本人 | F106=NOT_RUN | G106=NOT_RUN | H106=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A107=AUTH03 | B107=AUTH03-AT-09 | C107=P0 | D107=资格核验 | E107=家属关系只靠口述 | F107=NOT_RUN | G107=NOT_RUN | H107=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A108=AUTH03 | B108=AUTH03-AT-10 | C108=P0 | D108=资格核验 | E108=关系受信但无Consent/依据 | F108=NOT_RUN | G108=NOT_RUN | H108=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A109=AUTH03 | B109=AUTH03-AT-11 | C109=P0 | D109=资格核验 | E109=监护争议 | F109=NOT_RUN | G109=NOT_RUN | H109=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A110=AUTH03 | B110=AUTH03-AT-12 | C110=P0 | D110=资格核验 | E110=监护过期 | F110=NOT_RUN | G110=NOT_RUN | H110=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A111=AUTH03 | B111=AUTH03-AT-13 | C111=P0 | D111=资格核验 | E111=跨机构医生 | F111=NOT_RUN | G111=NOT_RUN | H111=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A112=AUTH03 | B112=AUTH03-AT-14 | C112=P0 | D112=资格核验 | E112=专业人员无任务分配 | F112=NOT_RUN | G112=NOT_RUN | H112=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A113=AUTH03 | B113=AUTH03-AT-15 | C113=P0 | D113=资格核验 | E113=医助误读原报告 | F113=NOT_RUN | G113=NOT_RUN | H113=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A114=AUTH03 | B114=AUTH03-AT-16 | C114=P0 | D114=资格核验 | E114=销售/运营读取健康事实 | F114=NOT_RUN | G114=NOT_RUN | H114=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A115=AUTH03 | B115=AUTH03-AT-17 | C115=P0 | D115=用途 | E115=合法purpose未注册 | F115=NOT_RUN | G115=NOT_RUN | H115=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A116=AUTH03 | B116=AUTH03-AT-18 | C116=P0 | D116=用途 | E116=营销用途复用营养Consent | F116=NOT_RUN | G116=NOT_RUN | H116=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A117=AUTH03 | B117=AUTH03-AT-19 | C117=P0 | D117=用途 | E117=外搜试图传个人健康数据 | F117=NOT_RUN | G117=NOT_RUN | H117=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A118=AUTH03 | B118=AUTH03-AT-20 | C118=P0 | D118=用途 | E118=READ不包含EXPORT | F118=NOT_RUN | G118=NOT_RUN | H118=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A119=AUTH03 | B119=AUTH03-AT-21 | C119=P0 | D119=用途 | E119=跨用途历史复用 | F119=NOT_RUN | G119=NOT_RUN | H119=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A120=AUTH03 | B120=AUTH03-AT-22 | C120=P0 | D120=用途 | E120=处理依据未批准 | F120=NOT_RUN | G120=NOT_RUN | H120=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A121=AUTH03 | B121=AUTH03-AT-23 | C121=P0 | D121=Consent | E121=记录完整/生效 | F121=NOT_RUN | G121=NOT_RUN | H121=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A122=AUTH03 | B122=AUTH03-AT-24 | C122=P0 | D122=Consent | E122=Consent证据缺失 | F122=NOT_RUN | G122=NOT_RUN | H122=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A123=AUTH03 | B123=AUTH03-AT-25 | C123=P0 | D123=Consent | E123=Consent过期判断 | F123=NOT_RUN | G123=NOT_RUN | H123=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A124=AUTH03 | B124=AUTH03-AT-26 | C124=P0 | D124=Consent | E124=撤回本地即时失效 | F124=NOT_RUN | G124=NOT_RUN | H124=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A125=AUTH03 | B125=AUTH03-AT-27 | C125=P0 | D125=Consent | E125=缩小同意范围 | F125=NOT_RUN | G125=NOT_RUN | H125=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A126=AUTH03 | B126=AUTH03-AT-28 | C126=P0 | D126=Consent | E126=撤回后重新激活 | F126=NOT_RUN | G126=NOT_RUN | H126=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A127=AUTH03 | B127=AUTH03-AT-29 | C127=P0 | D127=Consent | E127=重复确认请求 | F127=NOT_RUN | G127=NOT_RUN | H127=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A128=AUTH03 | B128=AUTH03-AT-30 | C128=P0 | D128=Consent | E128=并发修改版本CAS | F128=NOT_RUN | G128=NOT_RUN | H128=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A129=AUTH03 | B129=AUTH03-AT-31 | C129=P0 | D129=Consent | E129=受信确认路径伪造 | F129=NOT_RUN | G129=NOT_RUN | H129=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A130=AUTH03 | B130=AUTH03-AT-32 | C130=P0 | D130=Consent | E130=监护代表资格改变 | F130=NOT_RUN | G130=NOT_RUN | H130=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A131=AUTH03 | B131=AUTH03-AT-33 | C131=P0 | D131=Policy | E131=政策未批准 | F131=NOT_RUN | G131=NOT_RUN | H131=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A132=AUTH03 | B132=AUTH03-AT-34 | C132=P0 | D132=Policy | E132=政策签名/摘要不一致 | F132=NOT_RUN | G132=NOT_RUN | H132=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A133=AUTH03 | B133=AUTH03-AT-35 | C133=P0 | D133=Policy | E133=两个ACTIVE冲突 | F133=NOT_RUN | G133=NOT_RUN | H133=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A134=AUTH03 | B134=AUTH03-AT-36 | C134=P0 | D134=Policy | E134=旧policy回滚权限复活 | F134=NOT_RUN | G134=NOT_RUN | H134=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A135=AUTH03 | B135=AUTH03-AT-37 | C135=P0 | D135=Policy | E135=未知action/resource | F135=NOT_RUN | G135=NOT_RUN | H135=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A136=AUTH03 | B136=AUTH03-AT-38 | C136=P0 | D136=Policy | E136=LLM企图覆盖deny | F136=NOT_RUN | G136=NOT_RUN | H136=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A137=AUTH03 | B137=AUTH03-AT-39 | C137=P0 | D137=AccessDecision | E137=Deny-overrides | F137=NOT_RUN | G137=NOT_RUN | H137=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A138=AUTH03 | B138=AUTH03-AT-40 | C138=P0 | D138=AccessDecision | E138=UNKNOWN不可当允许 | F138=NOT_RUN | G138=NOT_RUN | H138=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A139=AUTH03 | B139=AUTH03-AT-41 | C139=P1 | D139=AccessDecision | E139=公开reason不泄露主体存在 | F139=NOT_RUN | G139=NOT_RUN | H139=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A140=AUTH03 | B140=AUTH03-AT-42 | C140=P0 | D140=AccessDecision | E140=结果绑定具体请求 | F140=NOT_RUN | G140=NOT_RUN | H140=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A141=AUTH03 | B141=AUTH03-AT-43 | C141=P0 | D141=最小披露 | E141=字段范围交集 | F141=NOT_RUN | G141=NOT_RUN | H141=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A142=AUTH03 | B142=AUTH03-AT-44 | C142=P0 | D142=最小披露 | E142=多授予来源不能扩权 | F142=NOT_RUN | G142=NOT_RUN | H142=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A143=AUTH03 | B143=AUTH03-AT-45 | C143=P0 | D143=最小披露 | E143=MaxRecords约束 | F143=NOT_RUN | G143=NOT_RUN | H143=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A144=AUTH03 | B144=AUTH03-AT-46 | C144=P0 | D144=最小披露 | E144=输出端未应用mask | F144=NOT_RUN | G144=NOT_RUN | H144=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A145=AUTH03 | B145=AUTH03-AT-47 | C145=P0 | D145=执行点Guard | E145=ALLOW之后撤回 | F145=NOT_RUN | G145=NOT_RUN | H145=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A146=AUTH03 | B146=AUTH03-AT-48 | C146=P0 | D146=执行点Guard | E146=ALLOW之后关系变化 | F146=NOT_RUN | G146=NOT_RUN | H146=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A147=AUTH03 | B147=AUTH03-AT-49 | C147=P0 | D147=执行点Guard | E147=ALLOW之后资源Owner变化 | F147=NOT_RUN | G147=NOT_RUN | H147=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A148=AUTH03 | B148=AUTH03-AT-50 | C148=P0 | D148=执行点Guard | E148=M04 Worker Checkpoint恢复 | F148=NOT_RUN | G148=NOT_RUN | H148=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A149=AUTH03 | B149=AUTH03-AT-51 | C149=P0 | D149=执行点Guard | E149=M05工具副作用前失效 | F149=NOT_RUN | G149=NOT_RUN | H149=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A150=AUTH03 | B150=AUTH03-AT-52 | C150=P0 | D150=事件事务 | E150=Consent与Outbox原子性 | F150=NOT_RUN | G150=NOT_RUN | H150=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A151=AUTH03 | B151=AUTH03-AT-53 | C151=P0 | D151=事件事务 | E151=撤权事件重放乱序 | F151=NOT_RUN | G151=NOT_RUN | H151=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A152=AUTH03 | B152=AUTH03-AT-54 | C152=P0 | D152=事件事务 | E152=事件payload最小化 | F152=NOT_RUN | G152=NOT_RUN | H152=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A153=AUTH03 | B153=AUTH03-AT-55 | C153=P0 | D153=审计 | E153=关键授权审计故障 | F153=NOT_RUN | G153=NOT_RUN | H153=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A154=AUTH03 | B154=AUTH03-AT-56 | C154=P1 | D154=审计 | E154=AccessDecision trace/version完整 | F154=NOT_RUN | G154=NOT_RUN | H154=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A155=AUTH03 | B155=AUTH03-AT-57 | C155=P0 | D155=数据库 | E155=旧表兼容/迁移安全 | F155=NOT_RUN | G155=NOT_RUN | H155=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A156=AUTH03 | B156=AUTH03-AT-58 | C156=P0 | D156=数据库 | E156=隔离PG16并发+事务 | F156=NOT_RUN | G156=NOT_RUN | H156=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A157=AUTH03 | B157=AUTH03-AT-59 | C157=P1 | D157=系统安全 | E157=日志不泄露Proof/健康数据 | F157=NOT_RUN | G157=NOT_RUN | H157=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A158=AUTH03 | B158=AUTH03-AT-60 | C158=P0 | D158=集成 | E158=AUTH03决定不替代M17审核 | F158=NOT_RUN | G158=NOT_RUN | H158=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A159=AUTH03 | B159=AUTH03-AT-61 | C159=P0 | D159=集成 | E159=AUTH04尚未完成 | F159=NOT_RUN | G159=NOT_RUN | H159=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A160=AUTH03 | B160=AUTH03-AT-62 | C160=P1 | D160=回归 | E160=M00/AUTH01/AUTH02/AUTH03回归CI | F160=NOT_RUN | G160=NOT_RUN | H160=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip::08_TESTS/acceptance-matrix.csv
+A161=AUTH04 | B161=AUTH04-AT-001 | C161=P0 | D161=源端事件 | E161=AUTH03撤权事件契约兼容 | F161=NOT_RUN | G161=NOT_RUN | H161=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A162=AUTH04 | B162=AUTH04-AT-002 | C162=P0 | D162=源端事件 | E162=Producer白名单 | F162=NOT_RUN | G162=NOT_RUN | H162=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A163=AUTH04 | B163=AUTH04-AT-003 | C163=P1 | D163=源端事件 | E163=未批准事件名不注册 | F163=NOT_RUN | G163=NOT_RUN | H163=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A164=AUTH04 | B164=AUTH04-AT-004 | C164=P0 | D164=源端事件 | E164=Schema未知字段隔离 | F164=NOT_RUN | G164=NOT_RUN | H164=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A165=AUTH04 | B165=AUTH04-AT-005 | C165=P0 | D165=源端事件 | E165=AUTH03源端原子性 | F165=NOT_RUN | G165=NOT_RUN | H165=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A166=AUTH04 | B166=AUTH04-AT-006 | C166=P0 | D166=源端事件 | E166=同意撤回源端立即DENY | F166=NOT_RUN | G166=NOT_RUN | H166=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A167=AUTH04 | B167=AUTH04-AT-007 | C167=P0 | D167=源端事件 | E167=到期无需等定时任务 | F167=NOT_RUN | G167=NOT_RUN | H167=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A168=AUTH04 | B168=AUTH04-AT-008 | C168=P0 | D168=版本栅栏 | E168=源版本单调递增 | F168=NOT_RUN | G168=NOT_RUN | H168=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A169=AUTH04 | B169=AUTH04-AT-009 | C169=P1 | D169=版本栅栏 | E169=同源不同范围变更 | F169=NOT_RUN | G169=NOT_RUN | H169=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A170=AUTH04 | B170=AUTH04-AT-010 | C170=P1 | D170=版本栅栏 | E170=不同source version不可直接比 | F170=NOT_RUN | G170=NOT_RUN | H170=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A171=AUTH04 | B171=AUTH04-AT-011 | C171=P0 | D171=版本栅栏 | E171=旧Allow重放禁止复活 | F171=NOT_RUN | G171=NOT_RUN | H171=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A172=AUTH04 | B172=AUTH04-AT-012 | C172=P0 | D172=版本栅栏 | E172=重新授权必须新证明 | F172=NOT_RUN | G172=NOT_RUN | H172=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A173=AUTH04 | B173=AUTH04-AT-013 | C173=P0 | D173=传播协调 | E173=事件重复100次 | F173=NOT_RUN | G173=NOT_RUN | H173=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A174=AUTH04 | B174=AUTH04-AT-014 | C174=P0 | D174=传播协调 | E174=来源事件异序 | F174=NOT_RUN | G174=NOT_RUN | H174=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A175=AUTH04 | B175=AUTH04-AT-015 | C175=P0 | D175=传播协调 | E175=无订阅游标回补 | F175=NOT_RUN | G175=NOT_RUN | H175=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A176=AUTH04 | B176=AUTH04-AT-016 | C176=P0 | D176=传播协调 | E176=来源缺口保持HOLD | F176=NOT_RUN | G176=NOT_RUN | H176=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A177=AUTH04 | B177=AUTH04-AT-017 | C177=P0 | D177=传播协调 | E177=Run创建与Intent持久化一致 | F177=NOT_RUN | G177=NOT_RUN | H177=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A178=AUTH04 | B178=AUTH04-AT-018 | C178=P1 | D178=传播协调 | E178=Consumer集合版本冻结 | F178=NOT_RUN | G178=NOT_RUN | H178=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A179=AUTH04 | B179=AUTH04-AT-019 | C179=P0 | D179=传播协调 | E179=消费者重复执行幂等 | F179=NOT_RUN | G179=NOT_RUN | H179=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A180=AUTH04 | B180=AUTH04-AT-020 | C180=P0 | D180=传播协调 | E180=ACK必须在动作持久化后 | F180=NOT_RUN | G180=NOT_RUN | H180=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A181=AUTH04 | B181=AUTH04-AT-021 | C181=P0 | D181=传播协调 | E181=ACK丢失后安全查询 | F181=NOT_RUN | G181=NOT_RUN | H181=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A182=AUTH04 | B182=AUTH04-AT-022 | C182=P0 | D182=传播协调 | E182=ACK来自错误消费者 | F182=NOT_RUN | G182=NOT_RUN | H182=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A183=AUTH04 | B183=AUTH04-AT-023 | C183=P0 | D183=传播协调 | E183=ACK引用不同Run | F183=NOT_RUN | G183=NOT_RUN | H183=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A184=AUTH04 | B184=AUTH04-AT-024 | C184=P1 | D184=传播协调 | E184=超时不等于完成 | F184=NOT_RUN | G184=NOT_RUN | H184=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A185=AUTH04 | B185=AUTH04-AT-025 | C185=P0 | D185=会话与权限 | E185=资格撤销触发scope级失效 | F185=NOT_RUN | G185=NOT_RUN | H185=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A186=AUTH04 | B186=AUTH04-AT-026 | C186=P0 | D186=会话与权限 | E186=监护争议HOLD | F186=NOT_RUN | G186=NOT_RUN | H186=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A187=AUTH04 | B187=AUTH04-AT-027 | C187=P0 | D187=会话与权限 | E187=医生离开机构 | F187=NOT_RUN | G187=NOT_RUN | H187=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A188=AUTH04 | B188=AUTH04-AT-028 | C188=P0 | D188=会话与权限 | E188=付款者不能靠付款取得健康访问 | F188=NOT_RUN | G188=NOT_RUN | H188=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A189=AUTH04 | B189=AUTH04-AT-029 | C189=P0 | D189=会话与权限 | E189=会话泄露走安全注销 | F189=NOT_RUN | G189=NOT_RUN | H189=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A190=AUTH04 | B190=AUTH04-AT-030 | C190=P0 | D190=会话与权限 | E190=Consent撤回不强制全局登出 | F190=NOT_RUN | G190=NOT_RUN | H190=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A191=AUTH04 | B191=AUTH04-AT-031 | C191=P0 | D191=会话与权限 | E191=JWT旧权限不可长效 | F191=NOT_RUN | G191=NOT_RUN | H191=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A192=AUTH04 | B192=AUTH04-AT-032 | C192=P0 | D192=会话与权限 | E192=刷新token不能复活授权 | F192=NOT_RUN | G192=NOT_RUN | H192=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A193=AUTH04 | B193=AUTH04-AT-033 | C193=P0 | D193=会话与权限 | E193=缓存失效延迟安全 | F193=NOT_RUN | G193=NOT_RUN | H193=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A194=AUTH04 | B194=AUTH04-AT-034 | C194=P1 | D194=会话与权限 | E194=无权消费者不得查询传播详情 | F194=NOT_RUN | G194=NOT_RUN | H194=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A195=AUTH04 | B195=AUTH04-AT-035 | C195=P0 | D195=执行点竞态 | E195=M04下一slice前撤权 | F195=NOT_RUN | G195=NOT_RUN | H195=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A196=AUTH04 | B196=AUTH04-AT-036 | C196=P0 | D196=执行点竞态 | E196=M04断线恢复撤权 | F196=NOT_RUN | G196=NOT_RUN | H196=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A197=AUTH04 | B197=AUTH04-AT-037 | C197=P0 | D197=执行点竞态 | E197=M05外部副作用提交前重新Guard | F197=NOT_RUN | G197=NOT_RUN | H197=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A198=AUTH04 | B198=AUTH04-AT-038 | C198=P0 | D198=执行点竞态 | E198=M05 UNKNOWN不能重做副作用 | F198=NOT_RUN | G198=NOT_RUN | H198=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A199=AUTH04 | B199=AUTH04-AT-039 | C199=P0 | D199=执行点竞态 | E199=M05已完成不可逆动作真实标注 | F199=NOT_RUN | G199=NOT_RUN | H199=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A200=AUTH04 | B200=AUTH04-AT-040 | C200=P0 | D200=执行点竞态 | E200=M13未发送提醒取消 | F200=NOT_RUN | G200=NOT_RUN | H200=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A201=AUTH04 | B201=AUTH04-AT-041 | C201=P0 | D201=执行点竞态 | E201=M13已发送不可谎报撤回 | F201=NOT_RUN | G201=NOT_RUN | H201=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A202=AUTH04 | B202=AUTH04-AT-042 | C202=P0 | D202=执行点竞态 | E202=M14已下载副本限制保证 | F202=NOT_RUN | G202=NOT_RUN | H202=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A203=AUTH04 | B203=AUTH04-AT-043 | C203=P0 | D203=删除与更正 | E203=撤权不能自动擦除 | F203=NOT_RUN | G203=NOT_RUN | H203=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A204=AUTH04 | B204=AUTH04-AT-044 | C204=P0 | D204=删除与更正 | E204=删除决策权威验证 | F204=NOT_RUN | G204=NOT_RUN | H204=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A205=AUTH04 | B205=AUTH04-AT-045 | C205=P0 | D205=删除与更正 | E205=经批准部分删除 | F205=NOT_RUN | G205=NOT_RUN | H205=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A206=AUTH04 | B206=AUTH04-AT-046 | C206=P0 | D206=删除与更正 | E206=法律保全限制访问 | F206=NOT_RUN | G206=NOT_RUN | H206=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A207=AUTH04 | B207=AUTH04-AT-047 | C207=P0 | D207=删除与更正 | E207=拒绝删除保留证据 | F207=NOT_RUN | G207=NOT_RUN | H207=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A208=AUTH04 | B208=AUTH04-AT-048 | C208=P0 | D208=删除与更正 | E208=缺少资料非默认同意删除 | F208=NOT_RUN | G208=NOT_RUN | H208=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A209=AUTH04 | B209=AUTH04-AT-049 | C209=P0 | D209=删除与更正 | E209=更正走M02版本链 | F209=NOT_RUN | G209=NOT_RUN | H209=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A210=AUTH04 | B210=AUTH04-AT-050 | C210=P0 | D210=删除与更正 | E210=M03长期记忆失效 | F210=NOT_RUN | G210=NOT_RUN | H210=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A211=AUTH04 | B211=AUTH04-AT-051 | C211=P0 | D211=删除与更正 | E211=M14生成导出文件失效 | F211=NOT_RUN | G211=NOT_RUN | H211=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A212=AUTH04 | B212=AUTH04-AT-052 | C212=P1 | D212=删除与更正 | E212=M16个体化索引处理 | F212=NOT_RUN | G212=NOT_RUN | H212=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A213=AUTH04 | B213=AUTH04-AT-053 | C213=P0 | D213=删除与更正 | E213=公共RAG有个人数据应升级事故 | F213=NOT_RUN | G213=NOT_RUN | H213=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A214=AUTH04 | B214=AUTH04-AT-054 | C214=P0 | D214=删除与更正 | E214=M17专业审核留存边界 | F214=NOT_RUN | G214=NOT_RUN | H214=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A215=AUTH04 | B215=AUTH04-AT-055 | C215=P0 | D215=恢复防复活 | E215=外部ledger与数据库备份独立 | F215=NOT_RUN | G215=NOT_RUN | H215=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A216=AUTH04 | B216=AUTH04-AT-056 | C216=P0 | D216=恢复防复活 | E216=独立ledger不可用拒绝Ready | F216=NOT_RUN | G216=NOT_RUN | H216=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A217=AUTH04 | B217=AUTH04-AT-057 | C217=P0 | D217=恢复防复活 | E217=墓碑签名失败拒绝Ready | F217=NOT_RUN | G217=NOT_RUN | H217=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A218=AUTH04 | B218=AUTH04-AT-058 | C218=P0 | D218=恢复防复活 | E218=旧备份无高水位必须回放 | F218=NOT_RUN | G218=NOT_RUN | H218=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A219=AUTH04 | B219=AUTH04-AT-059 | C219=P0 | D219=恢复防复活 | E219=墓碑存在序号缺口 | F219=NOT_RUN | G219=NOT_RUN | H219=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A220=AUTH04 | B220=AUTH04-AT-060 | C220=P0 | D220=恢复防复活 | E220=消费者未核验不可放行 | F220=NOT_RUN | G220=NOT_RUN | H220=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A221=AUTH04 | B221=AUTH04-AT-061 | C221=P0 | D221=恢复防复活 | E221=恢复不重放工具副作用 | F221=NOT_RUN | G221=NOT_RUN | H221=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A222=AUTH04 | B222=AUTH04-AT-062 | C222=P1 | D222=恢复防复活 | E222=恢复记录独立复核 | F222=NOT_RUN | G222=NOT_RUN | H222=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A223=AUTH04 | B223=AUTH04-AT-063 | C223=P0 | D223=恢复防复活 | E223=隔离库无生产连接 | F223=NOT_RUN | G223=NOT_RUN | H223=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A224=AUTH04 | B224=AUTH04-AT-064 | C224=P0 | D224=安全与观测 | E224=Outbox与ACK不携PHI | F224=NOT_RUN | G224=NOT_RUN | H224=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A225=AUTH04 | B225=AUTH04-AT-065 | C225=P0 | D225=安全与观测 | E225=trace/metrics无用户标识 | F225=NOT_RUN | G225=NOT_RUN | H225=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A226=AUTH04 | B226=AUTH04-AT-066 | C226=P1 | D226=安全与观测 | E226=权限错误不泄露主体存在 | F226=NOT_RUN | G226=NOT_RUN | H226=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A227=AUTH04 | B227=AUTH04-AT-067 | C227=P0 | D227=安全与观测 | E227=生产配置禁用Mock和Replay | F227=NOT_RUN | G227=NOT_RUN | H227=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A228=AUTH04 | B228=AUTH04-AT-068 | C228=P0 | D228=安全与观测 | E228=审计链回执完整 | F228=NOT_RUN | G228=NOT_RUN | H228=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A229=AUTH04 | B229=AUTH04-AT-069 | C229=P1 | D229=安全与观测 | E229=告警有Owner与升级 | F229=NOT_RUN | G229=NOT_RUN | H229=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A230=AUTH04 | B230=AUTH04-AT-070 | C230=P0 | D230=工程门禁 | E230=旧m01_consents未重复创建 | F230=NOT_RUN | G230=NOT_RUN | H230=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A231=AUTH04 | B231=AUTH04-AT-071 | C231=P0 | D231=工程门禁 | E231=新增DDL增量可重复校验 | F231=NOT_RUN | G231=NOT_RUN | H231=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A232=AUTH04 | B232=AUTH04-AT-072 | C232=P0 | D232=工程门禁 | E232=DEV04事件唯一键不冲突 | F232=NOT_RUN | G232=NOT_RUN | H232=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A233=AUTH04 | B233=AUTH04-AT-073 | C233=P0 | D233=工程门禁 | E233=CI P0失败阻断合并 | F233=NOT_RUN | G233=NOT_RUN | H233=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+A234=AUTH04 | B234=AUTH04-AT-074 | C234=P1 | D234=工程门禁 | E234=四阶段放行证据分离 | F234=NOT_RUN | G234=NOT_RUN | H234=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip::07_TESTS/acceptance-matrix.csv
+
+SHEET: 门禁裁决
+A1=门禁ID | B1=放行条件 | C1=当前状态 | D1=证据位置 | E1=审批Owner
+A2=G0 | B2=当前真实仓库、Alembic、PG16 Schema只读核实 | C2=NOT_RUN | D2=待提交 | E2=架构/安全/业务/运维Owner
+A3=G1 | B3=M00关键冲突裁决+真实PG16/CI平台验收 | C3=BLOCKED | D3=待提交 | E3=架构/安全/业务/运维Owner
+A4=G2 | B4=M01当前切片P0 CR/ADR批准 | C4=PENDING_APPROVAL | D4=待提交 | E4=架构/安全/业务/运维Owner
+A5=G3 | B5=AUTH01身份/主体真实PG16+安全验收 | C5=NOT_RUN | D5=待提交 | E5=架构/安全/业务/运维Owner
+A6=G4 | B6=AUTH02关系/监护/角色真实PG16+契约验收 | C6=NOT_RUN | D6=待提交 | E6=架构/安全/业务/运维Owner
+A7=G5 | B7=AUTH03授权决策、Guard、审计原子性验收 | C7=NOT_RUN | D7=待提交 | E7=架构/安全/业务/运维Owner
+A8=G6 | B8=AUTH04传播/回填/恢复演练验收 | C8=NOT_RUN | D8=待提交 | E8=架构/安全/业务/运维Owner
+A9=G7 | B9=原233项+新48项合成回归与独立复核 | C9=NOT_RUN | D9=待提交 | E9=架构/安全/业务/运维Owner
+A10=G8 | B10=M02/HFG及后续M04/M05真实模块适配 | C10=DEFERRED_GATE | D10=待提交 | E10=架构/安全/业务/运维Owner
+A11=G9 | B11=安全/数据/法务/运维发布审批 | C11=NOT_READY | D11=待提交 | E11=架构/安全/业务/运维Owner
+
+SHEET: CR与修复切片
+A1=CR | B1=裁决范围 | C1=当前状态 | D1=建议Owner
+A2=CR-01 | B2=可信Principal/Actor映射与条件Schema | C2=DRAFT_NOT_APPROVED | D2=AUTH01/ARCH
+A3=CR-02 | B3=AUTH02资格模型Schema-DDL一致性 | C3=DRAFT_NOT_APPROVED | D3=AUTH02
+A4=CR-03 | B4=AUTH03 PolicyRelease Schema-DDL映射 | C4=DRAFT_NOT_APPROVED | D4=AUTH03
+A5=CR-04 | B5=PUBLIC匿名入口与可信/不可信请求分离 | C5=DRAFT_NOT_APPROVED | D5=AUTH01/AUTH03
+A6=CR-05 | B6=ConsumerGuard提交点版本及scope完整性 | C6=DRAFT_NOT_APPROVED | D6=AUTH03/AUTH04
+A7=CR-06 | B7=不同来源版本域与barrier epoch | C7=DRAFT_NOT_APPROVED | D7=AUTH03/AUTH04
+A8=CR-07 | B8=AUTH02/03→AUTH04事件Normalization契约 | C8=DRAFT_NOT_APPROVED | D8=AUTH02/AUTH03/AUTH04
+A9=CR-08 | B9=旧Consent/Grant历史库兼容与唯一权威 | C9=DRAFT_NOT_APPROVED | D9=AUTH03/DB
+A10=CR-09 | B10=M00 Event、Audit依赖与Cursor规则 | C10=DRAFT_NOT_APPROVED | D10=DEV04/DEV06
+A11=CR-10 | B11=撤权与外部副作用线性化 | C11=DRAFT_NOT_APPROVED | D11=AUTH03/M04/M05
+A12=CR-11 | B12=ACK状态终止判据、回填消费者注册 | C12=DRAFT_NOT_APPROVED | D12=AUTH04
+A13=CR-12 | B13=墓碑账本、删除/更正与法律保留 | C13=DRAFT_NOT_APPROVED | D13=AUTH04/M02/Legal
+A14=CR-13 | B14=HMAC身份绑定轮换策略 | C14=DRAFT_NOT_APPROVED | D14=AUTH01/Security
+A15=CR-14 | B15=组织医生委派/专业审核权限 | C15=DRAFT_NOT_APPROVED | D15=AUTH02/AUTH03/M17
+A16=CR-15 | B16=分类/DecisionReceipt/审计最小披露 | C16=DRAFT_NOT_APPROVED | D16=AUTH03/DEV06
+A17=CR-16 | B17=SLO、矩阵格式与独立验收 | C17=DRAFT_NOT_APPROVED | D17=M01 QA/DEV06
+
+SHEET: 源包清单
+A1=模块 | B1=ZIP文件 | C1=ZIP-SHA256 | D1=ZIP完整性 | E1=包内文件数 | F1=JSON Schema数 | G1=原验收数
+A2=AUTH01 | B2=M01-AUTH01_账户与健康主体_Codex正式开发包_V1.0.zip | C2=e61c9b2d338a54ee3e56cbcbd86569ac399d6a5520707a8a18e418d890b1c367 | D2=OK | E2=26 | F2=5 | G2=41
+A3=AUTH02 | B3=M01-AUTH02_关系监护组织与角色绑定_Codex正式开发包_V1.0.zip | C3=dc940fd9be23356769925e179e0c836bf4ecf03a6e16059c498cd23d24d99da9 | D3=OK | E3=37 | F3=9 | G3=56
+A4=AUTH03 | B4=M01-AUTH03_Consent策略与逐请求授权_Codex正式开发包_V1.0.zip | C4=0f8ad90d7ee3b46fea2bdd979f32a18f0e66b54c60c405295c72fa20a1ce353f | D4=OK | E4=46 | F4=7 | G4=62
+A5=AUTH04 | B5=M01-AUTH04_撤权失效与跨模块传播_Codex正式开发包_V1.0.zip | C5=dbf4d3e55bef98f263f68088b63ffa455cb4004379e04adebd8f9b5ce83cfc5b | D5=OK | E5=53 | F5=10 | G5=74

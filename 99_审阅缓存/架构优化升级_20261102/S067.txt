@@ -1,0 +1,59 @@
+SOURCE: D:\功能医学agent\03_模块方案\M00_工程底座\DEV04_可靠事件\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\10_DELIVERABLES\M00-DEV04_验收矩阵_V1.0.xlsx
+SHA256: 1c46f16ed27699285ea8b4a69e3d4c4103bde881142b5deedf69c0a38b8500dd
+
+SHEET: DEV04验收矩阵
+A1=验收ID | B1=层级 | C1=场景 | D1=前置条件 | E1=执行步骤 | F1=预期结果 | G1=证据要求 | H1=优先级 | I1=状态
+A2=DEV04-AT-01 | B2=Outbox 原子性 | C2=业务模拟记录与 Outbox 同事务提交 | D2=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E2=在同一 PG16 transaction 写入两者并 commit | F2=两者均存在；引用和版本一致 | G2=DB 前后状态、SQL 日志 | H2=P0 | I2=NOT_RUN
+A3=DEV04-AT-02 | B3=Outbox 回滚 | C3=业务写入后故意抛异常 | D3=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E3=同事务 rollback | F3=业务模拟记录与 Outbox 均不存在 | G3=rollback 断言 | H3=P0 | I3=NOT_RUN
+A4=DEV04-AT-03 | B4=Publisher 并发领取 | C4=两个独立 Publisher session 同时 claim 同批事件 | D4=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E4=并发执行 claim + fanout | F4=每个 event/consumer 仅一条 delivery；无丢失 | G4=并发测试报告、唯一约束 | H4=P0 | I4=NOT_RUN
+A5=DEV04-AT-04 | B5=Publisher 崩溃恢复 | C5=claim 后、fanout 前终止进程 | D5=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E5=等待 claim 过期并重新领取 | F5=事件仍可投递；旧 token 无效 | G5=故障注入日志 | H5=P0 | I5=NOT_RUN
+A6=DEV04-AT-05 | B6=Fanout 原子提交 | C6=在插入 Inbox Delivery 后、Outbox PUBLISHED 前抛错 | D6=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E6=事务回滚 | F6=Delivery 不残留；Outbox 不误标 PUBLISHED | G6=事务断言 | H6=P0 | I6=NOT_RUN
+A7=DEV04-AT-06 | B7=重复 Publisher 执行 | C7=同一 event 重复触发 fanout | D7=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E7=重复执行发布 | F7=唯一约束去重；不重复产生消费者业务效果 | G7=delivery 行数与 handler 次数 | H7=P0 | I7=NOT_RUN
+A8=DEV04-AT-07 | B8=订阅注册表 | C8=事件存在两个明确订阅者 | D8=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E8=执行 fanout | F8=只生成注册消费者的 delivery | G8=订阅匹配断言 | H8=P0 | I8=NOT_RUN
+A9=DEV04-AT-08 | B9=无订阅者 | C9=投递未登记消费者的事件 | D9=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E9=执行 publisher | F9=不得静默 PUBLISHED；按批准规则 FAILED/DLQ 或 BLOCKED | G9=状态与 DLQ 证据 | H9=P0 | I9=NOT_RUN
+A10=DEV04-AT-09 | B10=Inbox 幂等 | C10=同 consumer/event 投递三次 | D10=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E10=重复消费 | F10=Receipt 唯一；handler 数据库副作用只一次 | G10=Receipt/handler 计数 | H10=P0 | I10=NOT_RUN
+A11=DEV04-AT-10 | B11=消费事务原子性 | C11=handler 写业务表后故意抛错 | D11=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E11=消费事务 rollback | F11=业务表、Receipt、cursor、PROCESSED 状态均不提交 | G11=事务断言 | H11=P0 | I11=NOT_RUN
+A12=DEV04-AT-11 | B12=Consumer 崩溃恢复 | C12=claim 后杀进程 | D12=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E12=claim 过期后重领 | F12=delivery 可恢复；旧 claim token 不能完成 | G12=故障注入记录 | H12=P0 | I12=NOT_RUN
+A13=DEV04-AT-12 | B13=短暂失败重试 | C13=handler 返回 retryable error | D13=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E13=按测试退避策略重试 | F13=attempt 增加、available_at 延后、有限次数 | G13=时间/状态断言 | H13=P0 | I13=NOT_RUN
+A14=DEV04-AT-13 | B14=永久失败 | C14=handler 返回 permanent error | D14=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E14=处理消息 | F14=不进行自动重试；进入 DLQ | G14=错误分类与 DLQ 记录 | H14=P0 | I14=NOT_RUN
+A15=DEV04-AT-14 | B15=重试预算耗尽 | C15=连续注入 transient failure | D15=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E15=执行至上限 | F15=进入 DLQ；无无限循环 | G15=尝试次数和 DLQ | H15=P0 | I15=NOT_RUN
+A16=DEV04-AT-15 | B16=DLQ 人工重放审计 | C16=测试环境可信 operator + reason + audit adapter | D16=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E16=执行 replay | F16=追加动作记录；状态转移合法；重放仍过全部校验 | G16=Action 行和事件轨迹 | H16=P0 | I16=NOT_RUN
+A17=DEV04-AT-16 | B17=旧 Claim Token | C17=旧进程 token 与新 Claim 竞争 | D17=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E17=旧 token 尝试 ack/finish | F17=旧 token 被拒绝，不能覆盖新 Claim | G17=CAS/rowcount 断言 | H17=P0 | I17=NOT_RUN
+A18=DEV04-AT-17 | B18=聚合顺序保护 | C18=sequence 1、3 先后到达，2 延迟 | D18=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E18=消费者处理 | F18=3 不越过 2；cursor 不跳号 | G18=cursor 状态与日志 | H18=P0 | I18=NOT_RUN
+A19=DEV04-AT-18 | B19=陈旧事件 | C19=cursor 已到 5，再投递 4 | D19=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E19=消费者处理 | F19=不执行 handler 副作用；按规则记录 duplicate/stale | G19=handler 计数/cursor | H19=P0 | I19=NOT_RUN
+A20=DEV04-AT-19 | B20=事件 Schema | C20=未注册类型/未知版本/额外字段 | D20=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E20=调用 append_event | F20=拒绝写入，不产生 Outbox 行 | G20=契约测试 | H20=P0 | I20=NOT_RUN
+A21=DEV04-AT-20 | B21=载荷隐私 | C21=合成 payload 注入禁止敏感字段 | D21=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E21=校验事件 | F21=拒绝或 Schema 不允许；日志无明文 | G21=安全扫描与日志断言 | H21=P0 | I21=NOT_RUN
+A22=DEV04-AT-21 | B22=外部副作用限制 | C22=测试 handler 尝试调用网络适配器 | D22=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E22=执行 handler | F22=架构/依赖规则阻断；不得在事务中产生网络副作用 | G22=测试/静态依赖检查 | H22=P0 | I22=NOT_RUN
+A23=DEV04-AT-22 | B23=Trace 贯穿 | C23=事件含 trace/correlation/causation | D23=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E23=Publisher 到 Consumer | F23=日志和回执可关联原事件，不含敏感 payload | G23=结构化日志 | H23=P0 | I23=NOT_RUN
+A24=DEV04-AT-23 | B24=迁移升级与漂移 | C24=一次性 PG16 数据库从当前合法 head 升级 | D24=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E24=upgrade + alembic check | F24=迁移成功、ORM 与 DB 一致；旧表数据保留 | G24=migration log/schema diff | H24=P0 | I24=NOT_RUN
+A25=DEV04-AT-24 | B25=回归与 CI | C25=全套 DEV03 + DEV04 测试 | D25=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E25=本地和 CI 运行 | F25=0 FAIL、0 SKIP；Ruff/类型/契约/CI 通过 | G25=CI run、测试报告 | H25=P0 | I25=NOT_RUN
+A26=DEV04-AT-25 | B26=旧数据兼容预检 | C26=旧 Outbox 非空且 sequence_no 缺失 | D26=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E26=执行 migration preflight | F26=停止并要求 CR，不自动猜序号或清空数据 | G26=BLOCKED 报告 | H26=P0 | I26=NOT_RUN
+A27=DEV04-AT-26 | B27=Slice0 候选隔离 | C27=当前迁移链含 s0_0002 | D27=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E27=执行 DEV04 migration | F27=不修改/删除 M01/M04 候选表；无跨模块依赖 | G27=schema diff | H27=P0 | I27=NOT_RUN
+A28=DEV04-AT-27 | B28=Idempotency 兼容 | C28=既有 m00_idempotency_records 回归 | D28=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E28=重复请求同 key 同/异 payload | F28=原有语义不退化；同键异 payload 冲突 | G28=回归测试 | H28=P0 | I28=NOT_RUN
+A29=DEV04-AT-28 | B29=生产 Replay 默认关闭 | C29=无 M01 身份与 DEV06 审计适配器 | D29=隔离 PostgreSQL 16 测试库；完全合成事件；DEV03/G2/G3 已放行 | E29=生产配置尝试 Replay | F29=FAIL-CLOSED，拒绝执行 | G29=配置/权限负向测试 | H29=P0 | I29=NOT_RUN
+
+SHEET: 门禁与决策
+A1=编号 | B1=门禁/决策 | C1=要求/候选内容 | D1=当前状态 | E1=放行证据/责任
+A2=G0 | B2=仓库基线识别 | C2=仓库、分支、Commit、迁移链、表结构、数据量 | D2=NOT_RUN | E2=Codex 只读报告
+A3=G1 | B3=DEV03 真实放行 | C3=PG16真实连接；全部PG测试PASS、0 SKIP；迁移/Ruff/CI通过 | D3=BLOCKED_UNTIL_EVIDENCE | E3=DEV03验收报告/CI Run
+A4=G2 | B4=M00-DEC-03 | C4=锁、Claim、租约、退避、重试策略 | D4=PENDING_APPROVAL | E4=技术负责人签核
+A5=G3 | B5=M00-DEC-04 | C5=Event Envelope、事件Schema、幂等范围、投递语义 | D5=PENDING_APPROVAL | E5=架构负责人签核
+A6=G4 | B6=旧数据预检 | C6=Outbox/Inbox数据、旧事件顺序、migration heads | D6=NOT_RUN | E6=数据库预检报告
+A7=G5 | B7=文件修改白名单 | C7=具体代码/迁移/测试文件授权 | D7=NOT_RUN | E7=Codex拟修改文件清单
+A8=DEC-OUTBOX | B8=Outbox原子写入 | C8=业务写入与Outbox同一事务 | D8=CANDIDATE | E8=CR-M00-DEC-04
+A9=DEC-INBOX | B9=Inbox幂等 | C9=consumer_name + event_id唯一；副作用与Receipt同事务 | D9=CANDIDATE | E9=CR-M00-DEC-04
+A10=DEC-ORDER | B10=事件顺序 | C10=aggregate owner提供sequence_no；M00不生成业务版本 | D10=CANDIDATE | E10=CR-M00-DEC-04
+A11=DEC-DLQ | B11=DLQ与重放 | C11=有限重试；可信操作者/原因/审计；生产默认关闭 | D11=CANDIDATE | E11=CR-M00-DEC-04
+A12=BOUNDARY | B12=DEV05边界 | C12=DEV04仅短事务Claim；通用Worker/Heartbeat/Checkpoint归DEV05 | D12=FIXED_SCOPE | E12=本任务书
+
+SHEET: 测试原则
+A1=原则 | B1=要求
+A2=测试数据 | B2=只使用完全合成的事件、虚拟主体引用和测试操作者；禁止真实健康数据。
+A3=数据库 | B3=真实 PostgreSQL 16；SQLite 不得替代 PG 集成测试。
+A4=SKIP规则 | B4=任一 P0 PostgreSQL 集成测试 SKIP，DEV04 不得 RELEASE。
+A5=投递语义 | B5=At-least-once；不宣称端到端 exactly-once。
+A6=事务边界 | B6=Outbox与业务记录同事务；Inbox handler副作用、Receipt、cursor、Delivery完成同事务。
+A7=外部副作用 | B7=Handler事务禁止外部网络调用。
+A8=旧数据 | B8=旧 Outbox 有未处理事件且缺 sequence_no 时停止并发 CR，不自动猜序号。
+A9=迁移 | B9=只新增 Alembic revision；不修改旧 migration；回滚仅一次性数据库。
+A10=重放 | B10=无可信身份和审计适配器时生产 Replay 关闭。

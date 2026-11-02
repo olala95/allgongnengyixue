@@ -1,0 +1,198 @@
+[
+  {
+    "name": "M00_DEV03_project/.env.example",
+    "bytes": 501
+  },
+  {
+    "name": "M00_DEV03_project/.github/workflows/dev02.yml",
+    "bytes": 685
+  },
+  {
+    "name": "M00_DEV03_project/.github/workflows/dev03.yml",
+    "bytes": 1655
+  },
+  {
+    "name": "M00_DEV03_project/.gitignore",
+    "bytes": 164
+  },
+  {
+    "name": "M00_DEV03_project/README.md",
+    "bytes": 6691
+  },
+  {
+    "name": "M00_DEV03_project/alembic.ini",
+    "bytes": 456
+  },
+  {
+    "name": "M00_DEV03_project/backend/src/nutrition_agent/__init__.py",
+    "bytes": 106
+  },
+  {
+    "name": "M00_DEV03_project/backend/src/nutrition_agent/db.py",
+    "bytes": 3645
+  },
+  {
+    "name": "M00_DEV03_project/backend/src/nutrition_agent/errors.py",
+    "bytes": 3465
+  },
+  {
+    "name": "M00_DEV03_project/backend/src/nutrition_agent/logging_config.py",
+    "bytes": 2664
+  },
+  {
+    "name": "M00_DEV03_project/backend/src/nutrition_agent/main.py",
+    "bytes": 2828
+  },
+  {
+    "name": "M00_DEV03_project/backend/src/nutrition_agent/middleware.py",
+    "bytes": 3120
+  },
+  {
+    "name": "M00_DEV03_project/backend/src/nutrition_agent/models.py",
+    "bytes": 3510
+  },
+  {
+    "name": "M00_DEV03_project/backend/src/nutrition_agent/routers/__init__.py",
+    "bytes": 69
+  },
+  {
+    "name": "M00_DEV03_project/backend/src/nutrition_agent/routers/health.py",
+    "bytes": 1190
+  },
+  {
+    "name": "M00_DEV03_project/backend/src/nutrition_agent/settings.py",
+    "bytes": 2623
+  },
+  {
+    "name": "M00_DEV03_project/backend/tests/conftest.py",
+    "bytes": 455
+  },
+  {
+    "name": "M00_DEV03_project/backend/tests/test_dev02_scaffold.py",
+    "bytes": 7767
+  },
+  {
+    "name": "M00_DEV03_project/backend/tests/test_dev03_database.py",
+    "bytes": 7793
+  },
+  {
+    "name": "M00_DEV03_project/backend/tests/test_dev03_pg_integration.py",
+    "bytes": 5310
+  },
+  {
+    "name": "M00_DEV03_project/compose.dev03.yml",
+    "bytes": 517
+  },
+  {
+    "name": "M00_DEV03_project/contracts/p0_candidate_openapi.yaml",
+    "bytes": 41061
+  },
+  {
+    "name": "M00_DEV03_project/docs/DEV02_ACCEPTANCE.md",
+    "bytes": 2777
+  },
+  {
+    "name": "M00_DEV03_project/docs/DEV03_ACCEPTANCE.md",
+    "bytes": 3144
+  },
+  {
+    "name": "M00_DEV03_project/docs/DEV03_CONTRACT_CHECK_OUTPUT.txt",
+    "bytes": 184
+  },
+  {
+    "name": "M00_DEV03_project/docs/DEV03_LOCAL_PYTEST_OUTPUT.txt",
+    "bytes": 890
+  },
+  {
+    "name": "M00_DEV03_project/docs/DEV03_POSTGRES_OFFLINE_SQL.sql",
+    "bytes": 2137
+  },
+  {
+    "name": "M00_DEV03_project/docs/SOURCE_MANIFEST_SHA256.txt",
+    "bytes": 4336
+  },
+  {
+    "name": "M00_DEV03_project/migrations/env.py",
+    "bytes": 2114
+  },
+  {
+    "name": "M00_DEV03_project/migrations/script.py.mako",
+    "bytes": 436
+  },
+  {
+    "name": "M00_DEV03_project/migrations/versions/20261031_0001_m00_infra.py",
+    "bytes": 2976
+  },
+  {
+    "name": "M00_DEV03_project/pyproject.toml",
+    "bytes": 1112
+  },
+  {
+    "name": "M00_DEV03_project/sandbox_mock/README.md",
+    "bytes": 3149
+  },
+  {
+    "name": "M00_DEV03_project/sandbox_mock/app/__init__.py",
+    "bytes": 63
+  },
+  {
+    "name": "M00_DEV03_project/sandbox_mock/app/main.py",
+    "bytes": 7339
+  },
+  {
+    "name": "M00_DEV03_project/sandbox_mock/contracts/p0_candidate_openapi.yaml",
+    "bytes": 41061
+  },
+  {
+    "name": "M00_DEV03_project/sandbox_mock/pyproject.toml",
+    "bytes": 274
+  },
+  {
+    "name": "M00_DEV03_project/sandbox_mock/requirements-mock.txt",
+    "bytes": 223
+  },
+  {
+    "name": "M00_DEV03_project/sandbox_mock/run_mock.ps1",
+    "bytes": 333
+  },
+  {
+    "name": "M00_DEV03_project/sandbox_mock/tests/test_contract_mock.py",
+    "bytes": 5557
+  },
+  {
+    "name": "M00_DEV03_project/scripts/check_contract.py",
+    "bytes": 1228
+  },
+  {
+    "name": "M00_DEV03_project/scripts/check_local.ps1",
+    "bytes": 506
+  },
+  {
+    "name": "M00_DEV03_project/scripts/db_check.py",
+    "bytes": 1111
+  },
+  {
+    "name": "M00_DEV03_project/scripts/db_migrate.py",
+    "bytes": 1249
+  },
+  {
+    "name": "M00_DEV03_project/scripts/run_dev03_db.ps1",
+    "bytes": 418
+  },
+  {
+    "name": "M00_DEV03_project/scripts/run_local.ps1",
+    "bytes": 458
+  },
+  {
+    "name": "个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx",
+    "bytes": 43188
+  },
+  {
+    "name": "个性化精准营养管理Agent平台_M00-DEV-03_数据库实施验收与部署台账_V1.0.xlsx",
+    "bytes": 10596
+  },
+  {
+    "name": "00_阅读说明.txt",
+    "bytes": 276
+  }
+]

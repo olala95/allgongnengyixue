@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "original_files_checked": 192,
+  "original_content_changes": 0,
+  "office_files_read_successfully": 61,
+  "external_office_relationships": [],
+  "navigation_links_checked": 152,
+  "working_office_files": 38,
+  "source_office_files": 23,
+  "issues": [],
+  "scope": "文件完整性、Office只读提取与导航检查；不是系统测试或方案审批"
+}

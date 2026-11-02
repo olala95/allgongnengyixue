@@ -1,0 +1,1984 @@
+{
+  "workspace_root": "D:\\功能医学agent",
+  "scope": "仅整理当前工作区所提供的部分项目资料，不代表完整项目盘点",
+  "file_count": 192,
+  "total_bytes": 6576428.0,
+  "moves": [
+    {
+      "source": "D:\\功能医学agent\\00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx",
+      "destination": "D:\\功能医学agent\\01_项目总控\\开发交接参考\\00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\01_P0架构裁决与统一工程基线_候选版_V0.1.docx",
+      "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\01_P0架构候选\\01_P0架构裁决与统一工程基线_候选版_V0.1.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\02_M02健康事实主库与HFG完整工程规格_V0.1.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M02_健康事实与HFG\\02_HFG基础规格_候选\\02_M02健康事实主库与HFG完整工程规格_V0.1.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M04_动态决策与领域能力\\03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控清单_V1.1.docx",
+      "destination": "D:\\功能医学agent\\01_项目总控\\90_历史版本\\V1.1\\功能医学健康管理Agent_项目总控清单_V1.1.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控清单_V1.2.docx",
+      "destination": "D:\\功能医学agent\\01_项目总控\\功能医学健康管理Agent_项目总控清单_V1.2.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控台账_V1.1.xlsx",
+      "destination": "D:\\功能医学agent\\01_项目总控\\90_历史版本\\V1.1\\功能医学健康管理Agent_项目总控台账_V1.1.xlsx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控台账_V1.2.xlsx",
+      "destination": "D:\\功能医学agent\\01_项目总控\\功能医学健康管理Agent_项目总控台账_V1.2.xlsx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\Codex开发包路线图与验收台账_V0.1.xlsx",
+      "destination": "D:\\功能医学agent\\01_项目总控\\开发交接参考\\Codex开发包路线图与验收台账_V0.1.xlsx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx",
+      "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\02_CR032_对象归属\\CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx",
+      "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\02_CR032_对象归属\\CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\CR-FACT01-032_源文件交叉复核报告_V1.0.docx",
+      "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\02_CR032_对象归属\\CR-FACT01-032_源文件交叉复核报告_V1.0.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx",
+      "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\03_CR033_身份字段\\CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx",
+      "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\03_CR033_身份字段\\CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M00_总体架构审查与集成验收报告_V1.0.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\00_总体审查\\M00_总体架构审查与集成验收报告_V1.0.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M00_总体架构审查与集成验收台账_V1.0.xlsx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\00_总体审查\\M00_总体架构审查与集成验收台账_V1.0.xlsx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M00-DEV03验收补齐_Codex执行任务书_V0.1.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\90_历史参考\\M00-DEV03验收补齐_Codex执行任务书_V0.1.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M00-DEV05_工程任务书与验收规格_V1.0.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV05_异步任务\\M00-DEV05_工程任务书与验收规格_V1.0.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M00-DEV05_验收矩阵_V1.0.xlsx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV05_异步任务\\M00-DEV05_验收矩阵_V1.0.xlsx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M00-DEV06_工程任务书与验收规格_V1.0.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV06_工程治理\\M00-DEV06_工程任务书与验收规格_V1.0.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M00-DEV06_验收矩阵_V1.0.xlsx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV06_工程治理\\M00-DEV06_验收矩阵_V1.0.xlsx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M01_身份字段契约交叉复核报告_V1.0.docx",
+      "destination": "D:\\功能医学agent\\02_架构与跨模块契约\\03_CR033_身份字段\\M01_身份字段契约交叉复核报告_V1.0.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M01_总体架构审查与集成验收报告_V1.0.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\00_总体审查\\M01_总体架构审查与集成验收报告_V1.0.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M01_总体架构审查与集成验收台账_V1.0.xlsx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\00_总体审查\\M01_总体架构审查与集成验收台账_V1.0.xlsx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH01_账户与健康主体\\M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH01_账户与健康主体\\M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH02_关系监护与角色\\M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH02_关系监护与角色\\M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH03_同意策略与授权\\M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH03_同意策略与授权\\M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH04_撤权与传播\\M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH04_撤权与传播\\M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M02_健康事实与HFG\\90_历史版本\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M02_健康事实与HFG\\01_总体设计与审查_候选\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M02_健康事实与HFG\\01_总体设计与审查_候选\\M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx",
+      "is_directory": false,
+      "reason": "分散文件按用途与模块归组，保留原文件名"
+    },
+    {
+      "source": "D:\\功能医学agent\\M00-DEV03-AT",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT",
+      "is_directory": true,
+      "reason": "成套任务包整体保留内部结构"
+    },
+    {
+      "source": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0",
+      "destination": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0",
+      "is_directory": true,
+      "reason": "成套任务包整体保留内部结构"
+    },
+    {
+      "source": "D:\\功能医学agent\\方案定稿工作区_20261031",
+      "destination": "D:\\功能医学agent\\04_方案编写工作区\\方案定稿工作区_20261031",
+      "is_directory": true,
+      "reason": "保留原编写约定与原目录名"
+    },
+    {
+      "source": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031",
+      "destination": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031",
+      "is_directory": true,
+      "reason": "来源包整体归档；其中现行参考基线仍有效，归档不代表作废"
+    },
+    {
+      "source": "D:\\功能医学agent\\review_work",
+      "destination": "D:\\功能医学agent\\99_审阅缓存\\review_work",
+      "is_directory": true,
+      "reason": "将文本提取、临时脚本与正式方案分开"
+    },
+    {
+      "source": "D:\\功能医学agent\\.review_architecture",
+      "destination": "D:\\功能医学agent\\99_审阅缓存\\.review_architecture",
+      "is_directory": true,
+      "reason": "保留隐藏审阅缓存"
+    }
+  ],
+  "files": [
+    {
+      "old_relative_path": "00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx",
+      "new_relative_path": "01_项目总控/开发交接参考/00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx",
+      "old_path": "D:\\功能医学agent\\00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx",
+      "new_path": "D:\\功能医学agent\\01_项目总控\\开发交接参考\\00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx",
+      "size_bytes": 49746,
+      "sha256": "ae7b798263b2131a94f42ad6cca9891c303bb641176cf8fa52441b4ae824dd27",
+      "last_write_time": "2026-10-31T22:40:38.2578278+08:00"
+    },
+    {
+      "old_relative_path": "01_P0架构裁决与统一工程基线_候选版_V0.1.docx",
+      "new_relative_path": "02_架构与跨模块契约/01_P0架构候选/01_P0架构裁决与统一工程基线_候选版_V0.1.docx",
+      "old_path": "D:\\功能医学agent\\01_P0架构裁决与统一工程基线_候选版_V0.1.docx",
+      "new_path": "D:\\功能医学agent\\02_架构与跨模块契约\\01_P0架构候选\\01_P0架构裁决与统一工程基线_候选版_V0.1.docx",
+      "size_bytes": 63706,
+      "sha256": "4ef91907f8031a9196d0f48559448790be3ba4a0e2af5b5eb807a1b00e80c68a",
+      "last_write_time": "2026-10-31T22:21:19.1292324+08:00"
+    },
+    {
+      "old_relative_path": "02_M02健康事实主库与HFG完整工程规格_V0.1.docx",
+      "new_relative_path": "03_模块方案/M02_健康事实与HFG/02_HFG基础规格_候选/02_M02健康事实主库与HFG完整工程规格_V0.1.docx",
+      "old_path": "D:\\功能医学agent\\02_M02健康事实主库与HFG完整工程规格_V0.1.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M02_健康事实与HFG\\02_HFG基础规格_候选\\02_M02健康事实主库与HFG完整工程规格_V0.1.docx",
+      "size_bytes": 66892,
+      "sha256": "12ff35324a68400ae552fa9a14456f99e63d67050058475e505edca8c0fd41f3",
+      "last_write_time": "2026-10-31T22:21:19.1292324+08:00"
+    },
+    {
+      "old_relative_path": "03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx",
+      "new_relative_path": "03_模块方案/M04_动态决策与领域能力/03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx",
+      "old_path": "D:\\功能医学agent\\03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M04_动态决策与领域能力\\03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx",
+      "size_bytes": 73741,
+      "sha256": "d6e5ae5f4be48f5959cf5488c0a38033bc05eaea10df50d3f347bc0dcce12080",
+      "last_write_time": "2026-10-31T22:21:19.6094947+08:00"
+    },
+    {
+      "old_relative_path": "功能医学健康管理Agent_项目总控清单_V1.1.docx",
+      "new_relative_path": "01_项目总控/90_历史版本/V1.1/功能医学健康管理Agent_项目总控清单_V1.1.docx",
+      "old_path": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控清单_V1.1.docx",
+      "new_path": "D:\\功能医学agent\\01_项目总控\\90_历史版本\\V1.1\\功能医学健康管理Agent_项目总控清单_V1.1.docx",
+      "size_bytes": 53145,
+      "sha256": "aa5720ab4f73974a189a9e902d2462baf848068217cee6ff4c7445352dfd9a36",
+      "last_write_time": "2026-11-01T22:09:58.3332492+08:00"
+    },
+    {
+      "old_relative_path": "功能医学健康管理Agent_项目总控清单_V1.2.docx",
+      "new_relative_path": "01_项目总控/功能医学健康管理Agent_项目总控清单_V1.2.docx",
+      "old_path": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控清单_V1.2.docx",
+      "new_path": "D:\\功能医学agent\\01_项目总控\\功能医学健康管理Agent_项目总控清单_V1.2.docx",
+      "size_bytes": 55570,
+      "sha256": "15ceab4474f4dbb42b8fd7d06896432de5d5e16b45b5a11453d1795ae4c4699e",
+      "last_write_time": "2026-11-01T22:36:37.1136562+08:00"
+    },
+    {
+      "old_relative_path": "功能医学健康管理Agent_项目总控台账_V1.1.xlsx",
+      "new_relative_path": "01_项目总控/90_历史版本/V1.1/功能医学健康管理Agent_项目总控台账_V1.1.xlsx",
+      "old_path": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控台账_V1.1.xlsx",
+      "new_path": "D:\\功能医学agent\\01_项目总控\\90_历史版本\\V1.1\\功能医学健康管理Agent_项目总控台账_V1.1.xlsx",
+      "size_bytes": 27284,
+      "sha256": "0d102d278affa62ac742a7d6f67017ed4540f9adccf68d8f954858240392a7e6",
+      "last_write_time": "2026-11-01T22:09:59.9131299+08:00"
+    },
+    {
+      "old_relative_path": "功能医学健康管理Agent_项目总控台账_V1.2.xlsx",
+      "new_relative_path": "01_项目总控/功能医学健康管理Agent_项目总控台账_V1.2.xlsx",
+      "old_path": "D:\\功能医学agent\\功能医学健康管理Agent_项目总控台账_V1.2.xlsx",
+      "new_path": "D:\\功能医学agent\\01_项目总控\\功能医学健康管理Agent_项目总控台账_V1.2.xlsx",
+      "size_bytes": 27773,
+      "sha256": "f432366c7f59a042ac69494f7033796f65ba8ba2ff0872737035d13211fc389c",
+      "last_write_time": "2026-11-01T22:36:37.8469072+08:00"
+    },
+    {
+      "old_relative_path": "Codex开发包路线图与验收台账_V0.1.xlsx",
+      "new_relative_path": "01_项目总控/开发交接参考/Codex开发包路线图与验收台账_V0.1.xlsx",
+      "old_path": "D:\\功能医学agent\\Codex开发包路线图与验收台账_V0.1.xlsx",
+      "new_path": "D:\\功能医学agent\\01_项目总控\\开发交接参考\\Codex开发包路线图与验收台账_V0.1.xlsx",
+      "size_bytes": 14330,
+      "sha256": "e8799aa3e244c3955bca89c6aebaba12e395de74940f81fc869a2c788181f8e5",
+      "last_write_time": "2026-10-31T22:40:38.2916924+08:00"
+    },
+    {
+      "old_relative_path": "CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx",
+      "new_relative_path": "02_架构与跨模块契约/02_CR032_对象归属/CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx",
+      "old_path": "D:\\功能医学agent\\CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx",
+      "new_path": "D:\\功能医学agent\\02_架构与跨模块契约\\02_CR032_对象归属\\CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx",
+      "size_bytes": 23010,
+      "sha256": "9c7d5cae9e338cbb8d4fc2ae0205a4ddc80f246e5deac4b4a9bf96487c8c0afc",
+      "last_write_time": "2026-11-01T22:09:55.4595996+08:00"
+    },
+    {
+      "old_relative_path": "CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx",
+      "new_relative_path": "02_架构与跨模块契约/02_CR032_对象归属/CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx",
+      "old_path": "D:\\功能医学agent\\CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx",
+      "new_path": "D:\\功能医学agent\\02_架构与跨模块契约\\02_CR032_对象归属\\CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx",
+      "size_bytes": 50482,
+      "sha256": "8642041aa4f8a28e4ea4686f512ec0eef138ce36a1f73032e4d3a69c086a9db7",
+      "last_write_time": "2026-11-01T22:09:55.0632771+08:00"
+    },
+    {
+      "old_relative_path": "CR-FACT01-032_源文件交叉复核报告_V1.0.docx",
+      "new_relative_path": "02_架构与跨模块契约/02_CR032_对象归属/CR-FACT01-032_源文件交叉复核报告_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\CR-FACT01-032_源文件交叉复核报告_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\02_架构与跨模块契约\\02_CR032_对象归属\\CR-FACT01-032_源文件交叉复核报告_V1.0.docx",
+      "size_bytes": 45616,
+      "sha256": "7a025c8db02d2e97f8c4b793ec1031d74c59ee732720deeadeee6ae50b8a2daf",
+      "last_write_time": "2026-11-01T22:09:54.3134914+08:00"
+    },
+    {
+      "old_relative_path": "CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx",
+      "new_relative_path": "02_架构与跨模块契约/03_CR033_身份字段/CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx",
+      "old_path": "D:\\功能医学agent\\CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx",
+      "new_path": "D:\\功能医学agent\\02_架构与跨模块契约\\03_CR033_身份字段\\CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx",
+      "size_bytes": 33457,
+      "sha256": "c292fb98e68ffad93312223f4c983e4899fbbaf266d474350752de586634de99",
+      "last_write_time": "2026-11-01T22:36:37.0829362+08:00"
+    },
+    {
+      "old_relative_path": "CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx",
+      "new_relative_path": "02_架构与跨模块契约/03_CR033_身份字段/CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx",
+      "old_path": "D:\\功能医学agent\\CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx",
+      "new_path": "D:\\功能医学agent\\02_架构与跨模块契约\\03_CR033_身份字段\\CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx",
+      "size_bytes": 61520,
+      "sha256": "ca8ca72065af5fd82f1aab7b357dab60f0a88b0567ec427db6a7ddb88e725bb6",
+      "last_write_time": "2026-11-01T22:36:35.5972588+08:00"
+    },
+    {
+      "old_relative_path": "M00_总体架构审查与集成验收报告_V1.0.docx",
+      "new_relative_path": "03_模块方案/M00_工程底座/00_总体审查/M00_总体架构审查与集成验收报告_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\M00_总体架构审查与集成验收报告_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\00_总体审查\\M00_总体架构审查与集成验收报告_V1.0.docx",
+      "size_bytes": 42052,
+      "sha256": "3bbd415f86efa968af25003daa2915072a794505d635d124b4ba0542d06800ba",
+      "last_write_time": "2026-11-01T18:53:06.5108767+08:00"
+    },
+    {
+      "old_relative_path": "M00_总体架构审查与集成验收台账_V1.0.xlsx",
+      "new_relative_path": "03_模块方案/M00_工程底座/00_总体审查/M00_总体架构审查与集成验收台账_V1.0.xlsx",
+      "old_path": "D:\\功能医学agent\\M00_总体架构审查与集成验收台账_V1.0.xlsx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\00_总体审查\\M00_总体架构审查与集成验收台账_V1.0.xlsx",
+      "size_bytes": 26201,
+      "sha256": "e22a04da981c1cfb46e5fb49e1761cc4db077fa909e35994671be3e793778b1c",
+      "last_write_time": "2026-11-01T18:53:07.2384365+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03验收补齐_Codex执行任务书_V0.1.docx",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/90_历史参考/M00-DEV03验收补齐_Codex执行任务书_V0.1.docx",
+      "old_path": "D:\\功能医学agent\\M00-DEV03验收补齐_Codex执行任务书_V0.1.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\90_历史参考\\M00-DEV03验收补齐_Codex执行任务书_V0.1.docx",
+      "size_bytes": 47579,
+      "sha256": "26333f0de6b06b89db78e670255c69d2f27bddfd72a8844c1d33479d85154978",
+      "last_write_time": "2026-10-31T22:40:39.2404595+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV05_工程任务书与验收规格_V1.0.docx",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV05_异步任务/M00-DEV05_工程任务书与验收规格_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\M00-DEV05_工程任务书与验收规格_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV05_异步任务\\M00-DEV05_工程任务书与验收规格_V1.0.docx",
+      "size_bytes": 41797,
+      "sha256": "e84eafa08b52447acccb05aaf1c7edce942331d6036dd70fb29f017b17b8328c",
+      "last_write_time": "2026-11-01T00:33:05.3395837+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV05_验收矩阵_V1.0.xlsx",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV05_异步任务/M00-DEV05_验收矩阵_V1.0.xlsx",
+      "old_path": "D:\\功能医学agent\\M00-DEV05_验收矩阵_V1.0.xlsx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV05_异步任务\\M00-DEV05_验收矩阵_V1.0.xlsx",
+      "size_bytes": 14246,
+      "sha256": "1d7c211e2696aea457b7cb17562010b9e44a7d88d84de4f172c7b405626467f0",
+      "last_write_time": "2026-11-01T00:33:05.2818170+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV06_工程任务书与验收规格_V1.0.docx",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV06_工程治理/M00-DEV06_工程任务书与验收规格_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\M00-DEV06_工程任务书与验收规格_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV06_工程治理\\M00-DEV06_工程任务书与验收规格_V1.0.docx",
+      "size_bytes": 41634,
+      "sha256": "e5fab0dddb3c5772a9b45a9c41191373660a5820ef5a39bb1b7203da4eef1847",
+      "last_write_time": "2026-11-01T18:53:02.1389111+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV06_验收矩阵_V1.0.xlsx",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV06_工程治理/M00-DEV06_验收矩阵_V1.0.xlsx",
+      "old_path": "D:\\功能医学agent\\M00-DEV06_验收矩阵_V1.0.xlsx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV06_工程治理\\M00-DEV06_验收矩阵_V1.0.xlsx",
+      "size_bytes": 15857,
+      "sha256": "118cd089ee5e714277c280050452b28bc4242a4655fa5f10be58b51fb1ba80a9",
+      "last_write_time": "2026-11-01T18:53:02.3628103+08:00"
+    },
+    {
+      "old_relative_path": "M01_身份字段契约交叉复核报告_V1.0.docx",
+      "new_relative_path": "02_架构与跨模块契约/03_CR033_身份字段/M01_身份字段契约交叉复核报告_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\M01_身份字段契约交叉复核报告_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\02_架构与跨模块契约\\03_CR033_身份字段\\M01_身份字段契约交叉复核报告_V1.0.docx",
+      "size_bytes": 41855,
+      "sha256": "e1c298b69438aec0d19a13ce072cff28b8757148e86dd0e7b17c5f88667dc7b8",
+      "last_write_time": "2026-11-01T22:36:35.5675851+08:00"
+    },
+    {
+      "old_relative_path": "M01_总体架构审查与集成验收报告_V1.0.docx",
+      "new_relative_path": "03_模块方案/M01_身份与授权/00_总体审查/M01_总体架构审查与集成验收报告_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\M01_总体架构审查与集成验收报告_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\00_总体审查\\M01_总体架构审查与集成验收报告_V1.0.docx",
+      "size_bytes": 45486,
+      "sha256": "5fc313c9ddd932c9aa5535251ebdc17e5c7dc076c00fabf5e6cfab9506c5bc62",
+      "last_write_time": "2026-11-01T18:53:25.5347592+08:00"
+    },
+    {
+      "old_relative_path": "M01_总体架构审查与集成验收台账_V1.0.xlsx",
+      "new_relative_path": "03_模块方案/M01_身份与授权/00_总体审查/M01_总体架构审查与集成验收台账_V1.0.xlsx",
+      "old_path": "D:\\功能医学agent\\M01_总体架构审查与集成验收台账_V1.0.xlsx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\00_总体审查\\M01_总体架构审查与集成验收台账_V1.0.xlsx",
+      "size_bytes": 38578,
+      "sha256": "81662e0c3641c7b40dc653ffc8790a0654482a9794ea2349e245e0357faa1307",
+      "last_write_time": "2026-11-01T18:53:26.2015380+08:00"
+    },
+    {
+      "old_relative_path": "M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx",
+      "new_relative_path": "03_模块方案/M01_身份与授权/AUTH01_账户与健康主体/M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH01_账户与健康主体\\M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx",
+      "size_bytes": 41370,
+      "sha256": "cfd1ffa2ce6fa0876347828a20bd4b17f6b6d96ac84824dc1f407147e409a6db",
+      "last_write_time": "2026-11-01T18:53:10.0817269+08:00"
+    },
+    {
+      "old_relative_path": "M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx",
+      "new_relative_path": "03_模块方案/M01_身份与授权/AUTH01_账户与健康主体/M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx",
+      "old_path": "D:\\功能医学agent\\M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH01_账户与健康主体\\M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx",
+      "size_bytes": 13138,
+      "sha256": "23474316f287dc009259288a76e169380249c11eaab58e9b4c923575d52ee496",
+      "last_write_time": "2026-11-01T18:53:10.8337156+08:00"
+    },
+    {
+      "old_relative_path": "M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx",
+      "new_relative_path": "03_模块方案/M01_身份与授权/AUTH02_关系监护与角色/M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH02_关系监护与角色\\M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx",
+      "size_bytes": 43882,
+      "sha256": "a4d832b7b8aef7a727ab0eed79ab22b0b782371f9bf4fd5ba977ce9feb7686d7",
+      "last_write_time": "2026-11-01T18:53:14.2516804+08:00"
+    },
+    {
+      "old_relative_path": "M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx",
+      "new_relative_path": "03_模块方案/M01_身份与授权/AUTH02_关系监护与角色/M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx",
+      "old_path": "D:\\功能医学agent\\M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH02_关系监护与角色\\M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx",
+      "size_bytes": 17905,
+      "sha256": "fb6c32aaab0e70105892b7aa6026cb9bafeb514ec3ef8f2472ad6dd756356d51",
+      "last_write_time": "2026-11-01T18:53:14.4846758+08:00"
+    },
+    {
+      "old_relative_path": "M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx",
+      "new_relative_path": "03_模块方案/M01_身份与授权/AUTH03_同意策略与授权/M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH03_同意策略与授权\\M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx",
+      "size_bytes": 43221,
+      "sha256": "ead09d7cd9ef36dbbaa6c3339d3c59121dde724b7739ede87489a7bd55b99663",
+      "last_write_time": "2026-11-01T18:53:17.4896728+08:00"
+    },
+    {
+      "old_relative_path": "M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx",
+      "new_relative_path": "03_模块方案/M01_身份与授权/AUTH03_同意策略与授权/M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx",
+      "old_path": "D:\\功能医学agent\\M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH03_同意策略与授权\\M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx",
+      "size_bytes": 17745,
+      "sha256": "e9213d6ed25a88b274736f7506d373938ddeafd18f2c7c07d6dacc7c22ab09f9",
+      "last_write_time": "2026-11-01T18:53:19.6495777+08:00"
+    },
+    {
+      "old_relative_path": "M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx",
+      "new_relative_path": "03_模块方案/M01_身份与授权/AUTH04_撤权与传播/M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH04_撤权与传播\\M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx",
+      "size_bytes": 43103,
+      "sha256": "2b9e45e0efd7553c110b1eea25945789ad9cc07c1adc2b9563913e5992360f70",
+      "last_write_time": "2026-11-01T18:53:21.7386791+08:00"
+    },
+    {
+      "old_relative_path": "M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx",
+      "new_relative_path": "03_模块方案/M01_身份与授权/AUTH04_撤权与传播/M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx",
+      "old_path": "D:\\功能医学agent\\M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M01_身份与授权\\AUTH04_撤权与传播\\M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx",
+      "size_bytes": 19706,
+      "sha256": "fc885b39a25656b9c5d79512f7fc486f7660b1a6edf4f2194b2ca86cadf79921",
+      "last_write_time": "2026-11-01T18:53:22.9776117+08:00"
+    },
+    {
+      "old_relative_path": "M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx",
+      "new_relative_path": "03_模块方案/M02_健康事实与HFG/90_历史版本/M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx",
+      "old_path": "D:\\功能医学agent\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M02_健康事实与HFG\\90_历史版本\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx",
+      "size_bytes": 68607,
+      "sha256": "6921407bf73b16703ccca6d6c4a18301cca8ff818b7723c3773c7cdad4687357",
+      "last_write_time": "2026-11-01T18:53:38.4333503+08:00"
+    },
+    {
+      "old_relative_path": "M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx",
+      "new_relative_path": "03_模块方案/M02_健康事实与HFG/01_总体设计与审查_候选/M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx",
+      "old_path": "D:\\功能医学agent\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M02_健康事实与HFG\\01_总体设计与审查_候选\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx",
+      "size_bytes": 83208,
+      "sha256": "32962fb4260c839929970b60988cfde0a38b56582a8e6906a4d0fa2c71f00b4c",
+      "last_write_time": "2026-11-01T19:17:46.1127786+08:00"
+    },
+    {
+      "old_relative_path": "M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx",
+      "new_relative_path": "03_模块方案/M02_健康事实与HFG/01_总体设计与审查_候选/M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M02_健康事实与HFG\\01_总体设计与审查_候选\\M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx",
+      "size_bytes": 55326,
+      "sha256": "35986f7ccaf817152a76a54f14d25fb5ca0b24e4e85f28e076fde2acdcf4c9b8",
+      "last_write_time": "2026-11-01T19:45:45.4627117+08:00"
+    },
+    {
+      "old_relative_path": ".review_architecture/健康管理Agent_F01_V0.5严格工程审查与规范修订建议_V0.6.txt",
+      "new_relative_path": "99_审阅缓存/.review_architecture/健康管理Agent_F01_V0.5严格工程审查与规范修订建议_V0.6.txt",
+      "old_path": "D:\\功能医学agent\\.review_architecture\\健康管理Agent_F01_V0.5严格工程审查与规范修订建议_V0.6.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\.review_architecture\\健康管理Agent_F01_V0.5严格工程审查与规范修订建议_V0.6.txt",
+      "size_bytes": 31127,
+      "sha256": "1094cca688be2e11e584ce45121e7d580f5770343ce9985f9f502538432b7b54",
+      "last_write_time": "2026-10-31T20:44:43.1458772+08:00"
+    },
+    {
+      "old_relative_path": ".review_architecture/健康管理Agent_F01零信息启动与渐进建档_全原子动作工程规格_V0.5.txt",
+      "new_relative_path": "99_审阅缓存/.review_architecture/健康管理Agent_F01零信息启动与渐进建档_全原子动作工程规格_V0.5.txt",
+      "old_path": "D:\\功能医学agent\\.review_architecture\\健康管理Agent_F01零信息启动与渐进建档_全原子动作工程规格_V0.5.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\.review_architecture\\健康管理Agent_F01零信息启动与渐进建档_全原子动作工程规格_V0.5.txt",
+      "size_bytes": 62514,
+      "sha256": "e55f44a3b716a0bc6c0b057e3ed089c7dcc9604d59ff84cab50067c4859ef2c0",
+      "last_write_time": "2026-10-31T20:44:43.1565373+08:00"
+    },
+    {
+      "old_relative_path": ".review_architecture/新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.txt",
+      "new_relative_path": "99_审阅缓存/.review_architecture/新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.txt",
+      "old_path": "D:\\功能医学agent\\.review_architecture\\新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\.review_architecture\\新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.txt",
+      "size_bytes": 25285,
+      "sha256": "3f88882aa215247c81570e9ff0236306ef583e2ef3e2be089afba8e2f8f25385",
+      "last_write_time": "2026-10-31T20:44:43.1754836+08:00"
+    },
+    {
+      "old_relative_path": ".review_architecture/M04动态决策最小运行机制与F01映射_原子动作接口契约审查_V0.1.txt",
+      "new_relative_path": "99_审阅缓存/.review_architecture/M04动态决策最小运行机制与F01映射_原子动作接口契约审查_V0.1.txt",
+      "old_path": "D:\\功能医学agent\\.review_architecture\\M04动态决策最小运行机制与F01映射_原子动作接口契约审查_V0.1.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\.review_architecture\\M04动态决策最小运行机制与F01映射_原子动作接口契约审查_V0.1.txt",
+      "size_bytes": 61626,
+      "sha256": "ce9f9d688f7b7c8563006a4c77143b582df357b6bfc461d93c5869d7892d4129",
+      "last_write_time": "2026-10-31T20:44:43.1670080+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/00_先看这里/文件索引.csv",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/00_先看这里/文件索引.csv",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\00_先看这里\\文件索引.csv",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\00_先看这里\\文件索引.csv",
+      "size_bytes": 4597,
+      "sha256": "d8dcc37d92812ac2f9a7939e336b55353e003521da8b69f365f61c8b9818a39a",
+      "last_write_time": "2026-10-31T12:11:38.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/00_先看这里/README_文件使用说明.md",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/00_先看这里/README_文件使用说明.md",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\00_先看这里\\README_文件使用说明.md",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\00_先看这里\\README_文件使用说明.md",
+      "size_bytes": 5490,
+      "sha256": "04d246ca789ab8926622fddbe917b62f9f326893da38e5c3b62c70284448ae92",
+      "last_write_time": "2026-10-31T12:11:38.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/01_当前采用基线/个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/01_当前采用基线/个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\01_当前采用基线\\个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\01_当前采用基线\\个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版.docx",
+      "size_bytes": 109235,
+      "sha256": "f6f9002be23d8f6f10a46118bf3b15c9e381585f6e596f9ee20e4f522464e9b7",
+      "last_write_time": "2026-10-31T12:10:02.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/01_当前采用基线/个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/01_当前采用基线/个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\01_当前采用基线\\个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\01_当前采用基线\\个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版.docx",
+      "size_bytes": 90970,
+      "sha256": "92a9541f02457605d3fa9ccf13ba2378299991bd274eb6b02a2b3bf343371634",
+      "last_write_time": "2026-10-31T12:10:08.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/01_当前采用基线/个性化精准营养管理Agent平台_业务流程节点与端到端验收矩阵_V1.0.1_一致性修订版.xlsx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/01_当前采用基线/个性化精准营养管理Agent平台_业务流程节点与端到端验收矩阵_V1.0.1_一致性修订版.xlsx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\01_当前采用基线\\个性化精准营养管理Agent平台_业务流程节点与端到端验收矩阵_V1.0.1_一致性修订版.xlsx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\01_当前采用基线\\个性化精准营养管理Agent平台_业务流程节点与端到端验收矩阵_V1.0.1_一致性修订版.xlsx",
+      "size_bytes": 100788,
+      "sha256": "15a24d8f09c57ecc8a2f1f95159c8da152f19fa4e74c77a0cbc259fcedf02b9b",
+      "last_write_time": "2026-10-31T12:10:02.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/01_当前采用基线/个性化精准营养管理Agent平台_P0架构冻结审查_CR裁决与工程交接总台账_V1.0.xlsx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/01_当前采用基线/个性化精准营养管理Agent平台_P0架构冻结审查_CR裁决与工程交接总台账_V1.0.xlsx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\01_当前采用基线\\个性化精准营养管理Agent平台_P0架构冻结审查_CR裁决与工程交接总台账_V1.0.xlsx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\01_当前采用基线\\个性化精准营养管理Agent平台_P0架构冻结审查_CR裁决与工程交接总台账_V1.0.xlsx",
+      "size_bytes": 93826,
+      "sha256": "37e19fc299635dbc13a25a450e3242656dfdec3826f7a49ea0410c9c3d49b066",
+      "last_write_time": "2026-10-31T12:10:08.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/02_候选整合与审查/个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.1-P0_五流程CR整合候选版.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.1-P0_五流程CR整合候选版.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.1-P0_五流程CR整合候选版.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.1-P0_五流程CR整合候选版.docx",
+      "size_bytes": 121229,
+      "sha256": "33d851a39a1c9f28d74d257598e3dfccb81cb6b65e42341e5329fc991ab72ce5",
+      "last_write_time": "2026-10-31T12:10:10.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/02_候选整合与审查/个性化精准营养管理Agent平台_统一总体设计基线_V1.4-P0_全平台流程与CR整合候选版.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/个性化精准营养管理Agent平台_统一总体设计基线_V1.4-P0_全平台流程与CR整合候选版.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\个性化精准营养管理Agent平台_统一总体设计基线_V1.4-P0_全平台流程与CR整合候选版.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\个性化精准营养管理Agent平台_统一总体设计基线_V1.4-P0_全平台流程与CR整合候选版.docx",
+      "size_bytes": 100632,
+      "sha256": "0165a764042f9eb19cd2dc7af9f1289d6d0f122d7224518076278a57955500fb",
+      "last_write_time": "2026-10-31T12:10:08.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/02_候选整合与审查/个性化精准营养管理Agent平台_五业务线统一状态机数据交接与CR整合评审包_V1.0.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/个性化精准营养管理Agent平台_五业务线统一状态机数据交接与CR整合评审包_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\个性化精准营养管理Agent平台_五业务线统一状态机数据交接与CR整合评审包_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\个性化精准营养管理Agent平台_五业务线统一状态机数据交接与CR整合评审包_V1.0.docx",
+      "size_bytes": 55901,
+      "sha256": "89c41abdb9aedf771f094eced7a7939c97072ced375b66214a1ffe3d967ae16a",
+      "last_write_time": "2026-10-31T12:10:10.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/02_候选整合与审查/健康管理Agent_跨流程去重与工程级裁决_V0.4.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/健康管理Agent_跨流程去重与工程级裁决_V0.4.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\健康管理Agent_跨流程去重与工程级裁决_V0.4.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\健康管理Agent_跨流程去重与工程级裁决_V0.4.docx",
+      "size_bytes": 61634,
+      "sha256": "fc42920d930bc05fb1acd6bb7b195b2bb8ecb7baf5ebdbae5cc57e99356055ed",
+      "last_write_time": "2026-10-31T12:10:08.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/02_候选整合与审查/健康管理Agent_跨流程权威命令与虚拟验收矩阵_V0.4.json",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/健康管理Agent_跨流程权威命令与虚拟验收矩阵_V0.4.json",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\健康管理Agent_跨流程权威命令与虚拟验收矩阵_V0.4.json",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\健康管理Agent_跨流程权威命令与虚拟验收矩阵_V0.4.json",
+      "size_bytes": 53978,
+      "sha256": "66f1dffe3421b6cb58a05e2c74ccd8c99f61864c5d54c9a0b935c572228cac19",
+      "last_write_time": "2026-10-31T12:10:08.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/02_候选整合与审查/健康管理Agent_F01-F05全链路逐节点与跨模块工程规格候选_V0.3.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/健康管理Agent_F01-F05全链路逐节点与跨模块工程规格候选_V0.3.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\健康管理Agent_F01-F05全链路逐节点与跨模块工程规格候选_V0.3.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\健康管理Agent_F01-F05全链路逐节点与跨模块工程规格候选_V0.3.docx",
+      "size_bytes": 65853,
+      "sha256": "36700ac9c1f9a30755a0627e4227fa909c4ecb74a8d1eaae51e55421071e0eac",
+      "last_write_time": "2026-10-31T12:10:02.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/02_候选整合与审查/健康管理Agent_F01-F05逐节点可追溯候选清单_V0.3.json",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/健康管理Agent_F01-F05逐节点可追溯候选清单_V0.3.json",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\健康管理Agent_F01-F05逐节点可追溯候选清单_V0.3.json",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\健康管理Agent_F01-F05逐节点可追溯候选清单_V0.3.json",
+      "size_bytes": 59002,
+      "sha256": "bdc419a07b85faba32e26395b718fe41935f88866be6a079d59b4d118167faaa",
+      "last_write_time": "2026-10-31T12:10:02.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/02_候选整合与审查/综合健康管理Agent_原文件审查总台账_第二轮五条业务流程_V0.1.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/综合健康管理Agent_原文件审查总台账_第二轮五条业务流程_V0.1.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\综合健康管理Agent_原文件审查总台账_第二轮五条业务流程_V0.1.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\综合健康管理Agent_原文件审查总台账_第二轮五条业务流程_V0.1.docx",
+      "size_bytes": 50894,
+      "sha256": "1546c885a30fce497d7f74ec026f2817faabe30172e1a3fd4b915acf32f1792f",
+      "last_write_time": "2026-10-31T12:10:00.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/02_候选整合与审查/综合健康管理Agent_原文件审查总台账_第三轮M00-M17模块职责与数据权威_V0.1.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/02_候选整合与审查/综合健康管理Agent_原文件审查总台账_第三轮M00-M17模块职责与数据权威_V0.1.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\综合健康管理Agent_原文件审查总台账_第三轮M00-M17模块职责与数据权威_V0.1.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\02_候选整合与审查\\综合健康管理Agent_原文件审查总台账_第三轮M00-M17模块职责与数据权威_V0.1.docx",
+      "size_bytes": 58012,
+      "sha256": "433dd38581fe394cdfa0d6231ef6ef75219c42366556d1b6c7b31bc496b03656",
+      "last_write_time": "2026-10-31T12:10:06.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01_V0.5严格工程审查与规范修订建议_V0.6.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01_V0.5严格工程审查与规范修订建议_V0.6.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理Agent_F01_V0.5严格工程审查与规范修订建议_V0.6.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理Agent_F01_V0.5严格工程审查与规范修订建议_V0.6.docx",
+      "size_bytes": 53774,
+      "sha256": "fa909728f40a421c905af7bfc5d8c373c4bcb171435108c256c43ed85f4974ce",
+      "last_write_time": "2026-10-31T12:10:08.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01_V0.6静态审查结果与结构化验收用例.json",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01_V0.6静态审查结果与结构化验收用例.json",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理Agent_F01_V0.6静态审查结果与结构化验收用例.json",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理Agent_F01_V0.6静态审查结果与结构化验收用例.json",
+      "size_bytes": 43423,
+      "sha256": "fab756c85c730def49b20f4aa2483883e68161678225de0a9f300ee2c47a4092",
+      "last_write_time": "2026-10-31T12:10:06.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01零信息启动与渐进建档_全原子动作工程规格_V0.5.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01零信息启动与渐进建档_全原子动作工程规格_V0.5.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理Agent_F01零信息启动与渐进建档_全原子动作工程规格_V0.5.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理Agent_F01零信息启动与渐进建档_全原子动作工程规格_V0.5.docx",
+      "size_bytes": 66702,
+      "sha256": "d33eb5579db78559daaab5e5467cb8416bc902c49f24047a86cb292062a597e6",
+      "last_write_time": "2026-10-31T12:10:08.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01原子动作契约与合成验收用例_V0.5.json",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01原子动作契约与合成验收用例_V0.5.json",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理Agent_F01原子动作契约与合成验收用例_V0.5.json",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理Agent_F01原子动作契约与合成验收用例_V0.5.json",
+      "size_bytes": 97533,
+      "sha256": "01a4d9cb4f3805f9646a5e6817c9e5ea63217c5a9d4f075dcfe72292e1343595",
+      "last_write_time": "2026-10-31T12:10:06.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/新项目_M04_纯合成用户验收矩阵_V0.1.xlsx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/新项目_M04_纯合成用户验收矩阵_V0.1.xlsx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\新项目_M04_纯合成用户验收矩阵_V0.1.xlsx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\新项目_M04_纯合成用户验收矩阵_V0.1.xlsx",
+      "size_bytes": 13474,
+      "sha256": "0d99347aa415fe78b4b31f98521327130eb20047292378fc9110a0456013888c",
+      "last_write_time": "2026-10-31T12:10:06.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.docx",
+      "size_bytes": 57671,
+      "sha256": "d8e4325cb7c3b568238c428046362cd72c8de3df4c2e52ccd3b6bc12a4e28a78",
+      "last_write_time": "2026-10-31T12:10:06.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "size_bytes": 29345,
+      "sha256": "38dc082b24a32d9b184d86bb2f72c147c4b56ce4c073070fcd8acb807b915459",
+      "last_write_time": "2026-10-31T12:10:06.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04动态决策最小运行机制与F01映射_原子动作接口契约审查_V0.1.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04动态决策最小运行机制与F01映射_原子动作接口契约审查_V0.1.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04动态决策最小运行机制与F01映射_原子动作接口契约审查_V0.1.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04动态决策最小运行机制与F01映射_原子动作接口契约审查_V0.1.docx",
+      "size_bytes": 71729,
+      "sha256": "46a5e844f2348ba8c767b8973a76a29d0346df4815bb0ccdb44b07938512120f",
+      "last_write_time": "2026-10-31T12:10:04.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
+      "size_bytes": 57928,
+      "sha256": "ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f",
+      "last_write_time": "2026-10-31T12:10:04.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
+      "size_bytes": 21367,
+      "sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9",
+      "last_write_time": "2026-10-31T12:10:04.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_数据库实施验收与部署台账_V1.0.xlsx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_数据库实施验收与部署台账_V1.0.xlsx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\06_M00工程底座\\个性化精准营养管理Agent平台_M00-DEV-03_数据库实施验收与部署台账_V1.0.xlsx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\06_M00工程底座\\个性化精准营养管理Agent平台_M00-DEV-03_数据库实施验收与部署台账_V1.0.xlsx",
+      "size_bytes": 10596,
+      "sha256": "fab7901c7e883db7c65be2bf4bd2f24a7ecef83db7bf1ed4b4a4c0178c642ea3",
+      "last_write_time": "2026-10-31T12:10:04.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\06_M00工程底座\\个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\06_M00工程底座\\个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx",
+      "size_bytes": 43188,
+      "sha256": "447bba2d84ed2e41cb397b44621710cd712c4224243aa8fe6165c319163650b3",
+      "last_write_time": "2026-10-31T12:10:04.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03数据库底座源码与验收交付包_V1.0.zip",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03数据库底座源码与验收交付包_V1.0.zip",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\06_M00工程底座\\个性化精准营养管理Agent平台_M00-DEV-03数据库底座源码与验收交付包_V1.0.zip",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\06_M00工程底座\\个性化精准营养管理Agent平台_M00-DEV-03数据库底座源码与验收交付包_V1.0.zip",
+      "size_bytes": 111579,
+      "sha256": "8f5081bf7e43fcc27eaf0dc6e714246b31379fa2208d4e7ae9cf595c2e14a253",
+      "last_write_time": "2026-10-31T12:10:04.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00工程基础设施详细规格与Mock测试实施方案_V1.0-P0候选.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00工程基础设施详细规格与Mock测试实施方案_V1.0-P0候选.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\06_M00工程底座\\个性化精准营养管理Agent平台_M00工程基础设施详细规格与Mock测试实施方案_V1.0-P0候选.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\06_M00工程底座\\个性化精准营养管理Agent平台_M00工程基础设施详细规格与Mock测试实施方案_V1.0-P0候选.docx",
+      "size_bytes": 56326,
+      "sha256": "391bdc631c9c9f64d12aed99c4b51a332b911c4d94f432128a5a20a02dce8e1c",
+      "last_write_time": "2026-10-31T12:10:06.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00模块需求_状态数据_契约Mock与验收台账_V1.0.xlsx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00模块需求_状态数据_契约Mock与验收台账_V1.0.xlsx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\06_M00工程底座\\个性化精准营养管理Agent平台_M00模块需求_状态数据_契约Mock与验收台账_V1.0.xlsx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\06_M00工程底座\\个性化精准营养管理Agent平台_M00模块需求_状态数据_契约Mock与验收台账_V1.0.xlsx",
+      "size_bytes": 24488,
+      "sha256": "4027e74eec8bb8d7fee0fa91a0317dca31722d1bb2e23750129d38910590d2bb",
+      "last_write_time": "2026-10-31T12:10:04.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/90_待审批接口候选_勿直接开发/个性化精准营养管理Agent平台_P0关键业务决策与跨模块接口契约审查包_V1.0_候选版.docx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/90_待审批接口候选_勿直接开发/个性化精准营养管理Agent平台_P0关键业务决策与跨模块接口契约审查包_V1.0_候选版.docx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\90_待审批接口候选_勿直接开发\\个性化精准营养管理Agent平台_P0关键业务决策与跨模块接口契约审查包_V1.0_候选版.docx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\90_待审批接口候选_勿直接开发\\个性化精准营养管理Agent平台_P0关键业务决策与跨模块接口契约审查包_V1.0_候选版.docx",
+      "size_bytes": 55322,
+      "sha256": "6fbcded52b2210f6b812f59a7dde38e4c971d804ffc75f017f56cb938ea190b7",
+      "last_write_time": "2026-10-31T12:10:02.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/90_待审批接口候选_勿直接开发/个性化精准营养管理Agent平台_P0决策签核_原子状态转换_接口事件与负向验收台账_V1.0.xlsx",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/90_待审批接口候选_勿直接开发/个性化精准营养管理Agent平台_P0决策签核_原子状态转换_接口事件与负向验收台账_V1.0.xlsx",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\90_待审批接口候选_勿直接开发\\个性化精准营养管理Agent平台_P0决策签核_原子状态转换_接口事件与负向验收台账_V1.0.xlsx",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\90_待审批接口候选_勿直接开发\\个性化精准营养管理Agent平台_P0决策签核_原子状态转换_接口事件与负向验收台账_V1.0.xlsx",
+      "size_bytes": 44455,
+      "sha256": "8953a5da3160ef9628158ec08d8b4c3d5a4033f0fad09cb0cabf33655a947a15",
+      "last_write_time": "2026-10-31T12:10:02.0000000+08:00"
+    },
+    {
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/90_待审批接口候选_勿直接开发/个性化精准营养管理Agent平台_P0跨模块OpenAPI接口契约_候选V0.1.yaml",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/90_待审批接口候选_勿直接开发/个性化精准营养管理Agent平台_P0跨模块OpenAPI接口契约_候选V0.1.yaml",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\90_待审批接口候选_勿直接开发\\个性化精准营养管理Agent平台_P0跨模块OpenAPI接口契约_候选V0.1.yaml",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\90_待审批接口候选_勿直接开发\\个性化精准营养管理Agent平台_P0跨模块OpenAPI接口契约_候选V0.1.yaml",
+      "size_bytes": 41061,
+      "sha256": "d95f56d24b483f30469bbdb0aced6b6b83532acf330852fa9cf4ac76cebb7688",
+      "last_write_time": "2026-10-31T12:10:02.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/00_README.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/00_README.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\00_README.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\00_README.md",
+      "size_bytes": 4239,
+      "sha256": "6b0500af40e36bc4923fb093833353737662d1e17ac33839b63fc992772e9edd",
+      "last_write_time": "2026-10-31T15:31:08.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/01_TASK_PROMPT.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/01_TASK_PROMPT.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\01_TASK_PROMPT.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\01_TASK_PROMPT.md",
+      "size_bytes": 4662,
+      "sha256": "01b366aed5e36bacace937b662fcf6a9c8fd24f315a9c426754b45f57cc3784f",
+      "last_write_time": "2026-10-31T15:30:18.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/02_SCOPE_AND_NON_GOALS.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/02_SCOPE_AND_NON_GOALS.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\02_SCOPE_AND_NON_GOALS.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\02_SCOPE_AND_NON_GOALS.md",
+      "size_bytes": 2740,
+      "sha256": "72f9fb2941a97ff84f150a930f312c65069dbe365879e663b196cf59e0861901",
+      "last_write_time": "2026-10-31T15:30:18.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/M00-DEV03-AT_Codex正式任务书_V1.0.docx",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/M00-DEV03-AT_Codex正式任务书_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\M00-DEV03-AT_Codex正式任务书_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\M00-DEV03-AT_Codex正式任务书_V1.0.docx",
+      "size_bytes": 41442,
+      "sha256": "12e11796c4c30dbeb71041a315ecd330f491a822dd5d548f1a870d96ae29fc34",
+      "last_write_time": "2026-10-31T15:30:18.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/03_CONTRACTS/baseline-candidates.json",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/03_CONTRACTS/baseline-candidates.json",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\03_CONTRACTS\\baseline-candidates.json",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\03_CONTRACTS\\baseline-candidates.json",
+      "size_bytes": 1085,
+      "sha256": "98d7a2ae5fef7eb4c59232375da7a3d40a8c1919d995978763885fce903ebe93",
+      "last_write_time": "2026-10-31T15:30:18.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/04_DATA/db-runbook.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/04_DATA/db-runbook.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\04_DATA\\db-runbook.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\04_DATA\\db-runbook.md",
+      "size_bytes": 3923,
+      "sha256": "c30ddc8029d5e1216a13dbdad60f1c70c0470e543acba07ce9c63671b63e5dde",
+      "last_write_time": "2026-10-31T15:30:18.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/05_STATE/acceptance-gates.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/05_STATE/acceptance-gates.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\05_STATE\\acceptance-gates.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\05_STATE\\acceptance-gates.md",
+      "size_bytes": 1548,
+      "sha256": "dd64b58e015b65a063dda72aca16615071e0058bb4e43f229973666f40a8fddd",
+      "last_write_time": "2026-10-31T15:30:18.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/06_SECURITY/negative-cases.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/06_SECURITY/negative-cases.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\06_SECURITY\\negative-cases.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\06_SECURITY\\negative-cases.md",
+      "size_bytes": 1304,
+      "sha256": "e917dc028442fb668644638c94517c1a16a71bed0139b50551311a6c59b63562",
+      "last_write_time": "2026-10-31T15:30:18.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/07_TESTS/acceptance-matrix.csv",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/07_TESTS/acceptance-matrix.csv",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\07_TESTS\\acceptance-matrix.csv",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\07_TESTS\\acceptance-matrix.csv",
+      "size_bytes": 1583,
+      "sha256": "af54d9fea09eb002059cda8c6a4fa363fd70d0ccf3a82d8952f53e0bd694a4bf",
+      "last_write_time": "2026-10-31T15:30:18.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/07_TESTS/test-manifest.json",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/07_TESTS/test-manifest.json",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\07_TESTS\\test-manifest.json",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\07_TESTS\\test-manifest.json",
+      "size_bytes": 3300,
+      "sha256": "331bd411079078e4e8156550ea776e891f8002f97e847f0bb77d0db9ffd51079",
+      "last_write_time": "2026-10-31T15:30:18.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/08_EVIDENCE/commands.csv",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/08_EVIDENCE/commands.csv",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\08_EVIDENCE\\commands.csv",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\08_EVIDENCE\\commands.csv",
+      "size_bytes": 729,
+      "sha256": "5b2332236872380546d8dbc4b8197666165fba077179b1d358e7d4655f1b27b3",
+      "last_write_time": "2026-10-31T15:30:18.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/08_EVIDENCE/execution-report-template.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/08_EVIDENCE/execution-report-template.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\08_EVIDENCE\\execution-report-template.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\08_EVIDENCE\\execution-report-template.md",
+      "size_bytes": 1906,
+      "sha256": "2453b0e035a3a3a9283fdf34f9f1ca42f1c0cff300dca2b62243beb65b8f5161",
+      "last_write_time": "2026-10-31T15:30:18.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/09_CHANGE_CONTROL/CR-template.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/09_CHANGE_CONTROL/CR-template.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\09_CHANGE_CONTROL\\CR-template.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\09_CHANGE_CONTROL\\CR-template.md",
+      "size_bytes": 659,
+      "sha256": "f68db72ce8f9146766fc6f9e9898191dc6987eaa2a220ce89a9385db33e91d38",
+      "last_write_time": "2026-10-31T15:30:18.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV03-AT/scripts/readonly-preflight.ps1",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/scripts/readonly-preflight.ps1",
+      "old_path": "D:\\功能医学agent\\M00-DEV03-AT\\scripts\\readonly-preflight.ps1",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV03_验收任务\\M00-DEV03-AT\\scripts\\readonly-preflight.ps1",
+      "size_bytes": 1414,
+      "sha256": "fec7380e22ffb75dd5c32fc218168fb0c1bb3c6b5e2495356d6628305325b1a4",
+      "last_write_time": "2026-10-31T15:30:18.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/00_README.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/00_README.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\00_README.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\00_README.md",
+      "size_bytes": 3344,
+      "sha256": "9f07c5d14f58b483a8e7adfc76de932af2c0e692c29fa3056e7bcb9cb1bb8463",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/01_CODEX_TASK_PROMPT.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/01_CODEX_TASK_PROMPT.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\01_CODEX_TASK_PROMPT.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\01_CODEX_TASK_PROMPT.md",
+      "size_bytes": 8472,
+      "sha256": "3f7b3e6762060e00aaedb5a1a7e9a98d39b8d3791e28cce9d916d86f343a2e4e",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/02_SCOPE_AND_GATES.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/02_SCOPE_AND_GATES.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\02_SCOPE_AND_GATES.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\02_SCOPE_AND_GATES.md",
+      "size_bytes": 3342,
+      "sha256": "544a2855faa7344fe9ebaf7c3aadfe7d9a4c0b223a5c1cfa9f8a6b2b1bcb9386",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/error-codes.yaml",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/error-codes.yaml",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\03_CONTRACTS\\error-codes.yaml",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\03_CONTRACTS\\error-codes.yaml",
+      "size_bytes": 1513,
+      "sha256": "53b247bb2ac89c4d84b5f531a06ce4fece944c88ba29dc0b668d8b44884cea35",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-catalog.candidate.yaml",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-catalog.candidate.yaml",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\03_CONTRACTS\\event-catalog.candidate.yaml",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\03_CONTRACTS\\event-catalog.candidate.yaml",
+      "size_bytes": 670,
+      "sha256": "c09052a83218b9ad944e0c996f950e4a11d20b85ccda27e31738c517326c7b06",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-envelope.schema.json",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-envelope.schema.json",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\03_CONTRACTS\\event-envelope.schema.json",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\03_CONTRACTS\\event-envelope.schema.json",
+      "size_bytes": 1760,
+      "sha256": "0c6ea119ffd5837184bb7e42e2ff07e655f11672efdbe0aa066a3fc37523e335",
+      "last_write_time": "2026-10-31T16:00:02.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/subscription-registry.example.yaml",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/subscription-registry.example.yaml",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\03_CONTRACTS\\subscription-registry.example.yaml",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\03_CONTRACTS\\subscription-registry.example.yaml",
+      "size_bytes": 585,
+      "sha256": "9a3f73968519cc3443735bafb4290fc43abcca824ac3cb49e89a14d5595c4bcd",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/test-event.schema.json",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/test-event.schema.json",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\03_CONTRACTS\\test-event.schema.json",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\03_CONTRACTS\\test-event.schema.json",
+      "size_bytes": 550,
+      "sha256": "66084a9372b1cf1988ca3afaa767e807cb20a98fb0a45f6320a10fa284274080",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/04_DATA/additive-migration-plan.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/04_DATA/additive-migration-plan.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\04_DATA\\additive-migration-plan.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\04_DATA\\additive-migration-plan.md",
+      "size_bytes": 4701,
+      "sha256": "80a63e4dc9e3e0ac4fefcb04cf2b9218719914e62c49bbdf358e4e5264ad9dcb",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/04_DATA/current-schema-inventory.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/04_DATA/current-schema-inventory.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\04_DATA\\current-schema-inventory.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\04_DATA\\current-schema-inventory.md",
+      "size_bytes": 1578,
+      "sha256": "0b5b314881df65cd0d9dac7e8430bc2be279d02029dd806a977e27798386ba56",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/04_DATA/ddl-proposal.sql",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/04_DATA/ddl-proposal.sql",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\04_DATA\\ddl-proposal.sql",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\04_DATA\\ddl-proposal.sql",
+      "size_bytes": 5340,
+      "sha256": "aa24d505d630979b3712ef879992ff5302660c95abeccd16f8ae53ba46cf15ec",
+      "last_write_time": "2026-10-31T16:00:02.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/05_STATE/dlq-state-machine.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/05_STATE/dlq-state-machine.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\05_STATE\\dlq-state-machine.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\05_STATE\\dlq-state-machine.md",
+      "size_bytes": 926,
+      "sha256": "ae51e0ca5c0b2fda1d0ac4ab75b16da9258f6d49764466c1e63c760fafe6de29",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/05_STATE/inbox-state-machine.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/05_STATE/inbox-state-machine.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\05_STATE\\inbox-state-machine.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\05_STATE\\inbox-state-machine.md",
+      "size_bytes": 1544,
+      "sha256": "7a81d62ab3c2753ea3d024cedd617753830ca1b87f486a42ffd33ab86fe789ba",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/05_STATE/outbox-state-machine.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/05_STATE/outbox-state-machine.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\05_STATE\\outbox-state-machine.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\05_STATE\\outbox-state-machine.md",
+      "size_bytes": 1423,
+      "sha256": "d80372863e0296b66a7788ee593e58758519c50c2dff5b2db8131ec363724282",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/06_SECURITY/negative-cases.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/06_SECURITY/negative-cases.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\06_SECURITY\\negative-cases.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\06_SECURITY\\negative-cases.md",
+      "size_bytes": 1201,
+      "sha256": "27f10e4ef1c6fe40a2a8c47bcc6213de48788d1aac0cf4691844ed38e34ef9cd",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/06_SECURITY/threat-model.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/06_SECURITY/threat-model.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\06_SECURITY\\threat-model.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\06_SECURITY\\threat-model.md",
+      "size_bytes": 1739,
+      "sha256": "69a915e6bbb06bb145391d9e4c12438d5fa1efb127b6b706b1e84511fcb2aad7",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/07_TESTS/acceptance-matrix.csv",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/07_TESTS/acceptance-matrix.csv",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\07_TESTS\\acceptance-matrix.csv",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\07_TESTS\\acceptance-matrix.csv",
+      "size_bytes": 7027,
+      "sha256": "bdd3c16846e5c7c2b8c63f3e38f92b45537f70e62b905225560804d880804931",
+      "last_write_time": "2026-10-31T16:00:02.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/07_TESTS/test-manifest.yaml",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/07_TESTS/test-manifest.yaml",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\07_TESTS\\test-manifest.yaml",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\07_TESTS\\test-manifest.yaml",
+      "size_bytes": 1133,
+      "sha256": "8413b144fe7b9ee070b330b9188d244ac9cfaf5c2e88ee4106595c267004c9ce",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/07_TESTS/synthetic-fixtures/event-invalid-sensitive.json",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/07_TESTS/synthetic-fixtures/event-invalid-sensitive.json",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\07_TESTS\\synthetic-fixtures\\event-invalid-sensitive.json",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\07_TESTS\\synthetic-fixtures\\event-invalid-sensitive.json",
+      "size_bytes": 500,
+      "sha256": "d2dd1f8d396a1de201b1db716eaf1a507f73c0d8cd0cb43b2decd2847c566003",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/07_TESTS/synthetic-fixtures/event-valid.json",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/07_TESTS/synthetic-fixtures/event-valid.json",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\07_TESTS\\synthetic-fixtures\\event-valid.json",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\07_TESTS\\synthetic-fixtures\\event-valid.json",
+      "size_bytes": 566,
+      "sha256": "e20064c96f20f18fe26376b67f029150670615b9945074aada4082d0535e77df",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/08_EVIDENCE/execution-report-template.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/08_EVIDENCE/execution-report-template.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\08_EVIDENCE\\execution-report-template.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\08_EVIDENCE\\execution-report-template.md",
+      "size_bytes": 1307,
+      "sha256": "8d3b17aa532752b8bd198ca0382c5049cf59259e407a030aed41be3758449dcc",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/09_CHANGE_CONTROL/ADR-M00-DEV04-proposed.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/09_CHANGE_CONTROL/ADR-M00-DEV04-proposed.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\09_CHANGE_CONTROL\\ADR-M00-DEV04-proposed.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\09_CHANGE_CONTROL\\ADR-M00-DEV04-proposed.md",
+      "size_bytes": 1661,
+      "sha256": "a9341e5d4a35902579da20eaef87dd96b2cb53583ab32c394873796aadd5f6cc",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/09_CHANGE_CONTROL/CR-M00-DEC-04-draft.md",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/09_CHANGE_CONTROL/CR-M00-DEC-04-draft.md",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\09_CHANGE_CONTROL\\CR-M00-DEC-04-draft.md",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\09_CHANGE_CONTROL\\CR-M00-DEC-04-draft.md",
+      "size_bytes": 2277,
+      "sha256": "22078520cd4d5ed7c93f720a1c0e95440c9f5b0b49d50ada8681f56541c52efc",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/10_DELIVERABLES/M00-DEV04_工程任务书与验收规格_V1.0.docx",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/10_DELIVERABLES/M00-DEV04_工程任务书与验收规格_V1.0.docx",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\10_DELIVERABLES\\M00-DEV04_工程任务书与验收规格_V1.0.docx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\10_DELIVERABLES\\M00-DEV04_工程任务书与验收规格_V1.0.docx",
+      "size_bytes": 41167,
+      "sha256": "1fde1617841e4985977eda89e4bf182f3378235d54e7a16f9c7147934fe6e509",
+      "last_write_time": "2026-10-31T15:58:32.0000000+08:00"
+    },
+    {
+      "old_relative_path": "M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/10_DELIVERABLES/M00-DEV04_验收矩阵_V1.0.xlsx",
+      "new_relative_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/10_DELIVERABLES/M00-DEV04_验收矩阵_V1.0.xlsx",
+      "old_path": "D:\\功能医学agent\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\10_DELIVERABLES\\M00-DEV04_验收矩阵_V1.0.xlsx",
+      "new_path": "D:\\功能医学agent\\03_模块方案\\M00_工程底座\\DEV04_可靠事件\\M00-DEV04_可靠事件系统_Codex正式开发包_V1.0\\10_DELIVERABLES\\M00-DEV04_验收矩阵_V1.0.xlsx",
+      "size_bytes": 12639,
+      "sha256": "1c46f16ed27699285ea8b4a69e3d4c4103bde881142b5deedf69c0a38b8500dd",
+      "last_write_time": "2026-10-31T16:00:02.0000000+08:00"
+    },
+    {
+      "old_relative_path": "review_work/extract_current_review.py",
+      "new_relative_path": "99_审阅缓存/review_work/extract_current_review.py",
+      "old_path": "D:\\功能医学agent\\review_work\\extract_current_review.py",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\extract_current_review.py",
+      "size_bytes": 3229,
+      "sha256": "40b8502519ac3cec3e4653f475f53f82fb30b51a965d6cafd0c2b710f22acc90",
+      "last_write_time": "2026-11-01T22:26:48.6525005+08:00"
+    },
+    {
+      "old_relative_path": "review_work/extract_sources.py",
+      "new_relative_path": "99_审阅缓存/review_work/extract_sources.py",
+      "old_path": "D:\\功能医学agent\\review_work\\extract_sources.py",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\extract_sources.py",
+      "size_bytes": 3105,
+      "sha256": "2085188363192d4ada942cd37bca5922292cf757edd8d1e5bd5ec23ebddc0632",
+      "last_write_time": "2026-10-31T20:44:52.8351874+08:00"
+    },
+    {
+      "old_relative_path": "review_work/manifest.json",
+      "new_relative_path": "99_审阅缓存/review_work/manifest.json",
+      "old_path": "D:\\功能医学agent\\review_work\\manifest.json",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\manifest.json",
+      "size_bytes": 10276,
+      "sha256": "0be26fddb608de98019b77935c3cfe567959e63299b7024a167703cad87f1daf",
+      "last_write_time": "2026-10-31T20:44:53.8063917+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx.txt",
+      "size_bytes": 16118,
+      "sha256": "83c1595e717c7bb6f8366e5ca9ea81a89bfd4abf7712a98ec24356abde237139",
+      "last_write_time": "2026-11-01T22:37:44.7816941+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/01_P0架构裁决与统一工程基线_候选版_V0.1.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/01_P0架构裁决与统一工程基线_候选版_V0.1.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\01_P0架构裁决与统一工程基线_候选版_V0.1.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\01_P0架构裁决与统一工程基线_候选版_V0.1.docx.txt",
+      "size_bytes": 38066,
+      "sha256": "6c53a635942051aa3217497c47311339c07d5ff26a3b04414ba60a3701ad6707",
+      "last_write_time": "2026-11-01T22:37:44.7924652+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/02_M02健康事实主库与HFG完整工程规格_V0.1.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/02_M02健康事实主库与HFG完整工程规格_V0.1.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\02_M02健康事实主库与HFG完整工程规格_V0.1.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\02_M02健康事实主库与HFG完整工程规格_V0.1.docx.txt",
+      "size_bytes": 44460,
+      "sha256": "873f5477465594400694ac3754a49630ea8b9fa218915d5873ff02917370c18c",
+      "last_write_time": "2026-11-01T22:37:44.8032612+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx.txt",
+      "size_bytes": 55931,
+      "sha256": "dc39bb76415e88edc52e9ee7dc1986fa1bd2024b313528f6dda10e11ed21c59f",
+      "last_write_time": "2026-11-01T22:37:44.8155118+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/功能医学健康管理Agent_项目总控清单_V1.1.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/功能医学健康管理Agent_项目总控清单_V1.1.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\功能医学健康管理Agent_项目总控清单_V1.1.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\功能医学健康管理Agent_项目总控清单_V1.1.docx.txt",
+      "size_bytes": 27148,
+      "sha256": "3696e3a80107b2f609d75d179fc8e9cf1e1ceee08d9e2c835dc3ea920e70a785",
+      "last_write_time": "2026-11-01T22:37:44.9405149+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/功能医学健康管理Agent_项目总控清单_V1.2.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/功能医学健康管理Agent_项目总控清单_V1.2.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\功能医学健康管理Agent_项目总控清单_V1.2.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\功能医学健康管理Agent_项目总控清单_V1.2.docx.txt",
+      "size_bytes": 31506,
+      "sha256": "03c4e0bf5a8932974463eab036d32d546af94dcc3a8a770b8d2332593112e854",
+      "last_write_time": "2026-11-01T22:37:44.9473530+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/功能医学健康管理Agent_项目总控台账_V1.1.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/功能医学健康管理Agent_项目总控台账_V1.1.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\功能医学健康管理Agent_项目总控台账_V1.1.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\功能医学健康管理Agent_项目总控台账_V1.1.xlsx.txt",
+      "size_bytes": 24123,
+      "sha256": "860833c4c0064975ca2942de2610d9532f4d1f801a93a0609aaee1504dcb9504",
+      "last_write_time": "2026-11-01T22:37:44.9297338+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/功能医学健康管理Agent_项目总控台账_V1.2.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/功能医学健康管理Agent_项目总控台账_V1.2.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\功能医学健康管理Agent_项目总控台账_V1.2.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\功能医学健康管理Agent_项目总控台账_V1.2.xlsx.txt",
+      "size_bytes": 26322,
+      "sha256": "40e739c595118e0067620e8ceafa2ec84a0c5e78e81408a8e332fa827424aec7",
+      "last_write_time": "2026-11-01T22:37:44.9336430+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/Codex开发包路线图与验收台账_V0.1.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/Codex开发包路线图与验收台账_V0.1.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\Codex开发包路线图与验收台账_V0.1.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\Codex开发包路线图与验收台账_V0.1.xlsx.txt",
+      "size_bytes": 10738,
+      "sha256": "66bed0712d34255a3c1ee448101e7b7e49b1ed0f4d422ad5ed2a196497977843",
+      "last_write_time": "2026-11-01T22:37:44.8174671+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\CR-FACT01-032_对象权属字段映射与验收矩阵_V1.1候选版.xlsx.txt",
+      "size_bytes": 22949,
+      "sha256": "18bfa5af2d1c691951c362e6b6fe632f7eea48410fc95550fdf03c34ce687890",
+      "last_write_time": "2026-11-01T22:37:44.8214024+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx.txt",
+      "size_bytes": 22874,
+      "sha256": "516e80a49ee54f8be15aefd8642675213e2dc89f0e0082138934f8961b9a66f5",
+      "last_write_time": "2026-11-01T22:37:44.8297413+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/CR-FACT01-032_源文件交叉复核报告_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/CR-FACT01-032_源文件交叉复核报告_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\CR-FACT01-032_源文件交叉复核报告_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\CR-FACT01-032_源文件交叉复核报告_V1.0.docx.txt",
+      "size_bytes": 15260,
+      "sha256": "aff278e07f0b8ef7ea55867a87b9d463f765210fb385c7bbaa97de55e2cec577",
+      "last_write_time": "2026-11-01T22:37:44.8326746+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx.txt",
+      "size_bytes": 39970,
+      "sha256": "647cef84d9df27da4f4dab8441e6b44252caac4e08fdee1f2ad3b42248205d2e",
+      "last_write_time": "2026-11-01T22:37:44.8375573+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\CR-M01-033_身份字段规范映射与可信上下文裁决提案_V1.0候选版.docx.txt",
+      "size_bytes": 45135,
+      "sha256": "a52e2382c94d67a36d95fd8cf8a2d891cb2b0faa753c66278205ec39e45570dd",
+      "last_write_time": "2026-11-01T22:37:44.8483292+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M00_总体架构审查与集成验收报告_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M00_总体架构审查与集成验收报告_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M00_总体架构审查与集成验收报告_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M00_总体架构审查与集成验收报告_V1.0.docx.txt",
+      "size_bytes": 9835,
+      "sha256": "b0422c67dc024a6f573c5ceac4fe7d2a2080f3900547e4dfa0db6d2059d3bfa9",
+      "last_write_time": "2026-11-01T22:37:44.8654984+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M00_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M00_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M00_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M00_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+      "size_bytes": 48818,
+      "sha256": "2795c1ed393ee9d8d212240a64ef51e5153831b1b77e278f8edad5971f948391",
+      "last_write_time": "2026-11-01T22:37:44.8645204+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M00-DEV03验收补齐_Codex执行任务书_V0.1.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M00-DEV03验收补齐_Codex执行任务书_V0.1.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M00-DEV03验收补齐_Codex执行任务书_V0.1.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M00-DEV03验收补齐_Codex执行任务书_V0.1.docx.txt",
+      "size_bytes": 14777,
+      "sha256": "fb84d1205a52ad76bb1f1ce6a94972586c78893b4d38cd00ad3ec77fd72f6260",
+      "last_write_time": "2026-11-01T22:37:44.8512896+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M00-DEV05_工程任务书与验收规格_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M00-DEV05_工程任务书与验收规格_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M00-DEV05_工程任务书与验收规格_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M00-DEV05_工程任务书与验收规格_V1.0.docx.txt",
+      "size_bytes": 9230,
+      "sha256": "ce118a8a752580ffaa38ec012666b70774a0107cee6439a65ddfbf9a181fa8df",
+      "last_write_time": "2026-11-01T22:37:44.8532425+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M00-DEV05_验收矩阵_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M00-DEV05_验收矩阵_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M00-DEV05_验收矩阵_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M00-DEV05_验收矩阵_V1.0.xlsx.txt",
+      "size_bytes": 12044,
+      "sha256": "d30fc857f0d3781640c6d0c6006a8ba982cdbdcf4a4d4996850e7a03e401c7d5",
+      "last_write_time": "2026-11-01T22:37:44.8561712+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M00-DEV06_工程任务书与验收规格_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M00-DEV06_工程任务书与验收规格_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M00-DEV06_工程任务书与验收规格_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M00-DEV06_工程任务书与验收规格_V1.0.docx.txt",
+      "size_bytes": 9028,
+      "sha256": "530ccdddcc8d8d9f4a298f09a21f9a9497cb224027b710c5ffe50ede21aa78c2",
+      "last_write_time": "2026-11-01T22:37:44.8571487+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M00-DEV06_验收矩阵_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M00-DEV06_验收矩阵_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M00-DEV06_验收矩阵_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M00-DEV06_验收矩阵_V1.0.xlsx.txt",
+      "size_bytes": 14974,
+      "sha256": "ad1b3e2a7de50bea31a73ae9fb5c4860757b8aceb193f4d2e21e17bac86fb301",
+      "last_write_time": "2026-11-01T22:37:44.8606104+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M01_身份字段契约交叉复核报告_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M01_身份字段契约交叉复核报告_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M01_身份字段契约交叉复核报告_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M01_身份字段契约交叉复核报告_V1.0.docx.txt",
+      "size_bytes": 8583,
+      "sha256": "3dc969acf32ab763d30c412117d6e99940a80cb9c1be506dc28df58d106223c9",
+      "last_write_time": "2026-11-01T22:37:44.8941872+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M01_总体架构审查与集成验收报告_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M01_总体架构审查与集成验收报告_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M01_总体架构审查与集成验收报告_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M01_总体架构审查与集成验收报告_V1.0.docx.txt",
+      "size_bytes": 17141,
+      "sha256": "1d4a95bf5e9761f3b4e08fdfb2076f5d895524991cce877a4a2ba9543a83d144",
+      "last_write_time": "2026-11-01T22:37:44.8921090+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M01_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M01_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M01_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M01_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+      "size_bytes": 88949,
+      "sha256": "2c8b69cd698a0cc4edee8447ff6e5b5f7c5b6a732a80df502415eaab3be31e8a",
+      "last_write_time": "2026-11-01T22:37:44.8904309+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx.txt",
+      "size_bytes": 7968,
+      "sha256": "4dcbb16170dd38c2410ade2514decc85fabcd52130714ecedcf8cbb3b1ffd5f3",
+      "last_write_time": "2026-11-01T22:37:44.8664727+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx.txt",
+      "size_bytes": 11232,
+      "sha256": "c87de7ea3c65c399b6066da7d5c488ddc4badb5a1f6d71c3eefa1c2a23a3a55c",
+      "last_write_time": "2026-11-01T22:37:44.8684258+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx.txt",
+      "size_bytes": 10370,
+      "sha256": "3356d5920038c49b7aac38d825c4d4ded73fd04c841b39c374873402b08b4946",
+      "last_write_time": "2026-11-01T22:37:44.8704123+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx.txt",
+      "size_bytes": 21077,
+      "sha256": "0e19af5f22f5904982dd185b5eb666c3d3ad037b61f1077d86a0e6385a8efb22",
+      "last_write_time": "2026-11-01T22:37:44.8733406+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx.txt",
+      "size_bytes": 10474,
+      "sha256": "5e2a4d0221c015a1929e616df0085499196c21085d98128b7864fbeb7a3eb4e1",
+      "last_write_time": "2026-11-01T22:37:44.8752931+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx.txt",
+      "size_bytes": 20658,
+      "sha256": "06e71084544433d48f320e0afab4ec5df515d857d75ff46383f8015a4be40af9",
+      "last_write_time": "2026-11-01T22:37:44.8772461+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx.txt",
+      "size_bytes": 7883,
+      "sha256": "e0a6c2607055937f2cf812ead6c4cff3fe6f0e0d8f465b1e2374707b75d48420",
+      "last_write_time": "2026-11-01T22:37:44.8797256+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx.txt",
+      "size_bytes": 22634,
+      "sha256": "be94f652f357ea82d169049e3c1bf12670e5b6d022206a0777e9be484e345b6b",
+      "last_write_time": "2026-11-01T22:37:44.8826582+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx.txt",
+      "size_bytes": 52268,
+      "sha256": "770071b5cf0928ac73fa5b9a9dd63d101f5b2714e6f2d23d306ada5a76c4e2c2",
+      "last_write_time": "2026-11-01T22:37:44.9080195+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx.txt",
+      "size_bytes": 77989,
+      "sha256": "7a312f051fb43d7faf495c6280c6f1f166ea244be6bcedd873a4610f1b85122b",
+      "last_write_time": "2026-11-01T22:37:44.9266500+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx.txt",
+      "size_bytes": 29466,
+      "sha256": "b8c0fc33c215dc58f63d03dc308eaecae2bc1c01c36e529df85e9ea4e35e7a2d",
+      "last_write_time": "2026-11-01T22:37:44.8994445+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/manifest.json",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/manifest.json",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\manifest.json",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\manifest.json",
+      "size_bytes": 10178,
+      "sha256": "78e05de11825c0c037705e770f0d1116b98baa7d1a5689088c57096efeec9b90",
+      "last_write_time": "2026-11-01T22:37:44.9483296+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m01/extract_m01.py",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m01/extract_m01.py",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m01\\extract_m01.py",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m01\\extract_m01.py",
+      "size_bytes": 2719,
+      "sha256": "002e5aaa68650f4bfbec01c9e316c8347c89b071092c046d689aa666f30dd498",
+      "last_write_time": "2026-11-01T22:26:43.5693016+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m01/M01_总体架构审查与集成验收报告_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m01/M01_总体架构审查与集成验收报告_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m01\\M01_总体架构审查与集成验收报告_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m01\\M01_总体架构审查与集成验收报告_V1.0.docx.txt",
+      "size_bytes": 17141,
+      "sha256": "1d4a95bf5e9761f3b4e08fdfb2076f5d895524991cce877a4a2ba9543a83d144",
+      "last_write_time": "2026-11-01T22:26:44.1853841+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m01/M01_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m01/M01_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m01\\M01_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m01\\M01_总体架构审查与集成验收台账_V1.0.xlsx.txt",
+      "size_bytes": 88935,
+      "sha256": "bb1f68f159bd7304f6776690eda80492180764fb903fec4dfef14ef847371d9f",
+      "last_write_time": "2026-11-01T22:26:44.1844054+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m01/M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m01/M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m01\\M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m01\\M01-AUTH01_账户与健康主体_工程任务书_V1.0.docx.txt",
+      "size_bytes": 7968,
+      "sha256": "4dcbb16170dd38c2410ade2514decc85fabcd52130714ecedcf8cbb3b1ffd5f3",
+      "last_write_time": "2026-11-01T22:26:44.1594347+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m01/M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m01/M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m01\\M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m01\\M01-AUTH01_账户与健康主体_验收矩阵_V1.0.xlsx.txt",
+      "size_bytes": 11222,
+      "sha256": "2339b79d4b6277c70b92874e44621071ae0d3eeefd98aaf95411a8531b37dc09",
+      "last_write_time": "2026-11-01T22:26:44.1623674+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m01/M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m01/M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m01\\M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m01\\M01-AUTH02_关系监护组织与角色绑定_工程任务书_V1.0.docx.txt",
+      "size_bytes": 10370,
+      "sha256": "3356d5920038c49b7aac38d825c4d4ded73fd04c841b39c374873402b08b4946",
+      "last_write_time": "2026-11-01T22:26:44.1633436+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m01/M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m01/M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m01\\M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m01\\M01-AUTH02_关系监护组织与角色绑定_验收矩阵_V1.0.xlsx.txt",
+      "size_bytes": 21067,
+      "sha256": "c0de1376311afa9f1efb244ed6380a245202ed66c61e2e247b98bdb4ac395faf",
+      "last_write_time": "2026-11-01T22:26:44.1662734+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m01/M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m01/M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m01\\M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m01\\M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx.txt",
+      "size_bytes": 10474,
+      "sha256": "5e2a4d0221c015a1929e616df0085499196c21085d98128b7864fbeb7a3eb4e1",
+      "last_write_time": "2026-11-01T22:26:44.1682262+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m01/M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m01/M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m01\\M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m01\\M01-AUTH03_Consent策略与逐请求授权_验收矩阵_V1.0.xlsx.txt",
+      "size_bytes": 20646,
+      "sha256": "4d3df3d47574b2da86df6a4baa8997d737147548c17333bdb34366e3d208fcdd",
+      "last_write_time": "2026-11-01T22:26:44.1721501+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m01/M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m01/M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m01\\M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m01\\M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx.txt",
+      "size_bytes": 7883,
+      "sha256": "e0a6c2607055937f2cf812ead6c4cff3fe6f0e0d8f465b1e2374707b75d48420",
+      "last_write_time": "2026-11-01T22:26:44.1736355+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m01/M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m01/M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m01\\M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m01\\M01-AUTH04_撤权失效与跨模块传播_验收矩阵_V1.0.xlsx.txt",
+      "size_bytes": 22624,
+      "sha256": "4ee8d616f38eb88395086057ff728b3f69efeed18b7a733fa45531accab30ae3",
+      "last_write_time": "2026-11-01T22:26:44.1765653+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m01/read_matches.py",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m01/read_matches.py",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m01\\read_matches.py",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m01\\read_matches.py",
+      "size_bytes": 925,
+      "sha256": "b75c9921d3f8036c0f2191f6badf811a16165a1efc981570a33b4081974384f3",
+      "last_write_time": "2026-11-01T22:34:29.9436900+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m02/02_M02健康事实主库与HFG完整工程规格_V0.1.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m02/02_M02健康事实主库与HFG完整工程规格_V0.1.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m02\\02_M02健康事实主库与HFG完整工程规格_V0.1.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m02\\02_M02健康事实主库与HFG完整工程规格_V0.1.docx.txt",
+      "size_bytes": 44460,
+      "sha256": "873f5477465594400694ac3754a49630ea8b9fa218915d5873ff02917370c18c",
+      "last_write_time": "2026-11-01T22:26:57.0254254+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m02/03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m02/03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m02\\03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m02\\03_DomainCapabilityContract与M04跨领域决策工程规格_V0.1.docx.txt",
+      "size_bytes": 55931,
+      "sha256": "dc39bb76415e88edc52e9ee7dc1986fa1bd2024b313528f6dda10e11ed21c59f",
+      "last_write_time": "2026-11-01T22:26:57.0393569+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m02/extract.py",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m02/extract.py",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m02\\extract.py",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m02\\extract.py",
+      "size_bytes": 3166,
+      "sha256": "0266df293e66b19d6530590698d8733cae1c9444b7b769c9456296bce7b27ef8",
+      "last_write_time": "2026-11-01T22:26:56.8923889+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m02/M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m02/M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m02\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m02\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx.txt",
+      "size_bytes": 52268,
+      "sha256": "770071b5cf0928ac73fa5b9a9dd63d101f5b2714e6f2d23d306ada5a76c4e2c2",
+      "last_write_time": "2026-11-01T22:26:57.0577526+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m02/M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m02/M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m02\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m02\\M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx.txt",
+      "size_bytes": 77989,
+      "sha256": "7a312f051fb43d7faf495c6280c6f1f166ea244be6bcedd873a4610f1b85122b",
+      "last_write_time": "2026-11-01T22:26:57.0724912+08:00"
+    },
+    {
+      "old_relative_path": "review_work/current_review_text/m02/M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/current_review_text/m02/M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\current_review_text\\m02\\M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\current_review_text\\m02\\M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx.txt",
+      "size_bytes": 29466,
+      "sha256": "b8c0fc33c215dc58f63d03dc308eaecae2bc1c01c36e529df85e9ea4e35e7a2d",
+      "last_write_time": "2026-11-01T22:26:57.0461958+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/01_当前采用基线/个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/01_当前采用基线/个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\01_当前采用基线\\个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\01_当前采用基线\\个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版.docx.txt",
+      "size_bytes": 121198,
+      "sha256": "4a50b1927f42e0684547890b8ba2422f35320e6e2c6fe70a476ab2919ee6b392",
+      "last_write_time": "2026-10-31T20:44:53.6058641+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/01_当前采用基线/个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/01_当前采用基线/个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\01_当前采用基线\\个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\01_当前采用基线\\个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版.docx.txt",
+      "size_bytes": 93779,
+      "sha256": "3889abd25f5655961ae8a6f0e7bb47a4274c980eb6946036e21cd0c02be83031",
+      "last_write_time": "2026-10-31T20:44:53.6261782+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/01_当前采用基线/个性化精准营养管理Agent平台_业务流程节点与端到端验收矩阵_V1.0.1_一致性修订版.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/01_当前采用基线/个性化精准营养管理Agent平台_业务流程节点与端到端验收矩阵_V1.0.1_一致性修订版.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\01_当前采用基线\\个性化精准营养管理Agent平台_业务流程节点与端到端验收矩阵_V1.0.1_一致性修订版.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\01_当前采用基线\\个性化精准营养管理Agent平台_业务流程节点与端到端验收矩阵_V1.0.1_一致性修订版.xlsx.txt",
+      "size_bytes": 159484,
+      "sha256": "ba0e1caeeffa0308c295a9c0dabfe868e6bfbc3196779dc4bd8110d674ea87ce",
+      "last_write_time": "2026-10-31T20:44:53.5779091+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/01_当前采用基线/个性化精准营养管理Agent平台_P0架构冻结审查_CR裁决与工程交接总台账_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/01_当前采用基线/个性化精准营养管理Agent平台_P0架构冻结审查_CR裁决与工程交接总台账_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\01_当前采用基线\\个性化精准营养管理Agent平台_P0架构冻结审查_CR裁决与工程交接总台账_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\01_当前采用基线\\个性化精准营养管理Agent平台_P0架构冻结审查_CR裁决与工程交接总台账_V1.0.xlsx.txt",
+      "size_bytes": 141258,
+      "sha256": "8efec581cbd9964b74f95500b8c8a846998ba187b4cb7be2f7e1d6c222769931",
+      "last_write_time": "2026-10-31T20:44:53.5560367+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/02_候选整合与审查/个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.1-P0_五流程CR整合候选版.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/02_候选整合与审查/个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.1-P0_五流程CR整合候选版.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\02_候选整合与审查\\个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.1-P0_五流程CR整合候选版.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\02_候选整合与审查\\个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.1-P0_五流程CR整合候选版.docx.txt",
+      "size_bytes": 141100,
+      "sha256": "57c051c062c31037f95f020bbae2119808d17ad5ab23397ab3e2831447e5794d",
+      "last_write_time": "2026-10-31T20:44:53.6740682+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/02_候选整合与审查/个性化精准营养管理Agent平台_统一总体设计基线_V1.4-P0_全平台流程与CR整合候选版.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/02_候选整合与审查/个性化精准营养管理Agent平台_统一总体设计基线_V1.4-P0_全平台流程与CR整合候选版.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\02_候选整合与审查\\个性化精准营养管理Agent平台_统一总体设计基线_V1.4-P0_全平台流程与CR整合候选版.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\02_候选整合与审查\\个性化精准营养管理Agent平台_统一总体设计基线_V1.4-P0_全平台流程与CR整合候选版.docx.txt",
+      "size_bytes": 109810,
+      "sha256": "397624e64b552cfc47ddb528d8b00b32aa4d765e924058eeea54cd4e9ebe8fdb",
+      "last_write_time": "2026-10-31T20:44:53.6941234+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/02_候选整合与审查/个性化精准营养管理Agent平台_五业务线统一状态机数据交接与CR整合评审包_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/02_候选整合与审查/个性化精准营养管理Agent平台_五业务线统一状态机数据交接与CR整合评审包_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\02_候选整合与审查\\个性化精准营养管理Agent平台_五业务线统一状态机数据交接与CR整合评审包_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\02_候选整合与审查\\个性化精准营养管理Agent平台_五业务线统一状态机数据交接与CR整合评审包_V1.0.docx.txt",
+      "size_bytes": 28993,
+      "sha256": "dceb1ab61584305646e17e066777ee2708aaaa9aef54dba4733a51f7cc850451",
+      "last_write_time": "2026-10-31T20:44:53.6368283+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/02_候选整合与审查/健康管理Agent_跨流程去重与工程级裁决_V0.4.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/02_候选整合与审查/健康管理Agent_跨流程去重与工程级裁决_V0.4.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\02_候选整合与审查\\健康管理Agent_跨流程去重与工程级裁决_V0.4.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\02_候选整合与审查\\健康管理Agent_跨流程去重与工程级裁决_V0.4.docx.txt",
+      "size_bytes": 50066,
+      "sha256": "b911fd863da16cdbde040e0173cf1eed3b912d4e2c3fdb9671c9c39054f95fa3",
+      "last_write_time": "2026-10-31T20:44:53.7116725+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/02_候选整合与审查/健康管理Agent_F01-F05全链路逐节点与跨模块工程规格候选_V0.3.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/02_候选整合与审查/健康管理Agent_F01-F05全链路逐节点与跨模块工程规格候选_V0.3.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\02_候选整合与审查\\健康管理Agent_F01-F05全链路逐节点与跨模块工程规格候选_V0.3.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\02_候选整合与审查\\健康管理Agent_F01-F05全链路逐节点与跨模块工程规格候选_V0.3.docx.txt",
+      "size_bytes": 76934,
+      "sha256": "9986c9add37b936e737fad7788b5c56da0ad5b583494ae80b90611665b38d3f5",
+      "last_write_time": "2026-10-31T20:44:53.7032687+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/02_候选整合与审查/综合健康管理Agent_原文件审查总台账_第二轮五条业务流程_V0.1.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/02_候选整合与审查/综合健康管理Agent_原文件审查总台账_第二轮五条业务流程_V0.1.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\02_候选整合与审查\\综合健康管理Agent_原文件审查总台账_第二轮五条业务流程_V0.1.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\02_候选整合与审查\\综合健康管理Agent_原文件审查总台账_第二轮五条业务流程_V0.1.docx.txt",
+      "size_bytes": 21522,
+      "sha256": "14e71d33d84813615310e1daa883bbbb54bc388c64ceaa8b1c1512b29f2dd2fb",
+      "last_write_time": "2026-10-31T20:44:53.7247609+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/02_候选整合与审查/综合健康管理Agent_原文件审查总台账_第三轮M00-M17模块职责与数据权威_V0.1.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/02_候选整合与审查/综合健康管理Agent_原文件审查总台账_第三轮M00-M17模块职责与数据权威_V0.1.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\02_候选整合与审查\\综合健康管理Agent_原文件审查总台账_第三轮M00-M17模块职责与数据权威_V0.1.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\02_候选整合与审查\\综合健康管理Agent_原文件审查总台账_第三轮M00-M17模块职责与数据权威_V0.1.docx.txt",
+      "size_bytes": 33083,
+      "sha256": "5d6684c26603899f9f6ac5040bd77da2abfadc62bc255a0a1363e49caee82ce2",
+      "last_write_time": "2026-10-31T20:44:53.7193393+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/03_F01_用户接入与渐进建档/健康管理Agent_F01_V0.5严格工程审查与规范修订建议_V0.6.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/03_F01_用户接入与渐进建档/健康管理Agent_F01_V0.5严格工程审查与规范修订建议_V0.6.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\03_F01_用户接入与渐进建档\\健康管理Agent_F01_V0.5严格工程审查与规范修订建议_V0.6.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\03_F01_用户接入与渐进建档\\健康管理Agent_F01_V0.5严格工程审查与规范修订建议_V0.6.docx.txt",
+      "size_bytes": 33571,
+      "sha256": "baf34ebb70b3f821c10d2f06fdf1cf7afb00d0149b8c130bdf4f4e36fe3d7519",
+      "last_write_time": "2026-10-31T20:44:53.7276914+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/03_F01_用户接入与渐进建档/健康管理Agent_F01零信息启动与渐进建档_全原子动作工程规格_V0.5.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/03_F01_用户接入与渐进建档/健康管理Agent_F01零信息启动与渐进建档_全原子动作工程规格_V0.5.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\03_F01_用户接入与渐进建档\\健康管理Agent_F01零信息启动与渐进建档_全原子动作工程规格_V0.5.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\03_F01_用户接入与渐进建档\\健康管理Agent_F01零信息启动与渐进建档_全原子动作工程规格_V0.5.docx.txt",
+      "size_bytes": 68280,
+      "sha256": "a6dfba0a880e8022cebac8b67477bcc80c3fc53ec0a174b6f297e20edaf7893a",
+      "last_write_time": "2026-10-31T20:44:53.7389689+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/04_M04_动态决策运行时/新项目_M04_纯合成用户验收矩阵_V0.1.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/04_M04_动态决策运行时/新项目_M04_纯合成用户验收矩阵_V0.1.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\04_M04_动态决策运行时\\新项目_M04_纯合成用户验收矩阵_V0.1.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\04_M04_动态决策运行时\\新项目_M04_纯合成用户验收矩阵_V0.1.xlsx.txt",
+      "size_bytes": 13021,
+      "sha256": "98d7ac3d5ee05ee30a5a353a1e7a7406bd23dcd8dc393ea482ec04323e1108d9",
+      "last_write_time": "2026-10-31T20:44:53.7608274+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/04_M04_动态决策运行时/新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/04_M04_动态决策运行时/新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\04_M04_动态决策运行时\\新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\04_M04_动态决策运行时\\新项目_M04_双核Agent动态决策运行时_详细工程规格_V0.1.docx.txt",
+      "size_bytes": 27253,
+      "sha256": "0a2acde6e3b474407c737f637a3b3b470db6fa721c208f3875b3485e8e2ad815",
+      "last_write_time": "2026-10-31T20:44:53.7581535+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/04_M04_动态决策运行时/M04动态决策最小运行机制与F01映射_原子动作接口契约审查_V0.1.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/04_M04_动态决策运行时/M04动态决策最小运行机制与F01映射_原子动作接口契约审查_V0.1.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\04_M04_动态决策运行时\\M04动态决策最小运行机制与F01映射_原子动作接口契约审查_V0.1.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\04_M04_动态决策运行时\\M04动态决策最小运行机制与F01映射_原子动作接口契约审查_V0.1.docx.txt",
+      "size_bytes": 66599,
+      "sha256": "56a4a80e2a6dd55b961ee0c57f8068c89ae5d4311675cd74849e00aac17f060d",
+      "last_write_time": "2026-10-31T20:44:53.7487775+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+      "size_bytes": 36307,
+      "sha256": "e3bce90525bb888fb7733afea71d0f57a8474571a4265216ba64b2b3a6e74cbe",
+      "last_write_time": "2026-10-31T20:44:53.7685735+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_数据库实施验收与部署台账_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_数据库实施验收与部署台账_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\06_M00工程底座\\个性化精准营养管理Agent平台_M00-DEV-03_数据库实施验收与部署台账_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\06_M00工程底座\\个性化精准营养管理Agent平台_M00-DEV-03_数据库实施验收与部署台账_V1.0.xlsx.txt",
+      "size_bytes": 6479,
+      "sha256": "ee4c70b1072249c1a12a01ab2a3dbcd60feaa00dfa968d27fedb9cc9cd361f59",
+      "last_write_time": "2026-10-31T20:44:53.7747952+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\06_M00工程底座\\个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\06_M00工程底座\\个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx.txt",
+      "size_bytes": 8364,
+      "sha256": "6cb78935100c30ee68349d0657f45dd0eefb7f5da399164eb3227286f057d9ef",
+      "last_write_time": "2026-10-31T20:44:53.7726408+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/06_M00工程底座/个性化精准营养管理Agent平台_M00工程基础设施详细规格与Mock测试实施方案_V1.0-P0候选.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/06_M00工程底座/个性化精准营养管理Agent平台_M00工程基础设施详细规格与Mock测试实施方案_V1.0-P0候选.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\06_M00工程底座\\个性化精准营养管理Agent平台_M00工程基础设施详细规格与Mock测试实施方案_V1.0-P0候选.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\06_M00工程底座\\个性化精准营养管理Agent平台_M00工程基础设施详细规格与Mock测试实施方案_V1.0-P0候选.docx.txt",
+      "size_bytes": 31532,
+      "sha256": "0725e229d9690dcee72915a9fe90bc68f08d08841078eadd7aaf20f54719552e",
+      "last_write_time": "2026-10-31T20:44:53.7823991+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/06_M00工程底座/个性化精准营养管理Agent平台_M00模块需求_状态数据_契约Mock与验收台账_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/06_M00工程底座/个性化精准营养管理Agent平台_M00模块需求_状态数据_契约Mock与验收台账_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\06_M00工程底座\\个性化精准营养管理Agent平台_M00模块需求_状态数据_契约Mock与验收台账_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\06_M00工程底座\\个性化精准营养管理Agent平台_M00模块需求_状态数据_契约Mock与验收台账_V1.0.xlsx.txt",
+      "size_bytes": 29055,
+      "sha256": "913021090ae0ae4b696d665bb13bff52b6c7ce44a612be8e51aaa2d559f6de44",
+      "last_write_time": "2026-10-31T20:44:53.7880583+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/90_待审批接口候选_勿直接开发/个性化精准营养管理Agent平台_P0关键业务决策与跨模块接口契约审查包_V1.0_候选版.docx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/90_待审批接口候选_勿直接开发/个性化精准营养管理Agent平台_P0关键业务决策与跨模块接口契约审查包_V1.0_候选版.docx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\90_待审批接口候选_勿直接开发\\个性化精准营养管理Agent平台_P0关键业务决策与跨模块接口契约审查包_V1.0_候选版.docx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\90_待审批接口候选_勿直接开发\\个性化精准营养管理Agent平台_P0关键业务决策与跨模块接口契约审查包_V1.0_候选版.docx.txt",
+      "size_bytes": 29118,
+      "sha256": "eab6d49c22ea92479a74a346007c340de8a1d779bd538ec8a4ee6499c6367c68",
+      "last_write_time": "2026-10-31T20:44:53.7970533+08:00"
+    },
+    {
+      "old_relative_path": "review_work/text/90_待审批接口候选_勿直接开发/个性化精准营养管理Agent平台_P0决策签核_原子状态转换_接口事件与负向验收台账_V1.0.xlsx.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/90_待审批接口候选_勿直接开发/个性化精准营养管理Agent平台_P0决策签核_原子状态转换_接口事件与负向验收台账_V1.0.xlsx.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\90_待审批接口候选_勿直接开发\\个性化精准营养管理Agent平台_P0决策签核_原子状态转换_接口事件与负向验收台账_V1.0.xlsx.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\90_待审批接口候选_勿直接开发\\个性化精准营养管理Agent平台_P0决策签核_原子状态转换_接口事件与负向验收台账_V1.0.xlsx.txt",
+      "size_bytes": 66614,
+      "sha256": "8b9d55772c1cec2bf54846eb9134fffa1e973be40323a2a94677df2b9fbd41ac",
+      "last_write_time": "2026-10-31T20:44:53.8052776+08:00"
+    },
+    {
+      "old_relative_path": "方案定稿工作区_20261031/编写约定.md",
+      "new_relative_path": "04_方案编写工作区/方案定稿工作区_20261031/编写约定.md",
+      "old_path": "D:\\功能医学agent\\方案定稿工作区_20261031\\编写约定.md",
+      "new_path": "D:\\功能医学agent\\04_方案编写工作区\\方案定稿工作区_20261031\\编写约定.md",
+      "size_bytes": 6147,
+      "sha256": "ff97dafdb646df83d2dda61aa4a2aa764ed8e46bb1e61179f066783b9811d7d8",
+      "last_write_time": "2026-10-31T20:53:50.9132719+08:00"
+    }
+  ]
+}

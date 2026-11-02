@@ -1,0 +1,80 @@
+SOURCE: D:\功能医学agent\03_模块方案\M01_身份与授权\AUTH04_撤权与传播\M01-AUTH04_撤权失效与跨模块传播_工程任务书_V1.0.docx
+SHA256: 2b9e45e0efd7553c110b1eea25945789ad9cc07c1adc2b9563913e5992360f70
+[B1] M01-AUTH04撤权失效与跨模块传播
+[B2] Codex 正式工程任务书与验收规格  V1.0
+[B3] 2026-11-01  ·  AUTH01–AUTH04 四阶段最终切片
+[B4] 文档状态：候选设计 / SPEC_ONLY。所有74项测试初始NOT_RUN；不代表代码已实现、真实PG16验收已通过、删除/保留政策已批准或产品可投入生产。
+[B5] 一、建设目标与职责界限
+[B6] 目标：在个人同意撤回、监护/组织/角色资格失效、账户会话安全失效或已批准的数据删除决定发生时，立即阻断新的违规访问，并通过可靠的跨模块协调，逐消费者执行会话/缓存/任务/工具/派生数据失效，记录回执、失败和恢复核验。
+[B7] AUTH03是Consent/AccessDecision权威；AUTH04只协调失效传播，不能签发新的ALLOW。
+[B8] AUTH01拥有Session，AUTH02拥有资格，M02拥有HealthFact/删除决策，M04拥有Task，M05拥有外部动作。
+[B9] 撤回同意 ≠ 删除请求。数据更正、删除、法定保留与申诉由数据Owner/法务批准；AUTH04执行已批准的技术协调。
+[B10] 已发送消息、已下载副本和已提交外部副作用可能不可收回；必须如实标记而非伪报“全部已删除”。
+[B11] 二、核心业务链路
+[B12 R1] 环节 | 权威动作 | AUTH04职责 | 安全门禁
+[B12 R2] 1 源端失效 | AUTH03/02/01写入新版本与事件 | 消费已提交事件并校验 | Guard源端立即DENY
+[B12 R3] 2 影响评估 | 模块Owner定义作用域 | 生成版本化PropagationRun和Intent | 不能越权扩大范围
+[B12 R4] 3 下游阻断 | 消费者在自有事务中执行 | 幂等分发与ACK对账 | 超时/离线fail-closed
+[B12 R5] 4 运行中任务 | M04/M05决定状态和回执 | 请求暂停、阻断未来副作用 | 执行点重新Guard
+[B12 R6] 5 删除协调 | M02/数据Owner批准删除/更正 | 只分发批准范围的技术命令 | 保留例外不能误删
+[B12 R7] 6 恢复演练 | 运维/数据Owner批准恢复 | 校验独立墓碑高水位/消费者回执 | 未核对前ready=503
+[B13] 三、四大不变量与竞态
+[B14] 源端一致性：Consent更新、授权审计和Outbox必须采用已批准的原子可靠模式；AUTH04失联不影响AUTH03当前Guard拒绝。
+[B15] 版本单调：同一来源、同一范围按批准的版本高水位记录失效；旧“允许”或角色恢复事件乱序到达不能覆盖新撤权。
+[B16] 执行点重新判定：M04 Worker在resume、写入、commit前以及M05每次不可逆调用前检查实时授权；旧ALLOW、旧JWT或缓存不能替代当前授权。
+[B17] 回执真实：消费者必须先持久化动作后ACK；ACK丢失可同幂等键重查，不得重复外部副作用；所有失败保持STALLED/HOLD并告警。
+[B18] 四、删除、保留与恢复墓碑机制
+[B19] Process A（撤权）：阻断新增访问、会话scope失效、任务暂停、下载URL/缓存/个体化索引失效；不得自动执行EraseAll。Process B（删除/更正）：由M02/数据Owner/法务批准范围后，AUTH04编排并收集技术回执。受限留存不等于继续可访问。
+[B20] 备份风险：恢复T0的旧快照时，如果T1已发生合法删除，旧数据可能复活。因此删除/更正的签名墓碑或高水位清单必须位于独立受保护信任域，而不是只保存在T0快照自身。恢复到隔离PG16后先验签、回放控制面事件并校验消费者水位；任何缺口都必须readiness=503。
+[B21] 五、候选持久化模型
+[B22 R1] 候选表 | 最小字段与规则 | 禁止
+[B22 R2] m01_auth04_propagation_runs | change_ref唯一；source_ref/version、barrier_version、consumer_set_version、状态 | 存健康明文或自行改Consent
+[B22 R3] m01_auth04_delivery_receipts | run+consumer+action+barrier唯一；idempotency_key、ACK、failure_code | 提前ACK或把UNKNOWN算成功
+[B22 R4] m01_auth04_incident_holds | Run/consumer、reason/severity、escalation/ref与解除证据 | 无审批自动解除HOLD
+[B22 R5] 受保护外部Tombstone Ledger | 决定引用、签名高水位、目标hash、key version | 只放在被恢复的旧数据库内
+[B23] 以上均为候选模型，需核对真实PG16/Alembic heads并批准增量迁移。不得重复创建已有`m01_consents`/`m01_subject_grants`，不得改旧migration或DEV04事件唯一键。
+[B24] 六、AUTH04跨模块消费者
+[B25 R1] 消费者 | 技术协调动作 | 完成的真实含义
+[B25 R2] AUTH01/03 | 失效会话访问范围；执行点Guard | 不能借token恢复访问
+[B25 R3] M02/HFG | 阻断未经授权事实使用；按批准Decision处理删除/保留 | 保留是受限处理，不是开放权限
+[B25 R4] M03/M14 | 失效记忆摘要、报表、链接与派生缓存 | 不能保证已下载副本回收
+[B25 R5] M04/M05 | 暂停任务、阻断后续工具、UNKNOWN对账 | 不直接改Task/重试外部副作用
+[B25 R6] M13/M16/M17 | 未发通知取消、个人索引清除/审核访问暂停 | 不撤销已发送通知，不删专业证据
+[B26] 七、G0–G8前置门禁
+[B27 R1] 门禁 | 必须证据
+[B27 R2] G0 | 只读核对真实repo、PG16 heads、事件和既有Schema
+[B27 R3] G1 | M00/DEV03–06真实平台验收与P0冲突CR裁决
+[B27 R4] G2 | AUTH01可信Principal/Session失效Port签核
+[B27 R5] G3 | AUTH02家庭监护/组织角色版本Port签核
+[B27 R6] G4 | AUTH03 Consent/Policy/Guard与事件合同签核
+[B27 R7] G5 | DEV04流顺序/消费者回补/ACK身份合同签核
+[B27 R8] G6 | 法律/隐私/数据Owner批准撤权、删除、保留规则
+[B27 R9] G7 | M02/M03/M04/M05/M13/M14/M16/M17与外部ledger合同签核
+[B27 R10] G8 | 白名单、增量迁移、CI、隔离恢复及回滚批准
+[B28] 未解除门禁时，Codex只能进行只读差异检查、候选CR/ADR、合成Mock和JSON契约验证；不得进行真实迁移、连接生产或打开正式工具动作。
+[B29] 八、Codex实施切片 S00–S09
+[B30] S00 仓库只读基线 / 版本差异 / 文件白名单
+[B31] S01 来源变更事件 / Barrier / Producer身份验证
+[B32] S02 PropagationRun、Intent、ACK幂等账本
+[B33] S03 受影响Session/Access范围失效
+[B34] S04 M04任务冻结、M05执行前Guard和UNKNOWN移交
+[B35] S05 M02/M03/M13/M14/M16/M17消费者Adapter和补偿
+[B36] S06 删除决定与保留例外双流程协调
+[B37] S07 独立签名Tombstone Ledger、旧快照恢复栅栏
+[B38] S08 PG16/负向/竞态/网络分区/回放全链路测试
+[B39] S09 验收台账、证据、独立复核和交接
+[B40] 九、74项验收与放行
+[B41] 源端事件：7项
+[B42] 版本栅栏：5项
+[B43] 传播协调：12项
+[B44] 会话与权限：10项
+[B45] 执行点竞态：8项
+[B46] 删除与更正：12项
+[B47] 恢复防复活：9项
+[B48] 安全与观测：6项
+[B49] 工程门禁：5项
+[B50] Excel已含每项前置条件、可执行步骤、预期、类型、优先级、状态、Owner与证据栏。所有74项均为NOT_RUN。没有命令、exit code、DB assertions、CI run/commit SHA或独立复核，不得填PASS；P0未通过不得放行。
+[B51] 分级验收：SPEC_ONLY → CONTRACT_MOCK_VERIFIED → PG16_PLATFORM_VERIFIED → BUSINESS_INTEGRATED → PRODUCTION_READY。合成Mock通过不等于真实模块集成，更不能等同生产安全发布。
+[B52] 十、交接与当前结论
+[B53] 开发合同与74项合成验收设计已交付；AUTH01/02/03的正式源接口、M00真实PG16、DEV04顺序/审计CR、删除/保留政策和外部墓碑信任域尚未在本环境完成审批与执行证据。当前状态=SPEC_ONLY。
+[B54] 建议AUTH04设计签核后，将AUTH01–AUTH04与M00做M01跨模块架构审查，再按照平台Mock → PG16 → 正式业务消费者 → 独立审核四层逐级实现与验证。

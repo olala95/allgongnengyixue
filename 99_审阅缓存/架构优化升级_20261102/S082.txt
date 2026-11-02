@@ -1,0 +1,187 @@
+SOURCE: D:\功能医学agent\03_模块方案\M02_健康事实与HFG\01_总体设计与审查_候选\M02-FACT01-00_V1.1跨文件一致性审查报告_V1.0.docx
+SHA256: 35986f7ccaf817152a76a54f14d25fb5ca0b24e4e85f28e076fde2acdcf4c9b8
+[B3] M02-FACT01-00
+[B4] V1.1 跨文件一致性审查报告
+[B5] Cross-document Consistency Review
+[B7] V1.0
+[B8] 审查对象：M02-FACT01-00《健康事实模型总体设计与架构说明》V1.1 候选修订版
+[B9 R1] 项目 | 内容
+[B9 R2] 审查日期 | 2026-11-01
+[B9 R3] 审查类型 | 跨文件静态一致性审查；不包含源码、真实 PG16、CI 或运行时验收
+[B9 R4] 审查结论 | NOT_READY_FOR_FREEZE；V1.1 保持 S1 设计候选
+[B9 R5] 审查范围 | 架构基线、M02/HFG 规格、Codex 总控手册、开发路线图、M00/M01 审查与授权契约
+[B9 R6] 测试数据政策 | 仅使用完全合成虚拟用户、虚构报告和 Mock 外部系统；不使用真实或去标识化健康数据
+[B9 R7] 代码/DDL变更 | 0；本报告不授权 Codex 编码、生产 DDL、正式 API 或真实业务接入
+[B11 R1] 最终裁决摘要V1.1 的事实语义、来源追溯和状态分轴方向总体合理，但尚未与 P0 基线、M00/M01 的真实门禁、M01 ConsumerGuard、M00 事件契约、撤权/墓碑恢复和原有 50 条 HFG 测试建立完整映射。当前不应冻结，也不应直接进入 Codex 编码。
+[B14] 目录
+[B15] 1. 审查依据与版本权威关系
+[B16] 2. 总体审查结论
+[B17] 3. P0 阻断问题
+[B18] 4. P1 一致性问题
+[B19] 5. FACT01-FACT06 与 M02-01～08 开发切片映射
+[B20] 6. 测试覆盖与验收追溯
+[B21] 7. 建议新增 CR/ADR
+[B22] 8. 修订 V1.2 的具体要求
+[B23] 9. 放行门禁与下一步顺序
+[B24] 附录 A：审查文件清单
+[B25] 附录 B：设计裁决状态说明
+[B26] 本报告用于判断 V1.1 是否与既有项目文件相互兼容。它不代替责任人签核，也不把候选文档中的建议自动提升为正式决策。
+[B28] 1. 审查依据与版本权威关系
+[B29] 本次审查采用以下文件作为相互校验的依据。不同文件的效力不同，不能把所有文件都视为同级权威。
+[B30 R1] 文件 | 本次定位 | 对 V1.1 的约束
+[B30 R2] 《统一总体设计基线 V1.3.1-REV1》 | P0 架构裁决稿声明的当前主要架构参考；仍需按项目签核流程确认冻结状态。 | V1.1 不得自行改变模块权属、双核 Agent、M00-M17、M02-R、M15A/M15B 等架构边界。
+[B30 R3] 《01_P0架构裁决与统一工程基线_候选版_V0.1》 | 当前 P0 差异裁决候选稿；不是已签核正式 V2.0。 | D-01～D-41、UCR/GATE 与权威对象裁决需要建立映射；未批准项不能静默写成定论。
+[B30 R4] 《02_M02健康事实主库与HFG完整工程规格_V0.1》 | M02/HFG 详细候选规格。 | 核对事实类型、数据对象、HFG 流程、API、事件、50 条 HFG 用例和 M02-01～08 切片。
+[B30 R5] 《00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1》 | Codex 开发治理候选手册。 | 一个切片一次；先只读分析；未签核 CR/GATE 必须停止；所有测试状态可追溯。
+[B30 R6] 《Codex开发包路线图与验收台账_V0.1》 | 开发阶段和切片顺序依据。 | M00 先行、M01 授权契约、M02 FACT01～FACT06；定义各切片依赖和退出验收。
+[B30 R7] 《M00总体架构审查与集成验收报告_V1.0》 | M00 文档静态审查及放行门禁依据。 | DEV03 PG16、DEV04/05/06 运行与 CI 证据尚未完成；事件、审计、备份恢复存在 P0 冲突。
+[B30 R8] 《M01总体架构审查与集成验收报告_V1.0》 | AUTH01～AUTH04 跨模块静态审查依据。 | M01 尚未通过真实验收；ConsumerGuard、AuthEpoch、事件映射、墓碑传播和撤权竞态均有待裁决事项。
+[B30 R9] 《M01-AUTH01～AUTH04 工程任务书/规格》 | 身份、关系、授权、撤权契约依据；本轮重点核对 AUTH01～03 摘要与 AUTH04 审查问题。 | M02 不得自建身份授权；不得信任客户端传入的主体/操作者/授权字段；真实接入必须等待 M01 门禁。
+[B30 R10] 《M02-FACT01-00 V1.0 候选版》 | V1.1 的直接修订基线。 | 保留历史 CR 编号和决策轨迹；变更必须说明旧字段、旧枚举和旧测试的迁移映射。
+[B32] 1.1 必须遵守的版本关系
+[B33] V1.3.1-REV1 是 P0 裁决稿列出的主要架构参考；V1.4-P0、五流程 V1.1-P0 和 P0 CR 台账属于差异/裁决输入，未经签核不得自动覆盖主参照。
+[B34] P0 V0.1 是候选裁决稿，不能被 V1.1 引用后就视为已批准；涉及 D-01～D-41 的事项仍须保留 OPEN/PENDING 状态。
+[B35] M02/HFG V0.1 是详细候选规格，不等于正式 Schema；V1.1 可以提出改进，但必须形成 CR、兼容映射和责任人批准。
+[B36] M00/M01 审查报告属于门禁证据；静态审查完成不等于真实 PG16、CI、并发和跨模块 E2E 通过。
+[B37] V1.1 是 FACT01 的上位设计候选文件，不是 M02 全模块实现规格，也不是 Codex 执行包。
+[B38] 2. 总体审查结论
+[B39 R1] 审查维度 | 结论 | 判断
+[B39 R2] 健康事实主库唯一性 | 基本一致 | M02 唯一拥有 HealthFact；HFG 统一写入门禁；M03/M10/M02-R/M17 的权属总体一致。
+[B39 R3] 事实粒度与来源模型 | 有改进，但需 CR | 原子事实、多来源证据、上下文引用比旧版更清楚；来源关系基数发生实质变化。
+[B39 R4] 事实类型与状态语义 | 方向合理，未冻结 | 11 类改为 10 类；PREFERENCE 与 assertion_kind 的关系变化；生命周期和质量状态重新拆分。
+[B39 R5] M01 身份/授权契约 | 不完整 | 尚未充分落实 TrustedPrincipal、服务端可信上下文、AccessObligation 和 ConsumerGuard。
+[B39 R6] M00 事件/事务契约 | 不完整 | 候选事件名和 sequence 字段尚未与 M00 已批准 Envelope、顺序域和 Outbox 事务边界对齐。
+[B39 R7] 撤权/删除/恢复 | 不完整 | 需要与 AUTH04 AuthEpoch、消费者 ACK、墓碑账本和 DEV06 备份恢复流程对接。
+[B39 R8] 开发路线图一致性 | 需补映射 | FACT01～FACT06、M02-01～08、V1.1 F01～F08、E2E F01～F05 不是同一编号体系。
+[B39 R9] 测试与验收追溯 | 不充分 | 原 50 条 HFG 用例与 V1.1 24 个合成场景、23 项总体验收标准未逐项映射。
+[B39 R10] Codex 放行条件 | 不满足 | M00/M01 上游门禁未通过；V1.1 本身仍为 S1 候选；不得直接编码。
+[B41 R1] 审查结论V1.1 可以作为继续修订的设计底稿，但不能作为最终冻结版。建议先完成本报告列出的 P0 修订和 P1 映射，再生成 V1.2 候选版；V1.2 仍须经架构、数据、专业、隐私和技术责任人签核。
+[B43] 3. P0 阻断问题
+[B44] P0 表示若不处理，会导致授权边界、跨模块事务、撤权安全或验收追溯无法闭合。这里的 P0 是本次文档审查优先级，不表示已经在生产系统发现漏洞。
+[B45 R1] ID | 问题 | 证据与影响 | 必须修订 | 责任角色
+[B45 R2] AUD-P0-01 | 权威文件层级与引用基线不完整 | V1.1 的修订基线/参考文件主要列出 V1.0、M02/HFG、Codex 手册和路线图；未将 P0 架构裁决稿、V1.3.1-REV1 主参照、M00/M01 审查报告纳入完整追溯。 | 在 V1.2 增加“权威文件与差异处理规则”；逐项映射 P0 D-29～D-41、UCR/GATE、M00-REV、M01-REV 与 FACT01 CR。未批准事项仍标 OPEN。 | 架构负责人；产品/数据负责人
+[B45 R3] AUD-P0-02 | M00/M01 工程门禁未写成 FACT01 放行条件 | M00 报告：DEV03 真实 PG16 门禁 BLOCKED，DEV04/05/06 也未完成真实运行验收；M01 报告：AUTH01～04 尚未完成真实 PG16/CI/E2E，M02/HFG 真实适配为 DEFERRED_GATE。 | 明确：设计与 Mock/契约工作可继续；任何生产 DDL、真实 M02 API、真实用户健康数据和正式业务 Worker 接入，必须等待 M00/M01 对应 Gate 通过。把门禁写入 FACT01/F07/F08 和 Codex 包。 | 技术负责人；M00/M01 Owner
+[B45 R4] AUD-P0-03 | M01 TrustedPrincipal 与 ConsumerGuard 未落到 M02 请求契约 | AUTH03 要求 AccessCheckRequest 由服务端受信上下文构造；客户端不能决定 actor、subject、resource owner、policy 或 classification。ConsumerGuard 必须在实际读写/副作用提交点重新检查当前版本和 obligations。 | M02 请求必须区分 untrusted intent 与 trusted evaluated context。submitted_by/actor/session/principal 由服务端认证上下文绑定；subject/resource owner 由 M02 资源权威查询；AccessDecision 必须绑定 purpose、scope、fields、policy/consent/eligibility/resource version、request_hash 和有效期；读写/快照/导出/恢复执行点执行 ConsumerGuard。 | M01 AUTH01/AUTH03；M02 架构负责人
+[B45 R5] AUD-P0-04 | M00 Outbox Envelope、事件顺序与事务边界未冻结 | M00 审查已发现 DEV03/DEV04 事件唯一键与 sequence_no 语义冲突、订阅者起始游标问题、审计 Schema 冲突；V1.1 只给出候选事件名和 aggregate_version/sequence 字段。 | FACT01 只定义领域事件语义；实际 Envelope、event_id、producer、schema_version、aggregate sequence、订阅游标、幂等和 Outbox/Inbox 事务必须引用 M00 最终批准契约。事实版本、决策、关键审计和 Outbox 的原子边界不得由 M02 自创。 | M00 DEV03/04/06；M02 技术负责人
+[B45 R6] AUD-P0-05 | AUTH04 撤权/删除/法律保留/备份恢复未闭环 | M00-REV-013 要求备份恢复墓碑重放接口；M01-REV-021/022 要求独立签名墓碑账本，并区分授权撤回、删除、更正和法律保留。V1.1 目前主要是通用传播清单和回执描述。 | 补齐 AuthEpoch/授权水位、SourceChange 可信 Envelope、消费者注册/回填游标、Action×ACK 闭合矩阵、HOLD/EXTERNAL_UNKNOWN 处理、独立墓碑账本、恢复后重放/验证和法定留存例外。M02 负责事实处置决策引用和执行回执，不替 AUTH04 或法务作决定。 | M01 AUTH04；M00 DEV06；M02/隐私法务
+[B45 R7] AUD-P0-06 | 原 50 条 HFG 测试与新 24 个场景缺少追溯映射 | M02/HFG V0.1 有 HFG-001～HFG-050；V1.1 附录 B 列 SYN-001～SYN-024；V1.1 总体验收另列 AT-001～AT-023。当前没有逐项覆盖关系，无法判断旧测试是否被遗漏或被错误替换。 | 建立三向矩阵：HFG-001～050 → SYN/新增用例 → FACT01-00-AT / 子规格验收。每条原用例必须保留、映射、合并说明或经 CR 批准废弃；不得默认 50 条缩成 24 条。 | QA/数据架构负责人
+[B47] 4. P1 一致性问题
+[B48] P1 表示不一定阻止继续做概念设计，但必须在 FACT01 达到 S2 可开发规格前解决，避免后续 Schema、API、测试和 Codex 包出现分叉。
+[B49 R1] ID | 问题 | 证据与影响 | 必须修订
+[B49 R2] AUD-P1-01 | 来源证据关系基数改变 | M02/HFG V0.1 的版本来源字段以 source_kind/source_ref 表达单一来源；V1.0 ERD 候选为 health_fact_version 1:N fact_version_source；V1.1 改为 SourceEvidenceRef + FactVersionSource N:N。 | 保留新模型作为候选，但 CR-001 必须说明：唯一约束、source_role、关联幂等、来源版本、链接追加规则、历史迁移和删除/撤权传播。不得把新增关联当作可改写历史版本正文。
+[B49 R3] AUD-P1-02 | 事实类型从 11 类调整为 10 类 | 旧规格含 FUNCTIONAL_MARKER 顶层类型，V1.1 建议改为 LAB_RESULT 下分类属性；旧 assertion_kind 含 PREFERENCE，V1.1 将 PREFERENCE 固定为 fact_type。 | CR-017 需给出旧值到新值的兼容映射、读旧写新策略、未知/非实验室功能性指标处理，以及专业负责人签核；不得无条件把所有 FUNCTIONAL_MARKER 转成 LAB_RESULT。
+[B49 R4] AUD-P1-03 | 生命周期与质量枚举发生重构 | 旧规格 record_state 含 ACTIVE/SUPERSEDED/RETRACTED/EXPIRED/DISPUTED，quality_state 也含 UNKNOWN/CONFLICTED/EXPIRED；V1.1 将冲突、时效、版本关系和生命周期拆开。 | 新增旧枚举→新语义轴映射表；定义 API 兼容视图、旧数据迁移、消费者投影和事件兼容；过期、冲突、替代不得被误解释为历史数据删除或事实错误。
+[B49 R5] AUD-P1-04 | PAI UNKNOWN/DECLINED/NOT_ASKED 所有权变化 | 旧 HFG-006/007 要求记录 UNKNOWN/DECLINED；V1.1 改为 PAI 拥有问答采集状态，默认不创建 HealthFact。 | 这项调整方向正确，但需把 HFG-006/007 改为 PAI AnswerState 的断言，并保留 PAIAnswerRef/IntakeSessionRef；明确 ABSENT、UNKNOWN、DECLINED、NOT_ASKED、NOT_APPLICABLE 的差异及下游安全降级。
+[B49 R6] AUD-P1-05 | 三套开发编号和文档编号容易混淆 | 路线图为 FACT01～FACT06；原 M02/HFG 为 M02-01～M02-08；V1.1 的 FACT01 子文件为 F01～F08；路线图另有 E2E-F01～F05。 | V1.1 F01～F08 改为 FACT01-SPEC-01～08；M02-01～08 保留为历史开发切片编号并建立映射；FACT01～06 是正式路线图切片；E2E-F01～05 仅表示业务流程。禁止只写 F01。
+[B49 R7] AUD-P1-06 | Purpose 与数据分类注册表未形成跨模块映射 | V1.1 将 collection_purpose 与 access_purpose 分离是正确方向，但 M01 AUTH03 要求 purpose/action/resource/fields/classification 来自受控注册与服务端上下文；M01 审查还指出数据分类枚举与 DEV06 不统一。 | 明确 Purpose Registry 与 Data Classification Registry 的唯一 Owner；M02 只能引用已批准 code/version；未知分类按最高风险处理；不得让 Agent 或客户端自由创建 purpose/分类。
+[B49 R8] AUD-P1-07 | 来源核对与来源真实性/内容正确性仍需更细区分 | V1.1 有 SOURCE_LOCATED、METADATA_MATCHED、SOURCE_AUTHENTICITY_CHECKED；但原规格有 SOURCE_DOCUMENT_VERIFIED，M17 另有专业审核。来源文件可回查不代表报告字段正确。 | 把 source integrity/authenticity、主体/报告元数据匹配、字段提取核验、专业审核拆开；每个状态必须说明证据、执行者、范围、时间和版本。避免 SOURCE_AUTHENTICITY_CHECKED 被误用为结果已核验。
+[B49 R9] AUD-P1-08 | SafetySignal 权威对象尚未对齐 | P0 架构基线把 SafetySignal 的来源/主体记录与 M08 RiskDecision 区分，并将对象权属列为待 CR 事项；V1.1 没有明确 SafetySignal 与 HealthFact 的关系。 | 补一条跨模块裁决：SafetySignal 是否为 M08/M10/M01 的独立对象、是否仅引用 HealthFact、谁可创建/撤销、是否触发 HOLD；M02 不得把 RiskDecision/SafetySignal 偷并为事实类型。
+[B49 R10] AUD-P1-09 | CR 编号没有映射到 P0 D/UCR/GATE 与 M00/M01 REV | V1.1 的 CR-001～022 是 FACT01 内部编号；P0 还有 D-29～D-41、UCR/GATE，M00 有 M00-REV，M01 有 M01-REV-001～030。当前缺少统一追溯矩阵。 | 建立 CR crosswalk：每项 FACT01 CR 指向源问题 ID、责任 Owner、审批状态、影响文件、测试和关闭证据；重复议题可合并，但必须保留旧 ID 映射。
+[B51] 5. FACT01～FACT06 与 M02-01～08 开发切片映射
+[B52] 路线图中的 FACT01～FACT06 是 M02 的正式开发切片；V1.1 中 F01～F08 是 FACT01 的设计子文件；M02/HFG V0.1 的 M02-01～08 是较早的功能开发建议。三者不可互相替代。以下是建议 crosswalk，需由架构/技术 Owner 批准。
+[B53 R1] 正式路线图切片 | 主要职责 | 原 M02-01～08 对应 | V1.1 内容归属建议 | 边界/说明
+[B53 R2] FACT01 | 健康事实类型、HealthFact/Version 基础模型、Payload Schema、Schema Registry。 | M02-01 的 Schema Registry 部分；M02-02 的基础事实模型部分。 | FACT01-SPEC-01/03/04/05/06；FACT01-SPEC-07 仅覆盖本切片拥有的表。 | 不在 FACT01 中实现 Proposal/Decision、冲突、快照或删除传播全套功能。
+[B53 R3] FACT02 | Proposal/ProposalBatch/Item、Decision、HFG 写入流水线和逐项回执。 | M02-01 的 Proposal 接收；M02-02 的 HFG 决策流水线。 | V1.1 第 11 章及批量提案设计，需从 FACT01 总纲引用到 FACT02 详细规格。 | ProposalBatch 是候选 FACT02 对象，不应因为出现在总纲就提前落库。
+[B53 R4] FACT03 | 来源证据、来源定位、时间、单位、数值规范化与质量校验。 | M02-03。 | FACT01-SPEC-04 中的来源模型基础；具体校验与字典放 FACT03。 | SourceEvidenceRef 与 FactVersionSource 的实体定义可由 FACT01 定义，来源质量处理归 FACT03。
+[B53 R5] FACT04 | 冲突组、重复识别、更正、撤回事实关系、派生依赖。 | M02-04。 | V1.1 第 7/10 章中的概念与关系；详细状态机和仲裁契约归 FACT04。 | M02 不负责临床仲裁；专业裁决引用 M17。
+[B53 R6] FACT05 | FactSnapshot、读取 API、最小披露、版本依赖和消费者契约。 | M02-05；M02-06 中的消费者事件适配部分。 | V1.1 第 12/14 章；F07 中仅保留快照相关已批准表。 | 事件 Envelope/Outbox 仍由 M00 提供；M02 只定义领域事件 payload。
+[B53 R7] FACT06 | 授权撤回、限制处理、删除传播、消费者回执、墓碑与恢复协同。 | M02-07。 | V1.1 第 10.4/15 章；需增加 AuthEpoch、tombstone、restore replay 契约。 | 不得把授权撤回、用户撤回陈述、删除、法律保留混成一个状态。
+[B53 R8] 跨切片验收 | 全量合成回归、故障/安全/并发/隐私验收。 | M02-08。 | FACT01-SPEC-08；覆盖 FACT01～06，不是独立生产功能切片。 | 保留原 HFG-001～050 ID，并增加跨模块 E2E。
+[B55] 5.1 V1.1 F01～F08 文件编号修订
+[B56] 将当前 F01～F08 统一改名为 FACT01-SPEC-01～FACT01-SPEC-08，文件正文、目录、引用、测试和 Codex 任务全部同步。
+[B57] 每份子规格首页必须标注：所属正式开发切片 FACT01、Owner、输入文件版本、CR 依赖、输出契约和禁止实现范围。
+[B58] FACT01-SPEC-07 数据库模型不得越界定义 FACT02～FACT06 的最终 DDL；跨切片对象只允许列出引用关系和待决项。
+[B59] FACT01-SPEC-08 只定义 FACT01 自身测试及全局用例追溯结构；完整 M02-08 回归应作为跨切片验收任务。
+[B60] 6. 测试覆盖与验收追溯
+[B61] 6.1 必须保留的测试基线
+[B62 R1] 测试基线 | 数量/范围 | 当前状态/要求
+[B62 R2] M02/HFG V0.1 | HFG-001～HFG-050，共 50 条候选用例。 | 原始 ID 全部保留；除经 CR 批准废弃外，不得删除或缩减。
+[B62 R3] V1.1 附录 B | SYN-001～SYN-024，共 24 个合成场景。 | 作为新增/归并后的场景候选；不是原 50 条的自动替代。
+[B62 R4] V1.1 总体验收 | FACT01-00-AT-001～023，共 23 项设计验收标准。 | 设计检查状态仍为 NOT_RUN；不得因文件生成而标 PASS。
+[B62 R5] M00 跨模块验收 | 原 139 项 + 新增 41 项；另有 M00 P0 静态问题 22 项。 | 真实 PG16、CI、迁移和并发证据未完成前保持 BLOCKED/NOT_RUN。
+[B62 R6] M01 验收 | 原 233 项 + 新增 48 项，共 281 项；M01 静态问题 30 项，其中 P0 24 项。 | 未完成真实 PG16/CI/E2E；不得宣称 AUTH01～04 已验收。
+[B64] 6.2 建议的测试映射表字段
+[B65 R1] 字段 | 用途
+[B65 R2] source_test_id | 保留原始 HFG-001～050、M00-AT、M01-AT 或原开发包用例 ID。
+[B65 R3] new_scenario_id | 映射到 SYN-001～024 或后续新增场景。
+[B65 R4] acceptance_id | 映射到 FACT01-00-AT 或 FACTxx-AT。
+[B65 R5] requirement_id / CR_ID | 指出验证的需求、设计决策和未决 CR。
+[B65 R6] owner / test_layer | 责任模块与 unit/contract/integration/E2E/adversarial 层级。
+[B65 R7] expected_state / expected_event | 明确 DB 状态、API 回执、事件和授权变化断言。
+[B65 R8] execution_status | PASS/FAIL/BLOCKED/SKIP/NOT_RUN；初始 NOT_RUN。
+[B65 R9] evidence_ref | 命令、环境、commit SHA、schema revision、CI、日志和数据库断言。
+[B67 R1] 测试结论规则SYN 场景数量少于原 HFG 用例数量不代表覆盖不足，但必须逐项证明映射和断言等价。未映射用例不能算覆盖；SKIP、BLOCKED、NOT_RUN 均不能折算 PASS。
+[B69] 7. 建议新增 CR/ADR
+[B70] 以下编号为本次审查提出的候选编号。只有经 Owner 接受并登记到正式 CR 台账后，才成为正式 CR；AI 不得将 PROPOSED 自动改成 APPROVED。
+[B71 R1] 候选 CR | 议题 | 必须裁决内容 | 协作 Owner | 状态
+[B71 R2] CR-FACT01-023 | M00 领域事件 Envelope/顺序/事务边界 | 统一 M02 领域事件与 M00 event envelope、sequence、subscription cursor、Outbox/Inbox、幂等和原子事务边界。 | M00 DEV03/04/06 + M02 | PROPOSED
+[B71 R3] CR-FACT01-024 | M01 TrustedPrincipal/AccessDecision/ConsumerGuard 绑定 | 定义可信 actor/principal/session、资源 owner 查询、字段级 obligations、request_hash、有效期及实际 sink Guard。 | M01 AUTH01/03 + M02 | PROPOSED
+[B71 R4] CR-FACT01-025 | AuthEpoch/撤权/删除/墓碑/备份恢复 | 统一 AUTH04 propagation、消费者 ACK、tombstone ledger、恢复后重放与删除/法律保留差异。 | M01 AUTH04 + M00 DEV06 + M02 | PROPOSED
+[B71 R5] CR-FACT01-026 | FACT01～FACT06/M02-01～08/子规格编号映射 | 批准正式切片、旧切片和 FACT01 子规格文件的 crosswalk；明确每个切片 DDL/API 范围。 | 架构/技术 Owner | PROPOSED
+[B71 R6] CR-FACT01-027 | HFG-001～050/SYN/AT 测试追溯 | 建立原 50 条用例、新 24 场景、23 项总体验收和后续 FACTxx 验收之间的双向映射。 | QA/数据架构 Owner | PROPOSED
+[B71 R7] CR-FACT01-028 | P0 D/UCR/GATE/M00-REV/M01-REV 追溯 | 每个 FACT01 CR 必须关联源裁决项、责任人、状态、影响文件和关闭证据。 | 架构/治理 Owner | PROPOSED
+[B71 R8] CR-FACT01-029 | 来源真实性、字段核验与专业审核语义 | 区分来源可回查、文件完整性/真实性、报告主体匹配、字段提取校验、专业审核；统一历史枚举映射。 | M02-R/M17/数据架构 Owner | PROPOSED
+[B71 R9] CR-FACT01-030 | SafetySignal 与 HealthFact 的权威边界 | 确定 SafetySignal 的 Owner、来源、生命周期、与 M08 RiskDecision/HealthFact 的引用关系和 HOLD 触发边界。 | M08/M10/M01/M02 Owner | PROPOSED
+[B71 R10] CR-FACT01-031 | Purpose/Data Classification 注册表映射 | 引用 M01 AUTH03 与 DEV06 的统一 Purpose、Action、Resource、Field、Classification 注册表和版本。 | M01 AUTH03/M00 DEV06/M02 | PROPOSED
+[B73] 8. 修订 V1.2 的具体要求
+[B74] V1.2 应是对 V1.1 的修订，不应另起炉灶重写。建议按以下顺序处理。
+[B75] 先补齐权威文件层级和版本说明：加入 V1.3.1-REV1、P0 V0.1、M00/M01 审查报告、M01 AUTH01～04 和 M02/HFG V0.1；标明哪些是主参照、候选输入、门禁证据。
+[B76] 把 M00/M01 放行门禁写进文档控制、F07/F08、接口章节和 Codex 禁止事项；明确真实接入当前 DEFERRED_GATE。
+[B77] 补齐 M01 trusted context：客户端字段全部视为 untrusted intent；服务端构造 AccessCheckRequest；明确 AccessObligation 和 ConsumerGuard 在 M02 读取/写入/快照/导出/恢复执行点的检查。
+[B78] 补齐 M00 事件契约：M02 只定义领域事件，引用 M00 Envelope、事件顺序、Outbox 原子性、Inbox 幂等和订阅游标；未批准的字段保持候选。
+[B79] 补齐 AUTH04/M00 DEV06 撤权传播：AuthEpoch、source change、consumer registry、ACK 闭合、墓碑账本、恢复后重放、法律保留和删除例外。
+[B80] 为 SourceEvidenceRef + FactVersionSource 增加旧模型迁移表和唯一性/幂等规则；明确关联追加不改变历史事实语义。
+[B81] 为 11→10 类事实类型和旧状态枚举建立 legacy mapping；功能性指标映射必须由专业 Owner 批准。
+[B82] 修订 PAI UNKNOWN/DECLINED/NOT_ASKED 用例，保留 PAI 状态引用并明确下游安全降级。
+[B83] 把 F01～F08 改成 FACT01-SPEC-01～08；增加 FACT01～FACT06 与 M02-01～08 的映射表。
+[B84] 增加 50 条 HFG 原用例的逐项测试追溯矩阵；不能只列场景标题，必须包含输入 fixture、API、DB、事件、权限和期望结果。
+[B85] 增加 SafetySignal、Purpose Registry、Data Classification Registry 的跨模块裁决引用。
+[B86] 更新 CR 表：新增候选 CR 023～031，保留历史编号、来源、Owner、状态和关闭证据；任何 OPEN 项不得被写成已批准。
+[B87] 8.1 V1.2 交付验收标准
+[B88 R1] 验收 ID | 通过标准
+[B88 R2] V12-AT-001 | 权威文件层级和版本冲突处理完整，未批准事项仍保持 OPEN。
+[B88 R3] V12-AT-002 | M00/M01 门禁与 DEFERRED_GATE 明确；未通过前无真实 DDL/API/业务写入放行。
+[B88 R4] V12-AT-003 | TrustedPrincipal、服务端可信上下文、AccessDecision、Obligations、ConsumerGuard 可追溯。
+[B88 R5] V12-AT-004 | M02 领域事件与 M00 Envelope/sequence/Outbox 事务契约一致。
+[B88 R6] V12-AT-005 | AuthEpoch、撤权、删除、法律保留、tombstone、backup restore/replay 流程闭合。
+[B88 R7] V12-AT-006 | 旧来源模型/事实类型/状态枚举到新模型有兼容和迁移映射。
+[B88 R8] V12-AT-007 | PAI 问答状态不被误写成阴性健康事实，原 HFG-006/007 语义得到保留。
+[B88 R9] V12-AT-008 | FACT01～FACT06、M02-01～08、FACT01-SPEC-01～08 编号唯一且映射明确。
+[B88 R10] V12-AT-009 | HFG-001～050 全部映射到新场景/验收；没有未解释的覆盖缺口。
+[B88 R11] V12-AT-010 | P0 D/UCR/GATE、M00-REV、M01-REV 和 FACT01 CR 双向可追溯。
+[B88 R12] V12-AT-011 | SafetySignal、Purpose、Classification 的 Owner 和跨模块接口边界已裁决。
+[B88 R13] V12-AT-012 | 架构、数据、专业、隐私、技术签核状态明确；未签核不得升级 S2。
+[B90] 9. 放行门禁与下一步顺序
+[B91 R1] 顺序 | 工作 | 当前状态/约束 | 允许的活动
+[B91 R2] 1 | P0 架构基线与 UCR/GATE/D-01～41 裁决 | 候选/待签核；V1.3.1-REV1 为主要架构参考。 | 继续差异梳理、CR/ADR；不宣布基线冻结。
+[B91 R3] 2 | M00 DEV03 真实 PG16 验收 | M00 G2 BLOCKED；DEV03 真实 PG16/CI 证据缺失。 | 只读仓库基线核查、修复候选、隔离 PG16 验收准备。
+[B91 R4] 3 | M00 DEV04/05/06 | G3/G4/G5 BLOCKED；事件/审计/Worker/备份问题需裁决。 | 按 DEV03→DEV04→DEV05→DEV06 顺序执行，Mock 不等于生产就绪。
+[B91 R5] 4 | M01 AUTH01～04 | M01 G0/G3～G7 未完成；AUTH02/03/04 权限与撤权契约待批准/实测。 | 只允许候选规格和合成 Mock；未完成 AUTH02/03 时个人健康资料访问必须 DENY。
+[B91 R6] 5 | M02 FACT01 规格修订与签核 | V1.1 S1；本报告 P0/P1 未关闭。 | 完成 V1.2、跨文件复审、CR/ADR、责任人签核；不直接生成生产 DDL。
+[B91 R7] 6 | FACT01～FACT06 Codex 开发包 | 须满足 P0、M00/M01 依赖和单任务 DoD。 | 每次只授权一个切片；先只读分析，再白名单实现和独立验收。
+[B91 R8] 7 | M02 全模块验收 | 原 50 条 HFG + 新增跨模块用例；所有测试初始 NOT_RUN。 | 仅合成数据、Mock 外部系统；需 PG16/CI/日志/DB 断言证据。
+[B93 R1] 当前唯一合理结论可以继续完善 FACT01 文档和合成测试设计；不可以把 V1.1 冻结为正式契约，不可以因为文档完整就启动 M02 生产 DDL/API，也不可以绕过 M00/M01 的上游门禁。
+[B95] 附录 A：审查文件清单
+[B96] M02-FACT01-00_健康事实模型总体设计与架构说明_V1.1候选修订版.docx
+[B97] M02-FACT01-00_健康事实模型总体设计与架构说明_V1.0候选版.docx
+[B98] 02_M02健康事实主库与HFG完整工程规格_V0.1.docx
+[B99] 00_Codex开发总控手册_开发顺序与单任务执行规范_V0.1.docx
+[B100] Codex开发包路线图与验收台账_V0.1.xlsx
+[B101] 01_P0架构裁决与统一工程基线_候选版_V0.1.docx
+[B102] M00_总体架构审查与集成验收报告_V1.0.docx
+[B103] M00_总体架构审查与集成验收台账_V1.0.xlsx
+[B104] M01_总体架构审查与集成验收报告_V1.0.docx
+[B105] M01_总体架构审查与集成验收台账_V1.0.xlsx
+[B106] M01-AUTH01、AUTH02、AUTH03 工程任务书/规格；AUTH04 相关问题按 M01 审查报告追溯。
+[B107] 附录 B：设计裁决状态说明
+[B108 R1] 状态 | 含义 | 本报告中的使用规则
+[B108 R2] CONFIRMED_DOCUMENT_GAP | 从现有文档可直接确认的缺口/差异。 | 可记录为审查发现；不能据此声称生产运行时存在漏洞。
+[B108 R3] OPEN_DESIGN_DECISION | 需要 Owner 选择方案并批准。 | 保持 OPEN/PROPOSED；不得由 AI 自动裁决。
+[B108 R4] OPEN_RUNTIME_DEPENDENCY | 必须依赖真实仓库、隔离 PG16、CI 或跨模块 E2E 才能判断。 | 保持 BLOCKED/NOT_RUN；不以 Mock 结果替代。
+[B108 R5] PROPOSED_CR | 本报告建议新增的候选 CR。 | 须经正式台账登记并分配 Owner 后才生效。
+[B108 R6] S1 | 设计候选。 | 当前 V1.1 所处状态。
+[B108 R7] S2 | 可开发规格。 | 只有 P0/P1 关闭、契约冻结、验收完整和责任人签核后才能进入。
+[B108 R8] S3/S4 | 已实现/已验收。 | 必须有代码、真实测试和独立验收证据；文档本身不能升级。
+[B110 R1] 签核声明本报告是文档层静态审查结果，不代表 P0、CR、UCR、GATE、临床规则、隐私规则或工程实现已获批准。所有后续开发和测试继续使用完全合成的虚拟用户、虚构健康数据与 Mock 外部系统。
+EXTRA_PART word/header1.xml: 综合健康管理 Agent  |  M02/FACT01  |  跨文件一致性审查
+EXTRA_PART word/footer1.xml: V1.0 审查报告 · 仅文档审查，不代表 CR 签核或工程验收 · 

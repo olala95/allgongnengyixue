@@ -1,0 +1,9 @@
+{
+  "status": "PASS_FILE_INTEGRITY_ONLY",
+  "manifest_sha256": "779a8e7a600d503dc041a481782f143366fad7fddc76833b3b5e396359c4303a",
+  "files": 79,
+  "workbook_unchanged": true,
+  "source_files_unchanged": 46,
+  "zip_unchanged": true,
+  "pack00_release": "HOLD"
+}

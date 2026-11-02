@@ -1,0 +1,8 @@
+# Versions match isolated validation environment; a production constraints lock and audit are separate P0 work.
+fastapi==0.128.2
+pydantic==2.13.5
+uvicorn==0.48.0
+PyYAML==6.0.3
+jsonschema==4.26.0
+pytest==9.0.2
+httpx==0.28.1

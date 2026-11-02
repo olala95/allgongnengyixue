@@ -1,0 +1,57 @@
+{
+  "warning": "用户提出的示例，不是经验证的生理半衰期或临床通用时效；不得自动发布。",
+  "candidate_policies": [
+    {
+      "metric_family": "single_glucose",
+      "ttl_hours": 24,
+      "no_expiry": false,
+      "approval_status": "PROPOSED",
+      "enabled": false,
+      "professional_approval_ref": null,
+      "user_requested_example": true,
+      "purpose": "UNRESOLVED_REQUIRES_PROFESSIONAL_POLICY",
+      "half_life_seconds": null
+    },
+    {
+      "metric_family": "complete_blood_count",
+      "ttl_days": 30,
+      "no_expiry": false,
+      "approval_status": "PROPOSED",
+      "enabled": false,
+      "professional_approval_ref": null,
+      "user_requested_example": true,
+      "purpose": "UNRESOLVED_REQUIRES_PROFESSIONAL_POLICY",
+      "half_life_seconds": null
+    },
+    {
+      "metric_family": "organic_acid_or_microbiome",
+      "ttl_days_min": 90,
+      "ttl_days_max": 180,
+      "no_expiry": false,
+      "approval_status": "PROPOSED",
+      "enabled": false,
+      "professional_approval_ref": null,
+      "user_requested_example": true,
+      "purpose": "UNRESOLVED_REQUIRES_PROFESSIONAL_POLICY",
+      "half_life_seconds": null
+    },
+    {
+      "metric_family": "genetic_locus_observation",
+      "ttl_seconds": null,
+      "no_expiry": true,
+      "approval_status": "PROPOSED",
+      "enabled": false,
+      "professional_approval_ref": null,
+      "user_requested_example": true,
+      "purpose": "UNRESOLVED_REQUIRES_PROFESSIONAL_POLICY",
+      "half_life_seconds": null
+    }
+  ],
+  "source_tier_weights": {
+    "TIER_1_CLINICIAN_VERIFIED": "1.00",
+    "TIER_2_LAB_REPORT_VERIFIED": "0.95",
+    "TIER_3_WEARABLE_DEVICE": "0.85",
+    "TIER_4_USER_SELF_REPORTED": "0.60"
+  },
+  "weight_meaning": "候选排序权重，不是准确率或概率；半衰期值未批准不计算衰减"
+}

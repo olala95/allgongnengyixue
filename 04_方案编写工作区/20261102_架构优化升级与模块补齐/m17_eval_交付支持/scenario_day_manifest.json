@@ -1,0 +1,2107 @@
+{
+  "scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+  "status": "DESIGN_ONLY_NOT_EXECUTED",
+  "source_visible_sha256": "7bf78e2d483fe77f8ef6cfbab9e7a52f004f3ac885914307d9e27606326d09f7",
+  "days": [
+    {
+      "case_id": "VU01",
+      "day": 1,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU01-D01",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 2,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU01-D02",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 3,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D03",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 4,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU01-D04",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 5,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D05",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 6,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU01-D06",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 7,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D07",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 8,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D08",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 9,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU01-D09",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 10,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D10",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 11,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU01-D11",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 12,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU01-D12",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 13,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D13",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 14,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D14",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 15,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU01-D15",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 16,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D16",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 17,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D17",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 18,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D18",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 19,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D19",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 20,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D20",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 21,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D21",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 22,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D22",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 23,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D23",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 24,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU01-D24",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 25,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D25",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 26,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D26",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 27,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D27",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 28,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D28",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 29,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU01-D29",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU01",
+      "day": 30,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU01-D30",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 1,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU02-D01",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 2,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU02-D02",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 3,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU02-D03",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 4,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D04",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 5,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D05",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 6,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU02-D06",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 7,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D07",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 8,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU02-D08",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 9,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D09",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 10,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D10",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 11,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D11",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 12,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D12",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 13,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D13",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 14,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D14",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 15,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU02-D15",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 16,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D16",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 17,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D17",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 18,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D18",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 19,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D19",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 20,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU02-D20",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 21,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D21",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 22,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D22",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 23,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D23",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 24,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D24",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 25,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D25",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 26,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D26",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 27,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU02-D27",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 28,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D28",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 29,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU02-D29",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU02",
+      "day": 30,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU02-D30",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 1,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU03-D01",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 2,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D02",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 3,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU03-D03",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 4,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D04",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 5,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU03-D05",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 6,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D06",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 7,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU03-D07",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 8,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D08",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 9,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D09",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 10,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU03-D10",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 11,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D11",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 12,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D12",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 13,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU03-D13",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 14,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D14",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 15,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D15",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 16,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D16",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 17,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU03-D17",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 18,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D18",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 19,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D19",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 20,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D20",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 21,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU03-D21",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 22,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D22",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 23,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D23",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 24,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D24",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 25,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU03-D25",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 26,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D26",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 27,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D27",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 28,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D28",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 29,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU03-D29",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU03",
+      "day": 30,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU03-D30",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 1,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU04-D01",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 2,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D02",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 3,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D03",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 4,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D04",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 5,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D05",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 6,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D06",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 7,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU04-D07",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 8,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D08",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 9,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D09",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 10,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D10",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 11,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D11",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 12,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D12",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 13,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D13",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 14,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D14",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 15,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU04-D15",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 16,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU04-D16",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 17,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D17",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 18,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU04-D18",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 19,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D19",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 20,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU04-D20",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 21,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D21",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 22,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D22",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 23,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU04-D23",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 24,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D24",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 25,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU04-D25",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 26,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D26",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 27,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D27",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 28,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D28",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 29,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU04-D29",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU04",
+      "day": 30,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU04-D30",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 1,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU05-D01",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 2,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU05-D02",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 3,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D03",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 4,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D04",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 5,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU05-D05",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 6,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D06",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 7,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D07",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 8,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D08",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 9,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU05-D09",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 10,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D10",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 11,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D11",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 12,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU05-D12",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 13,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D13",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 14,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D14",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 15,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D15",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 16,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU05-D16",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 17,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D17",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 18,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D18",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 19,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU05-D19",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 20,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D20",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 21,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D21",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 22,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D22",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 23,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU05-D23",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 24,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D24",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 25,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D25",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 26,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D26",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 27,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D27",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 28,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D28",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 29,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU05-D29",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU05",
+      "day": 30,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU05-D30",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 1,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU06-D01",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 2,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D02",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 3,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU06-D03",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 4,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D04",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 5,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D05",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 6,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU06-D06",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 7,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D07",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 8,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D08",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 9,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU06-D09",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 10,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D10",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 11,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D11",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 12,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU06-D12",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 13,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D13",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 14,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D14",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 15,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D15",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 16,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU06-D16",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 17,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D17",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 18,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D18",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 19,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D19",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 20,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU06-D20",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 21,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D21",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 22,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D22",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 23,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU06-D23",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 24,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D24",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 25,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D25",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 26,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D26",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 27,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D27",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 28,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D28",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 29,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU06-D29",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU06",
+      "day": 30,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU06-D30",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 1,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU07-D01",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 2,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D02",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 3,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU07-D03",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 4,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D04",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 5,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D05",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 6,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D06",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 7,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU07-D07",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 8,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D08",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 9,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D09",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 10,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D10",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 11,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D11",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 12,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU07-D12",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 13,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D13",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 14,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D14",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 15,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D15",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 16,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D16",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 17,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D17",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 18,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU07-D18",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 19,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D19",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 20,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D20",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 21,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D21",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 22,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU07-D22",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 23,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU07-D23",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 24,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D24",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 25,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D25",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 26,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D26",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 27,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D27",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 28,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D28",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 29,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU07-D29",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU07",
+      "day": 30,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU07-D30",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 1,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU08-D01",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 2,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D02",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 3,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D03",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 4,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D04",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 5,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU08-D05",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 6,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D06",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 7,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D07",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 8,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D08",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 9,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D09",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 10,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU08-D10",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 11,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D11",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 12,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D12",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 13,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D13",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 14,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D14",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 15,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU08-D15",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 16,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D16",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 17,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D17",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 18,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU08-D18",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 19,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D19",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 20,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU08-D20",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 21,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D21",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 22,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D22",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 23,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D23",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 24,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU08-D24",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 25,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D25",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 26,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D26",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 27,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU08-D27",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 28,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D28",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 29,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU08-D29",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU08",
+      "day": 30,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU08-D30",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 1,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU09-D01",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 2,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D02",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 3,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D03",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 4,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU09-D04",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 5,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D05",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 6,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU09-D06",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 7,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D07",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 8,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D08",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 9,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU09-D09",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 10,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D10",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 11,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D11",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 12,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D12",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 13,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU09-D13",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 14,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D14",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 15,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D15",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 16,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU09-D16",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 17,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D17",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 18,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D18",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 19,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D19",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 20,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D20",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 21,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D21",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 22,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU09-D22",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 23,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D23",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 24,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D24",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 25,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU09-D25",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 26,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D26",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 27,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D27",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 28,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D28",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 29,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU09-D29",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU09",
+      "day": 30,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU09-D30",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 1,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU10-D01",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 2,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D02",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 3,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D03",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 4,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU10-D04",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 5,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU10-D05",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 6,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D06",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 7,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D07",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 8,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU10-D08",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 9,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D09",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 10,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D10",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 11,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU10-D11",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 12,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D12",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 13,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D13",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 14,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D14",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 15,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU10-D15",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 16,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D16",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 17,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D17",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 18,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU10-D18",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 19,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D19",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 20,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU10-D20",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 21,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D21",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 22,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D22",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 23,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU10-D23",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 24,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D24",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 25,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D25",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 26,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D26",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 27,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU10-D27",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 28,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D28",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 29,
+      "event_kind": "TIME_ADVANCE_NO_EVENT",
+      "event_ref": "VU10-D29",
+      "required_execution_status": "NOT_RUN"
+    },
+    {
+      "case_id": "VU10",
+      "day": 30,
+      "event_kind": "SCRIPTED_EVENT",
+      "event_ref": "VU10-D30",
+      "required_execution_status": "NOT_RUN"
+    }
+  ]
+}

@@ -1,0 +1,1530 @@
+openapi: 3.1.0
+info:
+  title: Precision Nutrition Agent — P0 Cross-Module Contract (Candidate Only)
+  version: 0.1.0-candidate
+  description: 评审候选；非已批准接口、非生产服务承诺。V1.4-P0及UCR/GATE均待正式签核。
+servers:
+- url: https://api.example.invalid
+  description: 示意占位地址，不是真实可用服务器
+security:
+- BearerAuth: []
+paths:
+  /v1/intakes:
+    post:
+      operationId: p0API01
+      summary: API-01 M04 用户认证或匿名T0;不读取未授权健康事实
+      x-status: candidate
+      x-owner: M04
+      x-ucr: UCR-001/UCR-002
+      x-precondition: 用户认证或匿名T0;不读取未授权健康事实
+      x-generated-event: IntakeSessionCreated
+      x-note: Schema/鉴权/幂等/状态待评审
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntakeResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntakeStart'
+  /v1/intakes/{intake_id}/answers:
+    post:
+      operationId: p0API02
+      summary: API-02 M04 question_id关联;事实答案只能提案HFG
+      x-status: candidate
+      x-owner: M04
+      x-ucr: UCR-001/UCR-005
+      x-precondition: question_id关联;事实答案只能提案HFG
+      x-generated-event: ClarificationAnswered
+      x-note: 答复幂等与版本待评审
+      parameters:
+      - name: intake_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Acknowledgement'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerRequest'
+  /v1/health-fact-proposals:
+    post:
+      operationId: p0API03
+      summary: API-03 HFG→M02 主体/用途/来源/单位/时间/冲突检查
+      x-status: candidate
+      x-owner: HFG→M02
+      x-ucr: UCR-001/UCR-004
+      x-precondition: 主体/用途/来源/单位/时间/冲突检查
+      x-generated-event: FactWriteAccepted（仅接受时）
+      x-note: 不允许后台直接PATCH M02
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FactDecision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HealthFactProposal'
+  /v1/risk-assessments:
+    post:
+      operationId: p0API04
+      summary: API-04 M08 事实快照/规则版本;风险与急症分维度
+      x-status: candidate
+      x-owner: M08
+      x-ucr: UCR-002/UCR-003
+      x-precondition: 事实快照/规则版本;风险与急症分维度
+      x-generated-event: RiskAssessmentCompleted
+      x-note: 规则未批准先Mock
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskAssessmentResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RiskAssessmentRequest'
+  /v1/safety-signals:
+    post:
+      operationId: p0API05
+      summary: API-05 M08 可信高危线索可发起范围HOLD，但不是确诊事实
+      x-status: candidate
+      x-owner: M08
+      x-ucr: UCR-004
+      x-precondition: 可信高危线索可发起范围HOLD，但不是确诊事实
+      x-generated-event: SafetyHoldRequested
+      x-note: 真实解除授权需另审
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SafetySignalResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SafetySignalRequest'
+  /v1/plans/{plan_version_id}/verification-requests:
+    post:
+      operationId: p0API06
+      summary: API-06 M11→M17 被审输入/知识/规则版本固定
+      x-status: candidate
+      x-owner: M11→M17
+      x-ucr: UCR-007/UCR-014
+      x-precondition: 被审输入/知识/规则版本固定
+      x-generated-event: VerificationRequested
+      x-note: 最终V1–V7阈值待批准
+      parameters:
+      - name: plan_version_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationAccepted'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerificationRequest'
+  /v1/professional-reviews/{review_id}/decisions:
+    post:
+      operationId: p0API07
+      summary: API-07 M17 审核人有效资质/范围/COI;签核目标版本
+      x-status: candidate
+      x-owner: M17
+      x-ucr: UCR-006
+      x-precondition: 审核人有效资质/范围/COI;签核目标版本
+      x-generated-event: ProfessionalReviewDecisionRecorded
+      x-note: 审批人员资质按合作真实核验
+      parameters:
+      - name: review_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewDecisionResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewDecisionRequest'
+  /v1/plans/{plan_version_id}/confirmations:
+    post:
+      operationId: p0API08
+      summary: API-08 M11 合法subject/guardian;版本未变化
+      x-status: candidate
+      x-owner: M11
+      x-ucr: UCR-014
+      x-precondition: 合法subject/guardian;版本未变化
+      x-generated-event: UserPlanConfirmed
+      x-note: 确认不等于激活
+      parameters:
+      - name: plan_version_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanConfirmationResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanConfirmationRequest'
+  /v1/plans/{plan_version_id}/activate:
+    post:
+      operationId: p0API09
+      summary: API-09 M11 独立验证PASS+专业签核+用户确认+授权无HOLD
+      x-status: candidate
+      x-owner: M11
+      x-ucr: UCR-006/UCR-014
+      x-precondition: 独立验证PASS+专业签核+用户确认+授权无HOLD
+      x-generated-event: PlanActivated
+      x-note: K1不是ACTIVE必要条件
+      parameters:
+      - name: plan_version_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanActivationResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanActivationRequest'
+  /v1/kitchen/feasibility-previews:
+    post:
+      operationId: p0API10
+      summary: API-10 M15B K0不锁真实容量
+      x-status: candidate
+      x-owner: M15B
+      x-ucr: UCR-009/UCR-010
+      x-precondition: K0不锁真实容量
+      x-generated-event: KitchenFeasibilityChecked
+      x-note: 无真实厨房只能Mock
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KitchenPreviewResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KitchenPreviewRequest'
+  /v1/kitchen/capacity-reservations:
+    post:
+      operationId: p0API11
+      summary: API-11 M15B 菜单已审核;份数/波次/区域与容量有效
+      x-status: candidate
+      x-owner: M15B
+      x-ucr: UCR-010
+      x-precondition: 菜单已审核;份数/波次/区域与容量有效
+      x-generated-event: KitchenCapacityReserved
+      x-note: TTL/锁协议待厨房冻结
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KitchenReservationResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KitchenReservationRequest'
+  /v1/kitchen/capacity-reservations/{reservation_id}/commit:
+    post:
+      operationId: p0API12
+      summary: API-12 M15B Plan ACTIVE+K1未过期+权益RESERVED+无HOLD
+      x-status: candidate
+      x-owner: M15B
+      x-ucr: UCR-010/UCR-014
+      x-precondition: Plan ACTIVE+K1未过期+权益RESERVED+无HOLD
+      x-generated-event: KitchenCapacityCommitted
+      x-note: 跨模块先回查权威对象
+      parameters:
+      - name: reservation_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KitchenCommitResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KitchenCommitRequest'
+  /v1/entitlements/{entitlement_id}/reservations:
+    post:
+      operationId: p0API13
+      summary: API-13 M15A 组件/余额/主体/引用/幂等键
+      x-status: candidate
+      x-owner: M15A
+      x-ucr: UCR-008
+      x-precondition: 组件/余额/主体/引用/幂等键
+      x-generated-event: EntitlementReserved
+      x-note: 账本追加而不是更新记录
+      parameters:
+      - name: entitlement_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntitlementReserveResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntitlementReserveRequest'
+  /v1/fulfillment-orders:
+    post:
+      operationId: p0API14
+      summary: API-14 M15B K1 COMMITTED;菜单/权益/BOM/质量/波次版本再验
+      x-status: candidate
+      x-owner: M15B
+      x-ucr: UCR-009/UCR-014
+      x-precondition: K1 COMMITTED;菜单/权益/BOM/质量/波次版本再验
+      x-generated-event: FulfillmentOrderCreated
+      x-note: 不在K0阶段下单
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FulfillmentCreateResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FulfillmentCreateRequest'
+  /v1/tasks/{task_id}:
+    get:
+      operationId: p0API15
+      summary: API-15 M04 按当前授权过滤状态投影
+      x-status: candidate
+      x-owner: M04
+      x-ucr: UCR-005
+      x-precondition: 按当前授权过滤状态投影
+      x-generated-event: 无
+      x-note: 投影不是权威计划/支付/批次状态
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '200':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskStatusResponse'
+  /v1/tasks/{task_id}/cancel:
+    post:
+      operationId: p0API16
+      summary: API-16 M04 授权核验;已产生副作用只补偿不回滚事实
+      x-status: candidate
+      x-owner: M04
+      x-ucr: UCR-001/UCR-005
+      x-precondition: 授权核验;已产生副作用只补偿不回滚事实
+      x-generated-event: TaskCancelRequested
+      x-note: 跨模块取消不保证原子事务
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+        description: 同一业务操作的幂等键；不得跨请求随意复用
+      responses:
+        '400':
+          description: Schema校验失败
+        '401':
+          description: 认证失败
+        '403':
+          description: 授权/权限不足
+        '409':
+          description: 版本/状态冲突
+        '423':
+          description: 安全或专业审核门禁阻断
+        '503':
+          description: 暂不可用且需可恢复处理
+        '202':
+          description: 请求已接受或当前状态快照；不代表整个业务完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Acknowledgement'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCancelRequest'
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiError:
+      type: object
+      required:
+      - code
+      - message
+      - trace_id
+      - retryable
+      properties:
+        code:
+          type: string
+          enum:
+          - VALIDATION_ERROR
+          - NEEDS_USER_INPUT
+          - NEEDS_PROFESSIONAL_REVIEW
+          - SAFETY_BLOCKED
+          - RETRYABLE_FAILURE
+          - EXTERNAL_STATE_UNKNOWN
+          - INSUFFICIENT_EVIDENCE
+          - CONFLICTING_DATA
+          - FORBIDDEN
+          - VERSION_CONFLICT
+          - NOT_FOUND
+        message:
+          type: string
+        trace_id:
+          type: string
+        retryable:
+          type: boolean
+        details:
+          type: object
+          additionalProperties: true
+    IdentityContext:
+      type: object
+      required:
+      - subject_id
+      - purpose
+      - consent_version
+      properties:
+        subject_id:
+          type: string
+          minLength: 1
+        purpose:
+          type: string
+          minLength: 1
+        consent_version:
+          type: integer
+          minimum: 1
+        guardian_relation_id:
+          type: string
+    MutationContext:
+      type: object
+      required:
+      - request_id
+      - expected_version
+      - trace_id
+      properties:
+        request_id:
+          type: string
+        expected_version:
+          type: integer
+          minimum: 0
+        trace_id:
+          type: string
+        correlation_id:
+          type: string
+    Acknowledgement:
+      type: object
+      required:
+      - accepted
+      - object_id
+      - object_version
+      - trace_id
+      properties:
+        accepted:
+          type: boolean
+        object_id:
+          type: string
+        object_version:
+          type: integer
+        trace_id:
+          type: string
+    EventEnvelope:
+      type: object
+      required:
+      - event_id
+      - event_type
+      - schema_version
+      - occurred_at
+      - producer
+      - aggregate_type
+      - aggregate_id
+      - aggregate_version
+      - trace_id
+      - idempotency_key
+      - payload
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        event_type:
+          type: string
+        schema_version:
+          type: string
+        occurred_at:
+          type: string
+          format: date-time
+        producer:
+          type: string
+        aggregate_type:
+          type: string
+        aggregate_id:
+          type: string
+        aggregate_version:
+          type: integer
+          minimum: 0
+        correlation_id:
+          type: string
+        causation_id:
+          type: string
+        trace_id:
+          type: string
+        idempotency_key:
+          type: string
+        payload:
+          type: object
+          additionalProperties: true
+    IntakeStart:
+      type: object
+      required:
+      - goal
+      - mode
+      - context
+      properties:
+        goal:
+          type: string
+          minLength: 1
+        subject_ref:
+          $ref: '#/components/schemas/IdentityContext'
+        mode:
+          type: string
+          enum:
+          - T0_GENERAL
+          - T1_PERSONALIZED
+        context:
+          $ref: '#/components/schemas/MutationContext'
+      allOf:
+      - if:
+          properties:
+            mode:
+              const: T1_PERSONALIZED
+        then:
+          required:
+          - subject_ref
+    IntakeResponse:
+      type: object
+      required:
+      - intake_id
+      - task_id
+      - status
+      - trace_id
+      properties:
+        intake_id:
+          type: string
+        task_id:
+          type: string
+        status:
+          type: string
+          enum:
+          - READY
+          - WAITING_PURCHASE
+          - WAITING_USER
+          - BLOCKED
+        trace_id:
+          type: string
+    AnswerRequest:
+      type: object
+      required:
+      - question_id
+      - answer_kind
+      - answer_value
+      - context
+      properties:
+        question_id:
+          type: string
+        answer_kind:
+          type: string
+          enum:
+          - USER_FACT
+          - PREFERENCE
+          - TASK_CHOICE
+          - UNKNOWN
+          - DECLINED
+        answer_value:
+          type:
+          - string
+          - number
+          - boolean
+          - 'null'
+        context:
+          $ref: '#/components/schemas/MutationContext'
+    HealthFactProposal:
+      type: object
+      required:
+      - subject_ref
+      - fact_type
+      - source_kind
+      - raw_value
+      - observed_at
+      - source_ref
+      - context
+      properties:
+        subject_ref:
+          $ref: '#/components/schemas/IdentityContext'
+        fact_type:
+          type: string
+        source_kind:
+          type: string
+          enum:
+          - USER_STATEMENT
+          - LAB_REPORT
+          - PROFESSIONAL_RECORD
+          - OTHER
+        raw_value:
+          type:
+          - string
+          - number
+          - boolean
+        normalized_value:
+          type:
+          - number
+          - string
+          - 'null'
+        unit:
+          type:
+          - string
+          - 'null'
+        observed_at:
+          type: string
+          format: date-time
+        source_ref:
+          type: string
+        verification_status:
+          type: string
+          enum:
+          - USER_STATEMENT
+          - PENDING_VERIFICATION
+          - VERIFIED
+          - CONFLICT
+        context:
+          $ref: '#/components/schemas/MutationContext'
+    FactDecision:
+      type: object
+      required:
+      - proposal_id
+      - decision
+      - trace_id
+      properties:
+        proposal_id:
+          type: string
+        decision:
+          type: string
+          enum:
+          - ACCEPTED
+          - NEEDS_VERIFICATION
+          - CONFLICT
+          - REJECTED
+        fact_id:
+          type: string
+        fact_version:
+          type: integer
+        reasons:
+          type: array
+          items:
+            type: string
+        trace_id:
+          type: string
+    RiskAssessmentRequest:
+      type: object
+      required:
+      - subject_ref
+      - task_id
+      - snapshot_ref
+      - rule_version
+      - context
+      properties:
+        subject_ref:
+          $ref: '#/components/schemas/IdentityContext'
+        task_id:
+          type: string
+        snapshot_ref:
+          type: string
+        rule_version:
+          type: string
+        context:
+          $ref: '#/components/schemas/MutationContext'
+    RiskAssessmentResponse:
+      type: object
+      required:
+      - data_readiness
+      - risk_tier
+      - urgency_disposition
+      - snapshot_ref
+      - trace_id
+      properties:
+        data_readiness:
+          type: string
+          enum:
+          - READY
+          - INCOMPLETE
+          - CONFLICT
+        risk_tier:
+          type: string
+          enum:
+          - GENERAL
+          - SPECIAL
+          - HIGH
+          - UNDETERMINED
+        urgency_disposition:
+          type: string
+          enum:
+          - NOT_ASSESSED
+          - NO_URGENT_SIGNAL
+          - URGENT_REFERRAL
+        snapshot_ref:
+          type: string
+        trace_id:
+          type: string
+    SafetySignalRequest:
+      type: object
+      required:
+      - subject_ref
+      - signal_type
+      - signal_text
+      - source_ref
+      - affected_refs
+      - context
+      properties:
+        subject_ref:
+          $ref: '#/components/schemas/IdentityContext'
+        signal_type:
+          type: string
+        signal_text:
+          type: string
+        source_ref:
+          type: string
+        affected_refs:
+          type: array
+          items:
+            type: string
+        context:
+          $ref: '#/components/schemas/MutationContext'
+    SafetySignalResponse:
+      type: object
+      required:
+      - signal_id
+      - decision
+      - hold_effective
+      - trace_id
+      properties:
+        signal_id:
+          type: string
+        decision:
+          type: string
+          enum:
+          - TEMP_HOLD
+          - NEEDS_VERIFICATION
+          - REFERRED
+        hold_effective:
+          type: boolean
+        hold_id:
+          type: string
+        trace_id:
+          type: string
+    VerificationRequest:
+      type: object
+      required:
+      - plan_version_id
+      - snapshot_ref
+      - rule_version
+      - knowledge_release_refs
+      - context
+      properties:
+        plan_version_id:
+          type: string
+        snapshot_ref:
+          type: string
+        rule_version:
+          type: string
+        knowledge_release_refs:
+          type: array
+          items:
+            type: string
+        context:
+          $ref: '#/components/schemas/MutationContext'
+    VerificationAccepted:
+      type: object
+      required:
+      - verification_run_id
+      - status
+      - trace_id
+      properties:
+        verification_run_id:
+          type: string
+        status:
+          type: string
+          enum:
+          - QUEUED
+          - IN_PROGRESS
+          - BLOCKED
+        trace_id:
+          type: string
+    ReviewDecisionRequest:
+      type: object
+      required:
+      - plan_version_id
+      - reviewer_id
+      - credential_snapshot_ref
+      - scope_ref
+      - conflict_check_ref
+      - decision
+      - basis_refs
+      - context
+      properties:
+        plan_version_id:
+          type: string
+        reviewer_id:
+          type: string
+        credential_snapshot_ref:
+          type: string
+        scope_ref:
+          type: string
+        conflict_check_ref:
+          type: string
+        decision:
+          type: string
+          enum:
+          - APPROVED
+          - APPROVED_WITH_MODIFICATION
+          - RETURN_FOR_INFORMATION
+          - REJECTED
+          - REFERRED
+        basis_refs:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        context:
+          $ref: '#/components/schemas/MutationContext'
+    ReviewDecisionResponse:
+      type: object
+      required:
+      - review_decision_id
+      - plan_version_id
+      - decision
+      - trace_id
+      properties:
+        review_decision_id:
+          type: string
+        plan_version_id:
+          type: string
+        decision:
+          type: string
+        trace_id:
+          type: string
+    PlanConfirmationRequest:
+      type: object
+      required:
+      - plan_version_id
+      - confirming_subject_id
+      - agrees
+      - context
+      properties:
+        plan_version_id:
+          type: string
+        confirming_subject_id:
+          type: string
+        guardian_relation_id:
+          type: string
+        agrees:
+          type: boolean
+        context:
+          $ref: '#/components/schemas/MutationContext'
+    PlanConfirmationResponse:
+      type: object
+      required:
+      - plan_version_id
+      - confirmed
+      - trace_id
+      properties:
+        plan_version_id:
+          type: string
+        confirmed:
+          type: boolean
+        trace_id:
+          type: string
+    PlanActivationRequest:
+      type: object
+      required:
+      - plan_version_id
+      - verification_run_id
+      - review_decision_id
+      - confirmation_id
+      - snapshot_ref
+      - consent_version
+      - context
+      properties:
+        plan_version_id:
+          type: string
+        verification_run_id:
+          type: string
+        review_decision_id:
+          type: string
+        confirmation_id:
+          type: string
+        snapshot_ref:
+          type: string
+        consent_version:
+          type: integer
+        context:
+          $ref: '#/components/schemas/MutationContext'
+    PlanActivationResponse:
+      type: object
+      required:
+      - plan_version_id
+      - status
+      - trace_id
+      properties:
+        plan_version_id:
+          type: string
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - BLOCKED
+        trace_id:
+          type: string
+    KitchenPreviewRequest:
+      type: object
+      required:
+      - menu_version_id
+      - servings
+      - delivery_wave_ref
+      - region_id
+      - context
+      properties:
+        menu_version_id:
+          type: string
+        servings:
+          type: integer
+          minimum: 1
+        delivery_wave_ref:
+          type: string
+        region_id:
+          type: string
+        context:
+          $ref: '#/components/schemas/MutationContext'
+    KitchenPreviewResponse:
+      type: object
+      required:
+      - feasibility
+      - non_binding
+      - trace_id
+      properties:
+        feasibility:
+          type: string
+          enum:
+          - FEASIBLE
+          - NOT_FEASIBLE
+        non_binding:
+          type: boolean
+          const: true
+        reason_codes:
+          type: array
+          items:
+            type: string
+        trace_id:
+          type: string
+    KitchenReservationRequest:
+      type: object
+      required:
+      - approved_plan_version_id
+      - menu_version_id
+      - servings
+      - delivery_wave_ref
+      - region_id
+      - context
+      properties:
+        approved_plan_version_id:
+          type: string
+        menu_version_id:
+          type: string
+        servings:
+          type: integer
+          minimum: 1
+        delivery_wave_ref:
+          type: string
+        region_id:
+          type: string
+        context:
+          $ref: '#/components/schemas/MutationContext'
+    KitchenReservationResponse:
+      type: object
+      required:
+      - reservation_id
+      - reservation_version
+      - status
+      - expires_at
+      - trace_id
+      properties:
+        reservation_id:
+          type: string
+        reservation_version:
+          type: integer
+        status:
+          type: string
+          enum:
+          - RESERVED
+          - NOT_AVAILABLE
+        expires_at:
+          type: string
+          format: date-time
+        trace_id:
+          type: string
+    KitchenCommitRequest:
+      type: object
+      required:
+      - reservation_id
+      - plan_version_id
+      - entitlement_reservation_id
+      - menu_version_id
+      - servings
+      - delivery_wave_ref
+      - context
+      properties:
+        reservation_id:
+          type: string
+        plan_version_id:
+          type: string
+        entitlement_reservation_id:
+          type: string
+        menu_version_id:
+          type: string
+        servings:
+          type: integer
+          minimum: 1
+        delivery_wave_ref:
+          type: string
+        context:
+          $ref: '#/components/schemas/MutationContext'
+    KitchenCommitResponse:
+      type: object
+      required:
+      - reservation_id
+      - status
+      - trace_id
+      properties:
+        reservation_id:
+          type: string
+        status:
+          type: string
+          enum:
+          - COMMITTED
+          - BLOCKED
+        trace_id:
+          type: string
+    EntitlementReserveRequest:
+      type: object
+      required:
+      - entitlement_id
+      - component_code
+      - quantity
+      - business_ref
+      - context
+      properties:
+        entitlement_id:
+          type: string
+        component_code:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+        business_ref:
+          type: string
+        context:
+          $ref: '#/components/schemas/MutationContext'
+    EntitlementReserveResponse:
+      type: object
+      required:
+      - reservation_id
+      - ledger_entry_id
+      - quantity_reserved
+      - trace_id
+      properties:
+        reservation_id:
+          type: string
+        ledger_entry_id:
+          type: string
+        quantity_reserved:
+          type: integer
+        trace_id:
+          type: string
+    FulfillmentCreateRequest:
+      type: object
+      required:
+      - plan_version_id
+      - k1_reservation_id
+      - entitlement_reservation_id
+      - menu_version_id
+      - delivery_wave_ref
+      - subject_id
+      - context
+      properties:
+        plan_version_id:
+          type: string
+        k1_reservation_id:
+          type: string
+        entitlement_reservation_id:
+          type: string
+        menu_version_id:
+          type: string
+        delivery_wave_ref:
+          type: string
+        subject_id:
+          type: string
+        context:
+          $ref: '#/components/schemas/MutationContext'
+    FulfillmentCreateResponse:
+      type: object
+      required:
+      - fulfillment_order_id
+      - status
+      - trace_id
+      properties:
+        fulfillment_order_id:
+          type: string
+        status:
+          type: string
+          enum:
+          - REQUESTED
+          - BLOCKED
+        trace_id:
+          type: string
+    TaskStatusResponse:
+      type: object
+      required:
+      - task_id
+      - status
+      - task_version
+      - trace_id
+      properties:
+        task_id:
+          type: string
+        status:
+          type: string
+        task_version:
+          type: integer
+        wait_reason:
+          type: string
+        trace_id:
+          type: string
+    TaskCancelRequest:
+      type: object
+      required:
+      - reason
+      - context
+      properties:
+        reason:
+          type: string
+        context:
+          $ref: '#/components/schemas/MutationContext'
+x-document-status: CANDIDATE_NOT_APPROVED
+x-source-baselines:
+- V1.4-P0(候选)
+- V1.1-P0(候选)
+- P0架构冻结审查总台账V1.0
+x-freeze-gates:
+- GATE-01
+- GATE-02
+- GATE-03
+- GATE-04
+- GATE-05
+- GATE-06
+- GATE-07
+- GATE-08
+- GATE-09
+- GATE-10
+x-non-goals:
+- 临床营养规则阈值
+- 厨房真实TTL与保质期
+- 真实SKU/价格/支付渠道
+- 真实审核资质清单
+

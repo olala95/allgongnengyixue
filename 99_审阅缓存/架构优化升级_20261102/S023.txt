@@ -1,0 +1,83 @@
+SOURCE: D:\功能医学agent\02_架构与跨模块契约\05_C端与专业机构端双侧架构\功能医学健康管理Agent_双侧架构跨基线交叉审查报告_V1.0.docx
+SHA256: 8234dff57256ad8de92883b34ced0955ece84d28deefd57eb695ff01652e736d
+[B1] 双侧架构跨基线交叉审查报告
+[B2] V1.0｜2026-11-01｜文档层复核｜待Owner审议
+[B3] REVIEWED_WITH_FINDINGS / REVISED_CANDIDATE / NOT_APPROVED / NOT_RUN
+[B4] 一、结论与审查范围
+[B5] 结论：双侧架构V1.0的核心原则可保留，但有跨基线业务顺序冲突、对象Owner描述错误、机构授权名称重复、审核状态混淆以及验收编号碰撞。因此本轮建议REVISE（修订后继续审议），不能宣称PASS或已冻结。
+[B6] 本次以V1.3.1已采纳总体引用基线为现行参照；V1.4-P0、CR-032、CR-033、双侧V1.0和AUTH01~04均按候选或已注明状态处理。不涉及仓库、PG16、CI、临床效果、外部接口、真实个人信息或真实用户试验。
+[B7] 二、源文件及引用边界
+[B8 R1] ID | 参考文件 | 具体章节/依据 | 状态
+[B8 R2] S01 | 统一总体设计基线V1.3.1 | §3健康主线、§11全人群、§13 M00-M17/CAP-32；已采纳参考，签核冻结仍核验 | 现行参考
+[B8 R3] S02 | 统一总体设计V1.4-P0候选 | §3、§11、§13；沿用M02 GoalVersion重复和强制审核流程 | 候选，不生效
+[B8 R4] S03 | M01 AUTH01 | Account/Subject/Principal/Session分离，创建者不是Owner | 候选规格
+[B8 R5] S04 | M01 AUTH02 | 八对象 Organization/Membership/RoleBinding，关系只是EligibilityEvidence | 候选规格
+[B8 R6] S05 | M01 AUTH03 | Consent/Policy/AccessDecision/ConsumerGuard，合法处理依据与场景限定 | 候选规格
+[B8 R7] S06 | M01 AUTH04 | 撤权源端本地阻断、传播ACK与版本栅栏；撤权非删除 | 候选规格
+[B8 R8] S07 | CR-032/CR-033 | 对象Owner与跨层身份字段尚OPEN，不得作为生效字段字典 | 候选/未签核
+[B8 R9] S08 | 总体架构第二轮补齐建议V1.0 | InstitutionAccessGrant（候选提法）与当前AUTH03主系统存在重叠风险 | 审查输入
+[B8 R10] S09 | 双侧架构V1.0 | §3/§5/§6/§7/§8/§11/§12/§13、DEC-INST/原T001-048 | 本轮审查对象
+[B9] 三、重点结论：保留/修订/待裁决
+[B10] KEEP：身份与授权：AUTH01身份、AUTH02关系/成员/角色资格、AUTH03同意/策略/逐请求决定、AUTH04撤权传播。不重复建设同名权威对象。
+[B11] KEEP：健康事实与机构视图：Subject健康事实唯一权威归M02/HFG，机构工作区是经授权的聚合视图，不建立第二份病历。
+[B12] REVISE：先验证后审核再确认：基线规定独立数值/规则/证据验证→专业审核→用户确认→T1激活；审核修改触发新候选与重验。
+[B13] REVISE：F03不可当模块Owner：F03只代表业务流程，不是唯一数据库写入Owner。机构服务过程未裁决前只能作为概念模型。
+[B14] REVISE：历史审核记录不可追溯抹除：资格过期、撤权、事实变化仅影响继续使用/计划激活及重新评估，历史签核与当时证据保留。
+[B15] OWNER_DECISION：M17专业资格对象：M17资质核验职责已有，ProfessionalCredential独立实体、字段/状态、核验来源和存储归属仍待批准。
+[B16] OWNER_DECISION：首期功能边界：旧基线以B+G/净菜候选为首期；新项目功能医学全链路要建能力矩阵和专业审核资源，不能直接声称全面上线。
+[B17] 四、逐项发现、修订和状态
+[B18 R1] 问题ID/优先级 | 问题简述 | 修订策略 | 当前状态
+[B18 R2] DUAL-REV-001 / P0 | 机构服务过程误以流程名当 Owner | InstitutionServiceEngagement仅保留待裁决业务概念；owner=OWNER_DECISION；需独立判断复用M17审核任务还是批准现有模块承载，不创建F03模块/表。 | OPEN_NOT_APPROVED
+[B18 R3] DUAL-REV-002 / P0 | 技术验证与专业审核顺序颠倒 | 修正为候选生成→确定性检查/独立验证→匹配专业审核→用户/监护人确认→M11正式激活；专业修改产生新候选版本并重做受影响的验证/审批。 | OPEN_NOT_APPROVED
+[B18 R4] DUAL-REV-003 / P0 | 机构授权重复主对象风险 | 统一成AUTH03 Consent/Policy/AccessDecision/Obligations；机构成员、分派、资格只作为判定输入；OrganizationAccessGrant降为非规范性展示名称/废弃对象候选。 | OPEN_NOT_APPROVED
+[B18 R5] DUAL-REV-004 / P0 | 专业资质权威对象尚未冻结 | M17专业资格治理为职责方向；ProfessionalCredential实体、核验提供者、执业地域、人群/动作范围、签名和撤销源另立对象契约，批准前标CANDIDATE。 | OPEN_NOT_APPROVED
+[B18 R6] DUAL-REV-005 / P0 | ReviewDecision与WorkItem状态混合 | ReviewWorkItem=队列/任务状态；ProfessionalReviewDecision=不可变版本化决定；独立状态机、超时/撤销/失效事件、审查回执和禁止终态直接改写。 | OPEN_NOT_APPROVED
+[B18 R7] DUAL-REV-006 / P0 | 签核失效定义过度宽泛 | 历史签核记录保持不可篡改且保留当时资格/版本；资格变化或事实变化应阻断后续复用/激活并评估是否需要重新审核，不能抹消历史。 | OPEN_NOT_APPROVED
+[B18 R8] DUAL-REV-007 / P0 | 访问控制仅谈读取节点，缺搜索/列表/计数隔离矩阵 | 增列列表、搜索、聚合、任务元数据、附件、导出、通知、接口分页、Audit浏览等权限矩阵；所有读写点执行Guard，外显错误防枚举。 | OPEN_NOT_APPROVED
+[B18 R9] DUAL-REV-008 / P1 | OrganizationUnit并非AUTH02已冻结对象 | 暂标AUTH02候选扩展；第一版可仅机构+团队作用域，层级、继承、循环检测、跨机构挂载均需单独决定。 | OPEN_NOT_APPROVED
+[B18 R10] DUAL-REV-009 / P1 | 服务过程与M17审核/M04任务可能重复 | 先写不可重复需求和差异表；若只需队列显示则BFF组合；若确需机构服务合同/交接则批准单一Owner；不以F03为Owner。 | OPEN_NOT_APPROVED
+[B18 R11] DUAL-REV-010 / P0 | 新48用例与原48项M01-XAT可能编号混淆 | 给新用例独立DUAL-AT-001~048前缀；保留原T号为legacy_id，增加映射状态：NOT_MAPPED，禁止宣称48个新验收通过。 | OPEN_NOT_APPROVED
+[B18 R12] DUAL-REV-011 / P0 | 旧营养首期与新功能医学全链路范围尚未裁决 | 建服务能力目录：T0/T1/T2 × 领域 × 人群 × 专业审核 × 机构容量；产品名称/主次为候选，未开放能力保持教育/资料整理/转介。 | OPEN_NOT_APPROVED
+[B18 R13] DUAL-REV-012 / P0 | 授权链描述过于等同于同意 | AUTH03统一判断已批准的processing basis、Consent状态（适用时）、purpose/resource/action/fields、关系资格；法律适用条件不能由模型自拟。 | OPEN_NOT_APPROVED
+[B18 R14] DUAL-REV-013 / P0 | 专业修改后缺重新验证闭环 | 修改必须创建新PlanDraft/PlanVersionCandidate，记录diff，重新执行受影响V1-V7/M07/M08/M17验证，重新签核并请用户确认。 | OPEN_NOT_APPROVED
+[B18 R15] DUAL-REV-014 / P1 | 机构工作区投影缺生命周期/缓存失效 | BFF响应绑定org/actor/subject/purpose/task/policy/consent/snapshot版本；不存持久健康全文；撤权或版本变化失效。 | OPEN_NOT_APPROVED
+[B18 R16] DUAL-REV-015 / P1 | 跨机构转介缺接收失败和资料二次使用 | 发起→待合法依据/授权→待接收→已接收/拒绝/失败→回执/结束；不能把发送成功视作接诊完成；接收方需独立访问策略。 | OPEN_NOT_APPROVED
+[B18 R17] DUAL-REV-016 / P1 | C端主次与付费/机构端商业状态未批准 | 保留C端主入口建议；专业端为必需服务协作/审核能力；商业形态、收费和上线阶段另外批准。 | OPEN_NOT_APPROVED
+[B18 R18] DUAL-REV-017 / P0 | 异常流程缺严重风险与通知/撤销截止点 | 紧急风险优先执行受批准警示/转介；系统不得自动诊断；无人接单转HOLD/通知/升级；不以SLA到期自动批准。 | OPEN_NOT_APPROVED
+[B18 R19] DUAL-REV-018 / P1 | V1.0中存在残留空白角色表 | 移除空白表；检查分页、表头重复、长表跨页可读性。 | OPEN_NOT_APPROVED
+[B19] 五、补齐的新权限矩阵
+[B20] 角色/机构身份只能作为授权输入。必须对动作、资源、用途、字段、机构/Subject范围及版本一起作逐请求判定；不允许列表、搜索、报表、缓存、导出、通知等通道绕过Guard。
+[B21 R1] 角色 | 动作/资源 | 许可检查 | 禁止或失败路径
+[B21 R2] C本人 | VIEW_FACT/own Subject | AUTH01+AUTH03+M02 ownership | DENY when identity/scope unknown
+[B21 R3] C授权代理 | SUBMIT_OBSERVATION/explicit Subject | AUTH02 qualification+AUTH03+HFG | must not imply read permission
+[B21 R4] C付款人 | VIEW_ORDER/payer-linked Order | M15A+AUTH03 if personal data | health fact forbidden
+[B21 R5] 机构管理员 | MANAGE_MEMBERS/own Organization | AUTH02 org+membership+role | no Subject data by default
+[B21 R6] 机构负责人 | VIEW_TASK_COUNTS/own OrganizationUnit | AUTH02+AUTH03 min disclosure | no identifiable Subject enumeration
+[B21 R7] 专业审核人 | READ_FACT_SUMMARY/assigned Subject/task | AUTH01/02/03+M17 scope+M02 | versions rechecked at sink
+[B21 R8] 专业审核人 | VIEW_RAW_REPORT/explicit report ref | AUTH03 field/report scope+M02-R owner | separate from fact summary
+[B21 R9] 专业审核人 | SIGN_REVIEW/specific candidate/version | AUTH02 role+M17 credential/COI/assignment | not auto-ALLOW just from role
+[B21 R10] 协作人员 | SUBMIT_NOTE/assigned task | AUTH02+AUTH03+M17 assignment | no professional approval
+[B21 R11] 机构财务 | VIEW_FINANCIAL/payer/order | M15A+relevant policy | report and health facts DENY
+[B21 R12] 机构任何成员 | SEARCH_SUBJECT/all Subjects | AUTH03 resource scope+assignment | default DENY, prevent count leak
+[B21 R13] 任何已授权主体 | EXPORT/specific approved fields | AUTH03 export_allowed Obligation+sink Guard | no implicit bulk export
+[B21 R14] 任一服务Actor | TOOL_CALL/task-bound resource | Trusted service actor+M05+AUTH03 Guard | no forged human principal
+[B21 R15] 平台支持 | DEBUG_ACCESS/restricted minimum | separate approval/time-box/audit | no default plaintext access
+[B21 R16] 转介接收人 | RECEIVE_TRANSFER/approved listed fields | new auth/basis+qualified recipient | sender permission nontransferrable
+[B22] 六、批准前门禁
+[B23 R1] Gate | 通过条件 | 当前状态 | 缺口
+[B23 R2] G-DUAL-01 | CR-032及CR-033的Owner、身份字段与所有权冲突批准 | NOT_MET | 二者仍PROPOSED/OPEN
+[B23 R3] G-DUAL-02 | 机构业务对象及服务流程单一Owner与formal_slice签核 | NOT_MET | InstitutionServiceEngagement/OrganizationUnit未裁决
+[B23 R4] G-DUAL-03 | M17专业资质对象、Reviewer资格、COI、审签状态机签核 | NOT_MET | 只有职责方向/候选对象
+[B23 R5] G-DUAL-04 | AUTH03合法处理依据、机构/字段/用途/动作访问策略与ConsumerGuard | NOT_MET | 缺细粒度矩阵和跨模块契约
+[B23 R6] G-DUAL-05 | 技术验证→专业审核→用户确认流程及修改重验门禁一致 | DOCUMENT_REVISED_NOT_APPROVED | 候选V1.1修订，仍需Owner批准
+[B23 R7] G-DUAL-06 | 跨机构转介/撤权/人员离职/签核过期的负向用例完整 | DESIGN_ONLY_NOT_RUN | 需合成Fixture/独立Oracle/执行证据
+[B23 R8] G-DUAL-07 | 与原233+48测试、CR-032/033及59流程双向追溯 | NOT_MET | 本次新前缀及部分对应，精确全量未完成
+[B23 R9] G-DUAL-08 | 独立审查与基线冻结，用户明确同意开发 | NOT_MET | 方案阶段，无Codex交接
+[B24] 七、下一轮审查任务和文件回写规则
+[B25] 第一步：平台架构/产品/M17联合裁决服务过程对象的真实Owner，不允许F03虚拟模块。
+[B26] 第二步：AUTH02/AUTH03/M17联合冻结组织/成员/资质/任务分派/访问策略的具体Schema和版本关系。
+[B27] 第三步：M07/M08/M09/M11/M17统一候选→独立验证→专业审核→用户确认→激活流程，并对修改方案设计重验与变更Diff。
+[B28] 第四步：把双侧DUAL-AT-001~048与已有M01-XAT/233项、CR-032/033和F01-F05节点建立双向映射；用合成Fixture/隐藏Oracle测试。
+[B29] 第五步：待Owner明确审批签核后才回写V1.3.1和模块规格；V1.4-P0仍只作为候选比对，不得静默替代。
+[B30] 八、审查结论与安全边界
+[B31] 本次交付：1份跨基线文档审查报告、1份双侧架构V1.1审查修订候选、1份整改矩阵。全部为文档设计。NOT_APPROVED、NOT_RUN；无代码、数据库、CI或合成测试执行的PASS证据。既有已开放CR与44项差距台账均不因本轮关闭。

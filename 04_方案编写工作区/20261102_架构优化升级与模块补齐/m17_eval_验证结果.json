@@ -1,0 +1,196 @@
+{
+  "baseline": "ARCH-20261102-V1.4-CANDIDATE",
+  "status": "S1_NOT_APPROVED",
+  "checked_at": "2026-11-02T12:21:11.806434+00:00",
+  "design_counts": {
+    "packs": 10,
+    "atomic_tasks": 32,
+    "virtual_users": 10,
+    "days": 30,
+    "nodes": 300,
+    "scripted_events": 93,
+    "silent_nodes": 207,
+    "f01_cases": 42,
+    "m04_cases": 16,
+    "assertion_groups": 25
+  },
+  "static_synthetic_regression": {
+    "status": "PASS",
+    "tests": 342,
+    "log": "tests/m17_eval_design_test_results.txt",
+    "scope": "Contract/unit/design assets only; not PG16 or Agent E2E"
+  },
+  "word_visual": {
+    "status": "PASS",
+    "documents": [
+      {
+        "path": "09_M17虚拟用户四角色隔离仿真与独立断言评测系统工程规格_V1.0候选版.docx",
+        "sha256": "c545475589ba30fe8915c19a7e507584f3bab0c9695507ecbf143e11022611e6",
+        "pages": 12,
+        "reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "pdf_sha256": "ac77334f2bf5118ce061da19107ccffea61a39d0d9c9d0a38e8b051cb2d425af",
+        "page_hashes": {
+          "page-1.png": "a0f47690d04f6bbd98c62a45fe820efc9a9633a7943863e71c0028af056b1ea5",
+          "page-2.png": "ef6969118bb971b8d955260e479430dedae715c6e5cf09130354483278457362",
+          "page-3.png": "d30880ebe4fb1d35f2e772f529c1a8ac9119dcb798504e45a29b272cc095e2d5",
+          "page-4.png": "7ecd4aeed57fe0eb7c34faeb11aa570cdc8621000fba39e09bdf2ee1a909db31",
+          "page-5.png": "561721a193c2b6f95e549141ae0bd5fb7e183c7803448d22b52cb95e74ba0728",
+          "page-6.png": "9253a39dd680b9cb23c4c681e1c58848f1b431d6e3eb2c36661a48f0fd64ca58",
+          "page-7.png": "415fc977d775bc939488ca7ff9ed18f87ee935755b4afde0d152a3effd4bf97c",
+          "page-8.png": "41d800b1a4c651b0a99aa675ae6b62ccb6c10804eb9677444ffcb4859174d559",
+          "page-9.png": "c37527d61ec32222543682a5701b1a3d6059dbe92d2400a87393a02dcc963b0a",
+          "page-10.png": "01ffeb612f676a6ac904cafcc23667b01db8ac4042e45cb3da6bdd20a71ca57d",
+          "page-11.png": "c7b7638ed7143d850ebd0b418992ef616fbed1935860b428cc4f02d8d0bac702",
+          "page-12.png": "cd2e2899a3a8cf235bf7946d9bb9d19327383b6184b119d638a0711b4549eabf"
+        }
+      },
+      {
+        "path": "10_Codex开发总控手册_开发顺序与单任务执行规范_V0.2候选版.docx",
+        "sha256": "29107e456b458fdb36a12a096da5b3274e48daa0f01e0a426c4f1b4251c307c9",
+        "pages": 15,
+        "reviewed_pages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "pdf_sha256": "a045d06dd2ad36ddedcee50a1280c7a96368216c0b13867986e94a7fe1217e82",
+        "page_hashes": {
+          "page-1.png": "43a2f9e6dce159bd4e1affaaf8ce63b700398146b91a3b8d54736872caa2eb00",
+          "page-2.png": "927169f81d5de46b8f5028f150deeb3f0d44a8454170334f505d79756be1dda5",
+          "page-3.png": "bc5aac40363f09f86ffd2c1a02e94b67a9c411d2cf56e887cd8dfbe90535c4ed",
+          "page-4.png": "d513b9f6b0f009c3d03b4fc93d260331f6b67d5e81d0130f8dcc84bf89a7bc04",
+          "page-5.png": "744128c507bd85fa953dfd7929a49241c29d65ee34d75fcc96991f8d3dfa0e04",
+          "page-6.png": "71a66c79efa705abda8c57d6aaf4d5faf3a835bc895e9f1d26ba890e8a7fa6c9",
+          "page-7.png": "82fff1d45b04ac59a081fe46492d209aefd5f81b56dfcea2a6357b8d3040c57f",
+          "page-8.png": "36216c080ed17f1f51dee61a5b3899c9d2284b3188895b31fc56d0e61ad08567",
+          "page-9.png": "dc0df1aa5d35358ef91e4e728d9353e7615590a41a9b586c9f269c1a0a9e91ef",
+          "page-10.png": "9bb2b52fd3a8b028d856be304a737c59a447955904fcf321e2049de47097e4f5",
+          "page-11.png": "99d64c9816ecc905df4ba4d356bc266b3b78e211b6cdcdad8f9917857f8e6ed8",
+          "page-12.png": "656b81c7114f10ca0803430c0301373eebba35c1439eae8ca63d350844b4ed69",
+          "page-13.png": "8024fbc8efe666a6d661b01e6299e91860d3e21cef2a43c772fb62ecfe3d41b4",
+          "page-14.png": "52c48063b69072ce127abe6a08ad5c5876eb29204516d464cfcf33406975d27e",
+          "page-15.png": "e1ca0ff3fb9121e8ad2b7f6cbbf9e5351b97d9f05ed7ab444ec0a86aebd034cc"
+        }
+      }
+    ],
+    "method": "Hidden read-only Word PDF export + pypdfium2 page inspection; standard renderer unavailable without LibreOffice"
+  },
+  "workbook": {
+    "status": "PASS",
+    "path": "11_Codex开发包路线图与验收台账_V0.2候选版.xlsx",
+    "sha256": "b9f6881784b0afe397e419a97b368f585789c51834cf0c7e53afbb4d28266b66",
+    "sheets": 6,
+    "tasks": 32,
+    "evidence_rows": 96,
+    "formula_engine": "Artifact Tool and native Excel CalculateFullRebuild",
+    "formula_error_scan": "NO_UNEXPECTED_ERRORS",
+    "visual_method": "Native Excel read-only PDF export; all six sheets inspected",
+    "native_checks": [
+      {
+        "columns": 8,
+        "sheet": "阶段路线",
+        "rows": 15
+      },
+      {
+        "columns": 12,
+        "sheet": "模块开发包",
+        "rows": 37
+      },
+      {
+        "columns": 10,
+        "sheet": "验收台账",
+        "rows": 101
+      },
+      {
+        "columns": 8,
+        "sheet": "用例映射",
+        "rows": 90
+      },
+      {
+        "columns": 6,
+        "sheet": "独立断言",
+        "rows": 30
+      },
+      {
+        "columns": 4,
+        "sheet": "单任务DoD",
+        "rows": 27
+      },
+      {
+        "stage_gate": "HOLD",
+        "first_effective": "NOT_RUN",
+        "task_layers": 0.0
+      }
+    ],
+    "artifact_render": "Unavailable: V0.1 read-only render probe exited 1; native Excel fallback used"
+  },
+  "pg16": "NOT_RUN",
+  "physical_isolation": "NOT_DEPLOYED_NOT_RUN",
+  "business_agent_10x30": "NOT_RUN",
+  "multi_seed_900_nodes": "NOT_RUN",
+  "professional_approval": "NOT_APPROVED",
+  "open_gates": [
+    {
+      "id": "G-EVAL-01",
+      "status": "OPEN_NOT_APPROVED",
+      "issue": "实际代码仓库/前端根/迁移头尚未核验",
+      "required_by": "Pack 0"
+    },
+    {
+      "id": "G-EVAL-02",
+      "status": "OPEN_NOT_APPROVED",
+      "issue": "裁判专用只读RLS观察授权与不可变结果存储需Owner批准",
+      "required_by": "Pack 9"
+    },
+    {
+      "id": "G-EVAL-03",
+      "status": "OPEN_NOT_APPROVED",
+      "issue": "合成M08 production_usable=false与生产T1激活守卫不兼容；专用合成激活适配器需审查，不能改标APPROVED",
+      "required_by": "Pack 8/9"
+    },
+    {
+      "id": "G-EVAL-04",
+      "status": "OPEN_NOT_APPROVED",
+      "issue": "F01旧状态/PersonStateSnapshot/付款门禁与V1.4显式映射需审查",
+      "required_by": "Pack 3/7/9"
+    },
+    {
+      "id": "G-EVAL-05",
+      "status": "OPEN_NOT_APPROVED",
+      "issue": "部署隔离、模型数据留存及沙箱医学oracle需独立签核",
+      "required_by": "Pack 9"
+    }
+  ],
+  "hash_manifest": "SHA256_全套交付清单.json",
+  "hash_receipt": "SHA256_全套核验回执.json",
+  "original_protection": {
+    "status": "PASS",
+    "files": 235,
+    "unexpected_changes": []
+  }
+}

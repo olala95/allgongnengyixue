@@ -1,0 +1,11 @@
+backend/tests/test_dev02_scaffold.py: 28
+backend/tests/test_dev03_database.py: 21
+backend/tests/test_dev03_pg_integration.py: 7
+
+============================== warnings summary ===============================
+..\.venv-pack00\Lib\site-packages\starlette\testclient.py:45
+  D:\功能医学agent\99_审阅缓存\code_workspace_dev03\.venv-pack00\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+

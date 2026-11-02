@@ -1,0 +1,23 @@
+{
+  "search_method": "rg --files for pyproject.toml, alembic.ini, compose.dev03.yml; bounded metadata-only search",
+  "search_roots": [
+    "C:/Users/61489/Desktop",
+    "C:/Users/61489/Documents",
+    "C:/Users/61489/Downloads",
+    "C:/Users/61489/source",
+    "C:/Users/61489/WorkBuddy",
+    "C:/Users/61489/OneDrive",
+    "D:/data",
+    "D:/docs",
+    "D:/backup",
+    "D:/备份",
+    "D:/新建文件夹",
+    "D:/新建文件夹 (2)",
+    "D:/db"
+  ],
+  "candidate": "C:/Users/61489/Desktop/功能医学",
+  "readme_sha256": "0d7ffe0c2ac0ff9d42050404f41ed031b0bff15d41a6665ef5d2f6f6180da448",
+  "classification": "DISTINCT_V3_5_ENGINEERING_PROJECT_NOT_THE_PINNED_DEV03_ARCHIVE",
+  "used_as_execution_baseline": false,
+  "limitations": "Not an exhaustive whole-disk search; unrelated external repository and its virtualenv were not modified; sandbox git read was denied there"
+}

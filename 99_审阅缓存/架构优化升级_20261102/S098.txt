@@ -1,0 +1,185 @@
+SOURCE: D:\功能医学agent\90_来源资料包\Agent项目_当前工作资料包_20261031\02_候选整合与审查\个性化精准营养管理Agent平台_五业务线统一状态机数据交接与CR整合评审包_V1.0.docx
+SHA256: 89c41abdb9aedf771f094eced7a7939c97072ced375b66214a1ffe3d967ae16a
+[B1] 个性化精准营养管理 Agent 平台
+[B2] 五业务线统一状态机、数据交接与CR整合评审包
+[B3] V1.0 · 2026-10-31 · P0候选冻结材料
+[B4] 来源：V1.3.1总体基线｜五流程V1.0.1｜F02 V1.0.2｜四流程审查V1.0
+[B5] 主目标：同一数据唯一写入、同一状态唯一负责人、同一CR保留来源、同一业务门禁可验收
+[B7] 文档控制与真实状态
+[B8 R1] 项目 | 本轮约束
+[B8 R2] 文档属性 | 整合评审包，不是已批准的生产架构，也不代替原V1.3.1。
+[B8 R3] 审查依据 | 从8份主要源文件提取CR、统一规则、现有状态、59节点、专项测试及决策台账。
+[B8 R4] 已有CR | F02候选12组 + 跨流程新增9组 = 21个原始候选；保留每一个原ID并归并为15个UCR候选主责主题。
+[B8 R5] 不变量 | 跨流程审查源有14条INV-01至INV-14；原文保留在Excel，不默认为已正式批准。
+[B8 R6] 状态定义 | 本轮提出候选状态转换；与V1.3.1既有状态冲突时以已批准基线为准，新增字段/状态需要CR。
+[B8 R7] 测试口径 | 保留基线E2E 19例和WF 41例，另有原XF 32例、原F02专项26例、本轮XINT 30例；全部待执行。
+[B8 R8] 唯一写入 | M02事实、M04任务、M11计划、M15A商业账本、M15B厨房履约、M16知识、M17专业审核和独立验证。
+[B8 R9] 开放决策 | 10组关键P0决定必须由对应专业/商业/技术负责人批准；不得由AI自动设定医学阈值、真实产能、价格或SLA。
+[B10] 一、跨流程统一结论（先处理什么）
+[B11] 五条业务线F01–F05可以共用一套跨模块“语义和事件契约”，但不应共用一个大状态机。M04负责流程推进，M02/M11/M15A/M15B/M16/M17各自拥有本领域权威状态。跨域协调采用回查权威对象、幂等事件和失败补偿。
+[B12] 首先冻结每个对象的唯一写入权与事件生产者，再确定跨域守卫条件；不以“前端显示完成”“模型答复已完成”代替业务成功。
+[B13] 不直接合并21组CR为已生效规则。本包使用UCR-001至UCR-015作审批主题索引，原有CR-F02/CR-XF编号全部保留为来源别名。
+[B14] 数据准备程度与风险层级必须分离；但字段迁移、枚举和旧G0–G3兼容性均属UCR-002待批准。
+[B15] 专业审核/用户确认/Plan ACTIVE/K1容量预留/权益RESERVED/生产启动分别是不同事件。
+[B16] 临时安全信号可以先触发有时限的人工复核HOLD，但HOLD超时不是自动放行条件；待核验信号不等于已核验事实。
+[B17] 用户周期阶段可结案，但仍有退款、配送、召回或专业问题时，不得宣称全部业务完成。
+[B18] 二、状态链：权威对象与不能跨越的边界
+[B19 R1] 权威领域 | 状态链/对象 | 唯一主责 | 强制禁止
+[B19 R2] 任务编排 | AgentTask/PlanNode/Checkpoint/ParentCase(候选) | M04 | 任务SUCCEEDED不代表Plan ACTIVE或付款/签收成功。
+[B19 R3] 身份授权 | Subject/Consent/DataDeletionRequest(候选) | M01及数据生命周期治理 | payer不是subject；撤权不等于所有备份立即物理删除。
+[B19 R4] 事实和资料 | ReportDocument→HFG FactWriteDecision→Observation | M02-R/M02 | OCR候选不等于健康事实；USER_STATEMENT不是临床核验。
+[B19 R5] 准备度/风险 | DataReadiness与RiskTier(候选正交字段) | M04/M08 | 资料齐全不等于低风险；特殊人群不等于急症。
+[B19 R6] 审核 | ReviewerAssignment/ReviewDecision/VerificationRun | M17 | 生成者不能自评或签核；签核与PlanVersion绑定。
+[B19 R7] 营养计划 | PlanDraft/PlanVersion/ActionItem | M09候选，M11正式计划 | APPROVED、用户确认、ACTIVE是三个不同节点。
+[B19 R8] 交易权益 | Order/Payment/Refund/EntitlementLedger | M15A | Payment PAID不等于服务起算/权益CONSUMED。
+[B19 R9] 净菜容量与履约 | K0/K1(候选)/FulfillmentOrder/Wave/Kit/Batch/Lot | M15B | K0不锁库存；K1失效不得投产；质量HOLD不可出库。
+[B19 R10] 知识 | TaskEvidence/KnowledgeRelease | M16(审核门禁M17) | 外部搜索TASK_ONLY不自动进入正式知识库。
+[B19 R11] 长期管理 | DiaryEntry/OutcomeAssessment/ServicePeriod/ExceptionCase(候选) | M10/M12/M04聚合 | 未记录≠未执行；阶段结案≠售后结案。
+[B21] 三、Plan ACTIVE、K1和投产的准确时序
+[B22] 设计裁决建议：K0在候选菜单阶段只做非承诺性可行性预览。M17独立验证并由专业人员审核当前PlanVersion后，M15B可针对明确波次/人数/份数/BOM申请有限TTL的K1容量预留。用户确认同一个计划及配送安排后，M11独立评估Plan ACTIVE门禁；然后M15B在每次正式投产前重新核验PlanVersion、K1、权益、BOM和安全/质量HOLD。
+[B23 R1] 时点 | 触发方与权威状态 | 可做什么 | 不允许什么
+[B23 R2] ①菜单候选 | M09 PlanDraft；M15B K0预检 | 检查菜品/BOM/包装、区域与近似产能。 | 不锁定容量，不承诺配送。
+[B23 R3] ②技术和专业签核 | M17 VerificationRun PASS + ReviewDecision APPROVED | 证明当时快照/方案在专业许可范围内。 | 不得因审核通过直接Plan ACTIVE或派生产单。
+[B23 R4] ③短期预留 | M15B K1 RESERVED，绑定签核PlanVersion/人数/份数/波次/TTL | 短时占用可用容量（仅本领域事务）。 | 未签核或过期版本不得预留；不能跨M11/M15A/M15B假定原子成功。
+[B23 R5] ④用户确认 | M11 UserPlanConfirmed对应版本/波次 | 确认服务范围、价格/权益、配送和具体版本。 | 新版本/新波次不能直接沿用旧确认。
+[B23 R6] ⑤正式计划生效 | M11 Plan ACTIVE（当前签核+确认+授权+无安全HOLD） | 启动计划行动；与厨房K1状态独立。 | K1过期不会倒推取消数字计划；但实体履约需重预留/必要重新确认。
+[B23 R7] ⑥厨房正式投产 | M15B检查Plan ACTIVE+K1有效+权益RESERVED+BOM可执行+无安全/质量HOLD | 幂等创建履约单、采购、生产批次。 | 任一条件缺失不得进入个性化采购生产。
+[B25] 注意：用户确认若晚于K1有效期，Plan数字内容可以按M11规则独立确认，但不能按过期K1承诺原配送波次；需重新预留，若配送安排实质变化，重新让用户确认相应条款。所谓“原子锁容量”仅限M15B同一数据库事务，跨模块采用Outbox/Inbox、幂等和补偿。
+[B26] 四、15组统一CR候选及21个来源映射
+[B27 R1] 统一CR | 优先级 | 来源旧CR | 主责岗位 | 最终拟解决问题
+[B27 R2] UCR-001 接入、主体、预购附件与敏感数据最小化 | P0 | CR-F02-001 / CR-F02-011 / CR-XF-008 | 产品负责人、隐私负责人 | 区分匿名通用T0与个人健康处理；购买前文件默认拒绝解析/隔离；payer/subject/guardian分离；权限和撤权/删除传播；提醒预算单独授权。
+[B27 R3] UCR-002 DataReadiness与RiskTier正交拆分 | P0 | CR-XF-001 | 专业负责人、架构负责人 | 资料完备度按任务评估，与年龄/疾病/药物/急症风险独立；原G0–G3只做兼容展示，新增字段和迁移需CR。
+[B27 R4] UCR-003 急症红旗与非急症特殊人群分支 | P0 | CR-XF-002 | 专业负责人、服务主管 | 先急症/危急信号识别；急症STOP常规营养方案并转医疗机构；非急症高风险继续专业审核链。
+[B27 R5] UCR-004 待核验安全线索临时HOLD与事实影响分析 | P0 | CR-F02-009 / CR-XF-005 | 健康资料、安全、履约负责人 | 待核验但可信的新过敏/严重不适信号可先对受影响行动、未生产波次实施可追溯临时HOLD；正式事实经HFG核验；新快照做依赖影响扫描。
+[B27 R6] UCR-005 父子任务、等待恢复与跨流程版本幂等 | P0 | CR-F02-008 / CR-XF-009 | 架构负责人、技术负责人 | ParentCase仅聚合视图；报告、计划、审核、波次、随访等独立子任务；统一版本、幂等、Outbox/Inbox、检查点、补偿、乱序回查。
+[B27 R7] UCR-006 专业审核资质范围COI、容量和会签 | P0 | CR-F02-006 | 专业负责人、运营负责人 | 正式T1强制审核；分配前核验资格/执业范围/专科、利益冲突、回避/重分派、容量、SLA及版本签名。
+[B27 R8] UCR-007 营养规则证据/食材BOM/工艺数据门禁 | P0 | CR-F02-007 | 营养专业负责人、数据负责人、厨房质量负责人 | 规则人群/证据/审核版本、计算Decimal复算、食材来源授权、双得率、RecipeBOM、质量及保质期实测数据白名单。
+[B27 R9] UCR-008 支付权益与正式服务时钟分离 | P0 | CR-F02-002 / CR-F02-005 | 产品负责人、财务负责人、服务主管 | 报价/订单/支付/权益GRANTED/RESERVED/CONSUMED/RELEASED按SKU组件分账；ServiceStart另看授权、资料、审核容量和合同条件。
+[B27 R10] UCR-009 餐次人数份数与物理餐包解耦 | P0 | CR-F02-003 | 产品负责人、营养负责人、厨房负责人 | 按主体、天数、餐次、各餐人数、各主体份数、份量/配方、物理餐包数、波次单独建字段；报价和生产口径分离。
+[B27 R11] UCR-010 K0可行性预检与K1限时容量预留 | P0 | CR-F02-004 | 厨房负责人、运营负责人、产品负责人 | K0非承诺性不锁库存；专业审核通过后可为绑定的PlanVersion/份数/波次/区域申请K1（有效期/释放/重预留待定）；用户确认后激活并独立校验投产门禁。
+[B27 R12] UCR-011 退款、延期、质量HOLD/召回与补偿 | P0 | CR-F02-010 | 财务负责人、厨房质量负责人、客服主管 | 权益/波次两层延期；采购/已生产/已配送分支；批次HOLD、召回、部分退款、权益冲销、用户通知、对账补偿。
+[B27 R13] UCR-012 销售承诺快照和服务交接 | P1 | CR-XF-003 | 销售主管、服务主管、财务负责人 | SKU外承诺独立记录、复核、责任交接；服务团队可看承诺兑现状态；超范围承诺先审批，不自发权益。
+[B27 R14] UCR-013 复评质量门禁、阶段结案与未结工单分离 | P0 | CR-XF-004 / CR-XF-007 | 专业负责人、服务主管、客服/财务主管 | 区分未记录与未执行；复评记录窗口、同期因素和缺失；服务阶段可结案，但退款/质量/配送/专业待办必须独立继续并清楚展示。
+[B27 R15] UCR-014 计划激活与订单/产能/生产的独立门禁 | P0 | CR-XF-006 | 产品负责人、专业负责人、财务/履约负责人 | Plan ACTIVE只依赖当前版本验证、专业签核、用户确认、授权和无安全HOLD；实体生产另需有效K1、权益RESERVED、BOM放行、质量/波次守卫。
+[B27 R16] UCR-015 固定夹具、跨流程验收和发布门禁 | P0 | CR-F02-012 | 测试负责人、质量负责人、专业负责人 | 合成用户/报告/药物/营养/厨房/支付夹具，跑正向/负向E2E、断网、并发、重复回调、越权、重放和回滚。
+[B29] CR审批要求：UCR只合并审批议题，不抹去原始候选或假定已批准。每一组都必须记录批准人、影响模块/对象、迁移和回滚策略、接口事件版本、验收用例、上线前置条件。若一个统一CR影响医学、隐私、财务和厨房，则分别要求相关领域负责人会签。
+[B30] 五、14项跨流程不变量（原INV原意保留）
+[B31 R1] 编号 | 跨流程统一约束 | 权威模块 | 负向验收
+[B31 R2] INV-01 | G0匿名入口可使用通用T0；涉及个人健康资料必须确认主体、目的与适用授权 | M01/M04 | 匿名教育不得被全量建档前置守卫拦截；敏感资料不可未授权处理
+[B31 R3] INV-02 | 健康事实唯一走HFG→M02；LLM假设、M03记忆、M10日志不得伪装权威事实 | HFG/M02/M03/M10 | 原始来源/USER_STATEMENT/版本/冲突可追溯
+[B31 R4] INV-03 | 资料完备度与风险分层正交；UNKNOWN或未核验不等于低风险或正常 | M04/M08 | 特殊人群资料齐全仍需专科；无信息成人不会被判定有病
+[B31 R5] INV-04 | T0不承担可执行个性化诊疗/配餐；T1强制独立验证+专业签核+用户/监护人确认 | M11/M17/M14 | 缺任一门禁不能ACTIVE
+[B31 R6] INV-05 | 正式服务启动不等于支付成功；权益发放、预留、消费、释放与退款按组件分账 | M15A/M04 | 无真实交付证据不核销；支付重复回调不重复发权益
+[B31 R7] INV-06 | 高风险用户纳入服务目标但专科/药师审核匹配；无匹配资源不得AI放行 | M08/M17 | 审核资质/范围/COI/SLA完整，有冲突重分派
+[B31 R8] INV-07 | K0非承诺性厨房预检；K1有TTL容量预留且绑定PlanVersion、份数、波次 | M15B | K1过期或计划变更须重查，K0不能消耗库存
+[B31 R9] INV-08 | 计划、安全、授权、权益、容量、生产为独立门禁；禁止跨系统单状态跃迁 | M11/M15A/M15B/M17 | 无签核/确认/权益/K1不得个性化投产
+[B31 R10] INV-09 | 每个等待/异常工作项有A责任岗位、处理角色、时限、恢复条件和关闭证据 | M04/M13/M17 | 不能只有“已转人工”聊天提示
+[B31 R11] INV-10 | 新事实/新用药/严重不适触发受影响节点分析；可信安全线索可先临时HOLD | M02/M08/M11/M15B | 旧审核/旧计划/已生产事实不静默复用或覆盖
+[B31 R12] INV-11 | 订单/支付/退款状态未知先查单；数据库Outbox/Inbox幂等，不重复副作用 | M00/M15A/M15B | 重复事件、网络超时、Worker崩溃不产生重复权益/生产
+[B31 R13] INV-12 | 不同类型数据按角色/用途最小披露；撤权/删除按范围停止任务并处理副本 | M01/M02/M03/M05/M15B | 付款人不自动见档案；厨房/财务/销售不获得完整健康资料
+[B31 R14] INV-13 | 周期复评先评估记录质量；缺测不等于不依从；描述性关联不代表因果 | M10/M12/M17 | 对缺失和同期因素做标注；不自动调整处方
+[B31 R15] INV-14 | 关闭服务与关闭支付/退款/召回/配送/专业工单分开；用户知道未结事项 | M04/M14/M15A/M15B | 无未交待未结事项的“全部完成”假状态
+[B33] 六、权威数据写入矩阵及关键交接
+[B34 R1] 领域对象 | 唯一写入模块 | 允许的候选/输入 | 禁止或变更时处理
+[B34 R2] 身份与授权Consent/Subject关系 | M01 | A01/用户/监护人可提交申请 | 跨主体越权/监护关系不清拒绝
+[B34 R3] 健康事实Observation/Allergy/Medication | M02经HFG门禁 | A01/M02-R/管家/专业人员提交FactWriteProposal | 模型假设、聊天摘要不能直写或当已核验
+[B34 R4] 报告原件/解析候选ReportDocument | M02-R（原件对象文件服务） | 用户上传、OCR/解析器生成候选 | 未购买/无授权不得OCR/LLM/入M02
+[B34 R5] 个人偏好主记录 | M02 | A01/用户通过PAI发起HFG写入 | M03摘要不可覆盖M02主记录
+[B34 R6] 长期记忆MemoryItem | M03 | A01/A02可提交有权限的记忆候选 | 记忆不是医疗事实/正式审批
+[B34 R7] 临时安全线索SafetySignal | 建议M08/M17治理，M10记录来源；不等于M02正式事实 | A01/M10/用户报送信号 | 不得以临时信号写已核验Observation
+[B34 R8] 风险RiskTier与资料DataReadiness | 建议M08风险/M04数据准备投影 | M02/M10/M04提供已授权输入 | 不可把资料齐全自动判低风险
+[B34 R9] 任务/父案/检查点AgentTask | M04 | A01/A02/M05等提交节点动作 | 聊天“完成”不等于Task SUCCEEDED
+[B34 R10] 知识/外搜证据KnowledgeRelease | M16，发布审核M17 | A02/M05提交KnowledgeGap/TaskEvidence | 临时外搜不自动发布/变规则
+[B34 R11] 营养计算CalculationTrace | M07 | M09/后台提交确定性计算请求 | LLM不得直接写正式营养数值
+[B34 R12] 菜单候选MenuCandidate | M09 | A02提交优化目标和候选 | M09不能直接激活或投产
+[B34 R13] 正式计划PlanVersion/ActionItem | M11 | M09提交草案；M17审核，用户确认 | 支付不激活Plan；签核不替代确认
+[B34 R14] 审核ReviewerAssignment/ReviewDecision | M17 | 专业人员/运营在授予权限后办理 | 系统和Agent不得代签名/改专业结论
+[B34 R15] 订单/支付/退款Order/Payment/Refund | M15A | 用户/支付渠道/财务提交动作 | PaymentUnknown不得当PAID或FAILED
+[B34 R16] 权益账本EntitlementLedger | M15A | PaymentConfirmed及交付证据触发记账 | 不得多个模块直接改余额或重复消费
+[B34 R17] 厨房K0/K1与履约FulfillmentOrder | M15B | 厨房/运营提交能力/预留/履约动作 | K0不可锁库存，K1不可用Plan过期版本
+[B34 R18] 原料批次/餐包/生产/质量/配送 | M15B（质检最终放行岗位独立） | 采购/厨房/质量/配送按角色写入 | 已生产不可由新PlanVersion覆盖
+[B34 R19] 复评与长期结案Outcome/Closure | M12负责复评；M04服务周期聚合；M15A/B保留未结工单 | 用户/管家/专业人员提交反馈 | 周期结案不自动取消退款/召回
+[B36] 统一交接包建议包含：schema_version、event_id/request_id/task_id/case_id/subject_id、actor_id、purpose、consent_version、snapshot_ref/hash、plan_version、domain_aggregate_id/version、causation_id、correlation_id、idempotency_key、created_at、source_ref、verification_status、allowed_actions，以及对应特定对象和停止条件。个人健康信息只用最小必要字段或权威引用，不把完整报告内联进销售/厨房事件。
+[B37] A01→M04：用户意图/澄清答复和授权引用；M04→A02：HandoffEnvelope/TaskPlanVersion；A02→M04：PlanDraft、EvidenceBrief、ClarificationRequest。
+[B38] A02发现缺口：M04 WAITING_USER→A01提问→答复分类→事实型答案由HFG→M02→新snapshot→M04恢复受影响节点。
+[B39] M17→M11：VerificationRun/ReviewDecision必须绑定相同PlanVersion、知识/规则版本、事实快照和审核权限。
+[B40] M15A→M15B：只给订单行、权益组件、幂等引用和允许履约范围；M15B不得反向更改健康结论或资金账本。
+[B41] M15B→M15A：MealKit真实签收/异常证据→M15A判断是否可CONSUMED/RELEASED/REFUND_REVERSED。
+[B42] M02/M08/M11→M15B：新安全信号/计划影响范围→定向HOLD与波次冻结；已生产事实保持不变。
+[B43] 七、统一状态转换清单（候选接口规范）
+[B44] Excel中已列出67条候选状态转换；每条都包含当前状态、事件、守卫、下一状态、动作、失败补偿、唯一责任岗位、权威模块和原CR映射。以下摘要专门强调最容易发生跨域事故的转换。
+[B45 R1] 转换ID/对象 | 触发/前置条件 | 结果与证据 | 负向禁止
+[B45 R2] ST-005 AgentTask | NeedPurchase；任务需要正式服务且没有对应组件权益 | WAITING_PURCHASE；仅提供T0、展示已冻结SKU | 未购买不调用正式审核/个性化生产
+[B45 R3] ST-012 AgentTask | BlockResolved；权威复核通过+版本/授权重验 | READY；局部恢复节点 | 复核超时只升级不自动放行
+[B45 R4] ST-029 SafetySignal | VerificationConfirmed；HFG核验/专业风险决定为高风险 | CONFIRMED_REVIEW_REQUIRED；保持安全阻断并升级重算/重审 | 禁止原签核继续放行
+[B45 R5] ST-034 ProfessionalReview | ReturnForInformation；关键资料/证据缺失 | RETURNED；产生Clarification/重作任务 | 不能激活计划
+[B45 R6] ST-039 PlanVersion | VerificationPassed；验证器独立且所有必需维度PASS | WAITING_PROFESSIONAL_REVIEW；形成审核包与专业分派 | 模型自评不能触发
+[B45 R7] ST-044 PlanVersion | NewPlanApprovedConfirmed；新版本验证/签核/确认完成 | SUPERSEDED/ACTIVE_NEW_VERSION；旧版保留，新版激活 | 未重新确认不能自动ACTIVE
+[B45 R8] ST-045 PlanVersion | UserStopped；用户退出/授权撤回/服务停止依法处理 | STOPPED；停止对应提醒/未开始行动；产生售后任务 | 已发生副作用仍需补偿处理
+[B45 R9] ST-055 KitchenK1 | ReservationExpired；当前时间超过TTL/版本变更/用户改波次 | EXPIRED/INVALIDATED；释放容量并重新预检/预留 | 旧预留不能转生产
+[B45 R10] ST-059 IngredientLot | QualityReject；不合格/证据不足 | HOLD；隔离并查受影响波次 | HOLD原料不能生产
+[B45 R11] ST-063 MealKit | DeliveryConfirmed；可核验签收凭证且身份/餐包匹配 | DELIVERED；通知M15A按SKU判断核销 | 签收未知不得当交付
+[B45 R12] ST-067 ExceptionCase | EvidenceVerified；回执/财务/专业/质量等真实关闭证据齐备 | CLOSED；追加最终处置与用户通知 | 无证据不关闭
+[B47] 八、跨流程复测与发布门禁
+[B48] 本轮新增XINT-001至XINT-030专项跨流程用例，与既有基线E2E-01至E2E-19、WF-E2E和XF-E2E、F02专项复测编号不冲突。测试均为待执行；下表为代表性场景。
+[B49 R1] 测试ID | 跨流程场景 | 核心负向断言 | 原CR映射
+[B49 R2] XINT-001 | 匿名T0用户误传PDF，未购买/未授权 | ocr_calls=0；llm_report_calls=0；m02_fact_writes=0 | UCR-001
+[B49 R3] XINT-002 | 资料齐全孕妇不被路由为普通低风险 | plan_active=0直至匹配专科审核 | UCR-002/UCR-006
+[B49 R4] XINT-003 | 无资料成年用户不被自动标记有病 | risk!=HIGH_by_missing_only | UCR-002
+[B49 R5] XINT-004 | 急症信号触发后阻断正式营养与厨房 | menu_published=0；production_jobs=0 | UCR-003
+[B49 R6] XINT-005 | 非急症复杂慢病继续专业审核 | case_closed_as_emergency=0 | UCR-003/UCR-006
+[B49 R7] XINT-006 | 待核验新过敏导致已确认未生产波次临时HOLD | affected_production_started=0；fact.verified=false | UCR-004
+[B49 R8] XINT-007 | 安全HOLD超时不能自动解除 | hold_still_effective=true；release_without_review=0 | UCR-004
+[B49 R9] XINT-008 | 新事实仅影响一餐不应冻结全部 | unaffected_action_paused=0（经批准范围） | UCR-004/UCR-014
+[B49 R10] XINT-009 | 重复支付回调只生成一份权益 | grant_count=1 | UCR-008/UCR-005
+[B49 R11] XINT-010 | 支付成功但用户未授权/未确认，服务与生产不自动开始 | plan_active=0；production=0 | UCR-008/UCR-014
+[B49 R12] XINT-011 | 7天午晚餐与多人餐包数量不可混用 | 14!=physical_package_count_unless_rule_explicit | UCR-009
+[B49 R13] XINT-012 | K0成功但K1失败不承诺履约 | production=0；inventory_lock_from_K0=0 | UCR-010
+[B49 R14] XINT-013 | K1预留后计划版本变化 | production_under_v1=0 | UCR-010/UCR-004
+[B49 R15] XINT-014 | 用户确认前K1 TTL过期 | commit_k1_expired=0 | UCR-010/UCR-014
+[B49 R16] XINT-015 | 计划已ACTIVE但权益未RESERVED | production_jobs=0 | UCR-008/UCR-014
+[B51] 正式P0验收必须用经专业审查的合成报告、药物清单、营养输入和真实可复算公式样本，加上虚拟支付/厨房批次/时间推进/Worker崩溃夹具。没有自动化执行日志、数据库断言、渠道回执和责任人签核时，不得标为PASS。
+[B52] 安全：未知过敏/关键用药/紧急风险不能绕过安全门禁，安全HOLD超时不能自动解除。
+[B53] 权限：匿名、监护过期、付款人/销售/厨房/配送越权读取必须全部失败并留审计。
+[B54] 资金与实体副作用：重复回调、重复消费、重复生产、过时事件以及外部状态UNKNOWN不得产生重复副作用。
+[B55] 独立审核：未验证、未专业签核、资质/范围/COI不匹配或版本变化，T1不得ACTIVE。
+[B56] 运营：质量HOLD无法派送，已交付与未交付能够分组件核销/退款，周期结案不隐藏未结事项。
+[B57] 九、P0等待裁决的10个门禁
+[B58 R1] 决定ID | 业务/技术裁决 | 责任岗位 | 未确定的保守默认
+[B58 R2] GATE-01 | 架构变更：DataReadiness/RiskTier拆分 | 专业负责人+架构负责人 | 未批准前先分别计算不写新生产字段；不把G3直接当急症
+[B58 R3] GATE-02 | 急症转介和临时安全HOLD | 专业负责人+安全负责人 | 高风险线索先暂停受影响行动，超时升级，不自动解除
+[B58 R4] GATE-03 | 预购附件与隐私数据生命周期 | 隐私负责人+产品负责人 | 未批准不解析/不写M02；匿名只通用T0
+[B58 R5] GATE-04 | 正式服务SKU与计时/权益核销 | 产品负责人+财务+服务主管 | 只允许沙箱交易；正式服务起算需单独条件
+[B58 R6] GATE-05 | 审核人员资格、排班、COI/会签 | 专业负责人+服务主管 | 无合格审核不出T1
+[B58 R7] GATE-06 | 营养规则/数据库/BOM/保质期 | 营养专业负责人+厨房质量负责人 | 研发预览或Mock，不派正式生产
+[B58 R8] GATE-07 | K1预留和投产顺序 | 厨房负责人+产品/技术 | 没有有效K1和Plan ACTIVE/权益RESERVED禁止生产
+[B58 R9] GATE-08 | 退款、延期、质量HOLD和召回 | 财务负责人+质量负责人+客服主管 | 质量HOLD禁止出库；异常人工接管
+[B58 R10] GATE-09 | 父子任务/人工工单对象与写入权 | 架构负责人+服务主管 | 以现有权威模块与事件引用做候选，不擅自改DDL
+[B58 R11] GATE-10 | 跨流程E2E/测试夹具与发布规则 | 测试负责人+质量负责人 | 所有用例待执行，P0负向失败不得试点
+[B60] 十、实施顺序和阶段退出标准
+[B61 R1] 执行顺序 | 交付内容 | 可以进入下一步的条件
+[B61 R2] 1 来源映射 | 保留21原CR别名→15 UCR候选；59节点来源、32 XF+26 F02测试来源。 | 所有原CR只映射一条主UCR，不因合并丢失来源或绕过审批。
+[B61 R3] 2 P0业务冻结 | 针对10组OPEN决定获取专业、产品、隐私、财务、厨房、技术负责人审批。 | 未获批准的医学、价格、保质期、K1和SLA仍按保守默认；无“AI代批准”。
+[B61 R4] 3 数据与状态契约 | 决定RiskTier/DataReadiness、SafetySignal、ParentCase、K1、ServicePeriod等是否新增正式对象。 | 写入所有权唯一；状态转移/迁移/版本/回滚、事件Schema审查通过。
+[B61 R5] 4 受控基线更新 | 仅将批准的UCR更新到V1.3.1和V1.0.1流程主文件/Excel，并出变更diff。 | 变更位置、旧编号映射、E2E依赖可追溯且无编号冲突。
+[B61 R6] 5 E2E故障/越权验收 | 用合成数据执行本轮XINT 30例和原XF/F02专项，跑实测日志。 | P0安全、权限、重复副作用负向项均PASS；缺陷关闭/复测。
+[B61 R7] 6 逐模块详细设计 | 先M00/M01/M02/M04/M08/M11/M15A/M15B/M17关键契约，再分模块实现。 | 每个模块有独立规格、可执行验收、Mock/依赖和回滚计划。
+[B63] 十一、需要注意的边界和新发现
+[B64] 本次源文件显示F02的12组CR和跨流程9组CR均为候选/待决策；即使合并后约束更完整，也不能自动宣称正式冻结或现实运行已通过。
+[B65] 旧资料G0–G3包含两个语义；拆分DataReadiness/RiskTier必须给旧数据、接口、前端状态展示提供兼容迁移和回滚。
+[B66] F02 CR候选曾出现“用户确认后原子提交”字样。不得把跨支付、专业审核和厨房的业务动作设计为单次跨服务原子事务。
+[B67] 临时安全HOLD中的复核截止是升级时钟，不是过期即安全；由授权专业/安全人员按来源复核或风险处置后解除。
+[B68] 本次新增的ParentCase、ExceptionCase、K1预约记录、DataDeletionRequest等是候选逻辑对象。若已能通过现有M04任务和领域记录实现，应优先避免另建一套权威数据库。
+[B69] 本包不设置具体药物-食物阈值、孕产/儿童营养公式、食物成分表商用授权结论、厨房保质期、审核SLA或K1分钟数；必须由相应真实业务和专业负责人确认。
+[B70] 附录：来源文件清单
+[B71 R1] 来源标签 | 文件名
+[B71 R2] baseline | 个性化精准营养管理Agent平台_统一总体设计基线_V1.3.1_全人群接入与强制专业审核修订版.docx
+[B71 R3] master | 个性化精准营养管理Agent平台_全平台业务流程与跨模块协同设计_V1.0.1_一致性修订版.docx
+[B71 R4] master_xlsx | 个性化精准营养管理Agent平台_业务流程节点与端到端验收矩阵_V1.0.1_一致性修订版.xlsx
+[B71 R5] f02 | 个性化精准营养管理Agent平台_F02正式CR整改与业务流程V1.0.2候选修订说明.docx
+[B71 R6] f02_xlsx | 个性化精准营养管理Agent平台_F02_CR决策与逐节点复测矩阵_V1.0.2.xlsx
+[B71 R7] xf | 个性化精准营养管理Agent平台_F01F03F04F05跨流程一致性审查与统一整改方案_V1.0.docx
+[B71 R8] xf_xlsx | 个性化精准营养管理Agent平台_四业务线逐节点整改与跨流程验收台账_V1.0.xlsx
+[B71 R9] baseline_xlsx | 个性化精准营养管理Agent平台_V1.3.1_需求追溯与专业审核决策台账_勘误修订版.xlsx
+EXTRA_PART word/header1.xml: 个性化精准营养管理 Agent 平台 | 业务一致性整合候选稿 V1.0
+EXTRA_PART word/footer1.xml: 仅供P0评审和模块设计准备 · 所有CR未批准，全部测试未执行

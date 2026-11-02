@@ -1,0 +1,11 @@
+test_exact_disposable_target (__main__.LauncherTargetTests.test_exact_disposable_target) ... ok
+test_other_database (__main__.LauncherTargetTests.test_other_database) ... ok
+test_other_host (__main__.LauncherTargetTests.test_other_host) ... ok
+test_other_port (__main__.LauncherTargetTests.test_other_port) ... ok
+test_other_user (__main__.LauncherTargetTests.test_other_user) ... ok
+test_sqlite_not_pg (__main__.LauncherTargetTests.test_sqlite_not_pg) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.367s
+
+OK

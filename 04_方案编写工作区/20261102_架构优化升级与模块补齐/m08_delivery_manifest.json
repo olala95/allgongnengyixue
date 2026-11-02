@@ -1,0 +1,92 @@
+{
+  "baseline_release_ref": "ARCH-20261102-V1.4-CANDIDATE",
+  "module_addition": "M08-1.0-candidate.1",
+  "status": "S1_CANDIDATE_NOT_CLINICALLY_APPROVED",
+  "files": [
+    {
+      "path": "04_M08确定性医疗安全规则与DSSI相互作用引擎工程规格_V1.0候选版.docx",
+      "bytes": 60781,
+      "sha256": "33d0e0985df6e1744d45eaf9028dd427f6b991873a5f9485e9a7e5293986e4d1"
+    },
+    {
+      "path": "04_M08确定性医疗安全规则与DSSI相互作用引擎工程规格_V1.0候选版.md",
+      "bytes": 35726,
+      "sha256": "d9394b755d72b8b774d3aaf57775b77d058c90443fe5f1cbee586d57d887cdf2"
+    },
+    {
+      "path": "README_M08交付与运行说明.md",
+      "bytes": 3219,
+      "sha256": "b6ba143c70136b77ea8eb460635d6777ba2d552f6df1a201917c92039783414a"
+    },
+    {
+      "path": "m08_验证结果.json",
+      "bytes": 3601,
+      "sha256": "09f153a4d07eb0e65437b2f46945aba19a9ecbb7b2bd9509a954519bef40dc93"
+    },
+    {
+      "path": "m08_原件保护_核验结果.json",
+      "bytes": 64571,
+      "sha256": "8f7fe156db5ab5bc495ea63319cc33c3b2e5245fb66a44d4c0b0426b07092fbe"
+    },
+    {
+      "path": "tests\\test_m08_safety.py",
+      "bytes": 24358,
+      "sha256": "518f4637809f593f1864daca9767154205522a5afa8e0aada69d2f87ce73c5db"
+    },
+    {
+      "path": "tests\\pg16_m08_regression.sql",
+      "bytes": 5283,
+      "sha256": "1128af577e41256bc45418244c020c6204e499ce05a51af6844f8b726751ca0d"
+    },
+    {
+      "path": "tests\\m08_test_results.txt",
+      "bytes": 15145,
+      "sha256": "7d998e705d6a0f161fa1b416dbc65f023bfef266dc45993e5290cdd20a350fa3"
+    },
+    {
+      "path": "验证记录与待审批事项.md",
+      "bytes": 7847,
+      "sha256": "861a6a7622a0ea270951aa128d1dd486d307c3353f383a36fdf175d681c31d9f"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\m08_reference_evaluator.py",
+      "bytes": 20324,
+      "sha256": "8942ae7f80b5d20a361aa32e2a1ea343da59e679704c3e487f8ef3b854b89531"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\m08_synthetic_seed_rules.json",
+      "bytes": 54524,
+      "sha256": "d54dad79bcd48211f66b9a4da63e9fbaf5ee2ee43db62e0d304da6466fde3558"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\m08_synthetic_seed_rules.sql",
+      "bytes": 98148,
+      "sha256": "91bbd275424af0b7b902b43c4dfc1775d49713ae9a6340ec501e0cfcbf38e5ed"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\core_contracts.sql",
+      "bytes": 63862,
+      "sha256": "2903e8e0c111741b668252bb1141f115557faaaec12ad68ed870570ffc4efff5"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\core_schemas.py",
+      "bytes": 35464,
+      "sha256": "d3f2b46fa154691131e90f0836b0b82601e9f753ec96f6b7662d609ee58daed0"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\core_contracts.schema.json",
+      "bytes": 90862,
+      "sha256": "24c01b7af9f6483ca401555cdc9b82aa387903ed8c4e9e471d28c7e3b004f1f1"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\contract_manifest.json",
+      "bytes": 4210,
+      "sha256": "e6839a5715a44dacc641dab3fde3a1fd0525b344e963942836e0159fd795c1ba"
+    },
+    {
+      "path": "00_统一代码契约_SingleSource\\ownership_registry.json",
+      "bytes": 18571,
+      "sha256": "c836d2dd941f15f628d66cfc1409dbf1bc4e392a2a43bc006a4177e192a7f652"
+    }
+  ]
+}

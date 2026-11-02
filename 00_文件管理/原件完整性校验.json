@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "checked_original_files": 192,
+  "original_total_bytes": 6576428.0,
+  "completed_move_operations": 41,
+  "missing_or_changed": [],
+  "meaning": "此结果仅验证文件整理前后内容一致，不是方案审批或系统运行验收结果"
+}
