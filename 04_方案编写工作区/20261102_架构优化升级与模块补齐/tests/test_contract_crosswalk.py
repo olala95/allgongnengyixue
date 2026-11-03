@@ -99,6 +99,26 @@ class IdentityCrosswalkTests(unittest.TestCase):
         self.assertEqual(by_code["P0-A02-CR-APPROVAL"]["evidence"][2], "精确重合：8")
         self.assertEqual(by_code["P0-A02-RESOLUTION-METADATA"]["status"], "FAIL")
 
+    def test_approved_cr_with_complete_mapping_can_pass(self):
+        mapping = base_mapping("alpha")
+        mapping.update({
+            "disposition": "CANONICAL_FIELD",
+            "source_port": "M01.SubjectPort",
+            "trust_rule": "server-derived trusted context",
+            "test_id": "AUTH01-SYNTH-001",
+            "cr_status": "APPROVED",
+        })
+        crosswalk = {"cr_status": "APPROVED", "mappings": [mapping]}
+        findings = validator.check_identity_crosswalk(
+            crosswalk,
+            {"sources": {"CR-M01-033": "APPROVED"}},
+            ["alpha"],
+            "1项精确重合为：alpha",
+        )
+        by_code = {item["code"]: item for item in findings}
+        self.assertEqual(by_code["P0-A02-RESOLUTION-METADATA"]["status"], "PASS")
+        self.assertEqual(by_code["P0-A02-CR-APPROVAL"]["status"], "PASS")
+
     def test_missing_resolution_metadata_is_not_silently_accepted(self):
         crosswalk = {"mappings": [base_mapping("subject_ref")]}
         findings = validator.check_identity_crosswalk(
