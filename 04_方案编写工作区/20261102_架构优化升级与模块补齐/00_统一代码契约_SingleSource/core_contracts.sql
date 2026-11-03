@@ -321,7 +321,6 @@ CREATE TABLE m04_tasks (
  repair_count integer NOT NULL DEFAULT 0 CHECK(repair_count BETWEEN 0 AND 1),
  natural_language_question_rounds integer NOT NULL DEFAULT 0 CHECK(natural_language_question_rounds BETWEEN 0 AND 3),
  authorization_epoch bigint NOT NULL CHECK(authorization_epoch>0),
- checkpoint_ref text, checkpoint_hash text,
  PRIMARY KEY(tenant_id,task_id), UNIQUE(tenant_id,task_id,subject_person_id),
  FOREIGN KEY(tenant_id,subject_person_id) REFERENCES m01_subjects
 );
@@ -1839,9 +1838,11 @@ BEGIN
  SELECT array_agg(DISTINCT x) INTO roles FROM fm_v14.m17_professional_review_decisions d CROSS JOIN LATERAL unnest(d.qualified_roles) x WHERE d.tenant_id=NEW.tenant_id AND d.decision_ref=ANY(NEW.professional_decision_refs);
  SELECT array_agg(DISTINCT x) INTO domains FROM fm_v14.m17_professional_review_decisions d CROSS JOIN LATERAL unnest(d.domain_scope) x WHERE d.tenant_id=NEW.tenant_id AND d.decision_ref=ANY(NEW.professional_decision_refs);
  SELECT array_agg(domain_code) INTO needed FROM fm_v14.m11_plan_domain_sections WHERE tenant_id=NEW.tenant_id AND plan_version_ref=NEW.plan_version_ref AND applicability='IN_SCOPE';
- SELECT array_agg(DISTINCT x) INTO required FROM (
- SELECT unnest(required_roles) x FROM fm_v14.m11_plan_domain_sections WHERE tenant_id=NEW.tenant_id AND plan_version_ref=NEW.plan_version_ref
- UNION SELECT unnest(required_roles) x FROM fm_v14.m08_eval_receipts WHERE tenant_id=NEW.tenant_id AND rule_eval_receipt_ref=t.m08_rule_eval_receipt_ref) z;
+ SELECT array_agg(DISTINCT x) INTO required
+ FROM fm_v14.m08_eval_receipts e
+ CROSS JOIN LATERAL unnest(e.required_roles) x
+ WHERE e.tenant_id=NEW.tenant_id AND e.rule_eval_receipt_ref=t.m08_rule_eval_receipt_ref
+   AND e.subject_person_id=NEW.subject_person_id AND e.plan_version_ref=NEW.plan_version_ref;
  IF NOT coalesce(needed<@domains,false) OR NOT coalesce(needed<@t.domain_coverage,false) OR NOT coalesce(coalesce(required,'{}')<@roles,false) THEN RAISE EXCEPTION 'M11_DOMAIN_OR_ROLE_SCOPE_GAP'; END IF;
  IF EXISTS(SELECT 1 FROM fm_v14.m11_plan_domain_sections s CROSS JOIN LATERAL unnest(s.action_refs) action
   WHERE s.tenant_id=NEW.tenant_id AND s.plan_version_ref=NEW.plan_version_ref AND NOT EXISTS(SELECT 1 FROM fm_v14.m17_professional_review_decisions d
