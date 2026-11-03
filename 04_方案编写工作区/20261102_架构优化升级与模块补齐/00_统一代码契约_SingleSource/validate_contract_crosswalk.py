@@ -691,7 +691,7 @@ def check_m04_runtime_objects(
         for name, patterns in M04_RUNTIME_OBJECTS.items():
             spec_patterns = patterns
             if name == "TaskCheckpoint":
-                spec_patterns = patterns + (r"\bCheckpoint\b",)
+                spec_patterns = patterns + (r"Checkpoint",)
             if _contains_any(spec_patterns, m04_spec):
                 spec_mentions.append(name)
     if missing:
@@ -1040,6 +1040,15 @@ class ContractCrosswalkValidator:
             "本工具不连接既有数据库；旧m01_consents/m01_subject_grants/Alembic heads仍需独立只读盘点。",
             action="由M00/M01 Owner在授权环境只读盘点真实Schema和migration heads，不执行迁移。",
         ))
+        self.findings.append(make_finding(
+            "P0A-STATIC-REMAINDER", "NOT_RUN", "P0-A其余全局Crosswalk验收尚未纳入V0.1",
+            "V0.1覆盖首轮9项P0问题的静态证据；尚未完整检查所有Port/Event字段、分区Owner继承、迁移白名单、全量Schema/DDL双向映射及变更影响分析。",
+            evidence=[
+                "P0A-13至P0A-28仍需逐项实现或明确由其他验收任务覆盖。",
+                "本校验器PASS不能替代完整P0-A关闭条件。",
+            ],
+            action="后续版本补齐Canonical Object/Port/Event Crosswalk、分区策略、迁移白名单和变更影响分析。",
+        ))
 
         summary = {
             status: sum(1 for item in self.findings if item["status"] == status)
@@ -1054,6 +1063,17 @@ class ContractCrosswalkValidator:
             "overall_status": aggregate_status(self.findings),
             "summary": summary,
             "finding_count": len(self.findings),
+            "coverage": {
+                "implemented_static_items": ["P0-A01", "P0-A02", "P0-A03", "P0-A04", "P0-A05", "P0-A06", "P0-A07", "P0-A08", "P0-A09"],
+                "not_implemented_or_not_run": [
+                    "P0A-13至P0A-28的完整全局验收",
+                    "全量Port/Event字段双向Crosswalk",
+                    "默认分区Owner/RLS继承",
+                    "正式迁移白名单与既有数据库兼容性",
+                    "PG16权限、并发、恢复、迁移和回滚运行验收",
+                    "跨文件变更影响分析",
+                ],
+            },
             "findings": self.findings,
             "safety": {
                 "writes_files": False,
