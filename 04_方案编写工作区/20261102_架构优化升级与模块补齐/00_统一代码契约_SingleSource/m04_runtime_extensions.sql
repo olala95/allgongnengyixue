@@ -107,6 +107,7 @@ CREATE TABLE fm_v14.m04_task_checkpoints (
  task_id uuid NOT NULL,
  checkpoint_ref uuid NOT NULL,
  checkpoint_version bigint NOT NULL CHECK(checkpoint_version>0),
+ expected_previous_checkpoint_version bigint NOT NULL DEFAULT 0 CHECK(expected_previous_checkpoint_version>=0),
  task_version bigint NOT NULL CHECK(task_version>0),
  task_plan_version_ref uuid NOT NULL,
  checkpoint_kind text NOT NULL CHECK(checkpoint_kind IN ('SAFE_BOUNDARY','WAIT','HANDOFF','SAFETY_PAUSE')),
@@ -135,6 +136,7 @@ CREATE TABLE fm_v14.m04_task_checkpoints (
    REFERENCES fm_v14.m04_tasks(tenant_id,task_id,subject_person_id),
  FOREIGN KEY(tenant_id,task_plan_version_ref,task_id,subject_person_id)
    REFERENCES fm_v14.m04_task_plan_versions(tenant_id,task_plan_version_ref,task_id,subject_person_id),
+ CHECK(checkpoint_version=expected_previous_checkpoint_version+1),
  CHECK(checkpoint_kind<>'WAIT' OR wait_ref IS NOT NULL),
  CHECK(checkpoint_kind<>'HANDOFF' OR handoff_ref IS NOT NULL)
 );
@@ -153,8 +155,6 @@ DO $$ DECLARE t text; BEGIN
 END $$;
 GRANT SELECT,INSERT ON fm_v14.m04_task_plan_versions,fm_v14.m04_action_decisions,
  fm_v14.m04_execution_attempts,fm_v14.m04_task_checkpoints TO fm_v14_m04;
-GRANT SELECT ON fm_v14.m04_task_plan_versions,fm_v14.m04_action_decisions,
- fm_v14.m04_execution_attempts,fm_v14.m04_task_checkpoints TO fm_v14_m00;
 COMMENT ON TABLE fm_v14.m04_task_plan_versions IS 'M04 internal execution plan versions; distinct from M11 HealthPlanVersion; GoalContract and immutable DAG snapshots are versioned here.';
 COMMENT ON TABLE fm_v14.m04_action_decisions IS 'M04 append-only PEV action decisions; not M05 external receipts.';
 COMMENT ON TABLE fm_v14.m04_execution_attempts IS 'M04 append-only node execution attempts; distinct from tool invocation idempotency ledger.';
