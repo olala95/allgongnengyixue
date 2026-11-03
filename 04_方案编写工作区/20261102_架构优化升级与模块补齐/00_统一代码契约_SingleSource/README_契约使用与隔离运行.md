@@ -10,7 +10,7 @@
 - ownership_registry.json记录模块与formal slice的候选单写归属。SQL当前只示范模块级角色隔离，不证明FACT01/02/04切片权限已完成。
 - identity_field_crosswalk.json记录22项字段与边界；旧subject_id需逐表举证，不是全库改名。
 - policy_candidates.json仅保留用户TTL示例和来源权重，全部未批准、未启用。
-- retrieval_extensions.sql是单库检索扩展的独立能力门禁。它需要已安装、版本兼容、获准在public schema部署的vector及pg_search；缺依赖明确失败，不能自动换库。
+- 检索扩展脚本入口存在P0-A-09冲突：retrieval_extensions.sql对应旧m16_knowledge_chunks候选结构；m16_retrieval_extensions.sql对应m16_kb_canonical_chunks及新Embedding表。两者的Canonical/Legacy状态须由M16/M00 Owner签核；签核前部署流程不得自动选择或执行任一脚本。
 
 Python源和SQL之间仍有物理存储列、服务端生成字段及Port字段差异；应看契约manifest及映射，不能假定一个请求模型直接等于一张表。完整Policy、Eligibility、Provider验证、列级义务、M11计划与M17审核业务不在此候选样例中实现。
 
@@ -59,3 +59,14 @@ SET LOCAL上下文只能由已完成AUTH01认证及AUTH03授权的中间件构�
 ## 七项深层补丁修订入口
 
 2026年11月2日追加修订总控V1.4、M02 V1.2、M04 V1.2及SingleSource。最新变更和分层验证见[七项补丁联动与验收](../七项深层补丁_联动与验收.md)。M04 V1.1及历史manifest保留各自时点，不再作为当前M04入口。deep_patch_models.py只定义新增字段，由core_schemas.py统一导出JSON Schema；deep_patch_reference.py提供有界合成参考函数；deep_patch_extensions.fragment.sql为构建输入，唯一可执行DDL仍为core_contracts.sql。apply_deep_patches.py是一次性修订脚本，不在日常生成流程重复执行。
+
+
+## P0-A临时安全门禁（2026-11-04）
+
+- **A01 Registry：** 当前静态审查发现31条对象记录缺少projection_writer键。缺失键不等于显式null；在M07/M09/M11/M17 Owner逐条确认前，不得批量补值。
+- **A02 身份字段：** CR-M01-033仍为OPEN_NOT_APPROVED；identity_field_crosswalk是候选映射，不得据此推定未决字段已获得正式API/DDL语义。
+- **A03 FactSnapshot：** CR-032与Registry状态存在冲突；Owner/CR裁决前不得将OWNER_DECISION改为OWNED或新增正式表/API/迁移。
+- **A08 Consent：** core_contracts.sql中的m01_consents仅属于候选隔离Schema；不得将其当作既有数据库迁移，也不得在Consent兼容CR批准前对既有数据库执行。
+- **A09 M16检索扩展：** 两个扩展脚本的Canonical/Legacy状态待M16/M00 Owner签核；签核前不得自动部署。
+
+以上为P0-A整改期间的阻断说明，不构成Owner决议或CR批准。
