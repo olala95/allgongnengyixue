@@ -282,7 +282,7 @@
     {
       "field": "resource_owner_subject_ref",
       "owner": "M02 Resource Owner",
-      "python_type": "ResourceOwner(SubjectRef)",
+      "python_type": "ResourceOwnerSubjectRef",
       "sql_or_boundary": "M02 resource owner lookup",
       "constraint": "Health-specific SubjectRef; server-side resolution only",
       "disposition": "HEALTH_RESOURCE_OWNER",
@@ -294,7 +294,7 @@
     {
       "field": "resource_owner_ref",
       "owner": "Resource Owner module",
-      "python_type": "ResourceOwnerRef tagged by resource_kind",
+      "python_type": "ResourceOwnerRef",
       "sql_or_boundary": "ResourceOwnerPort",
       "constraint": "Generic owner reference; never silently cast to SubjectRef",
       "disposition": "GENERIC_RESOURCE_OWNER",
@@ -318,7 +318,7 @@
     {
       "field": "provider_subject_digest",
       "owner": "M01 AUTH01",
-      "python_type": "HMAC digest",
+      "python_type": "HmacDigest",
       "sql_or_boundary": "m01_account_identities.provider_subject_digest candidate",
       "constraint": "Never store raw provider subject/token",
       "disposition": "SOURCE_EXACT",
@@ -366,7 +366,7 @@
     {
       "field": "created_by_account_id",
       "owner": "M01 AUTH01",
-      "python_type": "UUID/AccountRef provenance",
+      "python_type": "UUID",
       "sql_or_boundary": "m01_subjects.created_by_account_id candidate",
       "constraint": "Not resource ownership or access permission",
       "disposition": "SOURCE_EXACT",
@@ -378,7 +378,7 @@
     {
       "field": "eligibility_version",
       "owner": "M01 AUTH02",
-      "python_type": "positive integer",
+      "python_type": "SourceVersion",
       "sql_or_boundary": "EligibilityEvidence source version",
       "constraint": "Only comparable within AUTH02 source domain",
       "disposition": "SOURCE_VERSION",
