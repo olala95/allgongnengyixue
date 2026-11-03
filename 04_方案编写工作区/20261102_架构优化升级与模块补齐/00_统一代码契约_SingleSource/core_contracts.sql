@@ -63,19 +63,8 @@ CREATE TABLE m01_authorization_barriers (
  PRIMARY KEY(tenant_id,subject_person_id),
  FOREIGN KEY(tenant_id,subject_person_id) REFERENCES m01_subjects
 );
-CREATE TABLE m01_consents (
- tenant_id uuid NOT NULL, consent_id uuid NOT NULL, subject_person_id uuid NOT NULL,
- grantee_actor_ref text NOT NULL, purpose text NOT NULL, consent_scope text[] NOT NULL,
- consent_version bigint NOT NULL CHECK(consent_version>0),
- status text NOT NULL CHECK(status IN ('DRAFT','ACTIVE','REVOKED','EXPIRED','DISPUTED','SUPERSEDED')),
- policy_release_ref text NOT NULL, eligibility_ref text NOT NULL,
- eligibility_valid_until timestamptz NOT NULL,
- valid_from timestamptz NOT NULL, valid_until timestamptz NOT NULL,
- PRIMARY KEY(tenant_id,consent_id), CHECK(valid_until>valid_from),
- CHECK(cardinality(consent_scope)>0),
- FOREIGN KEY(tenant_id,subject_person_id) REFERENCES m01_subjects
-);
-CREATE INDEX consent_guard_idx ON m01_consents(tenant_id,subject_person_id,grantee_actor_ref,purpose,status);
+-- AUTH03 Consent physical storage is deliberately omitted until Slice0 legacy-table
+-- inventory and CR-M01-AUTH03-COMPAT-01 approval. No same-name table is created here.
 CREATE TABLE m01_cancellation_signals (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, authorization_epoch bigint NOT NULL,
  consent_id uuid NOT NULL, signal_id uuid NOT NULL,
@@ -84,23 +73,9 @@ CREATE TABLE m01_cancellation_signals (
  FOREIGN KEY(tenant_id,consent_id) REFERENCES m01_consents
 );
 
+-- Fail closed until AUTH03 Consent compatibility CR and real legacy baseline are approved.
 CREATE FUNCTION fm_v14.has_scope(t uuid,s uuid,required_scope text) RETURNS boolean
-LANGUAGE sql STABLE SET search_path=pg_catalog,fm_v14 AS $$
- SELECT t=fm_v14.ctx_tenant() AND s=fm_v14.ctx_subject() AND EXISTS (
-   SELECT 1 FROM fm_v14.m01_consents c
-   JOIN fm_v14.m01_authorization_barriers b USING(tenant_id,subject_person_id)
-   WHERE c.tenant_id=t AND c.subject_person_id=s
-     AND c.consent_id=nullif(current_setting('fm_v14.consent_id',true),'')::uuid
-     AND c.grantee_actor_ref=fm_v14.ctx_actor() AND c.purpose=fm_v14.ctx_purpose()
-     AND c.status='ACTIVE' AND required_scope=ANY(c.consent_scope)
-     AND c.consent_version=nullif(current_setting('fm_v14.consent_version',true),'')::bigint
-     AND b.authorization_epoch=nullif(current_setting('fm_v14.authorization_epoch',true),'')::bigint
-     AND c.policy_release_ref=nullif(current_setting('fm_v14.policy_release_ref',true),'')
-     AND c.eligibility_ref=nullif(current_setting('fm_v14.eligibility_ref',true),'')
-     AND statement_timestamp()>=c.valid_from AND statement_timestamp()<c.valid_until
-     AND statement_timestamp()<c.eligibility_valid_until
- )
-$$;
+LANGUAGE sql STABLE SET search_path=pg_catalog,fm_v14 AS $$ SELECT false $$;
 
 CREATE TABLE m02_freshness_policies (
  tenant_id uuid NOT NULL, policy_id uuid NOT NULL, metric_code text NOT NULL,
@@ -495,32 +470,7 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE TRIGGER facts_outbox AFTER INSERT ON m02_health_facts FOR EACH ROW EXECUTE FUNCTION fm_v14.fact_emit_event();
-CREATE FUNCTION fm_v14.revoke_consent(t uuid,cid uuid,expected bigint) RETURNS bigint
-LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
-DECLARE c fm_v14.m01_consents%ROWTYPE; epoch bigint;
-BEGIN
- IF t IS DISTINCT FROM fm_v14.ctx_tenant() THEN RAISE EXCEPTION 'Tenant mismatch'; END IF;
- SELECT * INTO c FROM fm_v14.m01_consents WHERE tenant_id=t AND consent_id=cid;
- IF c.consent_id IS NULL THEN RAISE EXCEPTION 'Not available'; END IF;
- PERFORM pg_advisory_xact_lock(hashtextextended(t::text||':'||c.subject_person_id::text,0));
- SELECT * INTO c FROM fm_v14.m01_consents WHERE tenant_id=t AND consent_id=cid FOR UPDATE;
- IF c.status='REVOKED' THEN
-   SELECT authorization_epoch INTO epoch FROM fm_v14.m01_authorization_barriers
-   WHERE tenant_id=t AND subject_person_id=c.subject_person_id;
-   RETURN epoch;
- END IF;
- IF c.consent_version<>expected THEN RAISE EXCEPTION 'STALE_VERSION'; END IF;
- UPDATE fm_v14.m01_consents SET status='REVOKED',consent_version=consent_version+1
- WHERE tenant_id=t AND consent_id=cid;
- UPDATE fm_v14.m01_authorization_barriers SET authorization_epoch=authorization_epoch+1,changed_at=clock_timestamp()
- WHERE tenant_id=t AND subject_person_id=c.subject_person_id RETURNING authorization_epoch INTO epoch;
- IF epoch IS NULL THEN RAISE EXCEPTION 'Missing authorization barrier'; END IF;
- INSERT INTO fm_v14.m01_cancellation_signals(tenant_id,subject_person_id,authorization_epoch,consent_id,signal_id)
- VALUES(t,c.subject_person_id,epoch,cid,gen_random_uuid());
- PERFORM fm_v14.emit_local_event(t,cid,c.consent_version+1,'M01','consent','m01.consent.revoked','CONSENT_REVOKED');
- RETURN epoch;
-END $$;
-
+-- Consent revoke command is not defined until the compatibility CR and AUTH04 propagation contract are approved.
 CREATE FUNCTION fm_v14.require_hypothesis_evidence() RETURNS trigger LANGUAGE plpgsql
 SET search_path=pg_catalog,fm_v14 AS $$
 BEGIN
@@ -550,8 +500,6 @@ CREATE POLICY knowledge_published ON m16_knowledge_chunks AS RESTRICTIVE FOR SEL
 CREATE POLICY subject_tenant ON m01_subjects USING(tenant_id=fm_v14.ctx_tenant());
 CREATE POLICY account_tenant ON m01_accounts USING(tenant_id=fm_v14.ctx_tenant());
 CREATE POLICY barrier_tenant ON m01_authorization_barriers USING(tenant_id=fm_v14.ctx_tenant());
-CREATE POLICY consent_tenant ON m01_consents USING(tenant_id=fm_v14.ctx_tenant()
- AND (grantee_actor_ref=fm_v14.ctx_actor() OR pg_has_role(current_user,'fm_v14_m01','member')));
 CREATE POLICY signal_tenant ON m01_cancellation_signals USING(tenant_id=fm_v14.ctx_tenant());
 CREATE POLICY ttl_tenant ON m02_freshness_policies USING(tenant_id=fm_v14.ctx_tenant());
 DO $$ DECLARE t text;
@@ -592,9 +540,8 @@ REVOKE ALL ON ALL SEQUENCES IN SCHEMA fm_v14 FROM PUBLIC;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA fm_v14 FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fm_v14.ctx_tenant(),fm_v14.ctx_subject(),fm_v14.ctx_actor(),fm_v14.ctx_purpose(),fm_v14.has_scope(uuid,uuid,text)
  TO fm_v14_m01,fm_v14_m02,fm_v14_m04,fm_v14_m00,fm_v14_m16,fm_v14_reader;
-GRANT SELECT ON m01_subjects,m01_authorization_barriers,m01_consents
- TO fm_v14_m01,fm_v14_m02,fm_v14_m04,fm_v14_reader;
-GRANT INSERT,UPDATE ON m01_subjects,m01_authorization_barriers,m01_consents TO fm_v14_m01;
+GRANT SELECT ON m01_subjects,m01_authorization_barriers TO fm_v14_m01,fm_v14_m02,fm_v14_m04,fm_v14_reader;
+GRANT INSERT,UPDATE ON m01_subjects,m01_authorization_barriers TO fm_v14_m01;
 GRANT SELECT,INSERT,UPDATE ON m01_accounts TO fm_v14_m01;
 GRANT SELECT,INSERT ON m01_cancellation_signals TO fm_v14_m01;
 GRANT SELECT ON m01_cancellation_signals TO fm_v14_m00,fm_v14_m04;
@@ -621,7 +568,6 @@ GRANT SELECT,INSERT ON m00_audit_log TO fm_v14_m00;
 -- constrained append; no delivery-state updates by M01/M02/M04.
 GRANT INSERT ON m00_event_identity,m00_outbox,m00_audit_log TO fm_v14_m01,fm_v14_m02,fm_v14_m04;
 GRANT EXECUTE ON FUNCTION fm_v14.emit_local_event(uuid,uuid,bigint,text,text,text,text) TO fm_v14_m01,fm_v14_m02,fm_v14_m04;
-GRANT EXECUTE ON FUNCTION fm_v14.revoke_consent(uuid,uuid,bigint) TO fm_v14_m01;
 
 COMMENT ON SCHEMA fm_v14 IS 'S1 candidate only; original schemas unchanged; PG integration NOT_RUN';
 COMMENT ON TABLE m02_health_facts IS 'M02/FACT01 single writer; append-only fact versions; TTL is purpose policy not clinical truth';
@@ -658,7 +604,7 @@ DO $$ BEGIN
 END $$;
 GRANT USAGE ON SCHEMA fm_v14 TO fm_v14_m08;
 GRANT EXECUTE ON FUNCTION fm_v14.ctx_tenant(),fm_v14.ctx_subject(),fm_v14.ctx_actor(),fm_v14.ctx_purpose(),fm_v14.has_scope(uuid,uuid,text) TO fm_v14_m08;
-GRANT SELECT ON fm_v14.m01_consents,fm_v14.m01_authorization_barriers TO fm_v14_m08;
+GRANT SELECT ON fm_v14.m01_authorization_barriers TO fm_v14_m08;
 GRANT SELECT ON fm_v14.m02_decision_eligible_facts,fm_v14.m02_fact_current_state TO fm_v14_m08;
 -- Underlying invoker-view relations are explicitly granted, still under FORCE RLS.
 GRANT SELECT ON fm_v14.m02_health_facts,fm_v14.m02_fact_heads,fm_v14.m02_fact_lifecycle_events,
@@ -1169,7 +1115,7 @@ CREATE VIEW fm_v14.m03_current_trend_points WITH(security_invoker=true) AS
  effective_time,effective_date,effective_time_precision,recorded_time,source_context_ref
  FROM fm_v14.m02_decision_eligible_facts;
 -- No M03 authoritative profile, snapshot, goal, plan, hypothesis or patient-state table.
-GRANT SELECT ON fm_v14.m01_subjects,fm_v14.m01_consents,fm_v14.m01_authorization_barriers,
+GRANT SELECT ON fm_v14.m01_subjects,fm_v14.m01_authorization_barriers,
  fm_v14.m02_health_facts,fm_v14.m02_fact_heads,fm_v14.m02_fact_lifecycle_events,fm_v14.m02_freshness_policies,
  fm_v14.m02_fact_conflict_tickets,fm_v14.m02_fact_conflict_members,fm_v14.m02_fact_conflict_decisions,
  fm_v14.m02_fact_current_state,fm_v14.m02_fact_system_history,fm_v14.m02_decision_eligible_facts,
@@ -1239,7 +1185,7 @@ END $$;
 GRANT USAGE ON SCHEMA fm_v14 TO fm_v14_m07,fm_v14_m07_publisher,fm_v14_m09,fm_v14_m11,fm_v14_m17;
 GRANT EXECUTE ON FUNCTION fm_v14.ctx_tenant(),fm_v14.ctx_subject(),fm_v14.ctx_actor(),fm_v14.ctx_purpose(),fm_v14.has_scope(uuid,uuid,text)
  TO fm_v14_m07,fm_v14_m07_publisher,fm_v14_m09,fm_v14_m11,fm_v14_m17;
-GRANT SELECT ON fm_v14.m01_consents,fm_v14.m01_authorization_barriers TO fm_v14_m07,fm_v14_m09,fm_v14_m11,fm_v14_m17;
+GRANT SELECT ON fm_v14.m01_authorization_barriers TO fm_v14_m07,fm_v14_m09,fm_v14_m11,fm_v14_m17;
 
 CREATE TABLE fm_v14.m07_catalog_releases (
  tenant_id uuid NOT NULL, catalog_release_ref text NOT NULL, source_provider_ref text NOT NULL, source_version_ref text NOT NULL,
@@ -1383,7 +1329,7 @@ CREATE TABLE fm_v14.m11_plan_versions (
 );
 CREATE TABLE fm_v14.m11_plan_domain_sections (
  tenant_id uuid NOT NULL,subject_person_id uuid NOT NULL,plan_version_ref uuid NOT NULL,domain_code text NOT NULL CHECK(domain_code IN ('NUTRITION','GASTROINTESTINAL','SLEEP','EXERCISE','STRESS','REHABILITATION','MEDICAL_COLLABORATION','LIFE_STAGE')),
- applicability text NOT NULL CHECK(applicability IN ('IN_SCOPE','NOT_APPLICABLE')),capability_contract_ref text NOT NULL,action_refs text[] NOT NULL,required_roles text[] NOT NULL,reason_code text,
+ applicability text NOT NULL CHECK(applicability IN ('IN_SCOPE','NOT_APPLICABLE')),capability_contract_ref text NOT NULL,action_refs text[] NOT NULL,reason_code text,
  PRIMARY KEY(tenant_id,plan_version_ref,domain_code),FOREIGN KEY(tenant_id,plan_version_ref,subject_person_id) REFERENCES fm_v14.m11_plan_versions(tenant_id,plan_version_ref,subject_person_id),
  CHECK((applicability='IN_SCOPE' AND cardinality(action_refs)>0) OR (applicability='NOT_APPLICABLE' AND cardinality(action_refs)=0 AND reason_code IS NOT NULL))
 );
@@ -1933,7 +1879,7 @@ DO $$ BEGIN
 END $$;
 GRANT USAGE ON SCHEMA fm_v14 TO fm_v14_telemetry_ingest;
 GRANT EXECUTE ON FUNCTION fm_v14.ctx_tenant(),fm_v14.ctx_subject(),fm_v14.ctx_actor(),fm_v14.ctx_purpose(),fm_v14.has_scope(uuid,uuid,text) TO fm_v14_telemetry_ingest;
-GRANT SELECT ON fm_v14.m01_consents,fm_v14.m01_authorization_barriers TO fm_v14_telemetry_ingest;
+GRANT SELECT ON fm_v14.m01_authorization_barriers TO fm_v14_telemetry_ingest;
 CREATE TABLE fm_v14.m02_timeseries_telemetry (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, batch_ref uuid NOT NULL,
  device_stream_ref text NOT NULL, metric_code text NOT NULL CHECK(metric_code IN ('CGM_GLUCOSE_RAW','HEART_RATE_RAW','HRV_RAW')),
