@@ -61,15 +61,20 @@ SET LOCAL上下文只能由已完成AUTH01认证及AUTH03授权的中间件构�
 2026年11月2日追加修订总控V1.4、M02 V1.2、M04 V1.2及SingleSource。最新变更和分层验证见[七项补丁联动与验收](../七项深层补丁_联动与验收.md)。M04 V1.1及历史manifest保留各自时点，不再作为当前M04入口。deep_patch_models.py只定义新增字段，由core_schemas.py统一导出JSON Schema；deep_patch_reference.py提供有界合成参考函数；deep_patch_extensions.fragment.sql为构建输入，唯一可执行DDL仍为core_contracts.sql。apply_deep_patches.py是一次性修订脚本，不在日常生成流程重复执行。
 
 
-## P0-A临时安全门禁（2026-11-04）
+## P0-A技术裁决状态（2026-11-04，候选未批准）
 
-- **A01 Registry：** 当前静态审查发现31条对象记录缺少projection_writer键。缺失键不等于显式null；在M07/M09/M11/M17 Owner逐条确认前，不得批量补值。
-- **A02 身份字段：** CR-M01-033仍为OPEN_NOT_APPROVED；identity_field_crosswalk是候选映射，不得据此推定未决字段已获得正式API/DDL语义。
-- **A03 FactSnapshot：** CR-032与Registry状态存在冲突；Owner/CR裁决前不得将OWNER_DECISION改为OWNED或新增正式表/API/迁移。
-- **A08 Consent：** core_contracts.sql中的m01_consents仅属于候选隔离Schema；不得将其当作既有数据库迁移，也不得在Consent兼容CR批准前对既有数据库执行。
-- **A09 M16检索扩展：** 两个扩展脚本的Canonical/Legacy状态待M16/M00 Owner签核；签核前不得自动部署。
+- **A01 Registry：** 之前缺失的31条`projection_writer`已逐条补为显式`null`，表示这些对象不是派生投影；Registry不再存在projection_writer键缺失。该结构修复不替代各模块Owner对整体Registry的签核。
+- **A02 身份字段：** 当前Crosswalk含32个规范字段；CR-M01-033原始22项字段/字段组已在`cr033_reconciliation.json`逐项处置，明确直接映射、内部主键、上下文拆分、范围外及遗留逐表审查。CR仍为OPEN_NOT_APPROVED，不生成生产身份DDL。
+- **A03 Snapshot：** FactSnapshot/FactSnapshotItem归M02/FACT05候选；TaskSnapshot归M04运行时；PersonStateSnapshot暂不建立独立表/API/迁移，等待独立用途证明。CR-032仍待签核。
+- **A04 required_roles：** 已从M11DomainSection SQL移除；M08适用规则生成required_roles，M17 ReviewWorkItem绑定M08评估回执并保存不可变快照。M11激活守卫从当前M08回执读取必需角色。
+- **A05 Capability：** M11保持单数capability_contract_ref，指向版本化组合根；DOM-MEDINFO/DOM-CARE必须显式绑定动作、Owner、ScopeGrant和版本，权限按交集计算。候选Schema和决议已新增，Owner签核未完成。
+- **M04/DEV05：** 已新增M04四类运行时追加式候选存储与M00两类Worker候选存储；M04拥有Checkpoint正文，M00只存指针；M00不创建第二套AgentTask/ExecutionAttempt/Checkpoint表。扩展DDL有合成环境与CR/平台门禁，禁止在批准前执行。
+- **A08 Consent：** 已从`core_contracts.sql`移除`m01_consents`物理CREATE、外键、撤回函数及相关表权限；`has_scope`在兼容CR前恒DENY。真实Slice0旧表/Alembic基线缺失，因此Consent迁移路线保持BLOCKED_BASELINE，不猜测、不新建同名表。
+- **A09 M16：** `m16_retrieval_extensions.sql`是唯一Canonical候选；`retrieval_extensions.sql`已改为硬停止Legacy文件。新入口仍需M16/M00 Owner签核及PG16扩展、分词、模型维度、RLS、召回和性能验收。
 
-以上为P0-A整改期间的阻断说明，不构成Owner决议或CR批准。
+机器决议文件：`cr032_object_ownership_decision.json`、`cr033_reconciliation.json`、`domain_capability_composition_decision.json`、`m04_cr06_decision.json`、`m00_dev05_worker_decision.json`、`consent_compatibility_decision.json`、`m16_retrieval_owner_decision.json`。
+
+**状态原则：** 技术结构修复PASS不等于Owner批准；所有Owner签名数组保持空，CR状态不擅自改为APPROVED。所有扩展SQL只作为候选，不执行真实migration，不连接真实/生产数据库。
 
 ## 只读Contract Crosswalk Validator（2026-11-04）
 
