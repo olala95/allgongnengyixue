@@ -669,3 +669,12 @@ DEV05、DEV06的候选规格已有明确Owner边界：M04拥有TaskCheckpoint/�
 ### 21.2 当前状态
 
 P0-A/B/C/D规格已写入本研究分支；全部验收用例仍为NOT_RUN。未执行数据库迁移、真实Worker、生产MCP、真实用户试验或临床专业审批。11号V0.2工作簿和main分支保持不变；待Owner决议后再形成V0.3候选台账。
+
+
+### 21.3 P0-A main分支第一轮深度审查
+
+已新增《P0-A main分支深度审查与差距裁决报告 V1.0》，以main commit 4ef5a09395234a21982a2cdf2730411044ac6700为静态基线。
+
+审查确认当前主要阻断点不是Agent模块数量，而是候选契约一致性：31条Owner Registry记录缺少projection_writer键；CR-033字段Crosswalk只有8/22项精确重合；FactSnapshot状态跨文件不一致；M11DomainSection存在required_roles模型/SQL映射缺口和Capability引用基数问题；M04/DEV05持久化对象未完成映射；AUTH03 Consent兼容门禁与候选DDL冲突；M16新旧检索扩展入口需要唯一化。
+
+审查报告新增P0A-13至P0A-28验收项。当前P0-A状态为HOLD / CR_REQUIRED / PG16_NOT_RUN。不得在Owner签核和CR批准前修改SingleSource正式字段、DDL或执行迁移。
