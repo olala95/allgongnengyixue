@@ -528,53 +528,90 @@ def check_identity_crosswalk(
 def check_fact_snapshot(
     registry: dict[str, Any],
     manifest: dict[str, Any],
-    audit_report: str | None,
-    cr032_text: str | None,
+    decision: dict[str, Any] | None,
 ) -> list[dict[str, Any]]:
     objects = registry.get("objects", [])
-    matches = [
-        item for item in objects
-        if isinstance(item, dict) and str(item.get("object_name", "")).casefold() == "factsnapshot"
-    ]
-    if len(matches) != 1:
+    by_name = {
+        str(item.get("object_name", "")).casefold(): item
+        for item in objects if isinstance(item, dict)
+    }
+    required = ["factsnapshot", "factsnapshotitem", "personstatesnapshot", "tasksnapshot"]
+    missing = [name for name in required if name not in by_name]
+    if missing:
         return [make_finding(
-            "P0-A03-FACTSNAPSHOT", "FAIL", "FactSnapshot对象登记缺失或不唯一",
-            f"Registry中匹配到{len(matches)}条FactSnapshot记录。",
+            "P0-A03-OBJECT-BOUNDARY", "FAIL", "Snapshot对象边界登记不完整",
+            "FactSnapshot、FactSnapshotItem、PersonStateSnapshot、TaskSnapshot必须分别登记。",
+            evidence=["缺失对象：" + ", ".join(missing)],
         )]
-    item = matches[0]
-    normative = str(item.get("normative_status", "UNKNOWN")).upper()
-    cr_status = _status_from_manifest(manifest, "CR-FACT01-032")
-    report_conflict = bool(
-        audit_report
-        and "OWNED (candidate)" in audit_report
-        and "OWNER_DECISION" in audit_report
+    fact = by_name["factsnapshot"]
+    item = by_name["factsnapshotitem"]
+    person_state = by_name["personstatesnapshot"]
+    task = by_name["tasksnapshot"]
+    fact_consistent = (
+        fact.get("module_owner") == "M02"
+        and str(fact.get("formal_slice", "")).startswith("M02-FACT05")
+        and fact.get("authoritative_write_owner")
+        and fact.get("projection_writer") is None
+        and fact.get("normative_status") == "OWNED_CANDIDATE"
     )
-    source_candidate_claim = bool(
-        cr032_text
-        and "FactSnapshot" in cr032_text
-        and re.search(r"OWNED\s*\(candidate\)", cr032_text, re.IGNORECASE)
+    item_consistent = (
+        item.get("module_owner") == "M02"
+        and str(item.get("formal_slice", "")).startswith("M02-FACT05")
+        and item.get("authoritative_write_owner")
+        and item.get("projection_writer") is None
+        and item.get("normative_status") == "OWNED_CANDIDATE"
     )
-    if (
-        cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}
-        or normative == "OWNER_DECISION"
-        or report_conflict
-        or source_candidate_claim
-    ):
+    person_state_held = (
+        person_state.get("normative_status") == "OWNER_DECISION"
+        and person_state.get("formal_slice") is None
+        and person_state.get("authoritative_write_owner") is None
+        and person_state.get("migration_owner") == "NONE_PENDING_SEPARATE_CR"
+    )
+    task_consistent = (
+        task.get("module_owner") == "M04"
+        and str(task.get("formal_slice", "")).startswith("M04_RUNTIME")
+        and task.get("normative_status") == "OWNED_CANDIDATE"
+    )
+    if not (fact_consistent and item_consistent and person_state_held and task_consistent):
         return [make_finding(
-            "P0-A03-CR-032", "BLOCKED_CR", "FactSnapshot权属状态等待CR-032裁决",
-            "CR-032候选材料与Registry的FactSnapshot规范状态尚未形成批准后的单一结论。",
+            "P0-A03-OBJECT-BOUNDARY", "FAIL", "Snapshot权属或存储边界与候选裁决不一致",
+            "FactSnapshot归M02/FACT05候选；PersonStateSnapshot保持未批准且不建表；TaskSnapshot归M04运行时。",
             evidence=[
-                "Registry normative_status=" + normative,
-                "CR-FACT01-032 status=" + cr_status,
-                "审查报告记录候选OWNED与Registry OWNER_DECISION冲突=" + str(report_conflict),
-                "CR-032原始DOCX候选OWNED声明=" + str(source_candidate_claim),
+                "FactSnapshot一致=" + str(fact_consistent),
+                "FactSnapshotItem一致=" + str(item_consistent),
+                "PersonStateSnapshot保持HOLD=" + str(person_state_held),
+                "TaskSnapshot归M04=" + str(task_consistent),
             ],
-            action="由M02/FACT05及相关Owner完成FactSnapshot/FactSnapshotItem/PersonStateSnapshot边界裁决，并批准CR-FACT01-032。",
+            action="按CR-032候选裁决修复Registry；不得将PersonStateSnapshot升级为第二病历或新增表。",
         )]
-    return [make_finding(
-        "P0-A03-CR-032", "PASS", "FactSnapshot权属状态已由批准CR确认",
-        "Registry状态与已批准CR一致。",
+    findings = [make_finding(
+        "P0-A03-OBJECT-BOUNDARY", "PASS", "Snapshot对象边界候选映射一致",
+        "FactSnapshot/Item归M02-FACT05候选；PersonStateSnapshot没有独立表/API；TaskSnapshot归M04且只保存最小任务上下文。",
+        evidence=[
+            "FactSnapshot与FactSnapshotItem为用途、范围、版本绑定的不可变读取清单。",
+            "PersonStateSnapshot在独立业务用途和字段字典获批前不建表、不建API、不做迁移。",
+            "TaskSnapshot不得复制HealthFact正文；恢复时必须重验当前授权和依赖版本。",
+        ],
     )]
+    cr_status = _status_from_manifest(manifest, "CR-FACT01-032")
+    decision_status = str((decision or {}).get("status", "MISSING")).upper()
+    if cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"} or decision_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
+        findings.append(make_finding(
+            "P0-A03-CR-032", "BLOCKED_CR", "Snapshot技术边界已形成候选裁决，CR-032签核仍待完成",
+            "当前技术边界不再存在FactSnapshot与PersonStateSnapshot的相互覆盖；但FACT05 Owner及相关模块尚未正式批准。",
+            evidence=[
+                "Manifest CR-FACT01-032=" + cr_status,
+                "决议文件状态=" + decision_status,
+                "FactSnapshot migration/API remains blocked until FACT05 approval.",
+            ],
+            action="由M02/FACT05、M04及平台架构Owner签核CR-FACT01-032；签核前不生成正式DDL/API/migration。",
+        ))
+    else:
+        findings.append(make_finding(
+            "P0-A03-CR-032", "PASS", "CR-032 Snapshot对象权属已批准",
+            "批准记录与SingleSource Registry一致。",
+        ))
+    return findings
 
 
 def check_m11_required_roles(
@@ -582,41 +619,74 @@ def check_m11_required_roles(
     schema: dict[str, Any],
     sql_text: str,
     m11_spec: str | None,
+    manifest: dict[str, Any],
 ) -> list[dict[str, Any]]:
-    fields, _ = pydantic_class_fields(python_source, "M11DomainSection")
-    props = schema.get("$defs", {}).get("M11DomainSection", {}).get("properties", {})
-    table = sql_table_body(sql_text, "m11_plan_domain_sections") or ""
-    sql_has = bool(re.search(r"\brequired_roles\s+text\s*\[\s*\]", table, re.IGNORECASE))
-    python_has = "required_roles" in fields
-    schema_has = "required_roles" in props
+    m11_fields, _ = pydantic_class_fields(python_source, "M11DomainSection")
+    m17_fields, _ = pydantic_class_fields(python_source, "ReviewWorkItem")
+    m08_special_fields, _ = pydantic_class_fields(python_source, "M08SpecialPopulationGate")
+    m08_dssi_fields, _ = pydantic_class_fields(python_source, "M08DSSIRule")
+    defs = schema.get("$defs", {})
+    m11_props = defs.get("M11DomainSection", {}).get("properties", {})
+    m17_props = defs.get("ReviewWorkItem", {}).get("properties", {})
+    m08_special_props = defs.get("M08SpecialPopulationGate", {}).get("properties", {})
+    m08_dssi_props = defs.get("M08DSSIRule", {}).get("properties", {})
+    m11_table = sql_table_body(sql_text, "m11_plan_domain_sections") or ""
+    m17_table = sql_table_body(sql_text, "m17_review_work_items") or ""
+    m11_has = (
+        "required_roles" in m11_fields
+        or "required_roles" in m11_props
+        or bool(re.search(r"\brequired_roles\s+text\s*\[\s*\]", m11_table, re.IGNORECASE))
+    )
+    m17_has = (
+        "required_roles" in m17_fields
+        and "required_roles" in m17_props
+        and bool(re.search(r"\brequired_roles\s+text\s*\[\s*\]", m17_table, re.IGNORECASE))
+    )
+    m08_has = (
+        "required_roles" in m08_special_fields
+        and "required_roles" in m08_dssi_fields
+        and "required_roles" in m08_special_props
+        and "required_roles" in m08_dssi_props
+    )
+    spec_has = bool(
+        m11_spec
+        and "M08" in m11_spec
+        and "M17 ReviewWorkItem" in m11_spec
+        and "required_roles" in m11_spec
+    )
     evidence = [
-        "M11DomainSection Python required_roles=" + str(python_has),
-        "M11DomainSection JSON Schema required_roles=" + str(schema_has),
-        "m11_plan_domain_sections SQL required_roles=" + str(sql_has),
+        "M11DomainSection中required_roles不存在=" + str(not m11_has),
+        "M17 ReviewWorkItem三层required_roles完整=" + str(m17_has),
+        "M08规则模型提供required_roles=" + str(m08_has),
+        "M11/M17规格明确M08来源与M17快照=" + str(spec_has),
     ]
-    findings = []
-    if sql_has != python_has or sql_has != schema_has:
-        findings.append(make_finding(
-            "P0-A04-MODEL-SQL-MAPPING", "FAIL", "M11 required_roles跨层字段映射不一致",
-            "SQL、Python模型与JSON Schema对required_roles的定义不一致。",
+    if m11_has or not m17_has or not m08_has or not spec_has:
+        return [make_finding(
+            "P0-A04-ROLE-OWNERSHIP", "FAIL", "required_roles唯一语义归属仍不一致",
+            "required_roles应由M08适用规则计算，作为版本化结果快照写入M17 ReviewWorkItem；不属于M11DomainSection。",
             evidence=evidence,
-            action="先裁决字段语义Owner，再通过CR同步Python、JSON Schema、SQL和测试；不得直接复制字段或删除SQL列。",
+            action="检查M08规则输出、M17 ReviewWorkItem和M11章节Schema/SQL；不得在M11增加重复字段。",
+        )]
+    findings = [make_finding(
+        "P0-A04-ROLE-OWNERSHIP", "PASS", "required_roles已统一归属M08规则输出与M17工作项快照",
+        "M11不持有required_roles；M08产生所需角色；M17在创建ReviewWorkItem时保存不可变快照并通过tech_verification_receipt_ref追溯M08规则回执。",
+        evidence=evidence + [
+            "M17工作项关闭不等于专业批准；最终决定仍归M17 ProfessionalReviewDecision。",
+            "M08规则版本或回执变化时创建新工作项，不原地改写旧required_roles。",
+        ],
+    )]
+    approval_status = _status_from_manifest(manifest, "P0-A-04-DEC-01")
+    if approval_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
+        findings.append(make_finding(
+            "P0-A04-OWNER-APPROVAL", "BLOCKED_CR", "A04技术裁决已落实到候选结构，模块Owner签核待完成",
+            "M08、M17、M11的技术字段归属已统一，但跨模块责任和回执快照规则仍需Owner签核。",
+            evidence=["P0-A-04-DEC-01=" + approval_status],
+            action="由M08、M17、M11 Owner共同签核required_roles生成、快照、失效和重建规则。",
         ))
     else:
         findings.append(make_finding(
-            "P0-A04-MODEL-SQL-MAPPING", "PASS", "M11 required_roles跨层结构一致",
-            "SQL、Python模型与JSON Schema字段存在性一致。",
-            evidence=evidence,
-        ))
-    if sql_has and not python_has and not schema_has:
-        findings.append(make_finding(
-            "P0-A04-OWNER-DECISION", "BLOCKED_OWNER", "required_roles语义来源仍待Owner裁决",
-            "M11 SQL字段存在，但M11DomainSection模型和Schema没有该字段；M17也有独立required_roles字段，不能据此推断权威来源。",
-            evidence=[
-                "M11规格要求在M08规则快照、M11章节属性、M17工作项属性之间裁决。",
-                "M17 ReviewWorkItem的required_roles不得自动视为M11字段的来源。",
-            ],
-            action="由M11、M08、M17 Owner明确唯一语义来源、快照规则和失效处理。",
+            "P0-A04-OWNER-APPROVAL", "PASS", "A04 required_roles责任边界已获批准",
+            "Owner签核记录存在。",
         ))
     return findings
 
@@ -625,7 +695,10 @@ def check_m11_capability(
     python_source: str,
     schema: dict[str, Any],
     sql_text: str,
-    m11_spec: str | None,
+    m04_spec: str | None,
+    capability_schema: dict[str, Any] | None,
+    decision: dict[str, Any] | None,
+    manifest: dict[str, Any],
 ) -> list[dict[str, Any]]:
     _, annotations = pydantic_class_fields(python_source, "M11DomainSection")
     props = schema.get("$defs", {}).get("M11DomainSection", {}).get("properties", {})
@@ -639,48 +712,84 @@ def check_m11_capability(
     py_type = annotations.get("capability_contract_ref", "")
     schema_type = schema_prop.get("type")
     sql_type = sql_match.group(1).lower() if sql_match else None
-    scalar_consistent = (
-        py_type == "OpaqueValue"
-        and schema_type == "string"
-        and sql_type == "text"
-    )
-    findings = []
-    if scalar_consistent:
-        findings.append(make_finding(
-            "P0-A05-CAPABILITY-SHAPE", "PASS", "Capability引用的单数结构在三层一致",
-            "Python、JSON Schema与SQL均采用单一标量引用；此结果不解决MEDINFO/CARE双来源表达问题。",
+    scalar_consistent = py_type == "OpaqueValue" and schema_type == "string" and sql_type == "text"
+    if not scalar_consistent:
+        return [make_finding(
+            "P0-A05-CAPABILITY-SHAPE", "FAIL", "M11 Capability引用跨层基数不一致",
+            "M11DomainSection应继续只保存一个指向组合根合同的opaque reference。",
             evidence=[
                 "Python annotation=" + py_type,
                 "JSON Schema type=" + str(schema_type),
                 "SQL type=" + str(sql_type),
+            ],
+        )]
+    findings = [make_finding(
+        "P0-A05-CAPABILITY-SHAPE", "PASS", "M11单数Capability引用在三层一致",
+        "M11DomainSection.capability_contract_ref保持单数opaque reference，不增加多引用字段。",
+        evidence=[
+            "Python annotation=" + py_type,
+            "JSON Schema type=" + str(schema_type),
+            "SQL type=" + str(sql_type),
+        ],
+    )]
+    required_schema_keys = {
+        "contract_ref", "contract_version", "release_ref", "domain_id",
+        "composition_mode", "component_contract_refs", "action_bindings",
+        "scope_grants", "manifest_sha256", "approval_status",
+    }
+    schema_props = (
+        capability_schema.get("properties", {})
+        if isinstance(capability_schema, dict) else {}
+    )
+    missing_schema_keys = sorted(required_schema_keys - set(schema_props))
+    decision_valid = bool(
+        isinstance(decision, dict)
+        and decision.get("composition_root_ref")
+        and decision.get("component_contract_refs") == ["DOM-MEDINFO", "DOM-CARE"]
+        and decision.get("action_binding_policy") == "EXPLICIT_SINGLE_COMPONENT_PER_ACTION"
+        and decision.get("scope_combination") == "INTERSECTION_ONLY"
+        and decision.get("duplicate_action_policy") == "REJECT_UNLESS_EXPLICIT_CANONICAL_ALIAS"
+        and decision.get("no_implicit_action_union") is True
+    )
+    spec_has = bool(
+        m04_spec
+        and "capability_composition" in m04_spec
+        and "DOM-MEDINFO" in m04_spec
+        and "DOM-CARE" in m04_spec
+    )
+    if missing_schema_keys or not decision_valid or not spec_has:
+        findings.append(make_finding(
+            "P0-A05-COMPOSITION-CONTRACT", "FAIL", "组合CapabilityContract候选规格不完整",
+            "必须为MEDINFO/CARE双来源定义显式组合根、动作归属、ScopeGrant、版本/hash及冲突拒绝规则。",
+            evidence=[
+                "缺少Schema属性：" + ", ".join(missing_schema_keys),
+                "机器决议结构有效=" + str(decision_valid),
+                "M04规格引用组合规则=" + str(spec_has),
             ],
         ))
     else:
         findings.append(make_finding(
-            "P0-A05-CAPABILITY-SHAPE", "FAIL", "Capability引用跨层基数不一致",
-            "Python、JSON Schema与SQL对capability_contract_ref的类型/基数定义不一致。",
+            "P0-A05-COMPOSITION-CONTRACT", "PASS", "MEDINFO/CARE组合根CapabilityContract候选规格完整",
+            "M11仍引用单一组合根；组件来源、动作归属、ScopeGrant和冲突策略均显式定义。",
             evidence=[
-                "Python annotation=" + py_type,
-                "JSON Schema type=" + str(schema_type),
-                "SQL type=" + str(sql_type),
+                "DOM-MEDINFO与DOM-CARE只通过显式组合根引用，不在M11拼接两个独立ref。",
+                "每个action_ref必须唯一绑定一个component_contract_ref和一个有效ScopeGrant。",
+                "有效Scope按交集计算；缺失/冲突/未知Scope均DENY或WAIT_RULE，不取并集。",
+                "首期为版本化配置清单，不新增PG持久化表。",
             ],
-            action="通过正式CR统一引用基数并同步所有契约层。",
         ))
-    dual_source = bool(
-        m11_spec
-        and "DOM-MEDINFO" in m11_spec
-        and "DOM-CARE" in m11_spec
-        and "capability_contract_ref" in m11_spec
-    )
-    if dual_source:
+    approval_status = _status_from_manifest(manifest, "P0-A-05-DEC-01")
+    if approval_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
         findings.append(make_finding(
-            "P0-A05-OWNER-DECISION", "BLOCKED_OWNER", "MEDINFO/CARE双来源组合方式待M11 Owner裁决",
-            "M11章节只有单数Capability引用，而MEDINFO和CARE是两个独立候选来源。",
-            evidence=[
-                "当前字段形状一致，但无法表达两个独立来源的责任、ScopeGrant、动作集合和版本。",
-                "允许方案：批准组合CapabilityContract，或通过CR改为多引用结构。",
-            ],
-            action="由M11、A02、MEDINFO、CARE及M08 Owner选择并批准唯一表达方式。",
+            "P0-A05-OWNER-APPROVAL", "BLOCKED_CR", "A05组合合同技术形状已定义，Owner批准待完成",
+            "组合根是候选技术决策，不代表M11、M04、A02、M08或MEDINFO/CARE Owner已批准能力范围。",
+            evidence=["P0-A-05-DEC-01=" + approval_status],
+            action="由M04、M11、A02、M08及DOM-MEDINFO/DOM-CARE能力Owner签核组件清单、动作、ScopeGrant、版本和冲突规则。",
+        ))
+    else:
+        findings.append(make_finding(
+            "P0-A05-OWNER-APPROVAL", "PASS", "A05组合CapabilityContract已获Owner批准",
+            "Owner签核记录存在。",
         ))
     return findings
 
