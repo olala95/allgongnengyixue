@@ -45,7 +45,7 @@ CR-M01-033 V1.0同样为PROPOSED/OPEN/NOT_APPROVED/NOT_READY_FOR_CODEX，不能�
 |---|---:|---|
 | Manifest模型 | 94 | 与Python源模型逐项对照 |
 | Python模型 | 94个Manifest模型可在core_schemas.py + deep_patch_models.py联合找到 | 区分业务模型与辅助基类/内部定义 |
-| SQL CREATE TABLE | 85 | 识别分区父表、默认分区、视图、兼容表 |
+| core_contracts.sql CREATE TABLE | 85 | 另有2个M16可选扩展表，跨DDL脚本合计87；未代表PG16已部署 | 识别分区父表、默认分区、视图、兼容表 |
 | ownership_registry对象 | 98 | 区分权威实体、引用对象、投影、概念别名、Owner决议 |
 | M05持久化对象 | 0 | 当前Native Registry首期采用版本化manifest；不代表M05不需要Receipt契约 |
 
@@ -262,4 +262,26 @@ Codex先记录：
 - 不把未决字段重命名后宣称冲突消失；
 - 不使用真实用户数据做验收。
 
-**状态：SPEC_WRITTEN / OWNER_REVIEW_REQUIRED / STATIC_EXECUTION_NOT_RUN。**
+## 11. main分支第一轮深度审查结果
+
+已形成独立审查报告：  
+05_P0-A_main分支深度审查与差距裁决报告_V1.0.md
+
+该报告以main commit 4ef5a09395234a21982a2cdf2730411044ac6700为基线，完成了Manifest、JSON Schema、Python模型、SQL DDL、ownership_registry、CR-032/033、M01 AUTH03/04、M04、M05、M00 DEV05、M11、M16和现有静态测试结果的交叉核对。
+
+首轮确认的P0问题包括：
+1. ownership_registry有31条对象记录缺少projection_writer键；
+2. CR-033的22个字段/字段组与SingleSource identity_field_crosswalk仅8项精确重合，14项未找到精确处置；
+3. FactSnapshot在CR-032与ownership_registry中的normative_status不一致；
+4. M11DomainSection模型缺少SQL required_roles字段的来源/映射合同；
+5. M11单数capability_contract_ref不能直接承载MEDINFO/CARE两个独立能力；
+6. M04 TaskPlan/DAG/ActionDecision/ExecutionAttempt/TaskCheckpoint缺完整持久化映射；
+7. DEV05 Worker Lease/Worker DLQ未进入SingleSource Owner注册；
+8. AUTH03 Consent兼容门禁与core_contracts.sql候选m01_consents DDL存在文档冲突；
+9. M16新旧检索扩展入口在README/Manifest/M16规格间不一致。
+
+P1还包括默认分区Owner继承规则、M02/FACT05与M03两层投影区分、M16 Legacy对象生命周期和GoalVersion逻辑对象分类等。
+
+审查报告将P0A验收扩展为P0A-13至P0A-28。原P0A-01至012继续保留。所有新增测试均为NOT_RUN；不得据静态文档检查改写为PASS。
+
+**状态：SPEC_WRITTEN / MAIN_STATIC_REVIEW_COMPLETED / OWNER_REVIEW_REQUIRED / CR_REQUIRED / PG16_NOT_RUN。**
