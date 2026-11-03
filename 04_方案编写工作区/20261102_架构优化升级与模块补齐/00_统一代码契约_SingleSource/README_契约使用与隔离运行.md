@@ -70,3 +70,30 @@ SET LOCAL上下文只能由已完成AUTH01认证及AUTH03授权的中间件构�
 - **A09 M16检索扩展：** 两个扩展脚本的Canonical/Legacy状态待M16/M00 Owner签核；签核前不得自动部署。
 
 以上为P0-A整改期间的阻断说明，不构成Owner决议或CR批准。
+
+## 只读Contract Crosswalk Validator（2026-11-04）
+
+新增统一静态校验器：
+
+- `validate_contract_crosswalk.py`
+- 测试：`../tests/test_contract_crosswalk.py`
+
+从仓库根目录运行：
+
+```bash
+python "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/validate_contract_crosswalk.py"
+python "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/validate_contract_crosswalk.py" --format json
+python -m unittest discover -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" -p "test_contract_crosswalk.py" -v
+```
+
+**只读边界：**
+
+- 仅解析本目录Manifest、Registry、Crosswalk、Python/JSON Schema/SQL，以及相关CR原始DOCX/XLSX和模块规格。
+- 不修改任何输入文件，不自动补Owner、不改变字段、不生成DDL、不执行迁移。
+- 不连接PG16或既有数据库，不调用外部服务，不使用真实或去标识化患者资料。
+- 输出状态只允许PASS、FAIL、BLOCKED_OWNER、BLOCKED_CR、NOT_RUN；BLOCKED/NOT_RUN绝不计入PASS。
+- 文本输出适合人工审阅；`--format json`适合CI归档和后续差异比较。
+
+**退出码：** 0=全部静态检查PASS；1=存在确定性FAIL；2=存在Owner/CR阻断；3=存在未运行或缺失证据。多个状态并存时按FAIL、BLOCKED_CR、BLOCKED_OWNER、NOT_RUN的优先级汇总。
+
+该校验器的PASS只代表其覆盖的静态文件检查通过，不代表Owner签核、CR批准、PG16运行验收、临床安全认证或生产放行。当前P0-A尚未关闭，预期报告会明确列出已知FAIL和BLOCKED项。
