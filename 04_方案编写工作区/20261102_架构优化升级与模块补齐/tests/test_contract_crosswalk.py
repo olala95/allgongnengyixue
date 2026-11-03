@@ -69,8 +69,20 @@ class RegistryTests(unittest.TestCase):
         self.assertIn("BLOCKED_OWNER", [item["status"] for item in findings])
 
     def test_explicit_null_is_not_treated_as_missing(self):
-        findings = validator.check_projection_writer({"objects": [registry_record(projection_writer=None)]})
-        self.assertEqual([item["status"] for item in findings], ["PASS", "PASS"])
+        decision = {"status":"PROPOSED_NOT_APPROVED","objects":[{"object_name":"synthetic_object","approval_status":"PENDING_OWNER"}],"owner_signatures":[],"approval_gate":["M00 Owner"]}
+        findings = validator.check_projection_writer({"objects":[registry_record(projection_writer=None)]},decision)
+        self.assertEqual([item["status"] for item in findings],["PASS","BLOCKED_OWNER"])
+
+    def test_explicit_null_does_not_bypass_owner_approval(self):
+        decision = {"status":"PROPOSED_NOT_APPROVED","objects":[{"object_name":"synthetic_object","approval_status":"PENDING_OWNER"}],"owner_signatures":[],"approval_gate":["M00 Owner"]}
+        findings = validator.check_projection_writer({"objects":[registry_record(projection_writer=None)]},decision)
+        self.assertEqual(findings[1]["code"],"P0-A01-OWNER-DECISION")
+        self.assertEqual(findings[1]["status"],"BLOCKED_OWNER")
+
+    def test_fully_signed_projection_decision_can_pass(self):
+        decision = {"status":"APPROVED","objects":[{"object_name":"synthetic_object","approval_status":"APPROVED"}],"owner_signatures":["M00 Owner"],"approval_gate":["M00 Owner"]}
+        findings = validator.check_projection_writer({"objects":[registry_record(projection_writer=None)]},decision)
+        self.assertEqual(findings[1]["status"],"PASS")
 
     def test_registry_checker_does_not_mutate_input(self):
         registry = {"objects": [registry_record()]}
@@ -290,8 +302,18 @@ class PersistenceAndSafetyTests(unittest.TestCase):
         runtime_sql = """
 CREATE TABLE m04_task_plan_versions (plan_graph_snapshot jsonb);
 CREATE TABLE m04_action_decisions (decision_ref uuid);
-CREATE TABLE m04_execution_attempts (attempt_ref uuid);
-CREATE TABLE m04_task_checkpoints (checkpoint_ref uuid);
+CREATE TABLE m04_execution_attempts (
+ attempt_ref uuid, event_seq bigint NOT NULL CHECK(event_seq>0),
+ event_kind text NOT NULL CHECK(event_kind IN ('STARTED','UNKNOWN','RECONCILED_NOT_EXECUTED')),
+ tool_invocation_ref uuid
+);
+CREATE FUNCTION fm_v14.m04_attempt_event_guard() RETURNS trigger AS $ BEGIN RETURN NEW; END $;
+CREATE TRIGGER m04_execution_attempts_state_guard BEFORE INSERT ON m04_execution_attempts FOR EACH ROW EXECUTE FUNCTION fm_v14.m04_attempt_event_guard();
+CREATE TRIGGER m04_execution_attempts_immutable BEFORE UPDATE OR DELETE ON m04_execution_attempts FOR EACH ROW EXECUTE FUNCTION fm_v14.append_only();
+CREATE TABLE m04_task_checkpoints (
+ checkpoint_ref uuid, worker_work_id uuid, lease_fencing_token bigint,
+ CHECK((worker_work_id IS NULL AND lease_fencing_token IS NULL) OR (worker_work_id IS NOT NULL AND lease_fencing_token>0))
+);
 """
         findings = validator.check_m04_runtime_objects(
             registry,"",{}, "",runtime_sql,
@@ -309,9 +331,45 @@ CREATE TABLE m04_task_checkpoints (checkpoint_ref uuid);
         )
         self.assertEqual(findings[0]["status"], "FAIL")
 
+    def test_m04_attempt_state_is_event_sourced_not_mutated(self):
+        runtime_sql = """
+CREATE TABLE m04_execution_attempts (
+ attempt_ref uuid, event_seq bigint NOT NULL, event_kind text NOT NULL,
+ attempt_state text, completed_at timestamptz
+);
+CREATE TRIGGER m04_execution_attempts_immutable BEFORE UPDATE OR DELETE ON m04_execution_attempts FOR EACH ROW EXECUTE FUNCTION append_only();
+"""
+        findings = validator.check_m04_runtime_objects({"objects":[]},"",{},"",runtime_sql,"ExecutionAttempt TaskCheckpoint",{"sources":{"M04-CR-06":"OPEN_NOT_APPROVED"}})
+        by_code={x["code"]:x for x in findings}
+        self.assertEqual(by_code["P0-A06-ATTEMPT-EVENT-MODEL"]["status"],"FAIL")
+
+    def test_m04_checkpoint_worker_pointer_is_optional_pair(self):
+        runtime_sql = """
+CREATE TABLE m04_task_checkpoints (worker_lease_ref uuid, lease_fencing_token bigint NOT NULL);
+"""
+        findings = validator.check_m04_runtime_objects({"objects":[]},"",{},"",runtime_sql,"TaskCheckpoint",{"sources":{"M04-CR-06":"OPEN_NOT_APPROVED"}})
+        by_code={x["code"]:x for x in findings}
+        self.assertEqual(by_code["P0-A06-CHECKPOINT-LEASE-PAIR"]["status"],"FAIL")
+
     def test_worker_objects_map_to_m00_candidate_sql(self):
         registry = {"objects":[registry_record(object_name="WorkerLease"),registry_record(object_name="WorkerDLQ")]}
-        worker_sql = "CREATE TABLE m00_worker_leases(work_id uuid); CREATE TABLE m00_worker_dead_letters(dead_letter_ref uuid);"
+        worker_sql = """
+CREATE TABLE m00_worker_leases(
+ work_id uuid, heartbeat_at timestamptz, retry_at timestamptz,
+ CHECK(heartbeat_at IS NULL), CHECK(retry_at IS NULL)
+);
+CREATE TABLE m00_worker_dead_letters(dead_letter_ref uuid);
+CREATE FUNCTION m00_worker_lease_guard() RETURNS trigger AS $$
+BEGIN
+ NEW.heartbeat_at:=NULL; NEW.retry_at:=NULL;
+ IF NEW.state_version<>OLD.state_version+1 THEN RAISE EXCEPTION 'CAS'; END IF;
+ IF NEW.fencing_token<>OLD.fencing_token+1 THEN RAISE EXCEPTION 'FENCE'; END IF;
+ RETURN NEW;
+END $$;
+ALTER TABLE m00_worker_leases FORCE ROW LEVEL SECURITY;
+CREATE POLICY worker_tenant ON m00_worker_leases USING(tenant_id=fm_v14.ctx_tenant());
+SELECT clock_timestamp();
+"""
         findings = validator.check_worker_objects(
             registry,"",{},"",worker_sql,"WorkerLease WorkerDLQ",
             {"sources":{"M00-DEV05-ADR-01":"OPEN_NOT_APPROVED"}}
@@ -324,6 +382,16 @@ CREATE TABLE m04_task_checkpoints (checkpoint_ref uuid);
         worker_sql = "CREATE TABLE m00_worker_leases(work_id uuid); CREATE TABLE m00_worker_dead_letters(dead_letter_ref uuid);"
         self.assertNotIn("m00_task_checkpoints", worker_sql)
         self.assertNotIn("m00_execution_attempts", worker_sql)
+
+    def test_worker_lease_guard_must_clear_stale_heartbeat_and_retry(self):
+        worker_sql = """
+CREATE TABLE m00_worker_leases(work_id uuid, heartbeat_at timestamptz, retry_at timestamptz);
+CREATE TABLE m00_worker_dead_letters(dead_letter_ref uuid);
+CREATE FUNCTION m00_worker_lease_guard() RETURNS trigger AS $ BEGIN RETURN NEW; END $;
+"""
+        findings=validator.check_worker_objects({"objects":[registry_record(object_name="WorkerLease"),registry_record(object_name="WorkerDLQ")]},"","","",worker_sql,"WorkerLease WorkerDLQ",{"sources":{"M00-DEV05-ADR-01":"OPEN_NOT_APPROVED"}})
+        by_code={x["code"]:x for x in findings}
+        self.assertEqual(by_code["P0-A07-WORKER-STATE-GUARD"]["status"],"FAIL")
 
     def test_consent_candidate_is_fail_closed_before_compatibility_cr(self):
         sql = """
@@ -349,6 +417,22 @@ LANGUAGE sql STABLE AS $$ SELECT false $$;
         )
         self.assertEqual(findings[0]["status"], "FAIL")
 
+    def test_a02_composite_candidate_is_consistent_but_owner_blocked(self):
+        spec = """
+M11DomainSection keeps one capability_contract_ref.
+COMPOSITE root uses DOM-MEDINFO and DOM-CARE.
+See domain_capability_contract.schema.json and domain_capability_composition_decision.json.
+"""
+        decision = {"status":"PROPOSED_NOT_APPROVED","composition_mode":"COMPOSITE","composition_root_ref":"CAP-MEDICAL-COLLABORATION-COMPOSITE","component_contract_refs":["DOM-MEDINFO","DOM-CARE"],"scope_combination":"INTERSECTION_ONLY","no_implicit_action_union":True,"owner_signatures":[]}
+        findings=validator.check_a02_composition_alignment(spec,decision)
+        self.assertEqual(findings[0]["status"],"BLOCKED_OWNER")
+
+    def test_a02_old_two_option_choice_text_fails(self):
+        spec = "M11 Owner必须选择并批准以下一种方式；或提交CR，将M11章节契约扩展"
+        decision = {"status":"PROPOSED_NOT_APPROVED","composition_mode":"COMPOSITE","composition_root_ref":"CAP-MEDICAL-COLLABORATION-COMPOSITE","component_contract_refs":["DOM-MEDINFO","DOM-CARE"],"scope_combination":"INTERSECTION_ONLY","no_implicit_action_union":True}
+        findings=validator.check_a02_composition_alignment(spec,decision)
+        self.assertEqual(findings[0]["status"],"FAIL")
+
     def test_m16_canonical_candidate_and_disabled_legacy_are_owner_blocked(self):
         with tempfile.TemporaryDirectory() as directory:
             decision_path = Path(directory) / "m16_retrieval_owner_decision.json"
@@ -362,7 +446,8 @@ LANGUAGE sql STABLE AS $$ SELECT false $$;
             manifest={"files":[{"path":"retrieval_extensions.sql"},{"path":"m16_retrieval_extensions.sql"}]}
             old_sql="-- LEGACY_DISABLED\nDO $$ BEGIN RAISE EXCEPTION 'LEGACY_DISABLED'; END $$;"
             new_sql="-- canonical entry point\nCREATE TABLE m16_embedding_profiles(x text); CREATE TABLE m16_chunk_embeddings(x text); SELECT * FROM m16_kb_canonical_chunks; -- paradedb"
-            findings=validator.check_m16_retrieval_entry(manifest,"",old_sql,new_sql,decision_path)
+            readme="m16_retrieval_extensions.sql是唯一Canonical候选；retrieval_extensions.sql已硬停止并保留审计；execution_allowed=false"
+            findings=validator.check_m16_retrieval_entry(manifest,readme,old_sql,new_sql,decision_path)
             self.assertEqual(findings[0]["status"],"BLOCKED_OWNER")
 
     def test_m16_legacy_sql_that_still_targets_old_corpus_fails(self):

@@ -106,11 +106,12 @@ LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $
 DECLARE last_seq bigint; last_kind text; last_row record;
 BEGIN
  PERFORM pg_advisory_xact_lock(hashtextextended(NEW.tenant_id::text || ':' || NEW.attempt_ref::text,0));
- SELECT event_seq,event_kind,subject_person_id,task_id,task_plan_version_ref,decision_ref,node_ref,attempt_no
- INTO last_seq,last_kind,last_row
+ SELECT * INTO last_row
  FROM fm_v14.m04_execution_attempts
  WHERE tenant_id=NEW.tenant_id AND attempt_ref=NEW.attempt_ref
  ORDER BY event_seq DESC LIMIT 1;
+ last_seq:=last_row.event_seq;
+ last_kind:=last_row.event_kind;
  IF NEW.event_seq<>COALESCE(last_seq,0)+1 THEN
    RAISE EXCEPTION 'ATTEMPT_EVENT_SEQUENCE_CONFLICT';
  END IF;
@@ -197,7 +198,9 @@ DO $$ DECLARE t text; BEGIN
   EXECUTE format('CREATE POLICY runtime_insert ON fm_v14.%I FOR INSERT TO fm_v14_m04 WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,''TASK_RUN''))',t);
   EXECUTE format('REVOKE ALL ON fm_v14.%I FROM PUBLIC',t);
  END LOOP;
-END $$;
+END $;
+CREATE POLICY runtime_attempt_state_read ON fm_v14.m04_execution_attempts
+ FOR SELECT TO fm_v14_m04 USING(fm_v14.has_scope(tenant_id,subject_person_id,'TASK_RUN'));
 GRANT SELECT,INSERT ON fm_v14.m04_task_plan_versions,fm_v14.m04_action_decisions,
  fm_v14.m04_execution_attempts,fm_v14.m04_task_checkpoints TO fm_v14_m04;
 COMMENT ON TABLE fm_v14.m04_task_plan_versions IS 'M04 internal execution plan versions; distinct from M11 HealthPlanVersion; GoalContract and immutable DAG snapshots are versioned here.';

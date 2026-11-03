@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 
 
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED_OWNER", "BLOCKED_CR", "NOT_RUN"}
-VALIDATION_VERSION = "0.1.0"
+VALIDATION_VERSION = "0.3.0"
 
 CR033_XLSX = Path(
     "02_架构与跨模块契约/03_CR033_身份字段/"
@@ -291,7 +291,10 @@ def _status_from_manifest(manifest: dict[str, Any], cr_id: str) -> str:
     return str(value).upper()
 
 
-def check_projection_writer(registry: dict[str, Any]) -> list[dict[str, Any]]:
+def check_projection_writer(
+    registry: dict[str, Any],
+    decision: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     objects = registry.get("objects", [])
     if not isinstance(objects, list) or not objects:
@@ -300,7 +303,6 @@ def check_projection_writer(registry: dict[str, Any]) -> list[dict[str, Any]]:
             "ownership_registry.objects不存在或不是非空数组。",
             action="先恢复有效的Registry JSON，再运行校验。",
         )]
-
     malformed: list[str] = []
     missing: list[str] = []
     for item in objects:
@@ -318,7 +320,6 @@ def check_projection_writer(registry: dict[str, Any]) -> list[dict[str, Any]]:
             or not item["projection_writer"].strip()
         ):
             malformed.append(name + ": projection_writer must be non-empty string or null")
-
     if malformed:
         findings.append(make_finding(
             "P0-A01-REGISTRY-SHAPE", "FAIL", "Registry统一字段结构不完整",
@@ -330,28 +331,47 @@ def check_projection_writer(registry: dict[str, Any]) -> list[dict[str, Any]]:
         findings.append(make_finding(
             "P0-A01-REGISTRY-SHAPE", "PASS", "Registry统一字段结构检查通过",
             f"{len(objects)}条对象记录均包含要求字段，projection_writer类型有效。",
-            evidence=["显式null与键缺失分别处理。"],
+            evidence=["结构PASS只表示键和值类型有效；显式null不构成Owner批准。"],
         ))
-
-    if missing:
-        by_owner: dict[str, int] = {}
-        for item in objects:
-            if isinstance(item, dict) and "projection_writer" not in item:
-                owner = str(item.get("module_owner", "UNASSIGNED"))
-                by_owner[owner] = by_owner.get(owner, 0) + 1
+    decision_status = str(decision.get("status", "MISSING")).upper() if isinstance(decision, dict) else "MISSING"
+    decision_objects = decision.get("objects", []) if isinstance(decision, dict) else []
+    unresolved = [
+        str(item.get("object_name", "<unnamed>"))
+        for item in decision_objects
+        if isinstance(item, dict) and str(item.get("approval_status", "")).upper() != "APPROVED"
+    ]
+    approval_gate = decision.get("approval_gate", []) if isinstance(decision, dict) else []
+    signatures = decision.get("owner_signatures", []) if isinstance(decision, dict) else []
+    signed_owners: set[str] = set()
+    for item in signatures:
+        if isinstance(item, str):
+            signed_owners.add(item)
+        elif isinstance(item, dict):
+            owner = item.get("owner") or item.get("owner_role")
+            if isinstance(owner, str):
+                signed_owners.add(owner)
+    missing_signers = [str(owner) for owner in approval_gate if str(owner) not in signed_owners]
+    decision_approved = (
+        decision_status in {"APPROVED", "APPROVED_WITH_CONDITIONS"}
+        and not unresolved and not missing_signers and not missing and not malformed
+    )
+    if not decision_approved:
         findings.append(make_finding(
-            "P0-A01-OWNER-DECISION", "BLOCKED_OWNER", "31条Projection Writer记录待Owner确认",
-            f"{len(missing)}条记录缺少projection_writer键；缺失不等于显式null。",
+            "P0-A01-OWNER-DECISION", "BLOCKED_OWNER", "Projection Writer候选处置尚未获得逐对象Owner批准",
+            "显式null只解决Registry结构缺键；不得推断为“无投影写入者”的正式Owner决议。",
             evidence=[
-                "按module_owner分布：" + json.dumps(by_owner, ensure_ascii=False, sort_keys=True),
-                "对象：" + ", ".join(missing),
+                "决议状态=" + decision_status,
+                "待逐对象批准数=" + str(len(unresolved)),
+                "待Owner签核=" + (", ".join(missing_signers) if missing_signers else "无"),
+                "Registry仍缺键数=" + str(len(missing)),
+                "未批准对象=" + ", ".join(unresolved[:40]),
             ],
-            action="由各对象Owner逐条确认唯一投影写入者；无投影写入者时由Owner明确批准null。",
+            action="由M07、M09、M11、M17对象Owner逐条确认，并由M00数据架构Owner签核Registry规则；全部签核后才可把本项改为PASS。",
         ))
     else:
         findings.append(make_finding(
-            "P0-A01-OWNER-DECISION", "PASS", "Projection Writer字段均已显式登记",
-            "未发现projection_writer键缺失。",
+            "P0-A01-OWNER-DECISION", "PASS", "Projection Writer逐对象Owner决议已批准",
+            "决议状态、逐对象审批和全部要求的Owner签核均已满足。",
         ))
     return findings
 
@@ -781,7 +801,7 @@ def check_m11_capability(
     approval_status = _status_from_manifest(manifest, "P0-A-05-DEC-01")
     if approval_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
         findings.append(make_finding(
-            "P0-A05-OWNER-APPROVAL", "BLOCKED_CR", "A05组合合同技术形状已定义，Owner批准待完成",
+            "P0-A05-OWNER-APPROVAL", "BLOCKED_OWNER", "A05组合合同技术形状已定义，Owner批准待完成",
             "组合根是候选技术决策，不代表M11、M04、A02、M08或MEDINFO/CARE Owner已批准能力范围。",
             evidence=["P0-A-05-DEC-01=" + approval_status],
             action="由M04、M11、A02、M08及DOM-MEDINFO/DOM-CARE能力Owner签核组件清单、动作、ScopeGrant、版本和冲突规则。",
@@ -794,112 +814,139 @@ def check_m11_capability(
     return findings
 
 
+def check_a02_composition_alignment(
+    a02_spec: str | None,
+    decision: dict[str, Any] | None,
+) -> list[dict[str, Any]]:
+    valid_decision = bool(
+        isinstance(decision, dict)
+        and decision.get("composition_mode") == "COMPOSITE"
+        and decision.get("composition_root_ref") == "CAP-MEDICAL-COLLABORATION-COMPOSITE"
+        and decision.get("component_contract_refs") == ["DOM-MEDINFO", "DOM-CARE"]
+        and decision.get("scope_combination") == "INTERSECTION_ONLY"
+        and decision.get("no_implicit_action_union") is True
+    )
+    spec_aligned = bool(
+        a02_spec
+        and "COMPOSITE" in a02_spec
+        and "domain_capability_composition_decision.json" in a02_spec
+        and "domain_capability_contract.schema.json" in a02_spec
+        and "M11 Owner必须选择并批准以下一种方式" not in a02_spec
+        and "或提交CR，将M11章节契约扩展" not in a02_spec
+    )
+    if not valid_decision or not spec_aligned:
+        return [make_finding(
+            "P0-A05-A02-ALIGNMENT", "FAIL", "A02与M11组合Capability裁决仍存在跨文件冲突",
+            "A02必须与单数capability_contract_ref指向COMPOSITE组合根的候选决议保持一致，不得重新打开多引用方案。",
+            evidence=["机器组合决议有效=" + str(valid_decision), "A02规格已对齐=" + str(spec_aligned)],
+            action="同步A02规格、M04/M11规格、独立Schema和组合根决议；未获Owner批准前仍保持WAIT_RULE。",
+        )]
+    if str(decision.get("status", "")).upper() not in {"APPROVED", "APPROVED_WITH_CONDITIONS"} or not decision.get("owner_signatures"):
+        return [make_finding(
+            "P0-A05-A02-ALIGNMENT", "BLOCKED_OWNER", "A02与M11已统一为组合根候选，Owner签核仍待完成",
+            "跨文件技术选择已一致，但MEDINFO/CARE动作范围、Owner、ScopeGrant和版本仍未获得全部责任Owner批准。",
+            evidence=["组合根=" + str(decision.get("composition_root_ref")), "决议状态=" + str(decision.get("status"))],
+            action="由M04、M11、A02、M08、DOM-MEDINFO和DOM-CARE Owner完成同一版本的签核。",
+        )]
+    return [make_finding("P0-A05-A02-ALIGNMENT", "PASS", "A02/M04/M11组合Capability契约已对齐并批准", "单数M11引用、COMPOSITE组合根和A02能力映射使用同一批准版本。")]
+
+
 def _contains_any(patterns: tuple[str, ...], text: str) -> bool:
     return any(re.search(pattern, text, re.IGNORECASE) for pattern in patterns)
 
 
 def check_m04_runtime_objects(
-    registry: dict[str, Any],
-    python_source: str,
-    schema: dict[str, Any],
-    sql_text: str,
-    runtime_sql: str | None,
-    m04_spec: str | None,
+    registry: dict[str, Any], python_source: str, schema: dict[str, Any],
+    sql_text: str, runtime_sql: str | None, m04_spec: str | None,
     manifest: dict[str, Any],
 ) -> list[dict[str, Any]]:
-    registry_text = json.dumps(registry, ensure_ascii=False)
-    schema_text = json.dumps(schema, ensure_ascii=False)
-    evidence_text = "\n".join([registry_text, python_source, schema_text, sql_text, runtime_sql or ""])
-    missing = [
-        name for name, patterns in M04_RUNTIME_OBJECTS.items()
-        if not _contains_any(patterns, evidence_text)
-    ]
-    sources = manifest.get("sources", {})
-    m04_cr_status = str(sources.get("M04-CR-06", "UNKNOWN")).upper() if isinstance(sources, dict) else "UNKNOWN"
-    spec_mentions = [
-        name for name, patterns in M04_RUNTIME_OBJECTS.items()
-        if m04_spec and _contains_any(patterns + ((r"Checkpoint",) if name == "TaskCheckpoint" else ()), m04_spec)
-    ]
-    findings = []
+    runtime_sql = runtime_sql or ""
+    evidence_text = "\n".join([json.dumps(registry,ensure_ascii=False),python_source,json.dumps(schema,ensure_ascii=False),sql_text,runtime_sql])
+    missing=[name for name,patterns in M04_RUNTIME_OBJECTS.items() if not _contains_any(patterns,evidence_text)]
+    sources=manifest.get("sources",{})
+    cr_status=str(sources.get("M04-CR-06","UNKNOWN")).upper() if isinstance(sources,dict) else "UNKNOWN"
+    spec_mentions=[name for name,patterns in M04_RUNTIME_OBJECTS.items() if m04_spec and _contains_any(patterns+((r"Checkpoint",) if name=="TaskCheckpoint" else ()),m04_spec)]
+    findings=[]
     if missing:
-        findings.append(make_finding(
-            "P0-A06-PERSISTENCE-MAPPING", "FAIL", "M04运行对象仍缺少持久化映射",
+        findings.append(make_finding("P0-A06-PERSISTENCE-MAPPING","FAIL","M04运行对象仍缺少持久化映射",
             "M04五类运行对象必须在Registry、持久化扩展SQL和M04规格之间形成可追溯映射。",
-            evidence=["未定位对象：" + ", ".join(missing), "M04规格明确对象：" + ", ".join(spec_mentions)],
-            action="修复M04-CR-06候选对象矩阵和扩展SQL；不得把M00 Worker表当作M04业务对象。",
-        ))
+            evidence=["未定位对象："+", ".join(missing),"M04规格明确对象："+", ".join(spec_mentions)],
+            action="修复M04-CR-06候选对象矩阵和扩展SQL；不得把M00 Worker表当作M04业务对象。"))
     else:
-        findings.append(make_finding(
-            "P0-A06-PERSISTENCE-MAPPING", "PASS", "M04运行时对象已形成候选存储与Port映射",
+        findings.append(make_finding("P0-A06-PERSISTENCE-MAPPING","PASS","M04运行时对象已形成候选存储与Port映射",
             "TaskPlanVersion、PlanGraphSnapshot、ActionDecision、ExecutionAttempt、TaskCheckpoint均已进入Registry及M04候选扩展SQL。",
-            evidence=[
-                "AgentTask继续使用既有m04_tasks；GoalContract作为TaskPlanVersion内版本化快照。",
+            evidence=["AgentTask继续使用既有m04_tasks；GoalContract作为TaskPlanVersion内版本化快照。",
                 "PlanNode与DependencyEdge包含在不可变PlanGraphSnapshot JSONB中，不另建表。",
-                "m04_tool_invocations仍是工具调用账本，不替代ExecutionAttempt。",
-                "TaskCheckpoint正文归M04；M00 Worker Lease仅保存checkpoint_ref/version指针。",
-            ],
-        ))
-    if m04_cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
-        findings.append(make_finding(
-            "P0-A06-CR", "BLOCKED_CR", "M04-CR-06候选存储边界尚未获Owner批准",
+                "ExecutionAttempt以attempt_ref/event_seq/event_kind形成不可变事件流；工具调用幂等仍由m04_tool_invocations管理。",
+                "TaskCheckpoint正文归M04；M00 Worker Lease仅保存checkpoint_ref/version指针。"]))
+    attempt=sql_table_body(runtime_sql,"m04_execution_attempts") or ""
+    attempt_ok=bool(re.search(r"\bevent_seq\s+bigint\s+NOT NULL",attempt,re.I)
+        and re.search(r"\bevent_kind\s+text\s+NOT NULL",attempt,re.I)
+        and "attempt_state" not in attempt and "completed_at" not in attempt
+        and "RECONCILED_NOT_EXECUTED" in attempt
+        and "CREATE FUNCTION fm_v14.m04_attempt_event_guard()" in runtime_sql
+        and "CREATE TRIGGER m04_execution_attempts_state_guard" in runtime_sql
+        and "CREATE TRIGGER m04_execution_attempts_immutable" in runtime_sql)
+    findings.append(make_finding("P0-A06-ATTEMPT-EVENT-MODEL","PASS" if attempt_ok else "FAIL",
+        "ExecutionAttempt状态事件流与追加式约束一致" if attempt_ok else "ExecutionAttempt追加式存储与状态生命周期不一致",
+        "STARTED/WAITING/UNKNOWN/终态以新事件记录，旧事件不可更新；UNKNOWN必须对账。" if attempt_ok else "禁止在append_only表中UPDATE STARTED为终态；必须以attempt_ref/event_seq/event_kind追加事件并强制UNKNOWN回执对账。",
+        action=None if attempt_ok else "采用不可变ExecutionAttempt事件流，首事件STARTED，状态变化追加新事件，UNKNOWN只允许经M05回执对账解决。"))
+    cp=sql_table_body(runtime_sql,"m04_task_checkpoints") or ""
+    cp_ok=bool("worker_work_id uuid" in cp and "worker_lease_ref" not in cp
+        and "CHECK((worker_work_id IS NULL AND lease_fencing_token IS NULL) OR (worker_work_id IS NOT NULL AND lease_fencing_token>0))" in runtime_sql)
+    findings.append(make_finding("P0-A06-CHECKPOINT-LEASE-PAIR","PASS" if cp_ok else "FAIL",
+        "TaskCheckpoint与M00 WorkerLease引用基数一致" if cp_ok else "TaskCheckpoint与WorkerLease引用字段不一致",
+        "M04以M00 work_id作为Worker引用，Fast Path两字段均空，Worker路径两字段均有值。" if cp_ok else "M00 WorkerLease主键是work_id；Fast Path不能被强制要求持有Worker fencing token。",
+        action=None if cp_ok else "统一为worker_work_id；Fast Path两字段均空，DEV05 Worker路径两字段均有值并由LeaseGuard核验。"))
+    if cr_status not in {"APPROVED","APPROVED_WITH_CONDITIONS"}:
+        findings.append(make_finding("P0-A06-CR","BLOCKED_CR","M04-CR-06候选存储边界尚未获Owner批准",
             "技术映射已补齐，但M04/M00 Owner签核及DEV03/DEV04/DEC-03/04前置门禁仍未完成。",
-            evidence=["Manifest M04-CR-06=" + m04_cr_status],
-            action="由M04与M00 Owner签核对象矩阵、Port、CAS、fencing、恢复、migration_owner和40项验收前置。",
-        ))
+            evidence=["Manifest M04-CR-06="+cr_status],
+            action="由M04与M00 Owner签核对象矩阵、Port、CAS、fencing、恢复、migration_owner和40项验收前置。"))
     else:
-        findings.append(make_finding("P0-A06-CR", "PASS", "M04-CR-06已获批准", "M04运行时持久化边界有正式Owner/CR签核。"))
+        findings.append(make_finding("P0-A06-CR","PASS","M04-CR-06已获批准","M04运行时持久化边界有正式Owner/CR签核。"))
     return findings
 
 
 def check_worker_objects(
-    registry: dict[str, Any],
-    python_source: str,
-    schema: dict[str, Any],
-    sql_text: str,
-    worker_sql: str | None,
-    dev05_text: str | None,
+    registry: dict[str, Any], python_source: str, schema: dict[str, Any],
+    sql_text: str, worker_sql: str | None, dev05_text: str | None,
     manifest: dict[str, Any],
 ) -> list[dict[str, Any]]:
-    registry_text = json.dumps(registry, ensure_ascii=False)
-    schema_text = json.dumps(schema, ensure_ascii=False)
-    evidence_text = "\n".join([registry_text, python_source, schema_text, sql_text, worker_sql or ""])
-    missing = [
-        name for name, patterns in WORKER_OBJECTS.items()
-        if not _contains_any(patterns, evidence_text)
-    ]
-    sources = manifest.get("sources", {})
-    dev05_cr_status = str(sources.get("M00-DEV05-ADR-01", "UNKNOWN")).upper() if isinstance(sources, dict) else "UNKNOWN"
-    source_mentions = [
-        name for name, patterns in WORKER_OBJECTS.items()
-        if dev05_text and _contains_any(patterns, dev05_text)
-    ]
-    findings = []
+    worker_sql=worker_sql or ""
+    evidence_text="\n".join([json.dumps(registry,ensure_ascii=False),python_source,json.dumps(schema,ensure_ascii=False),sql_text,worker_sql])
+    missing=[name for name,patterns in WORKER_OBJECTS.items() if not _contains_any(patterns,evidence_text)]
+    sources=manifest.get("sources",{})
+    cr_status=str(sources.get("M00-DEV05-ADR-01","UNKNOWN")).upper() if isinstance(sources,dict) else "UNKNOWN"
+    source_mentions=[name for name,patterns in WORKER_OBJECTS.items() if dev05_text and _contains_any(patterns,dev05_text)]
+    findings=[]
     if missing:
-        findings.append(make_finding(
-            "P0-A07-WORKER-REGISTRY", "FAIL", "DEV05 Worker对象仍缺少Owner/DDL映射",
+        findings.append(make_finding("P0-A07-WORKER-REGISTRY","FAIL","DEV05 Worker对象仍缺少Owner/DDL映射",
             "WorkerLease和WorkerDLQ必须进入M00 Registry及独立候选扩展SQL。",
-            evidence=["未定位对象：" + ", ".join(missing), "DEV05原始规格中提及：" + ", ".join(source_mentions)],
-            action="补齐M00 Worker Lease/Worker DLQ的Owner、Port、Schema和租约状态边界。",
-        ))
+            evidence=["未定位对象："+", ".join(missing),"DEV05原始规格中提及："+", ".join(source_mentions)],
+            action="补齐M00 Worker Lease/Worker DLQ的Owner、Port、Schema和租约状态边界。"))
     else:
-        findings.append(make_finding(
-            "P0-A07-WORKER-REGISTRY", "PASS", "DEV05 Worker对象已进入M00候选Owner注册",
+        findings.append(make_finding("P0-A07-WORKER-REGISTRY","PASS","DEV05 Worker对象已进入M00候选Owner注册",
             "m00_worker_leases与m00_worker_dead_letters已注册；未创建m00_task_checkpoints或m00_execution_attempts。",
-            evidence=[
-                "Worker Lease的work_id与M04 task_id分离。",
-                "Worker DLQ与DEV04 Event Delivery DLQ分离。",
-                "M00只持有TaskCheckpoint引用，不拥有Checkpoint正文。",
-            ],
-        ))
-    if dev05_cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
-        findings.append(make_finding(
-            "P0-A07-CR", "BLOCKED_CR", "DEV05 Worker对象技术映射已补齐，M00审批门禁仍未通过",
+            evidence=["Worker Lease的work_id与M04 task_id分离。","Worker DLQ与DEV04 Event Delivery DLQ分离。","M00只持有TaskCheckpoint引用，不拥有Checkpoint正文。"]))
+    lease=sql_table_body(worker_sql,"m00_worker_leases") or ""
+    guard_ok=bool("heartbeat_at IS NULL" in lease and "retry_at IS NULL" in lease
+        and "NEW.heartbeat_at:=NULL" in worker_sql and "NEW.retry_at:=NULL" in worker_sql
+        and "NEW.state_version<>OLD.state_version+1" in worker_sql
+        and "NEW.fencing_token<>OLD.fencing_token+1" in worker_sql
+        and "clock_timestamp()" in worker_sql and "FORCE ROW LEVEL SECURITY" in worker_sql
+        and "ctx_tenant()" in worker_sql)
+    findings.append(make_finding("P0-A07-WORKER-STATE-GUARD","PASS" if guard_ok else "FAIL",
+        "WorkerLease状态、CAS、fencing与租户隔离候选守卫齐备" if guard_ok else "WorkerLease租约状态/时间戳守卫不完整",
+        "租约释放会清空heartbeat/retry元数据；Claim递增fencing与attempt；RLS按tenant隔离。" if guard_ok else "非LEASED状态必须清空heartbeat/lease字段，retry_at仅允许RETRY_WAIT；Claim必须递增fencing_token与claim_attempt并使用CAS。",
+        action=None if guard_ok else "补齐Lease状态约束、数据库时钟、CAS、fencing和租户RLS后再验收Worker恢复。"))
+    if cr_status not in {"APPROVED","APPROVED_WITH_CONDITIONS"}:
+        findings.append(make_finding("P0-A07-CR","BLOCKED_CR","DEV05 Worker对象技术映射已补齐，M00审批门禁仍未通过",
             "M00-DEV05-ADR-01为候选决议；DEC-03/04、DEV03/04 PG16和M04-CR-06仍是前置阻断。",
-            evidence=["Manifest M00-DEV05-ADR-01=" + dev05_cr_status],
-            action="由M00 Owner签核租约参数、WorkAvailable事件、Worker权限、DLQ重放与40项验收；前置门禁未过不得执行扩展DDL。",
-        ))
+            evidence=["Manifest M00-DEV05-ADR-01="+cr_status],
+            action="由M00 Owner签核租约参数、WorkAvailable事件、Worker权限、DLQ重放与40项验收；前置门禁未过不得执行扩展DDL。"))
     else:
-        findings.append(make_finding("P0-A07-CR", "PASS", "DEV05 Worker对象注册已获批准", "M00 Owner审批记录存在。"))
+        findings.append(make_finding("P0-A07-CR","PASS","DEV05 Worker对象注册已获批准","M00 Owner审批记录存在。"))
     return findings
 
 
@@ -1013,12 +1060,19 @@ def check_m16_retrieval_entry(
         and "paradedb" in new_sql.lower()
     )
     decision = load_json(m16_decision_path)
+    readme_consistent = bool(
+        readme
+        and "m16_retrieval_extensions.sql是唯一Canonical候选" in readme
+        and "retrieval_extensions.sql已硬停止并保留审计" in readme
+        and "execution_allowed=false" in readme
+    )
     decision_shape = bool(
         isinstance(decision, dict)
         and decision.get("canonical_entry") == "m16_retrieval_extensions.sql"
         and decision.get("legacy_disposition") == "RETAIN_DISABLED_NO_EXECUTION"
         and decision.get("execution_allowed") is False
         and decision.get("owner_signatures") == []
+        and readme_consistent
     )
     approved_decision = bool(
         isinstance(decision, dict)
@@ -1031,7 +1085,8 @@ def check_m16_retrieval_entry(
         "Manifest同时登记新旧脚本=" + str(old_listed and new_listed),
         "旧脚本已改为硬停止Legacy=" + str(legacy_disabled),
         "新脚本对齐M16 canonical chunk/embedding profile=" + str(canonical_candidate),
-        "机器决议结构完整=" + str(decision_shape),
+        "机器决议结构及README一致=" + str(decision_shape),
+        "README候选入口描述一致=" + str(readme_consistent),
         "Owner决议已批准=" + str(approved_decision),
     ]
     if not old_listed or not new_listed or not old_sql or not new_sql:
@@ -1089,6 +1144,7 @@ class ContractCrosswalkValidator:
         capability_schema = load_json(self.contract_dir / "domain_capability_contract.schema.json")
         approval = load_json(self.contract_dir / "synthetic_dev_gate_approvals.json")
 
+        projection_decision = load_json(self.contract_dir / "projection_writer_decision.json")
         cr032_decision = load_json(self.contract_dir / "cr032_object_ownership_decision.json")
         capability_decision = load_json(self.contract_dir / "domain_capability_composition_decision.json")
         consent_decision = load_json(self.contract_dir / "consent_compatibility_decision.json")
@@ -1106,6 +1162,9 @@ class ContractCrosswalkValidator:
         )
         m04_spec = read_text(
             self.module_dir / "03_M04复杂度三级路由与核心自主运行PEV架构设计_V1.2候选版.md"
+        )
+        a02_spec = read_text(
+            self.repo_root / "03_模块方案/M04_动态决策与领域能力/04_A02动态领域能力与共享循证能力架构补充规格_V0.2.md"
         )
         audit_report = read_text(self.p0_dir / "05_P0-A_main分支深度审查与差距裁决报告_V1.0.md")
 
@@ -1136,7 +1195,7 @@ class ContractCrosswalkValidator:
             ))
 
         if isinstance(registry, dict):
-            self.findings.extend(check_projection_writer(registry))
+            self.findings.extend(check_projection_writer(registry, projection_decision))
         if isinstance(crosswalk, dict) and isinstance(manifest, dict):
             matrix_path = self.repo_root / CR033_XLSX
             cr_fields = None
@@ -1169,6 +1228,7 @@ class ContractCrosswalkValidator:
                     capability_schema, capability_decision, manifest
                 )
             )
+            self.findings.extend(check_a02_composition_alignment(a02_spec, capability_decision))
         if (
             isinstance(registry, dict)
             and python_source is not None
@@ -1217,10 +1277,10 @@ class ContractCrosswalkValidator:
         ))
         self.findings.append(make_finding(
             "P0A-STATIC-REMAINDER", "NOT_RUN", "P0-A其余全局Crosswalk验收尚未纳入V0.2",
-            "本版本覆盖A01-A09技术决议的静态证据，但尚未完整检查所有Port/Event字段、分区Owner继承、迁移白名单、全量Schema/DDL双向映射及变更影响分析。",
+            "本版本覆盖A01-A09候选技术决议、A01逐对象Owner状态、A02组合根跨文档一致性、M04 Attempt事件流/Checkpoint租约引用和DEV05租约状态守卫；仍未完整检查所有Port/Event字段、分区Owner继承、迁移白名单、全量Schema/DDL双向映射及变更影响分析。",
             evidence=[
                 "P0A-13至P0A-28仍需逐项实现或明确由其他验收任务覆盖。",
-                "本校验器PASS不能替代完整P0-A关闭条件。",
+                "本校验器PASS不能替代完整P0-A关闭条件；BLOCKED_OWNER/BLOCKED_CR/NOT_RUN不得被合并解释为PASS。",
             ],
             action="后续版本补齐Canonical Object/Port/Event Crosswalk、分区策略、迁移白名单和变更影响分析。",
         ))
@@ -1231,7 +1291,7 @@ class ContractCrosswalkValidator:
         }
         return {
             "validator": "validate_contract_crosswalk",
-            "version": "0.2.0",
+            "version": VALIDATION_VERSION,
             "mode": "READ_ONLY_STATIC",
             "contract_version": manifest.get("contract_version") if isinstance(manifest, dict) else None,
             "manifest_status": manifest.get("status") if isinstance(manifest, dict) else None,
