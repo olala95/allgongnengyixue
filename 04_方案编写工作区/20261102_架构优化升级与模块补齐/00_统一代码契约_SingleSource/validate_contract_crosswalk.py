@@ -1,0 +1,1067 @@
+#!/usr/bin/env python3
+"""Read-only static validator for the candidate SingleSource contract set.
+
+This tool never edits source files, applies migrations, connects to a database,
+calls external services, or turns an unapproved decision into PASS.
+Python standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+from typing import Any
+import xml.etree.ElementTree as ET
+
+
+VALID_STATUSES = {"PASS", "FAIL", "BLOCKED_OWNER", "BLOCKED_CR", "NOT_RUN"}
+VALIDATION_VERSION = "0.1.0"
+
+CR033_XLSX = Path(
+    "02_架构与跨模块契约/03_CR033_身份字段/"
+    "CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx"
+)
+CR032_DOCX = Path(
+    "02_架构与跨模块契约/02_CR032_对象归属/"
+    "CR-FACT01-032_核心对象唯一归属与投影引用边界裁决提案_V1.1候选修订版.docx"
+)
+AUTH03_DOCX = Path(
+    "03_模块方案/M01_身份与授权/AUTH03_同意策略与授权/"
+    "M01-AUTH03_Consent策略与逐请求授权_工程任务书_V1.0.docx"
+)
+DEV05_DOCX = Path(
+    "03_模块方案/M00_工程底座/DEV05_异步任务/"
+    "M00-DEV05_工程任务书与验收规格_V1.0.docx"
+)
+
+REQUIRED_REGISTRY_FIELDS = {
+    "object_name",
+    "module_owner",
+    "formal_slice",
+    "authoritative_write_owner",
+    "projection_writer",
+    "read_contract_owner",
+    "migration_owner",
+    "normative_status",
+    "approval_status",
+}
+REQUIRED_CROSSWALK_FIELDS = {
+    "field", "owner", "python_type", "sql_or_boundary", "constraint"
+}
+REQUIRED_RESOLUTION_FIELDS = {
+    "disposition", "source_port", "trust_rule", "test_id", "cr_status"
+}
+EXPECTED_EXACT_OVERLAP = {
+    "account_ref",
+    "subject_ref",
+    "actor_ref",
+    "principal_ref",
+    "session_ref",
+    "asserted_by_actor_ref",
+    "recorded_by_actor_ref",
+    "submitted_by_actor_ref",
+}
+M04_RUNTIME_OBJECTS = {
+    "TaskPlanVersion": (r"\bTaskPlanVersion\b", r"\bm04_task_plan_versions?\b"),
+    "PlanNode/DAG": (r"\bPlanNode\b", r"\bm04_plan_nodes?\b", r"\bm04_task_dag\b"),
+    "ActionDecision": (r"\bActionDecision\b", r"\bm04_action_decisions?\b"),
+    "ExecutionAttempt": (r"\bExecutionAttempt\b", r"\bm04_execution_attempts?\b"),
+    "TaskCheckpoint": (r"\bTaskCheckpoint\b", r"\bm04_task_checkpoints?\b"),
+}
+WORKER_OBJECTS = {
+    "Worker Lease": (r"\bWorkerLease\b", r"\bm00_worker_leases?\b", r"\bworker_lease\b"),
+    "Worker DLQ": (
+        r"\bWorkerDLQ\b",
+        r"\bm00_worker_dead_letters?\b",
+        r"\bworker_dlq\b",
+    ),
+}
+
+
+def make_finding(
+    code: str,
+    status: str,
+    title: str,
+    summary: str,
+    evidence: list[str] | None = None,
+    action: str | None = None,
+) -> dict[str, Any]:
+    if status not in VALID_STATUSES:
+        raise ValueError("Unsupported finding status: " + status)
+    return {
+        "code": code,
+        "status": status,
+        "title": title,
+        "summary": summary,
+        "evidence": evidence or [],
+        "required_action": action,
+    }
+
+
+def aggregate_status(findings: list[dict[str, Any]]) -> str:
+    statuses = {item["status"] for item in findings}
+    if "FAIL" in statuses:
+        return "FAIL"
+    if "BLOCKED_CR" in statuses:
+        return "BLOCKED_CR"
+    if "BLOCKED_OWNER" in statuses:
+        return "BLOCKED_OWNER"
+    if "NOT_RUN" in statuses:
+        return "NOT_RUN"
+    return "PASS"
+
+
+def load_json(path: Path) -> dict[str, Any] | list[Any] | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return None
+
+
+def read_text(path: Path) -> str | None:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return None
+
+
+def pydantic_class_fields(source: str, class_name: str) -> tuple[set[str], dict[str, str]]:
+    """Return annotated field names and annotation text without importing the module."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return set(), {}
+    for node in tree.body:
+        if not isinstance(node, ast.ClassDef) or node.name != class_name:
+            continue
+        fields: set[str] = set()
+        annotations: dict[str, str] = {}
+        for statement in node.body:
+            if isinstance(statement, ast.AnnAssign) and isinstance(statement.target, ast.Name):
+                name = statement.target.id
+                fields.add(name)
+                try:
+                    annotations[name] = ast.unparse(statement.annotation)
+                except Exception:
+                    annotations[name] = ""
+        return fields, annotations
+    return set(), {}
+
+
+def sql_table_body(sql_text: str, table_name: str) -> str | None:
+    pattern = re.compile(
+        r"CREATE\s+TABLE\s+(?:[A-Za-z_][A-Za-z0-9_]*\.)?"
+        + re.escape(table_name)
+        + r"\s*\((.*?)\)\s*;",
+        re.IGNORECASE | re.DOTALL,
+    )
+    match = pattern.search(sql_text)
+    return match.group(1) if match else None
+
+
+def _column_index(cell_ref: str) -> int:
+    letters = re.match(r"[A-Z]+", cell_ref.upper())
+    if not letters:
+        return -1
+    value = 0
+    for char in letters.group(0):
+        value = value * 26 + (ord(char) - ord("A") + 1)
+    return value - 1
+
+
+def xlsx_sheet_rows(path: Path) -> list[tuple[str, list[dict[int, str]]]]:
+    """Read worksheet cell values using zipfile/XML; no openpyxl dependency."""
+    main_ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    rel_ns = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    package_rel_ns = "http://schemas.openxmlformats.org/package/2006/relationships"
+
+    with zipfile.ZipFile(path, "r") as archive:
+        names = set(archive.namelist())
+        shared_strings: list[str] = []
+        if "xl/sharedStrings.xml" in names:
+            shared_root = ET.fromstring(archive.read("xl/sharedStrings.xml"))
+            for item in shared_root.findall(f"{{{main_ns}}}si"):
+                shared_strings.append(
+                    "".join(node.text or "" for node in item.iter(f"{{{main_ns}}}t"))
+                )
+
+        workbook_root = ET.fromstring(archive.read("xl/workbook.xml"))
+        rel_map: dict[str, str] = {}
+        rel_path = "xl/_rels/workbook.xml.rels"
+        if rel_path in names:
+            rel_root = ET.fromstring(archive.read(rel_path))
+            for rel in rel_root.findall(f"{{{package_rel_ns}}}Relationship"):
+                rel_map[rel.attrib.get("Id", "")] = rel.attrib.get("Target", "")
+
+        results: list[tuple[str, list[dict[int, str]]]] = []
+        for sheet in workbook_root.findall(f".//{{{main_ns}}}sheet"):
+            sheet_name = sheet.attrib.get("name", "")
+            rel_id = sheet.attrib.get(f"{{{rel_ns}}}id", "")
+            target = rel_map.get(rel_id, "")
+            if not target:
+                continue
+            if target.startswith("/"):
+                archive_path = target.lstrip("/")
+            elif target.startswith("xl/"):
+                archive_path = target
+            else:
+                archive_path = "xl/" + target
+            if archive_path not in names:
+                continue
+
+            sheet_root = ET.fromstring(archive.read(archive_path))
+            rows: list[dict[int, str]] = []
+            for row in sheet_root.findall(f".//{{{main_ns}}}row"):
+                values: dict[int, str] = {}
+                for cell in row.findall(f"{{{main_ns}}}c"):
+                    index = _column_index(cell.attrib.get("r", ""))
+                    if index < 0:
+                        continue
+                    cell_type = cell.attrib.get("t", "")
+                    value_node = cell.find(f"{{{main_ns}}}v")
+                    if cell_type == "inlineStr":
+                        value = "".join(
+                            node.text or ""
+                            for node in cell.iter(f"{{{main_ns}}}t")
+                        )
+                    elif value_node is None or value_node.text is None:
+                        value = ""
+                    elif cell_type == "s":
+                        try:
+                            value = shared_strings[int(value_node.text)]
+                        except (ValueError, IndexError):
+                            value = ""
+                    else:
+                        value = value_node.text
+                    values[index] = value.strip()
+                rows.append(values)
+            results.append((sheet_name, rows))
+        return results
+
+
+def xlsx_field_values(path: Path) -> list[str]:
+    """Extract the field column from the CR-033 core-field Crosswalk worksheet."""
+    for sheet_name, rows in xlsx_sheet_rows(path):
+        if "核心字段Crosswalk" not in sheet_name and not rows:
+            continue
+        for row_index, row in enumerate(rows):
+            header_column = next(
+                (
+                    index
+                    for index, value in row.items()
+                    if value in {"字段", "字段/字段组", "字段名称"}
+                ),
+                None,
+            )
+            if header_column is None:
+                continue
+            values = []
+            for data_row in rows[row_index + 1 :]:
+                value = data_row.get(header_column, "").strip()
+                if value:
+                    values.append(value)
+            return values
+    return []
+
+
+def docx_text(path: Path) -> str | None:
+    """Extract text from a DOCX document using the standard library only."""
+    try:
+        with zipfile.ZipFile(path, "r") as archive:
+            xml = archive.read("word/document.xml")
+        root = ET.fromstring(xml)
+        namespace = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        return "".join(node.text or "" for node in root.iter(namespace + "t"))
+    except (OSError, KeyError, zipfile.BadZipFile, ET.ParseError):
+        return None
+
+
+def _status_from_manifest(manifest: dict[str, Any], cr_id: str) -> str:
+    sources = manifest.get("sources", {})
+    if not isinstance(sources, dict):
+        return "UNKNOWN"
+    value = sources.get(cr_id, "UNKNOWN")
+    return str(value).upper()
+
+
+def check_projection_writer(registry: dict[str, Any]) -> list[dict[str, Any]]:
+    findings: list[dict[str, Any]] = []
+    objects = registry.get("objects", [])
+    if not isinstance(objects, list) or not objects:
+        return [make_finding(
+            "P0-A01-REGISTRY-SOURCE", "NOT_RUN", "Registry对象清单不可读取",
+            "ownership_registry.objects不存在或不是非空数组。",
+            action="先恢复有效的Registry JSON，再运行校验。",
+        )]
+
+    malformed: list[str] = []
+    missing: list[str] = []
+    for item in objects:
+        if not isinstance(item, dict):
+            malformed.append("<non-object-record>")
+            continue
+        name = str(item.get("object_name", "<unnamed>"))
+        absent = REQUIRED_REGISTRY_FIELDS - set(item)
+        if absent:
+            malformed.append(name + ": missing " + ",".join(sorted(absent)))
+        if "projection_writer" not in item:
+            missing.append(name)
+        elif item["projection_writer"] is not None and (
+            not isinstance(item["projection_writer"], str)
+            or not item["projection_writer"].strip()
+        ):
+            malformed.append(name + ": projection_writer must be non-empty string or null")
+
+    if malformed:
+        findings.append(make_finding(
+            "P0-A01-REGISTRY-SHAPE", "FAIL", "Registry统一字段结构不完整",
+            f"{len(malformed)}条记录不符合Registry字段结构。",
+            evidence=malformed[:40],
+            action="按Registry结构规范修复字段缺失或非法类型；不得推断Owner值。",
+        ))
+    else:
+        findings.append(make_finding(
+            "P0-A01-REGISTRY-SHAPE", "PASS", "Registry统一字段结构检查通过",
+            f"{len(objects)}条对象记录均包含要求字段，projection_writer类型有效。",
+            evidence=["显式null与键缺失分别处理。"],
+        ))
+
+    if missing:
+        by_owner: dict[str, int] = {}
+        for item in objects:
+            if isinstance(item, dict) and "projection_writer" not in item:
+                owner = str(item.get("module_owner", "UNASSIGNED"))
+                by_owner[owner] = by_owner.get(owner, 0) + 1
+        findings.append(make_finding(
+            "P0-A01-OWNER-DECISION", "BLOCKED_OWNER", "31类Projection Writer记录待Owner确认",
+            f"{len(missing)}条记录缺少projection_writer键；缺失不等于显式null。",
+            evidence=[
+                "按module_owner分布：" + json.dumps(by_owner, ensure_ascii=False, sort_keys=True),
+                "对象：" + ", ".join(missing),
+            ],
+            action="由各对象Owner逐条确认唯一投影写入者；无投影写入者时由Owner明确批准null。",
+        ))
+    else:
+        findings.append(make_finding(
+            "P0-A01-OWNER-DECISION", "PASS", "Projection Writer字段均已显式登记",
+            "未发现projection_writer键缺失。",
+        ))
+    return findings
+
+
+def check_identity_crosswalk(
+    crosswalk: dict[str, Any],
+    manifest: dict[str, Any],
+    cr_fields: list[str] | None,
+    audit_report: str | None,
+) -> list[dict[str, Any]]:
+    findings: list[dict[str, Any]] = []
+    mappings = crosswalk.get("mappings", [])
+    if not isinstance(mappings, list) or not mappings:
+        return [make_finding(
+            "P0-A02-CROSSWALK-SOURCE", "NOT_RUN", "身份Crosswalk不可读取",
+            "identity_field_crosswalk.mappings不存在或为空。",
+        )]
+
+    field_names = [
+        str(item.get("field", "")).strip()
+        for item in mappings
+        if isinstance(item, dict)
+    ]
+    duplicates = sorted({name for name in field_names if field_names.count(name) > 1})
+    blank = [index for index, name in enumerate(field_names) if not name]
+    malformed = []
+    for item in mappings:
+        if not isinstance(item, dict):
+            malformed.append("<non-object-mapping>")
+            continue
+        missing = REQUIRED_CROSSWALK_FIELDS - set(item)
+        if missing:
+            malformed.append(
+                str(item.get("field", "<unnamed>")) + ": missing " + ",".join(sorted(missing))
+            )
+    if duplicates or blank or malformed:
+        findings.append(make_finding(
+            "P0-A02-CROSSWALK-STRUCTURE", "FAIL", "身份Crosswalk结构存在确定性问题",
+            "发现重复字段名、空字段名或基础映射字段缺失。",
+            evidence=[
+                "duplicates=" + repr(duplicates),
+                "blank_indexes=" + repr(blank),
+                "malformed=" + repr(malformed[:30]),
+            ],
+            action="修复Crosswalk结构；不得自动新增数据库列或猜测字段语义。",
+        ))
+    else:
+        findings.append(make_finding(
+            "P0-A02-CROSSWALK-STRUCTURE", "PASS", "身份Crosswalk基础结构检查通过",
+            f"{len(mappings)}条映射具有唯一字段名和基础映射信息。",
+        ))
+
+    resolution_gaps = []
+    for item in mappings:
+        if not isinstance(item, dict):
+            continue
+        missing = REQUIRED_RESOLUTION_FIELDS - set(item)
+        if missing:
+            resolution_gaps.append(
+                str(item.get("field", "<unnamed>")) + ": " + ",".join(sorted(missing))
+            )
+    if resolution_gaps:
+        findings.append(make_finding(
+            "P0-A02-RESOLUTION-METADATA", "FAIL", "身份字段缺少正式处置追溯元数据",
+            f"{len(resolution_gaps)}条映射未包含完整的处置、来源Port、信任规则、测试ID和CR状态。",
+            evidence=resolution_gaps[:40],
+            action="按CR-033要求逐项补齐处置元数据，并经Owner/CR审批后回写。",
+        ))
+    else:
+        findings.append(make_finding(
+            "P0-A02-RESOLUTION-METADATA", "PASS", "身份字段处置追溯元数据完整",
+            "所有字段均具有处置、来源Port、信任规则、测试ID和CR状态。",
+        ))
+
+    if cr_fields is None:
+        findings.append(make_finding(
+            "P0-A02-SOURCE-MATRIX", "NOT_RUN", "CR-033原始字段矩阵未完成解析",
+            "未能从CR-033 XLSX原始工作簿提取字段列；不能用审查报告摘要替代原始矩阵。",
+            action="确认CR-033 XLSX文件存在且可读，再重跑校验。",
+        ))
+    else:
+        json_fields = set(field_names)
+        cr_field_set = set(cr_fields)
+        overlap = json_fields & cr_field_set
+        cr_only = cr_field_set - json_fields
+        json_only = json_fields - cr_field_set
+        report_overlap = set()
+        if audit_report:
+            match = re.search(r"8项精确重合为：([^\r\n]+)", audit_report)
+            if match:
+                report_overlap = set(re.findall(r"[A-Za-z][A-Za-z0-9_]+", match.group(1)))
+        evidence = [
+            f"CR-033原始矩阵字段/字段组：{len(cr_fields)}",
+            f"SingleSource Crosswalk字段：{len(field_names)}",
+            f"精确重合：{len(overlap)}",
+            f"CR矩阵独有：{len(cr_only)}",
+            f"JSON Crosswalk独有：{len(json_only)}",
+            "CR独有字段/字段组：" + ", ".join(sorted(cr_only)),
+            "JSON独有字段：" + ", ".join(sorted(json_only)),
+        ]
+        if report_overlap and report_overlap != overlap:
+            findings.append(make_finding(
+                "P0-A02-AUDIT-DRIFT", "FAIL", "CR-033审查摘要与原始矩阵比对结果不一致",
+                "P0-A审查报告记录的精确重合字段集合与当前XLSX/JSON计算结果不同。",
+                evidence=[
+                    "report_overlap=" + ", ".join(sorted(report_overlap)),
+                    "actual_overlap=" + ", ".join(sorted(overlap)),
+                ],
+                action="重新核对原始CR-033工作簿、Crosswalk和审查报告，不能沿用过期统计。",
+            ))
+        elif len(cr_fields) != 22 or len(field_names) != 22 or len(overlap) != 8:
+            findings.append(make_finding(
+                "P0-A02-AUDIT-DRIFT", "FAIL", "CR-033字段矩阵与审查基线统计不一致",
+                "字段数或精确重合数与当前审查基线不一致，需要重新审查而非自动补列。",
+                evidence=evidence,
+                action="重新核对字段组边界和逐项处置。",
+            ))
+        else:
+            cr_status = str(crosswalk.get("cr_status", _status_from_manifest(manifest, "CR-M01-033"))).upper()
+            if cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
+                findings.append(make_finding(
+                    "P0-A02-CR-APPROVAL", "BLOCKED_CR", "CR-033字段映射仍未批准",
+                    "静态比对复现当前基线：22对22条、精确重合8项，双方各有14项未精确对应；该差异必须逐项裁决。",
+                    evidence=evidence + ["CR状态：" + cr_status],
+                    action="由M01 AUTH01—AUTH04、M02/HFG及M00完成字段处置并正式批准CR-M01-033。",
+                ))
+            elif cr_only or json_only:
+                findings.append(make_finding(
+                    "P0-A02-CR-APPROVAL", "FAIL", "已批准CR-033仍存在未处置字段差异",
+                    "CR已标记批准，但原始矩阵与SingleSource仍有未匹配字段。",
+                    evidence=evidence,
+                    action="停止契约冻结，修正批准文件与Crosswalk的一致性。",
+                ))
+            else:
+                findings.append(make_finding(
+                    "P0-A02-CR-APPROVAL", "PASS", "CR-033原始字段矩阵与Crosswalk一致",
+                    "原始矩阵与Crosswalk逐项一致且CR已批准。",
+                    evidence=evidence,
+                ))
+    return findings
+
+
+def check_fact_snapshot(
+    registry: dict[str, Any],
+    manifest: dict[str, Any],
+    audit_report: str | None,
+) -> list[dict[str, Any]]:
+    objects = registry.get("objects", [])
+    matches = [
+        item for item in objects
+        if isinstance(item, dict) and str(item.get("object_name", "")).casefold() == "factsnapshot"
+    ]
+    if len(matches) != 1:
+        return [make_finding(
+            "P0-A03-FACTSNAPSHOT", "FAIL", "FactSnapshot对象登记缺失或不唯一",
+            f"Registry中匹配到{len(matches)}条FactSnapshot记录。",
+        )]
+    item = matches[0]
+    normative = str(item.get("normative_status", "UNKNOWN")).upper()
+    cr_status = _status_from_manifest(manifest, "CR-FACT01-032")
+    report_conflict = bool(
+        audit_report
+        and "OWNED (candidate)" in audit_report
+        and "OWNER_DECISION" in audit_report
+    )
+    if cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"} or normative == "OWNER_DECISION" or report_conflict:
+        return [make_finding(
+            "P0-A03-CR-032", "BLOCKED_CR", "FactSnapshot权属状态等待CR-032裁决",
+            "CR-032候选材料与Registry的FactSnapshot规范状态尚未形成批准后的单一结论。",
+            evidence=[
+                "Registry normative_status=" + normative,
+                "CR-FACT01-032 status=" + cr_status,
+                "审查报告记录候选OWNED与Registry OWNER_DECISION冲突=" + str(report_conflict),
+            ],
+            action="由M02/FACT05及相关Owner完成FactSnapshot/FactSnapshotItem/PersonStateSnapshot边界裁决，并批准CR-FACT01-032。",
+        )]
+    return [make_finding(
+        "P0-A03-CR-032", "PASS", "FactSnapshot权属状态已由批准CR确认",
+        "Registry状态与已批准CR一致。",
+    )]
+
+
+def check_m11_required_roles(
+    python_source: str,
+    schema: dict[str, Any],
+    sql_text: str,
+    m11_spec: str | None,
+) -> list[dict[str, Any]]:
+    fields, _ = pydantic_class_fields(python_source, "M11DomainSection")
+    props = schema.get("$defs", {}).get("M11DomainSection", {}).get("properties", {})
+    table = sql_table_body(sql_text, "m11_plan_domain_sections") or ""
+    sql_has = bool(re.search(r"\brequired_roles\s+text\s*\[\s*\]", table, re.IGNORECASE))
+    python_has = "required_roles" in fields
+    schema_has = "required_roles" in props
+    evidence = [
+        "M11DomainSection Python required_roles=" + str(python_has),
+        "M11DomainSection JSON Schema required_roles=" + str(schema_has),
+        "m11_plan_domain_sections SQL required_roles=" + str(sql_has),
+    ]
+    findings = []
+    if sql_has != python_has or sql_has != schema_has:
+        findings.append(make_finding(
+            "P0-A04-MODEL-SQL-MAPPING", "FAIL", "M11 required_roles跨层字段映射不一致",
+            "SQL、Python模型与JSON Schema对required_roles的定义不一致。",
+            evidence=evidence,
+            action="先裁决字段语义Owner，再通过CR同步Python、JSON Schema、SQL和测试；不得直接复制字段或删除SQL列。",
+        ))
+    else:
+        findings.append(make_finding(
+            "P0-A04-MODEL-SQL-MAPPING", "PASS", "M11 required_roles跨层结构一致",
+            "SQL、Python模型与JSON Schema字段存在性一致。",
+            evidence=evidence,
+        ))
+    if sql_has and not python_has and not schema_has:
+        findings.append(make_finding(
+            "P0-A04-OWNER-DECISION", "BLOCKED_OWNER", "required_roles语义来源仍待Owner裁决",
+            "M11 SQL字段存在，但M11DomainSection模型和Schema没有该字段；M17也有独立required_roles字段，不能据此推断权威来源。",
+            evidence=[
+                "M11规格要求在M08规则快照、M11章节属性、M17工作项属性之间裁决。",
+                "M17 ReviewWorkItem的required_roles不得自动视为M11字段的来源。",
+            ],
+            action="由M11、M08、M17 Owner明确唯一语义来源、快照规则和失效处理。",
+        ))
+    return findings
+
+
+def check_m11_capability(
+    python_source: str,
+    schema: dict[str, Any],
+    sql_text: str,
+    m11_spec: str | None,
+) -> list[dict[str, Any]]:
+    _, annotations = pydantic_class_fields(python_source, "M11DomainSection")
+    props = schema.get("$defs", {}).get("M11DomainSection", {}).get("properties", {})
+    schema_prop = props.get("capability_contract_ref", {})
+    table = sql_table_body(sql_text, "m11_plan_domain_sections") or ""
+    sql_match = re.search(
+        r"\bcapability_contract_ref\s+([A-Za-z0-9_\[\]]+)",
+        table,
+        re.IGNORECASE,
+    )
+    py_type = annotations.get("capability_contract_ref", "")
+    schema_type = schema_prop.get("type")
+    sql_type = sql_match.group(1).lower() if sql_match else None
+    scalar_consistent = (
+        py_type == "OpaqueValue"
+        and schema_type == "string"
+        and sql_type == "text"
+    )
+    findings = []
+    if scalar_consistent:
+        findings.append(make_finding(
+            "P0-A05-CAPABILITY-SHAPE", "PASS", "Capability引用的单数结构在三层一致",
+            "Python、JSON Schema与SQL均采用单一标量引用；此结果不解决MEDINFO/CARE双来源表达问题。",
+            evidence=[
+                "Python annotation=" + py_type,
+                "JSON Schema type=" + str(schema_type),
+                "SQL type=" + str(sql_type),
+            ],
+        ))
+    else:
+        findings.append(make_finding(
+            "P0-A05-CAPABILITY-SHAPE", "FAIL", "Capability引用跨层基数不一致",
+            "Python、JSON Schema与SQL对capability_contract_ref的类型/基数定义不一致。",
+            evidence=[
+                "Python annotation=" + py_type,
+                "JSON Schema type=" + str(schema_type),
+                "SQL type=" + str(sql_type),
+            ],
+            action="通过正式CR统一引用基数并同步所有契约层。",
+        ))
+    dual_source = bool(
+        m11_spec
+        and "DOM-MEDINFO" in m11_spec
+        and "DOM-CARE" in m11_spec
+        and "capability_contract_ref" in m11_spec
+    )
+    if dual_source:
+        findings.append(make_finding(
+            "P0-A05-OWNER-DECISION", "BLOCKED_OWNER", "MEDINFO/CARE双来源组合方式待M11 Owner裁决",
+            "M11章节只有单数Capability引用，而MEDINFO和CARE是两个独立候选来源。",
+            evidence=[
+                "当前字段形状一致，但无法表达两个独立来源的责任、ScopeGrant、动作集合和版本。",
+                "允许方案：批准组合CapabilityContract，或通过CR改为多引用结构。",
+            ],
+            action="由M11、A02、MEDINFO、CARE及M08 Owner选择并批准唯一表达方式。",
+        ))
+    return findings
+
+
+def _contains_any(patterns: tuple[str, ...], text: str) -> bool:
+    return any(re.search(pattern, text, re.IGNORECASE) for pattern in patterns)
+
+
+def check_m04_runtime_objects(
+    registry: dict[str, Any],
+    python_source: str,
+    schema: dict[str, Any],
+    sql_text: str,
+    m04_spec: str | None,
+    manifest: dict[str, Any],
+) -> list[dict[str, Any]]:
+    registry_text = json.dumps(registry, ensure_ascii=False)
+    schema_text = json.dumps(schema, ensure_ascii=False)
+    evidence_text = "\n".join([registry_text, python_source, schema_text, sql_text])
+    missing = [
+        name for name, patterns in M04_RUNTIME_OBJECTS.items()
+        if not _contains_any(patterns, evidence_text)
+    ]
+    sources = manifest.get("sources", {})
+    m04_cr_status = next(
+        (
+            str(value).upper()
+            for key, value in sources.items()
+            if "M04" in str(key).upper() and "CR" in str(key).upper()
+        ),
+        "UNKNOWN",
+    ) if isinstance(sources, dict) else "UNKNOWN"
+    findings = []
+    if missing:
+        findings.append(make_finding(
+            "P0-A06-PERSISTENCE-MAPPING", "BLOCKED_OWNER", "M04运行对象缺少完整存储/Port映射证据",
+            "在Registry、Python模型、JSON Schema和SQL中未找到以下运行对象的可追溯映射。",
+            evidence=[
+                "未定位对象：" + ", ".join(missing),
+                "检查不要求每个逻辑对象都新增独立SQL表；允许Owner批准共享存储或Port映射。",
+            ],
+            action="由M04/M00/数据架构Owner逐项确认Schema、Store/Port、版本、Hash、幂等、CAS、恢复与migration_owner。",
+        ))
+    else:
+        findings.append(make_finding(
+            "P0-A06-PERSISTENCE-MAPPING", "PASS", "M04运行对象已找到静态映射线索",
+            "五类运行对象均可在契约源中定位；仍需核对批准证据。",
+        ))
+    if m04_cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
+        findings.append(make_finding(
+            "P0-A06-CR", "BLOCKED_CR", "M04持久化边界CR尚未批准",
+            "M04-CR-06未在Manifest sources中找到已批准状态。",
+            evidence=["Manifest M04 CR状态=" + m04_cr_status],
+            action="由M04/M00 Owner核实M04-CR-06；若不存在，创建正式CR/ADR并审批。",
+        ))
+    return findings
+
+
+def check_worker_objects(
+    registry: dict[str, Any],
+    python_source: str,
+    schema: dict[str, Any],
+    sql_text: str,
+    dev05_text: str | None,
+    manifest: dict[str, Any],
+) -> list[dict[str, Any]]:
+    registry_text = json.dumps(registry, ensure_ascii=False)
+    schema_text = json.dumps(schema, ensure_ascii=False)
+    evidence_text = "\n".join([registry_text, python_source, schema_text, sql_text])
+    missing = [
+        name for name, patterns in WORKER_OBJECTS.items()
+        if not _contains_any(patterns, evidence_text)
+    ]
+    sources = manifest.get("sources", {})
+    dev05_cr_status = next(
+        (
+            str(value).upper()
+            for key, value in sources.items()
+            if "DEV05" in str(key).upper() or "WORKER" in str(key).upper()
+        ),
+        "UNKNOWN",
+    ) if isinstance(sources, dict) else "UNKNOWN"
+    findings = []
+    if missing:
+        findings.append(make_finding(
+            "P0-A07-WORKER-REGISTRY", "BLOCKED_OWNER", "DEV05 Worker对象未进入SingleSource Owner注册",
+            "Worker Lease或Worker DLQ未在Registry/模型/Schema/SQL中找到正式映射。",
+            evidence=[
+                "未定位对象：" + ", ".join(missing),
+                "Worker DLQ必须与DEV04 Event DLQ分开；Checkpoint正文仍归M04。",
+            ],
+            action="由M00 DEV05与M04 Owner确认唯一Owner、Port、状态、权限、迁移和测试映射。",
+        ))
+    else:
+        findings.append(make_finding(
+            "P0-A07-WORKER-REGISTRY", "PASS", "DEV05 Worker对象已找到静态映射线索",
+            "Worker Lease与Worker DLQ均可定位；仍需Owner签核。",
+        ))
+    if dev05_cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
+        findings.append(make_finding(
+            "P0-A07-CR", "BLOCKED_CR", "DEV05 Worker对象注册CR/ADR尚未批准",
+            "Manifest sources未提供DEV05 Worker对象已批准的CR/ADR状态。",
+            evidence=["Manifest DEV05 CR/ADR状态=" + dev05_cr_status],
+            action="由M00 Owner确定正式CR/ADR编号并完成审批。",
+        ))
+    return findings
+
+
+def check_consent_compatibility(
+    manifest: dict[str, Any],
+    sql_text: str,
+    approval: dict[str, Any],
+    auth03_text: str | None,
+) -> list[dict[str, Any]]:
+    consent_exists = bool(sql_table_body(sql_text, "m01_consents"))
+    grants_exists = bool(sql_table_body(sql_text, "m01_subject_grants"))
+    sources = manifest.get("sources", {})
+    compat_status = next(
+        (
+            str(value).upper()
+            for key, value in sources.items()
+            if "CONSENT" in str(key).upper() or "AUTH03" in str(key).upper()
+        ),
+        "UNKNOWN",
+    ) if isinstance(sources, dict) else "UNKNOWN"
+    findings = []
+    if consent_exists and not grants_exists and compat_status not in {
+        "APPROVED", "APPROVED_WITH_CONDITIONS"
+    }:
+        findings.append(make_finding(
+            "P0-A08-CONSENT-CR", "BLOCKED_CR", "Consent候选DDL与旧表兼容门禁尚未裁决",
+            "候选SQL创建m01_consents，但未包含m01_subject_grants；AUTH03要求先核对旧表并批准兼容路线。",
+            evidence=[
+                "core_contracts.sql m01_consents CREATE=" + str(consent_exists),
+                "core_contracts.sql m01_subject_grants CREATE=" + str(grants_exists),
+                "Consent compatibility CR状态=" + compat_status,
+                "候选DDL仅允许在显式隔离的合成数据库使用。",
+            ],
+            action="先只读盘点真实旧表结构/Alembic heads，完成Consent兼容CR、字段映射和回滚方案；审批前不得对既有数据库执行候选DDL。",
+        ))
+    else:
+        findings.append(make_finding(
+            "P0-A08-CONSENT-CR", "PASS", "Consent兼容门禁状态已满足静态检查",
+            "未发现未批准的Consent候选DDL/兼容状态冲突。",
+        ))
+    if approval.get("production_usable") is not False:
+        findings.append(make_finding(
+            "P0-A08-SYNTHETIC-GATE", "FAIL", "合成开发门禁存在生产可用性风险",
+            "synthetic_dev_gate_approvals.production_usable必须明确为false。",
+            evidence=["production_usable=" + repr(approval.get("production_usable"))],
+            action="保持合成环境隔离；不得将该注册记录用于生产放行。",
+        ))
+    else:
+        findings.append(make_finding(
+            "P0-A08-SYNTHETIC-GATE", "PASS", "合成开发门禁未声明生产可用",
+            "production_usable=false。",
+        ))
+    return findings
+
+
+def check_m16_retrieval_entry(
+    manifest: dict[str, Any],
+    readme: str | None,
+    old_sql: str | None,
+    new_sql: str | None,
+    m16_decision_path: Path,
+) -> list[dict[str, Any]]:
+    files = manifest.get("files", [])
+    manifest_paths = {
+        str(item.get("path", ""))
+        for item in files
+        if isinstance(item, dict)
+    }
+    old_listed = "retrieval_extensions.sql" in manifest_paths
+    new_listed = "m16_retrieval_extensions.sql" in manifest_paths
+    old_targets_legacy = bool(old_sql and "m16_knowledge_chunks" in old_sql)
+    new_claims_canonical = bool(
+        new_sql and re.search(r"canonical entry point|canonical", new_sql, re.IGNORECASE)
+    )
+    readme_holds = bool(
+        readme
+        and "P0-A-09" in readme
+        and "不得自动选择或执行任一脚本" in readme
+    )
+    decision = load_json(m16_decision_path)
+    approved_decision = bool(
+        isinstance(decision, dict)
+        and str(decision.get("status", "")).upper() in {"APPROVED", "APPROVED_WITH_CONDITIONS"}
+        and decision.get("canonical_entry")
+        and decision.get("legacy_disposition")
+        and decision.get("owner_signatures")
+    )
+    evidence = [
+        "Manifest同时列出旧脚本=" + str(old_listed) + "、新脚本=" + str(new_listed),
+        "旧脚本指向m16_knowledge_chunks=" + str(old_targets_legacy),
+        "新脚本声明Canonical入口=" + str(new_claims_canonical),
+        "README临时HOLD门禁=" + str(readme_holds),
+        "Owner决议文件已批准=" + str(approved_decision),
+    ]
+    if old_listed and new_listed and old_targets_legacy and new_claims_canonical and not approved_decision:
+        return [make_finding(
+            "P0-A09-M16-ENTRY", "BLOCKED_OWNER", "M16检索扩展Canonical入口仍待Owner裁决",
+            "Manifest包含两份目标结构不同的扩展脚本；新脚本自称Canonical，而README已明确要求等待Owner决议。",
+            evidence=evidence,
+            action="由M16/M00数据库Owner签核唯一Canonical入口、Legacy处置、依赖版本、迁移/回滚边界，并同步Manifest/README/M16规格。",
+        )]
+    if not old_listed or not new_listed or not old_sql or not new_sql:
+        return [make_finding(
+            "P0-A09-M16-SOURCE", "NOT_RUN", "M16检索扩展脚本证据不完整",
+            "Manifest或扩展脚本缺失，无法比较两个入口。",
+            evidence=evidence,
+        )]
+    if approved_decision:
+        return [make_finding(
+            "P0-A09-M16-ENTRY", "PASS", "M16检索扩展入口已有批准决议",
+            "Canonical入口及Legacy处置均有Owner签核记录。",
+            evidence=evidence,
+        )]
+    return [make_finding(
+        "P0-A09-M16-ENTRY", "BLOCKED_OWNER", "M16检索扩展入口决议尚未提供",
+        "存在多份扩展脚本，但未找到带Owner签核的唯一入口决议。",
+        evidence=evidence,
+        action="补齐M16/M00 Owner签核证据后再更新正式Manifest。",
+    )]
+
+
+class ContractCrosswalkValidator:
+    def __init__(self, contract_dir: Path):
+        self.contract_dir = contract_dir.resolve()
+        self.module_dir = self.contract_dir.parent
+        self.repo_root = self.contract_dir.parents[2]
+        self.workspace_dir = self.repo_root / "04_方案编写工作区"
+        self.p0_dir = (
+            self.workspace_dir
+            / "20261103_研究成果转化与全架构升级"
+            / "P0详细设计与验收"
+        )
+        self.findings: list[dict[str, Any]] = []
+
+    def run(self) -> dict[str, Any]:
+        manifest = load_json(self.contract_dir / "contract_manifest.json")
+        registry = load_json(self.contract_dir / "ownership_registry.json")
+        crosswalk = load_json(self.contract_dir / "identity_field_crosswalk.json")
+        schema = load_json(self.contract_dir / "core_contracts.schema.json")
+        approval = load_json(self.contract_dir / "synthetic_dev_gate_approvals.json")
+
+        python_source = read_text(self.contract_dir / "core_schemas.py")
+        sql_text = read_text(self.contract_dir / "core_contracts.sql")
+        readme = read_text(self.contract_dir / "README_契约使用与隔离运行.md")
+        old_retrieval = read_text(self.contract_dir / "retrieval_extensions.sql")
+        new_retrieval = read_text(self.contract_dir / "m16_retrieval_extensions.sql")
+
+        m11_spec = read_text(
+            self.module_dir / "08_M11正式健康计划版本与M17专业审核双侧闭环工程规格_V1.0候选版.md"
+        )
+        m04_spec = read_text(
+            self.module_dir / "03_M04复杂度三级路由与核心自主运行PEV架构设计_V1.2候选版.md"
+        )
+        audit_report = read_text(self.p0_dir / "05_P0-A_main分支深度审查与差距裁决报告_V1.0.md")
+
+        if not isinstance(manifest, dict):
+            self.findings.append(make_finding(
+                "SOURCE-MANIFEST", "NOT_RUN", "Contract Manifest不可读取",
+                "contract_manifest.json缺失或不是有效JSON。",
+            ))
+        if not isinstance(registry, dict):
+            self.findings.append(make_finding(
+                "SOURCE-REGISTRY", "NOT_RUN", "Ownership Registry不可读取",
+                "ownership_registry.json缺失或不是有效JSON。",
+            ))
+        if not isinstance(crosswalk, dict):
+            self.findings.append(make_finding(
+                "SOURCE-CROSSWALK", "NOT_RUN", "Identity Crosswalk不可读取",
+                "identity_field_crosswalk.json缺失或不是有效JSON。",
+            ))
+        if not isinstance(schema, dict):
+            self.findings.append(make_finding(
+                "SOURCE-JSON-SCHEMA", "NOT_RUN", "JSON Schema不可读取",
+                "core_contracts.schema.json缺失或不是有效JSON。",
+            ))
+        if python_source is None or sql_text is None:
+            self.findings.append(make_finding(
+                "SOURCE-CODE-SQL", "NOT_RUN", "Python/SQL契约源不可读取",
+                "core_schemas.py或core_contracts.sql缺失。",
+            ))
+
+        if isinstance(registry, dict):
+            self.findings.extend(check_projection_writer(registry))
+        if isinstance(crosswalk, dict) and isinstance(manifest, dict):
+            matrix_path = self.repo_root / CR033_XLSX
+            cr_fields = None
+            try:
+                if matrix_path.is_file():
+                    cr_fields = xlsx_field_values(matrix_path)
+            except (OSError, zipfile.BadZipFile, ET.ParseError, KeyError):
+                cr_fields = None
+            if cr_fields == []:
+                cr_fields = None
+            self.findings.extend(
+                check_identity_crosswalk(crosswalk, manifest, cr_fields, audit_report)
+            )
+        if isinstance(registry, dict) and isinstance(manifest, dict):
+            self.findings.extend(check_fact_snapshot(registry, manifest, audit_report))
+        if (
+            python_source is not None
+            and isinstance(schema, dict)
+            and sql_text is not None
+        ):
+            self.findings.extend(
+                check_m11_required_roles(python_source, schema, sql_text, m11_spec)
+            )
+            self.findings.extend(
+                check_m11_capability(python_source, schema, sql_text, m11_spec)
+            )
+        if (
+            isinstance(registry, dict)
+            and python_source is not None
+            and isinstance(schema, dict)
+            and sql_text is not None
+            and isinstance(manifest, dict)
+        ):
+            self.findings.extend(
+                check_m04_runtime_objects(
+                    registry, python_source, schema, sql_text, m04_spec, manifest
+                )
+            )
+            dev05_text = docx_text(self.repo_root / DEV05_DOCX)
+            self.findings.extend(
+                check_worker_objects(
+                    registry, python_source, schema, sql_text, dev05_text, manifest
+                )
+            )
+        if isinstance(manifest, dict) and sql_text is not None and isinstance(approval, dict):
+            auth03_text = docx_text(self.repo_root / AUTH03_DOCX)
+            self.findings.extend(
+                check_consent_compatibility(manifest, sql_text, approval, auth03_text)
+            )
+        if isinstance(manifest, dict):
+            self.findings.extend(
+                check_m16_retrieval_entry(
+                    manifest,
+                    readme,
+                    old_retrieval,
+                    new_retrieval,
+                    self.contract_dir / "m16_retrieval_owner_decision.json",
+                )
+            )
+
+        self.findings.append(make_finding(
+            "RUNTIME-PG16", "NOT_RUN", "PG16隔离运行验收未由静态校验器执行",
+            "本工具只读解析文件，不连接数据库、不执行DDL、不验证RLS/权限/并发/迁移或回滚。",
+            action="在独立、可丢弃的合成PG16环境按批准的门禁执行，并单独记录命令、退出码和证据。",
+        ))
+        self.findings.append(make_finding(
+            "RUNTIME-LEGACY-DB", "NOT_RUN", "既有数据库兼容性盘点未执行",
+            "本工具不连接既有数据库；旧m01_consents/m01_subject_grants/Alembic heads仍需独立只读盘点。",
+            action="由M00/M01 Owner在授权环境只读盘点真实Schema和migration heads，不执行迁移。",
+        ))
+
+        summary = {
+            status: sum(1 for item in self.findings if item["status"] == status)
+            for status in sorted(VALID_STATUSES)
+        }
+        return {
+            "validator": "validate_contract_crosswalk",
+            "version": VALIDATION_VERSION,
+            "mode": "READ_ONLY_STATIC",
+            "contract_version": manifest.get("contract_version") if isinstance(manifest, dict) else None,
+            "manifest_status": manifest.get("status") if isinstance(manifest, dict) else None,
+            "overall_status": aggregate_status(self.findings),
+            "summary": summary,
+            "finding_count": len(self.findings),
+            "findings": self.findings,
+            "safety": {
+                "writes_files": False,
+                "executes_sql": False,
+                "connects_database": False,
+                "calls_external_services": False,
+                "auto_repairs_contracts": False,
+            },
+        }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Read-only SingleSource contract crosswalk validator."
+    )
+    parser.add_argument(
+        "--contract-dir",
+        type=Path,
+        default=Path(__file__).resolve().parent,
+        help="SingleSource directory (defaults to the directory containing this script).",
+    )
+    parser.add_argument(
+        "--format",
+        choices=("text", "json"),
+        default="text",
+        help="Output format.",
+    )
+    args = parser.parse_args(argv)
+    report = ContractCrosswalkValidator(args.contract_dir).run()
+
+    if args.format == "json":
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print("SingleSource Contract Crosswalk Validator " + report["version"])
+        print("Mode: " + report["mode"])
+        print("Overall: " + report["overall_status"])
+        print("Findings: " + str(report["finding_count"]))
+        print("Summary: " + json.dumps(report["summary"], ensure_ascii=False, sort_keys=True))
+        for item in report["findings"]:
+            print()
+            print("[" + item["status"] + "] " + item["code"] + " — " + item["title"])
+            print(item["summary"])
+            for evidence in item["evidence"]:
+                print("  - " + evidence)
+            if item["required_action"]:
+                print("  Action: " + item["required_action"])
+
+    if report["overall_status"] == "PASS":
+        return 0
+    if report["overall_status"] == "FAIL":
+        return 1
+    if report["overall_status"] in {"BLOCKED_OWNER", "BLOCKED_CR"}:
+        return 2
+    return 3
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
