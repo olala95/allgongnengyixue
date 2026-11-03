@@ -62,12 +62,28 @@ CREATE INDEX m00_worker_lease_expiry_idx
  WHERE state='LEASED';
 
 CREATE FUNCTION fm_v14.m00_worker_lease_guard() RETURNS trigger
-LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
+LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $
 BEGIN
+ IF TG_OP='INSERT' THEN
+   IF NEW.state<>'QUEUED' OR NEW.state_version<>1 OR NEW.fencing_token<>0
+      OR NEW.claim_attempt<>0 OR NEW.worker_ref IS NOT NULL OR NEW.lease_token IS NOT NULL
+      OR NEW.lease_until IS NOT NULL THEN
+     RAISE EXCEPTION 'WORKER_MUST_START_QUEUED';
+   END IF;
+   NEW.created_at:=clock_timestamp();
+   NEW.updated_at:=NEW.created_at;
+   RETURN NEW;
+ END IF;
  IF NEW.state_version<>OLD.state_version+1 THEN RAISE EXCEPTION 'STALE_WORKER_LEASE_VERSION'; END IF;
  IF NEW.fencing_token<OLD.fencing_token OR NEW.claim_attempt<OLD.claim_attempt THEN
    RAISE EXCEPTION 'WORKER_LEASE_COUNTER_ROLLBACK';
  END IF;
+ IF NEW.state<>OLD.state AND NOT (
+   (OLD.state='QUEUED' AND NEW.state IN ('LEASED','CANCELLED','DEAD_LETTERED'))
+   OR (OLD.state='RETRY_WAIT' AND NEW.state IN ('LEASED','CANCELLED','DEAD_LETTERED'))
+   OR (OLD.state='WAITING' AND NEW.state IN ('QUEUED','CANCELLED'))
+   OR (OLD.state='LEASED' AND NEW.state IN ('QUEUED','RETRY_WAIT','WAITING','FINISHED','CANCELLED','DEAD_LETTERED'))
+ ) THEN RAISE EXCEPTION 'ILLEGAL_WORKER_LEASE_TRANSITION'; END IF;
  IF NEW.state='LEASED' AND OLD.state<>'LEASED' THEN
    IF NEW.fencing_token<>OLD.fencing_token+1 OR NEW.claim_attempt<>OLD.claim_attempt+1
       OR NEW.lease_token IS NULL OR NEW.worker_ref IS NULL OR NEW.lease_until<=clock_timestamp() THEN
@@ -94,7 +110,7 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE TRIGGER m00_worker_lease_guard
- BEFORE UPDATE ON fm_v14.m00_worker_leases
+ BEFORE INSERT OR UPDATE ON fm_v14.m00_worker_leases
  FOR EACH ROW EXECUTE FUNCTION fm_v14.m00_worker_lease_guard();
 
 CREATE TABLE fm_v14.m00_worker_dead_letters (
