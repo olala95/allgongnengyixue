@@ -287,7 +287,7 @@ class M11DomainSection:
         by_code = {item["code"]: item for item in findings}
         self.assertEqual(by_code["P0-A05-CAPABILITY-SHAPE"]["status"], "PASS")
         self.assertEqual(by_code["P0-A05-COMPOSITION-CONTRACT"]["status"], "PASS")
-        self.assertEqual(by_code["P0-A05-OWNER-APPROVAL"]["status"], "BLOCKED_CR")
+        self.assertEqual(by_code["P0-A05-OWNER-APPROVAL"]["status"], "BLOCKED_OWNER")
 
 
 class PersistenceAndSafetyTests(unittest.TestCase):
