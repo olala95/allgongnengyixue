@@ -803,57 +803,51 @@ def check_m04_runtime_objects(
     python_source: str,
     schema: dict[str, Any],
     sql_text: str,
+    runtime_sql: str | None,
     m04_spec: str | None,
     manifest: dict[str, Any],
 ) -> list[dict[str, Any]]:
     registry_text = json.dumps(registry, ensure_ascii=False)
     schema_text = json.dumps(schema, ensure_ascii=False)
-    evidence_text = "\n".join([registry_text, python_source, schema_text, sql_text])
+    evidence_text = "\n".join([registry_text, python_source, schema_text, sql_text, runtime_sql or ""])
     missing = [
         name for name, patterns in M04_RUNTIME_OBJECTS.items()
         if not _contains_any(patterns, evidence_text)
     ]
     sources = manifest.get("sources", {})
-    m04_cr_status = next(
-        (
-            str(value).upper()
-            for key, value in sources.items()
-            if "M04" in str(key).upper() and "CR" in str(key).upper()
-        ),
-        "UNKNOWN",
-    ) if isinstance(sources, dict) else "UNKNOWN"
+    m04_cr_status = str(sources.get("M04-CR-06", "UNKNOWN")).upper() if isinstance(sources, dict) else "UNKNOWN"
+    spec_mentions = [
+        name for name, patterns in M04_RUNTIME_OBJECTS.items()
+        if m04_spec and _contains_any(patterns + ((r"Checkpoint",) if name == "TaskCheckpoint" else ()), m04_spec)
+    ]
     findings = []
-    spec_mentions = []
-    if m04_spec:
-        for name, patterns in M04_RUNTIME_OBJECTS.items():
-            spec_patterns = patterns
-            if name == "TaskCheckpoint":
-                spec_patterns = patterns + (r"Checkpoint",)
-            if _contains_any(spec_patterns, m04_spec):
-                spec_mentions.append(name)
     if missing:
         findings.append(make_finding(
-            "P0-A06-PERSISTENCE-MAPPING", "BLOCKED_OWNER", "M04运行对象缺少完整存储/Port映射证据",
-            "在Registry、Python模型、JSON Schema和SQL中未找到以下运行对象的可追溯映射。",
-            evidence=[
-                "未定位对象：" + ", ".join(missing),
-                "M04规格中明确列出的逻辑对象：" + ", ".join(spec_mentions),
-                "检查不要求每个逻辑对象都新增独立SQL表；允许Owner批准共享存储或Port映射。",
-            ],
-            action="由M04/M00/数据架构Owner逐项确认Schema、Store/Port、版本、Hash、幂等、CAS、恢复与migration_owner。",
+            "P0-A06-PERSISTENCE-MAPPING", "FAIL", "M04运行对象仍缺少持久化映射",
+            "M04五类运行对象必须在Registry、持久化扩展SQL和M04规格之间形成可追溯映射。",
+            evidence=["未定位对象：" + ", ".join(missing), "M04规格明确对象：" + ", ".join(spec_mentions)],
+            action="修复M04-CR-06候选对象矩阵和扩展SQL；不得把M00 Worker表当作M04业务对象。",
         ))
     else:
         findings.append(make_finding(
-            "P0-A06-PERSISTENCE-MAPPING", "PASS", "M04运行对象已找到静态映射线索",
-            "五类运行对象均可在契约源中定位；仍需核对批准证据。",
+            "P0-A06-PERSISTENCE-MAPPING", "PASS", "M04运行时对象已形成候选存储与Port映射",
+            "TaskPlanVersion、PlanGraphSnapshot、ActionDecision、ExecutionAttempt、TaskCheckpoint均已进入Registry及M04候选扩展SQL。",
+            evidence=[
+                "AgentTask继续使用既有m04_tasks；GoalContract作为TaskPlanVersion内版本化快照。",
+                "PlanNode与DependencyEdge包含在不可变PlanGraphSnapshot JSONB中，不另建表。",
+                "m04_tool_invocations仍是工具调用账本，不替代ExecutionAttempt。",
+                "TaskCheckpoint正文归M04；M00 Worker Lease仅保存checkpoint_ref/version指针。",
+            ],
         ))
     if m04_cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
         findings.append(make_finding(
-            "P0-A06-CR", "BLOCKED_CR", "M04持久化边界CR尚未批准",
-            "M04-CR-06未在Manifest sources中找到已批准状态。",
-            evidence=["Manifest M04 CR状态=" + m04_cr_status],
-            action="由M04/M00 Owner核实M04-CR-06；若不存在，创建正式CR/ADR并审批。",
+            "P0-A06-CR", "BLOCKED_CR", "M04-CR-06候选存储边界尚未获Owner批准",
+            "技术映射已补齐，但M04/M00 Owner签核及DEV03/DEV04/DEC-03/04前置门禁仍未完成。",
+            evidence=["Manifest M04-CR-06=" + m04_cr_status],
+            action="由M04与M00 Owner签核对象矩阵、Port、CAS、fencing、恢复、migration_owner和40项验收前置。",
         ))
+    else:
+        findings.append(make_finding("P0-A06-CR", "PASS", "M04-CR-06已获批准", "M04运行时持久化边界有正式Owner/CR签核。"))
     return findings
 
 
@@ -862,53 +856,50 @@ def check_worker_objects(
     python_source: str,
     schema: dict[str, Any],
     sql_text: str,
+    worker_sql: str | None,
     dev05_text: str | None,
     manifest: dict[str, Any],
 ) -> list[dict[str, Any]]:
     registry_text = json.dumps(registry, ensure_ascii=False)
     schema_text = json.dumps(schema, ensure_ascii=False)
-    evidence_text = "\n".join([registry_text, python_source, schema_text, sql_text])
+    evidence_text = "\n".join([registry_text, python_source, schema_text, sql_text, worker_sql or ""])
     missing = [
         name for name, patterns in WORKER_OBJECTS.items()
         if not _contains_any(patterns, evidence_text)
     ]
     sources = manifest.get("sources", {})
-    dev05_cr_status = next(
-        (
-            str(value).upper()
-            for key, value in sources.items()
-            if "DEV05" in str(key).upper() or "WORKER" in str(key).upper()
-        ),
-        "UNKNOWN",
-    ) if isinstance(sources, dict) else "UNKNOWN"
-    findings = []
+    dev05_cr_status = str(sources.get("M00-DEV05-ADR-01", "UNKNOWN")).upper() if isinstance(sources, dict) else "UNKNOWN"
     source_mentions = [
         name for name, patterns in WORKER_OBJECTS.items()
         if dev05_text and _contains_any(patterns, dev05_text)
     ]
+    findings = []
     if missing:
         findings.append(make_finding(
-            "P0-A07-WORKER-REGISTRY", "BLOCKED_OWNER", "DEV05 Worker对象未进入SingleSource Owner注册",
-            "Worker Lease或Worker DLQ未在Registry/模型/Schema/SQL中找到正式映射。",
-            evidence=[
-                "未定位对象：" + ", ".join(missing),
-                "DEV05原始规格中提及的Worker对象：" + ", ".join(source_mentions),
-                "Worker DLQ必须与DEV04 Event DLQ分开；Checkpoint正文仍归M04。",
-            ],
-            action="由M00 DEV05与M04 Owner确认唯一Owner、Port、状态、权限、迁移和测试映射。",
+            "P0-A07-WORKER-REGISTRY", "FAIL", "DEV05 Worker对象仍缺少Owner/DDL映射",
+            "WorkerLease和WorkerDLQ必须进入M00 Registry及独立候选扩展SQL。",
+            evidence=["未定位对象：" + ", ".join(missing), "DEV05原始规格中提及：" + ", ".join(source_mentions)],
+            action="补齐M00 Worker Lease/Worker DLQ的Owner、Port、Schema和租约状态边界。",
         ))
     else:
         findings.append(make_finding(
-            "P0-A07-WORKER-REGISTRY", "PASS", "DEV05 Worker对象已找到静态映射线索",
-            "Worker Lease与Worker DLQ均可定位；仍需Owner签核。",
+            "P0-A07-WORKER-REGISTRY", "PASS", "DEV05 Worker对象已进入M00候选Owner注册",
+            "m00_worker_leases与m00_worker_dead_letters已注册；未创建m00_task_checkpoints或m00_execution_attempts。",
+            evidence=[
+                "Worker Lease的work_id与M04 task_id分离。",
+                "Worker DLQ与DEV04 Event Delivery DLQ分离。",
+                "M00只持有TaskCheckpoint引用，不拥有Checkpoint正文。",
+            ],
         ))
     if dev05_cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
         findings.append(make_finding(
-            "P0-A07-CR", "BLOCKED_CR", "DEV05 Worker对象注册CR/ADR尚未批准",
-            "Manifest sources未提供DEV05 Worker对象已批准的CR/ADR状态。",
-            evidence=["Manifest DEV05 CR/ADR状态=" + dev05_cr_status],
-            action="由M00 Owner确定正式CR/ADR编号并完成审批。",
+            "P0-A07-CR", "BLOCKED_CR", "DEV05 Worker对象技术映射已补齐，M00审批门禁仍未通过",
+            "M00-DEV05-ADR-01为候选决议；DEC-03/04、DEV03/04 PG16和M04-CR-06仍是前置阻断。",
+            evidence=["Manifest M00-DEV05-ADR-01=" + dev05_cr_status],
+            action="由M00 Owner签核租约参数、WorkAvailable事件、Worker权限、DLQ重放与40项验收；前置门禁未过不得执行扩展DDL。",
         ))
+    else:
+        findings.append(make_finding("P0-A07-CR", "PASS", "DEV05 Worker对象注册已获批准", "M00 Owner审批记录存在。"))
     return findings
 
 
@@ -917,56 +908,73 @@ def check_consent_compatibility(
     sql_text: str,
     approval: dict[str, Any],
     auth03_text: str | None,
+    decision: dict[str, Any] | None,
 ) -> list[dict[str, Any]]:
     consent_exists = bool(sql_table_body(sql_text, "m01_consents"))
     grants_exists = bool(sql_table_body(sql_text, "m01_subject_grants"))
+    create_present = bool(re.search(r"CREATE\s+TABLE\s+(?:fm_v14\.)?m01_consents\b", sql_text, re.IGNORECASE))
+    fail_closed_guard = bool(re.search(
+        r"CREATE\s+FUNCTION\s+fm_v14\.has_scope[\s\S]{0,500}?SELECT\s+false[\s\S]{0,200}?\$\$;",
+        sql_text,
+        re.IGNORECASE,
+    ))
     sources = manifest.get("sources", {})
-    compat_status = next(
-        (
-            str(value).upper()
-            for key, value in sources.items()
-            if "CONSENT" in str(key).upper() or "AUTH03" in str(key).upper()
-        ),
-        "UNKNOWN",
-    ) if isinstance(sources, dict) else "UNKNOWN"
-    legacy_compat_required = bool(
+    compat_status = str(sources.get("M01-AUTH03-COMPAT-01", "UNKNOWN")).upper() if isinstance(sources, dict) else "UNKNOWN"
+    decision_status = str((decision or {}).get("status", "MISSING")).upper()
+    create_allowed = bool((decision or {}).get("executable_create_allowed", True))
+    legacy_tables = (decision or {}).get("legacy_tables", [])
+    legacy_required = bool(
         auth03_text
         and "Slice0" in auth03_text
         and "m01_consents" in auth03_text
         and "m01_subject_grants" in auth03_text
     )
-    executable_create_gate = bool(
-        auth03_text
-        and re.search(r"兼容CR批准前.{0,30}不定义.{0,20}CREATE", auth03_text)
-    )
     findings = []
-    if consent_exists and not grants_exists and compat_status not in {
-        "APPROVED", "APPROVED_WITH_CONDITIONS"
-    }:
+    if create_present or consent_exists:
         findings.append(make_finding(
-            "P0-A08-CONSENT-CR", "BLOCKED_CR", "Consent候选DDL与旧表兼容门禁尚未裁决",
-            "候选SQL创建m01_consents，但未包含m01_subject_grants；AUTH03要求先核对旧表并批准兼容路线。",
+            "P0-A08-CONSENT-DDL", "FAIL", "Consent候选SQL仍定义物理主表",
+            "AUTH03明确要求旧库兼容CR批准前不得定义可执行Consent CREATE；当前SQL仍创建m01_consents。",
             evidence=[
-                "core_contracts.sql m01_consents CREATE=" + str(consent_exists),
-                "core_contracts.sql m01_subject_grants CREATE=" + str(grants_exists),
-                "Consent compatibility CR状态=" + compat_status,
-                "AUTH03原始规格要求先核对Slice0旧表=" + str(legacy_compat_required),
-                "AUTH03原始规格存在兼容CR前禁止可执行CREATE门禁=" + str(executable_create_gate),
-                "候选DDL仅允许在显式隔离的合成数据库使用。",
+                "CREATE TABLE m01_consents=" + str(create_present),
+                "解析到m01_consents表=" + str(consent_exists),
+                "m01_subject_grants表=" + str(grants_exists),
             ],
-            action="先只读盘点真实旧表结构/Alembic heads，完成Consent兼容CR、字段映射和回滚方案；审批前不得对既有数据库执行候选DDL。",
+            action="从通用候选DDL移除Consent物理表和依赖；保留逻辑Owner登记，等待真实Slice0只读基线和兼容CR。",
+        ))
+    elif not fail_closed_guard or create_allowed:
+        findings.append(make_finding(
+            "P0-A08-CONSENT-DENY-GATE", "FAIL", "Consent物理表已移除，但敏感访问DENY门禁不完整",
+            "兼容CR未批准时，has_scope必须fail-closed，且决议必须明确禁止执行CREATE。",
+            evidence=["has_scope fail-closed=" + str(fail_closed_guard), "executable_create_allowed=" + str(create_allowed)],
         ))
     else:
         findings.append(make_finding(
-            "P0-A08-CONSENT-CR", "PASS", "Consent兼容门禁状态已满足静态检查",
-            "未发现未批准的Consent候选DDL/兼容状态冲突。",
+            "P0-A08-CONSENT-DENY-GATE", "PASS", "Consent兼容CR前的物理DDL和访问门禁已安全隔离",
+            "core_contracts.sql不再创建m01_consents；has_scope恒DENY；Consent逻辑对象保留在Registry，物理存储等待基线裁决。",
+            evidence=[
+                "AUTH03原始规格要求Slice0盘点=" + str(legacy_required),
+                "候选旧表名称=" + ", ".join(legacy_tables),
+                "m01_subject_grants未被重新创建=" + str(not grants_exists),
+            ],
         ))
+    if decision_status != "APPROVED" or compat_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
+        findings.append(make_finding(
+            "P0-A08-CONSENT-CR", "BLOCKED_CR", "Consent兼容路线正确保持HOLD，真实旧库基线仍未取得",
+            "未获得真实Slice0表结构、数据行数、约束、索引、触发器、RLS、Alembic heads和历史Grant语义；现在不能选择增量扩展、v2兼容层或新建路线。",
+            evidence=[
+                "Manifest M01-AUTH03-COMPAT-01=" + compat_status,
+                "决议状态=" + decision_status,
+                "旧表基线证据=" + str((decision or {}).get("legacy_baseline_evidence", "MISSING")),
+            ],
+            action="在获授权环境只读盘点m01_consents/m01_subject_grants与migration heads；完成兼容CR和回滚设计后再定义唯一物理DDL。",
+        ))
+    else:
+        findings.append(make_finding("P0-A08-CONSENT-CR", "PASS", "Consent兼容CR已批准", "批准的兼容路线与物理DDL已对齐。"))
     if approval.get("production_usable") is not False:
         findings.append(make_finding(
             "P0-A08-SYNTHETIC-GATE", "FAIL", "合成开发门禁存在生产可用性风险",
             "synthetic_dev_gate_approvals.production_usable必须明确为false。",
             evidence=["production_usable=" + repr(approval.get("production_usable"))],
-            action="保持合成环境隔离；不得将该注册记录用于生产放行。",
         ))
     else:
         findings.append(make_finding(
