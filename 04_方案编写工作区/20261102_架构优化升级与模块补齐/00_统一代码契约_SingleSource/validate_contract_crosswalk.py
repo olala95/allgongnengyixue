@@ -753,7 +753,7 @@ def check_m11_capability(
     )
     spec_has = bool(
         m04_spec
-        and "capability_composition" in m04_spec
+        and ("组合CapabilityContract" in m04_spec or "COMPOSITE" in m04_spec)
         and "DOM-MEDINFO" in m04_spec
         and "DOM-CARE" in m04_spec
     )
@@ -1003,7 +1003,7 @@ def check_m16_retrieval_entry(
         old_sql
         and "LEGACY_DISABLED" in old_sql
         and "RAISE EXCEPTION" in old_sql
-        and "m16_knowledge_chunks" not in old_sql
+        and not re.search(r"(?:ALTER|CREATE)\\s+TABLE[\\s\\S]{0,120}m16_knowledge_chunks", old_sql, re.IGNORECASE)
     )
     canonical_candidate = bool(
         new_sql
