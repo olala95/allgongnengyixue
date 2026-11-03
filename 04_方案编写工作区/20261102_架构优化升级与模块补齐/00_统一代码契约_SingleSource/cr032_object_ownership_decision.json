@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "decision_id": "CR-FACT01-032-DECISION-PROPOSAL",
+  "source_cr": "CR-FACT01-032",
+  "status": "PROPOSED_NOT_APPROVED",
+  "decisions": [
+    {
+      "object": "FactSnapshot",
+      "owner": "M02/FACT05",
+      "status": "OWNED_CANDIDATE",
+      "purpose": "Immutable, version-bound list of eligible fact references used by a bounded task or plan.",
+      "storage": "M02/FACT05-owned aggregate; no DDL/migration before CR approval.",
+      "write_rule": "M02 only; never written by M03 projection or M04 task runtime.",
+      "projection_writer": null
+    },
+    {
+      "object": "FactSnapshotItem",
+      "owner": "M02/FACT05",
+      "status": "OWNED_CANDIDATE",
+      "purpose": "Item/reference within FactSnapshot; carries fact_version_ref and eligibility/selection reason references, not copied fact payload.",
+      "storage": "Child item of FactSnapshot aggregate; separate physical table only if FACT05 Owner approves.",
+      "write_rule": "M02 only.",
+      "projection_writer": null
+    },
+    {
+      "object": "PersonStateSnapshot",
+      "owner": null,
+      "status": "DEFERRED_NO_SEPARATE_OBJECT",
+      "purpose": "No distinct purpose/schema/field dictionary/refresh and invalidation contract has been approved.",
+      "storage": "No table, API, independent version stream or migration. Reuse FactSnapshot for task-scoped evidence and M03 read projection for display.",
+      "write_rule": "No independent writer until a separate CR proves a distinct aggregate is necessary.",
+      "projection_writer": null
+    },
+    {
+      "object": "TaskSnapshot",
+      "owner": "M04",
+      "status": "OWNED_CANDIDATE",
+      "purpose": "Minimal resumable task context, plan/version references, PEV cursor, budgets and waiting/handoff references.",
+      "storage": "M04 runtime context; no copied HealthFact values, report bodies or duplicate M02 facts.",
+      "write_rule": "M04 only; M00 WorkerLease stores pointer only.",
+      "projection_writer": null
+    }
+  ],
+  "non_goals": [
+    "Do not create a second patient-state record.",
+    "Do not copy fact payloads into M04 checkpoint/task snapshots.",
+    "Do not create DDL or migration before Owner approval."
+  ],
+  "owner_signatures": [],
+  "approval_gate": [
+    "M02/FACT05 Owner",
+    "M04 Owner",
+    "M00 data-platform Owner"
+  ]
+}
