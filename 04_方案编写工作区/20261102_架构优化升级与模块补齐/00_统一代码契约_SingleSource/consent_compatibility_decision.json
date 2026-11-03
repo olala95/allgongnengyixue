@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "decision_id": "M01-AUTH03-COMPAT-01",
+  "status": "BLOCKED_BASELINE",
+  "executable_create_allowed": false,
+  "legacy_tables": [
+    "m01_consents",
+    "m01_subject_grants"
+  ],
+  "legacy_baseline_evidence": "MISSING_NOT_CONNECTED_NO_READ_ONLY_SCHEMA_OR_ALEMBIC_REPORT",
+  "selected_migration_route": null,
+  "migration_routes_not_selected": [
+    "RETAIN_AND_INCREMENTALLY_EXTEND_EXISTING_TABLES",
+    "V2_CANONICAL_TABLE_WITH_COMPATIBILITY_LAYER",
+    "CREATE_CANONICAL_TABLE_ONLY_IF_ABSENT_AFTER_BASELINE"
+  ],
+  "security_behavior_until_approval": "DENY_ALL_SENSITIVE_HEALTH_ACCESS",
+  "sql_behavior": "No m01_consents or m01_subject_grants CREATE, no Consent FK, no revoke function; fm_v14.has_scope returns false until compatibility and AUTH04 contracts are approved.",
+  "prohibited": [
+    "Do not infer ACTIVE Consent from legacy Grant.",
+    "Do not create a same-name table in an existing schema.",
+    "Do not execute destructive down migration.",
+    "Do not claim full revocation propagation before AUTH04 ACK evidence."
+  ],
+  "required_baseline": [
+    "table existence and exact columns/types/nullability/defaults",
+    "PK/FK/unique/check constraints",
+    "indexes and triggers",
+    "RLS policies and grants",
+    "row counts and redacted state distribution",
+    "Alembic heads and applied revision inventory",
+    "historical Grant-to-Consent semantics and provenance"
+  ],
+  "owner_signatures": [],
+  "approval_gate": [
+    "M01 AUTH03 Owner",
+    "M00 migration Owner",
+    "AUTH04 Owner",
+    "M02/M04/M05 ConsumerGuard Owners"
+  ]
+}
