@@ -70,7 +70,7 @@ EXPECTED_EXACT_OVERLAP = {
 }
 M04_RUNTIME_OBJECTS = {
     "TaskPlanVersion": (r"\bTaskPlanVersion\b", r"\bm04_task_plan_versions?\b"),
-    "PlanNode/DAG": (r"\bPlanNode\b", r"\bDAG\b", r"\bm04_plan_nodes?\b", r"\bm04_task_dag\b"),
+    "PlanNode/DAG": (r"\bPlanGraphSnapshot\b", r"\bPlanNode\b", r"\bDependencyEdge\b", r"plan_graph_snapshot\s+jsonb"),
     "ActionDecision": (r"\bActionDecision\b", r"\bm04_action_decisions?\b"),
     "ExecutionAttempt": (r"\bExecutionAttempt\b", r"\bm04_execution_attempts?\b"),
     "TaskCheckpoint": (r"\bTaskCheckpoint\b", r"\bm04_task_checkpoints?\b"),
