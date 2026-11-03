@@ -40,3 +40,16 @@ DEV03历史原版为7个PG用例，Slice0为9个；现场必须按实际仓库�
 ## 七项深层补丁修订入口
 
 2026年11月2日追加修订总控V1.4、M02 V1.2、M04 V1.2及SingleSource。最新变更和分层验证见[七项补丁联动与验收](七项深层补丁_联动与验收.md)。M04 V1.1及历史manifest保留各自时点，不再作为当前M04入口。deep_patch_models.py只定义新增字段，由core_schemas.py统一导出JSON Schema；deep_patch_reference.py提供有界合成参考函数；deep_patch_extensions.fragment.sql为构建输入，唯一可执行DDL仍为core_contracts.sql。apply_deep_patches.py是一次性修订脚本，不在日常生成流程重复执行。
+
+## A02领域能力、共享循证与M05 MCP补充规格（2026年11月3日）
+
+本次新增架构补充，仍属于ARCH-20261102-V1.4-CANDIDATE的S1候选变更，不代表生产批准：
+
+1. [A02动态领域能力与共享循证能力架构补充规格V0.2](../../../03_模块方案/M04_动态决策与领域能力/04_A02动态领域能力与共享循证能力架构补充规格_V0.2.md)：严格保留既有八个domain_id，区分领域能力、分析能力和共享基础能力；明确Evidence Intelligence及冲突Owner。
+2. [M05统一工具治理与MCP接入工程规格V0.1](../../../03_模块方案/M05_工具治理与MCP接入/01_M05统一工具治理与MCP接入工程规格_V0.1.md)：MCP只作为M05外部适配协议，含Server/Tool注册、权限、隐私、网络安全、回执、幂等、恢复及验收。
+3. 本目录01总控V1.4、03 M04 V1.2、05 M16 V1.0已追加相应裁决条款；09 M17已追加A02循证与MCP安全合成测试。
+4. 10号Codex开发手册已追加A02/M05任务拆分与前置约束。
+
+原DomainCapabilityContract V0.1 DOCX及现有DOCX交付原件未被覆盖；新增Markdown规格作为本次增量补充入口。尚未生成与这些Markdown同步的DOCX版，也未修改SingleSource公共Schema/DDL。所有新增字段、枚举、表、事件及权限变更须另行CR和Owner批准。
+
+阅读顺序：先读01总控V1.4 → A02补充规格 → M04 V1.2 → M16 V1.0 → M05 MCP规格 → M08/M17 → 10号Codex手册。
