@@ -999,16 +999,27 @@ def check_m16_retrieval_entry(
     }
     old_listed = "retrieval_extensions.sql" in manifest_paths
     new_listed = "m16_retrieval_extensions.sql" in manifest_paths
-    old_targets_legacy = bool(old_sql and "m16_knowledge_chunks" in old_sql)
-    new_claims_canonical = bool(
-        new_sql and re.search(r"canonical entry point|canonical", new_sql, re.IGNORECASE)
+    legacy_disabled = bool(
+        old_sql
+        and "LEGACY_DISABLED" in old_sql
+        and "RAISE EXCEPTION" in old_sql
+        and "m16_knowledge_chunks" not in old_sql
     )
-    readme_holds = bool(
-        readme
-        and "P0-A-09" in readme
-        and "不得自动选择或执行任一脚本" in readme
+    canonical_candidate = bool(
+        new_sql
+        and "m16_kb_canonical_chunks" in new_sql
+        and "m16_chunk_embeddings" in new_sql
+        and "m16_embedding_profiles" in new_sql
+        and "paradedb" in new_sql.lower()
     )
     decision = load_json(m16_decision_path)
+    decision_shape = bool(
+        isinstance(decision, dict)
+        and decision.get("canonical_entry") == "m16_retrieval_extensions.sql"
+        and decision.get("legacy_disposition") == "RETAIN_DISABLED_NO_EXECUTION"
+        and decision.get("execution_allowed") is False
+        and decision.get("owner_signatures") == []
+    )
     approved_decision = bool(
         isinstance(decision, dict)
         and str(decision.get("status", "")).upper() in {"APPROVED", "APPROVED_WITH_CONDITIONS"}
@@ -1017,36 +1028,42 @@ def check_m16_retrieval_entry(
         and decision.get("owner_signatures")
     )
     evidence = [
-        "Manifest同时列出旧脚本=" + str(old_listed) + "、新脚本=" + str(new_listed),
-        "旧脚本指向m16_knowledge_chunks=" + str(old_targets_legacy),
-        "新脚本声明Canonical入口=" + str(new_claims_canonical),
-        "README临时HOLD门禁=" + str(readme_holds),
-        "Owner决议文件已批准=" + str(approved_decision),
+        "Manifest同时登记新旧脚本=" + str(old_listed and new_listed),
+        "旧脚本已改为硬停止Legacy=" + str(legacy_disabled),
+        "新脚本对齐M16 canonical chunk/embedding profile=" + str(canonical_candidate),
+        "机器决议结构完整=" + str(decision_shape),
+        "Owner决议已批准=" + str(approved_decision),
     ]
-    if old_listed and new_listed and old_targets_legacy and new_claims_canonical and not approved_decision:
-        return [make_finding(
-            "P0-A09-M16-ENTRY", "BLOCKED_OWNER", "M16检索扩展Canonical入口仍待Owner裁决",
-            "Manifest包含两份目标结构不同的扩展脚本；新脚本自称Canonical，而README已明确要求等待Owner决议。",
-            evidence=evidence,
-            action="由M16/M00数据库Owner签核唯一Canonical入口、Legacy处置、依赖版本、迁移/回滚边界，并同步Manifest/README/M16规格。",
-        )]
     if not old_listed or not new_listed or not old_sql or not new_sql:
         return [make_finding(
             "P0-A09-M16-SOURCE", "NOT_RUN", "M16检索扩展脚本证据不完整",
-            "Manifest或扩展脚本缺失，无法比较两个入口。",
+            "Manifest或扩展脚本缺失，无法确定唯一入口。",
+            evidence=evidence,
+        )]
+    if not legacy_disabled:
+        return [make_finding(
+            "P0-A09-M16-LEGACY-GATE", "FAIL", "Legacy检索扩展脚本尚未被硬禁用",
+            "旧脚本不得继续指向m16_knowledge_chunks或允许误执行。",
+            evidence=evidence,
+            action="将旧脚本改为仅抛出LEGACY_DISABLED异常；不删除历史文件以保留审计。",
+        )]
+    if not canonical_candidate or not decision_shape:
+        return [make_finding(
+            "P0-A09-M16-DECISION-SHAPE", "FAIL", "M16 Canonical候选入口或机器决议不完整",
+            "新脚本必须绑定m16_kb_canonical_chunks，并明确扩展、模型、维度、tokenizer及验收门禁。",
             evidence=evidence,
         )]
     if approved_decision:
         return [make_finding(
-            "P0-A09-M16-ENTRY", "PASS", "M16检索扩展入口已有批准决议",
+            "P0-A09-M16-ENTRY", "PASS", "M16检索扩展唯一入口已获批准",
             "Canonical入口及Legacy处置均有Owner签核记录。",
             evidence=evidence,
         )]
     return [make_finding(
-        "P0-A09-M16-ENTRY", "BLOCKED_OWNER", "M16检索扩展入口决议尚未提供",
-        "存在多份扩展脚本，但未找到带Owner签核的唯一入口决议。",
+        "P0-A09-M16-ENTRY", "BLOCKED_OWNER", "M16技术入口已明确，Owner签核和扩展验收仍待完成",
+        "m16_retrieval_extensions.sql是唯一Canonical候选；retrieval_extensions.sql保留为硬停止Legacy。新入口不得执行，直到M16/M00 Owner批准固定版本、tokenizer、模型profile和PG16验收。",
         evidence=evidence,
-        action="补齐M16/M00 Owner签核证据后再更新正式Manifest。",
+        action="由M16与M00数据库Owner签核唯一入口、扩展版本/namespace、中文分词、HNSW/BM25、RLS、召回/性能测试及回滚方案。",
     )]
 
 
