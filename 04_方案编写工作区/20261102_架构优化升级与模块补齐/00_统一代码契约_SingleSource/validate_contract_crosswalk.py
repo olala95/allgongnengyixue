@@ -337,7 +337,7 @@ def check_projection_writer(registry: dict[str, Any]) -> list[dict[str, Any]]:
                 owner = str(item.get("module_owner", "UNASSIGNED"))
                 by_owner[owner] = by_owner.get(owner, 0) + 1
         findings.append(make_finding(
-            "P0-A01-OWNER-DECISION", "BLOCKED_OWNER", "31类Projection Writer记录待Owner确认",
+            "P0-A01-OWNER-DECISION", "BLOCKED_OWNER", "31条Projection Writer记录待Owner确认",
             f"{len(missing)}条记录缺少projection_writer键；缺失不等于显式null。",
             evidence=[
                 "按module_owner分布：" + json.dumps(by_owner, ensure_ascii=False, sort_keys=True),
@@ -495,6 +495,7 @@ def check_fact_snapshot(
     registry: dict[str, Any],
     manifest: dict[str, Any],
     audit_report: str | None,
+    cr032_text: str | None,
 ) -> list[dict[str, Any]]:
     objects = registry.get("objects", [])
     matches = [
@@ -514,7 +515,17 @@ def check_fact_snapshot(
         and "OWNED (candidate)" in audit_report
         and "OWNER_DECISION" in audit_report
     )
-    if cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"} or normative == "OWNER_DECISION" or report_conflict:
+    source_candidate_claim = bool(
+        cr032_text
+        and "FactSnapshot" in cr032_text
+        and re.search(r"OWNED\\s*\\(candidate\\)", cr032_text, re.IGNORECASE)
+    )
+    if (
+        cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}
+        or normative == "OWNER_DECISION"
+        or report_conflict
+        or source_candidate_claim
+    ):
         return [make_finding(
             "P0-A03-CR-032", "BLOCKED_CR", "FactSnapshot权属状态等待CR-032裁决",
             "CR-032候选材料与Registry的FactSnapshot规范状态尚未形成批准后的单一结论。",
@@ -522,6 +533,7 @@ def check_fact_snapshot(
                 "Registry normative_status=" + normative,
                 "CR-FACT01-032 status=" + cr_status,
                 "审查报告记录候选OWNED与Registry OWNER_DECISION冲突=" + str(report_conflict),
+                "CR-032原始DOCX候选OWNED声明=" + str(source_candidate_claim),
             ],
             action="由M02/FACT05及相关Owner完成FactSnapshot/FactSnapshotItem/PersonStateSnapshot边界裁决，并批准CR-FACT01-032。",
         )]
@@ -668,12 +680,17 @@ def check_m04_runtime_objects(
         "UNKNOWN",
     ) if isinstance(sources, dict) else "UNKNOWN"
     findings = []
+    spec_mentions = [
+        name for name, patterns in M04_RUNTIME_OBJECTS.items()
+        if m04_spec and _contains_any(patterns, m04_spec)
+    ]
     if missing:
         findings.append(make_finding(
             "P0-A06-PERSISTENCE-MAPPING", "BLOCKED_OWNER", "M04运行对象缺少完整存储/Port映射证据",
             "在Registry、Python模型、JSON Schema和SQL中未找到以下运行对象的可追溯映射。",
             evidence=[
                 "未定位对象：" + ", ".join(missing),
+                "M04规格中明确列出的逻辑对象：" + ", ".join(spec_mentions),
                 "检查不要求每个逻辑对象都新增独立SQL表；允许Owner批准共享存储或Port映射。",
             ],
             action="由M04/M00/数据架构Owner逐项确认Schema、Store/Port、版本、Hash、幂等、CAS、恢复与migration_owner。",
@@ -718,12 +735,17 @@ def check_worker_objects(
         "UNKNOWN",
     ) if isinstance(sources, dict) else "UNKNOWN"
     findings = []
+    source_mentions = [
+        name for name, patterns in WORKER_OBJECTS.items()
+        if dev05_text and _contains_any(patterns, dev05_text)
+    ]
     if missing:
         findings.append(make_finding(
             "P0-A07-WORKER-REGISTRY", "BLOCKED_OWNER", "DEV05 Worker对象未进入SingleSource Owner注册",
             "Worker Lease或Worker DLQ未在Registry/模型/Schema/SQL中找到正式映射。",
             evidence=[
                 "未定位对象：" + ", ".join(missing),
+                "DEV05原始规格中提及的Worker对象：" + ", ".join(source_mentions),
                 "Worker DLQ必须与DEV04 Event DLQ分开；Checkpoint正文仍归M04。",
             ],
             action="由M00 DEV05与M04 Owner确认唯一Owner、Port、状态、权限、迁移和测试映射。",
@@ -760,6 +782,16 @@ def check_consent_compatibility(
         ),
         "UNKNOWN",
     ) if isinstance(sources, dict) else "UNKNOWN"
+    legacy_compat_required = bool(
+        auth03_text
+        and "Slice0" in auth03_text
+        and "m01_consents" in auth03_text
+        and "m01_subject_grants" in auth03_text
+    )
+    executable_create_gate = bool(
+        auth03_text
+        and re.search(r"兼容CR批准前.{0,30}不定义.{0,20}CREATE", auth03_text)
+    )
     findings = []
     if consent_exists and not grants_exists and compat_status not in {
         "APPROVED", "APPROVED_WITH_CONDITIONS"
@@ -771,6 +803,8 @@ def check_consent_compatibility(
                 "core_contracts.sql m01_consents CREATE=" + str(consent_exists),
                 "core_contracts.sql m01_subject_grants CREATE=" + str(grants_exists),
                 "Consent compatibility CR状态=" + compat_status,
+                "AUTH03原始规格要求先核对Slice0旧表=" + str(legacy_compat_required),
+                "AUTH03原始规格存在兼容CR前禁止可执行CREATE门禁=" + str(executable_create_gate),
                 "候选DDL仅允许在显式隔离的合成数据库使用。",
             ],
             action="先只读盘点真实旧表结构/Alembic heads，完成Consent兼容CR、字段映射和回滚方案；审批前不得对既有数据库执行候选DDL。",
@@ -937,7 +971,10 @@ class ContractCrosswalkValidator:
                 check_identity_crosswalk(crosswalk, manifest, cr_fields, audit_report)
             )
         if isinstance(registry, dict) and isinstance(manifest, dict):
-            self.findings.extend(check_fact_snapshot(registry, manifest, audit_report))
+            cr032_text = docx_text(self.repo_root / CR032_DOCX)
+            self.findings.extend(
+                check_fact_snapshot(registry, manifest, audit_report, cr032_text)
+            )
         if (
             python_source is not None
             and isinstance(schema, dict)
