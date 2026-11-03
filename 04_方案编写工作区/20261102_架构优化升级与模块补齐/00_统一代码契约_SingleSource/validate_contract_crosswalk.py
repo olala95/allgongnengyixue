@@ -680,10 +680,14 @@ def check_m04_runtime_objects(
         "UNKNOWN",
     ) if isinstance(sources, dict) else "UNKNOWN"
     findings = []
-    spec_mentions = [
-        name for name, patterns in M04_RUNTIME_OBJECTS.items()
-        if m04_spec and _contains_any(patterns, m04_spec)
-    ]
+    spec_mentions = []
+    if m04_spec:
+        for name, patterns in M04_RUNTIME_OBJECTS.items():
+            spec_patterns = patterns
+            if name == "TaskCheckpoint":
+                spec_patterns = patterns + (r"\\bCheckpoint\\b",)
+            if _contains_any(spec_patterns, m04_spec):
+                spec_mentions.append(name)
     if missing:
         findings.append(make_finding(
             "P0-A06-PERSISTENCE-MAPPING", "BLOCKED_OWNER", "M04运行对象缺少完整存储/Port映射证据",
