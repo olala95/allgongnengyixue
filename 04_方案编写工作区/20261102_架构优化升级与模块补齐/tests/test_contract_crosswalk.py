@@ -307,7 +307,7 @@ CREATE TABLE m04_execution_attempts (
  event_kind text NOT NULL CHECK(event_kind IN ('STARTED','UNKNOWN','RECONCILED_NOT_EXECUTED')),
  tool_invocation_ref uuid
 );
-CREATE FUNCTION fm_v14.m04_attempt_event_guard() RETURNS trigger AS $ BEGIN RETURN NEW; END $;
+CREATE FUNCTION fm_v14.m04_attempt_event_guard() RETURNS trigger AS $ BEGIN IF FOUND THEN NULL; END IF; RETURN NEW; END $;
 CREATE TRIGGER m04_execution_attempts_state_guard BEFORE INSERT ON m04_execution_attempts FOR EACH ROW EXECUTE FUNCTION fm_v14.m04_attempt_event_guard();
 CREATE TRIGGER m04_execution_attempts_immutable BEFORE UPDATE OR DELETE ON m04_execution_attempts FOR EACH ROW EXECUTE FUNCTION fm_v14.append_only();
 CREATE TABLE m04_task_checkpoints (

@@ -110,8 +110,13 @@ BEGIN
  FROM fm_v14.m04_execution_attempts
  WHERE tenant_id=NEW.tenant_id AND attempt_ref=NEW.attempt_ref
  ORDER BY event_seq DESC LIMIT 1;
- last_seq:=last_row.event_seq;
- last_kind:=last_row.event_kind;
+ IF FOUND THEN
+   last_seq:=last_row.event_seq;
+   last_kind:=last_row.event_kind;
+ ELSE
+   last_seq:=NULL;
+   last_kind:=NULL;
+ END IF;
  IF NEW.event_seq<>COALESCE(last_seq,0)+1 THEN
    RAISE EXCEPTION 'ATTEMPT_EVENT_SEQUENCE_CONFLICT';
  END IF;

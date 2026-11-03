@@ -886,7 +886,8 @@ def check_m04_runtime_objects(
         and "RECONCILED_NOT_EXECUTED" in attempt
         and "CREATE FUNCTION fm_v14.m04_attempt_event_guard()" in runtime_sql
         and "CREATE TRIGGER m04_execution_attempts_state_guard" in runtime_sql
-        and "CREATE TRIGGER m04_execution_attempts_immutable" in runtime_sql)
+        and "CREATE TRIGGER m04_execution_attempts_immutable" in runtime_sql
+        and "IF FOUND THEN" in runtime_sql)
     findings.append(make_finding("P0-A06-ATTEMPT-EVENT-MODEL","PASS" if attempt_ok else "FAIL",
         "ExecutionAttempt状态事件流与追加式约束一致" if attempt_ok else "ExecutionAttempt追加式存储与状态生命周期不一致",
         "STARTED/WAITING/UNKNOWN/终态以新事件记录，旧事件不可更新；UNKNOWN必须对账。" if attempt_ok else "禁止在append_only表中UPDATE STARTED为终态；必须以attempt_ref/event_seq/event_kind追加事件并强制UNKNOWN回执对账。",
