@@ -6,11 +6,12 @@
 
 - core_schemas.py定义候选Pydantic模型、三级Router、PEV边表、预算、调用哈希、TTL边界、出站白名单和执行者铁律。
 - core_contracts.schema.json由上述Python源生成，禁止独立手工改动。Schema正确不等于身份已认证。
+- domain_capability_contract.schema.json是独立候选配置契约Schema，不由core_schemas.py生成；其版本和批准状态由domain_capability_composition_decision.json管理，不得把它误解为M11多引用字段。
 - core_contracts.sql是唯一DDL正文，创建fm_v14隔离Schema；PEV SQL守卫由相同Python边表生成，其他跨层字段通过field_crosswalk及检查报告核对。
 - ownership_registry.json记录模块与formal slice的候选单写归属。SQL当前只示范模块级角色隔离，不证明FACT01/02/04切片权限已完成。
-- identity_field_crosswalk.json记录22项字段与边界；旧subject_id需逐表举证，不是全库改名。
+- identity_field_crosswalk.json记录32个候选规范字段；CR-M01-033矩阵的22项源字段/字段组由cr033_reconciliation.json逐项映射、拆分或标记范围外/遗留。旧subject_id仍需逐表举证，不是全库改名。
 - policy_candidates.json仅保留用户TTL示例和来源权重，全部未批准、未启用。
-- 检索扩展脚本入口存在P0-A-09冲突：retrieval_extensions.sql对应旧m16_knowledge_chunks候选结构；m16_retrieval_extensions.sql对应m16_kb_canonical_chunks及新Embedding表。两者的Canonical/Legacy状态须由M16/M00 Owner签核；签核前部署流程不得自动选择或执行任一脚本。
+- M16检索扩展入口已形成候选裁决：m16_retrieval_extensions.sql是唯一Canonical候选；retrieval_extensions.sql已硬停止并保留审计。该候选尚未M16/M00 Owner批准，execution_allowed=false；任何自动部署必须拒绝执行两者，直到签核和PG16验收完成。
 
 Python源和SQL之间仍有物理存储列、服务端生成字段及Port字段差异；应看契约manifest及映射，不能假定一个请求模型直接等于一张表。完整Policy、Eligibility、Provider验证、列级义务、M11计划与M17审核业务不在此候选样例中实现。
 
@@ -63,12 +64,12 @@ SET LOCAL上下文只能由已完成AUTH01认证及AUTH03授权的中间件构�
 
 ## P0-A技术裁决状态（2026-11-04，候选未批准）
 
-- **A01 Registry：** 之前缺失的31条`projection_writer`已逐条补为显式`null`，表示这些对象不是派生投影；Registry不再存在projection_writer键缺失。该结构修复不替代各模块Owner对整体Registry的签核。
+- **A01 Registry：** 之前缺失的31条`projection_writer`在工作分支暂填显式`null`作为候选处置；这不是Owner确认。`projection_writer_decision.json`仍为`PROPOSED_NOT_APPROVED`，31条均为`PENDING_OWNER`且`owner_signatures`为空。结构不缺键不等于Owner决议通过，校验器必须保持`BLOCKED_OWNER`。
 - **A02 身份字段：** 当前Crosswalk含32个规范字段；CR-M01-033原始22项字段/字段组已在`cr033_reconciliation.json`逐项处置，明确直接映射、内部主键、上下文拆分、范围外及遗留逐表审查。CR仍为OPEN_NOT_APPROVED，不生成生产身份DDL。
 - **A03 Snapshot：** FactSnapshot/FactSnapshotItem归M02/FACT05候选；TaskSnapshot归M04运行时；PersonStateSnapshot暂不建立独立表/API/迁移，等待独立用途证明。CR-032仍待签核。
 - **A04 required_roles：** 已从M11DomainSection SQL移除；M08适用规则生成required_roles，M17 ReviewWorkItem绑定M08评估回执并保存不可变快照。M11激活守卫从当前M08回执读取必需角色。
 - **A05 Capability：** M11保持单数capability_contract_ref，指向版本化组合根；DOM-MEDINFO/DOM-CARE必须显式绑定动作、Owner、ScopeGrant和版本，权限按交集计算。候选Schema和决议已新增，Owner签核未完成。
-- **M04/DEV05：** 已新增M04四类运行时追加式候选存储与M00两类Worker候选存储；M04拥有Checkpoint正文，M00只存指针；M00不创建第二套AgentTask/ExecutionAttempt/Checkpoint表。扩展DDL有合成环境与CR/平台门禁，禁止在批准前执行。
+- **M04/DEV05：** 已形成M04四类追加式候选表与M00两类Worker候选表。`m04_execution_attempts`采用`attempt_ref + event_seq + event_kind`追加事件流，禁止更新旧事件；最新事件派生当前状态。Checkpoint使用`worker_work_id`与`lease_fencing_token`成对字段：Fast Path两者均空，DEV05 Worker路径两者均有值并由LeaseGuard核验。M04拥有Checkpoint正文，M00只存指针，不创建第二套AgentTask/ExecutionAttempt/Checkpoint表。扩展DDL仍受合成环境与CR/平台门禁约束。
 - **A08 Consent：** 已从`core_contracts.sql`移除`m01_consents`物理CREATE、外键、撤回函数及相关表权限；`has_scope`在兼容CR前恒DENY。真实Slice0旧表/Alembic基线缺失，因此Consent迁移路线保持BLOCKED_BASELINE，不猜测、不新建同名表。
 - **A09 M16：** `m16_retrieval_extensions.sql`是唯一Canonical候选；`retrieval_extensions.sql`已改为硬停止Legacy文件。新入口仍需M16/M00 Owner签核及PG16扩展、分词、模型维度、RLS、召回和性能验收。
 
