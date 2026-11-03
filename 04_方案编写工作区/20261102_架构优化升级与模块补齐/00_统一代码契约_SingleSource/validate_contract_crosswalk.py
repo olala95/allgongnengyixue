@@ -685,7 +685,7 @@ def check_m04_runtime_objects(
         for name, patterns in M04_RUNTIME_OBJECTS.items():
             spec_patterns = patterns
             if name == "TaskCheckpoint":
-                spec_patterns = patterns + (r"\\bCheckpoint\\b",)
+                spec_patterns = patterns + (r"\bCheckpoint\b",)
             if _contains_any(spec_patterns, m04_spec):
                 spec_mentions.append(name)
     if missing:
