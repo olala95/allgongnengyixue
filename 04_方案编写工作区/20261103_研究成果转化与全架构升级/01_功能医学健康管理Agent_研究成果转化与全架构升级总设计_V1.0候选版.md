@@ -664,6 +664,7 @@ DEV05、DEV06的候选规格已有明确Owner边界：M04拥有TaskCheckpoint/�
 5. M11 SAFETY_HOLD不能被LLM、客服、付款或订单状态自动解除。
 6. M17编号A02-EVD-001至003在两个分组重复使用；P0-D提出将跨文件映射组三项改为A02-XW-007至009，须由M17 Owner确认后更新源文档和测试manifest。
 7. 现有M17 342项静态设计测试PASS不等于PG16、物理隔离、Agent E2E或900节点多Seed通过。
+8. 源文件复核另发现M04-SIM V0.1有36条独立合成候选用例，当前未纳入M17 68条source_mapping；P0-D已补入候选映射，不能与M04-UPG 16条混为一组。
 
 ### 21.2 当前状态
 
