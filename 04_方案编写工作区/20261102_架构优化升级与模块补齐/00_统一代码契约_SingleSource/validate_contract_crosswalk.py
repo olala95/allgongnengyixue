@@ -67,7 +67,7 @@ EXPECTED_EXACT_OVERLAP = {
 }
 M04_RUNTIME_OBJECTS = {
     "TaskPlanVersion": (r"\bTaskPlanVersion\b", r"\bm04_task_plan_versions?\b"),
-    "PlanNode/DAG": (r"\bPlanNode\b", r"\bm04_plan_nodes?\b", r"\bm04_task_dag\b"),
+    "PlanNode/DAG": (r"\bPlanNode\b", r"\bDAG\b", r"\bm04_plan_nodes?\b", r"\bm04_task_dag\b"),
     "ActionDecision": (r"\bActionDecision\b", r"\bm04_action_decisions?\b"),
     "ExecutionAttempt": (r"\bExecutionAttempt\b", r"\bm04_execution_attempts?\b"),
     "TaskCheckpoint": (r"\bTaskCheckpoint\b", r"\bm04_task_checkpoints?\b"),
@@ -246,7 +246,7 @@ def xlsx_sheet_rows(path: Path) -> list[tuple[str, list[dict[int, str]]]]:
 def xlsx_field_values(path: Path) -> list[str]:
     """Extract the field column from the CR-033 core-field Crosswalk worksheet."""
     for sheet_name, rows in xlsx_sheet_rows(path):
-        if "核心字段Crosswalk" not in sheet_name and not rows:
+        if "核心字段Crosswalk" not in sheet_name:
             continue
         for row_index, row in enumerate(rows):
             header_column = next(
@@ -518,7 +518,7 @@ def check_fact_snapshot(
     source_candidate_claim = bool(
         cr032_text
         and "FactSnapshot" in cr032_text
-        and re.search(r"OWNED\\s*\\(candidate\\)", cr032_text, re.IGNORECASE)
+        and re.search(r"OWNED\s*\(candidate\)", cr032_text, re.IGNORECASE)
     )
     if (
         cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}
