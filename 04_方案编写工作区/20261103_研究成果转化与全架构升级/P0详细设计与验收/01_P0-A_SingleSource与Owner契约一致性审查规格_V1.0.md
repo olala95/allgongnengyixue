@@ -285,3 +285,12 @@ P1还包括默认分区Owner继承规则、M02/FACT05与M03两层投影区分、
 审查报告将P0A验收扩展为P0A-13至P0A-28。原P0A-01至012继续保留。所有新增测试均为NOT_RUN；不得据静态文档检查改写为PASS。
 
 **状态：SPEC_WRITTEN / MAIN_STATIC_REVIEW_COMPLETED / OWNER_REVIEW_REQUIRED / CR_REQUIRED / PG16_NOT_RUN。**
+
+
+## 12. P0-A逐项整改执行入口（2026-11-04）
+
+9项P0问题的逐项决议、精确文件路径、Owner决策要求、CR门禁、自动化检查及关闭标准，统一见：
+
+- [06_P0-A逐项决议与文件修改清单_V1.0.md](./06_P0-A逐项决议与文件修改清单_V1.0.md)
+
+本规格继续作为P0-A技术审查范围与原始验收基线；新增执行清单不替代本规格，也不代表Owner签核或CR批准。P0A-01至P0A-28原编号保留。
