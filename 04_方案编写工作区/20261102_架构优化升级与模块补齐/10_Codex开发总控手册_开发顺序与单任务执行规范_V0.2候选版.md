@@ -440,3 +440,47 @@ CR-032/033、医学来源/TTL/DSSI/UL、人员资质和法域、DEV04锁/事件�
 - 工具结果不得覆盖M08，不得直接写M02/M16正式知识/M11正式计划。
 - MCP未知副作用不得盲目重试；M04预算和M00幂等身份不得重置。
 - 新增测试初始NOT_RUN；安全关键失败阻断发布。
+
+
+<!-- PAGEBREAK -->
+
+## 17 A02/M05跨文件审查后的正式候选任务映射
+
+本节与《12_A02_M05跨文件一致性审查报告V0.1》及《13_A02_M05新增开发任务与11号台账V0.3映射V0.1》联合阅读。它们是本轮最新候选裁决；本节 supersede 第16.2节中尚未映射Pack的临时任务清单。原32个任务ID不得删除或重编号。
+
+### 17.1 开发前必须完成的契约对齐
+
+1. A02 DomainCapability的八个domain_id与M11 HealthDomain八个domain_code不是同一分类；执行P07-04前必须审阅A02第13节crosswalk。
+2. ClaimSpec为任务级请求DTO，EvidenceBriefView为派生投影；当前SingleSource没有EvidenceClaim/EvidenceBrief正式模型。
+3. M16沿用knowledge_release_ref/graph_release_ref；不得创建第二EvidenceRelease。
+4. M04独占m04_tool_invocations；M05只返回ToolExecutionReceipt；完整回执Schema需CR。
+5. M01 AUTH03独占AccessDecision；M05本地策略只能收窄权限。M01 AUTH04拥有撤权Barrier/PropagationRun/DeliveryReceipt。
+6. M00 DEV06 AuditPort及DEV04 Outbox/Inbox复用现有Owner接口；DEV04 Consumer Handler禁止执行外部网络调用。
+7. Domain/Analysis/MCP Registry首期采用版本化manifest，不新增数据库表；动态管理需求另走CR。
+8. ClinicalTrials.gov当前不在M16候选来源白名单；未经M16 CR/Owner批准不得开放。
+
+### 17.2 台账映射与任务依赖
+
+新增任务统一以13号映射文件为准：P00-04、P06-04、P07-04、P07-05、P07-06、P09-05、P10-01至P10-04。Pack0/6/7/9/10任务数分别更新为4/4/6/5/4，总任务数从32变为42。
+
+既有任务依赖候选调整：
+- P07-01增加P07-04、P07-05前置；
+- P07-02增加P07-06前置；
+- P08-01仍依赖P07-03；
+- P09-05依赖P09-04、P07-06、P06-04。
+
+Pack10为可选MCP远端适配扩展，不是核心Agent首期运行的硬依赖。Pack7必须先完成Native Tool Port治理和M05执行网关。
+
+### 17.3 11号工作簿版本门禁
+
+当前11号XLSX V0.2仍是32任务、Pack0—9，尚未包含本轮新增任务。13号文件只是V0.3更新映射，不等于工作簿已经更新。Codex不得根据Markdown任务映射自行修改旧XLSX或把新增任务标记为已纳入。
+
+在开始P07及之后新增A02/M05任务前，必须生成11号XLSX V0.3：
+- 保留原32个任务ID、原有验收记录和公式语义；
+- 加入10个新任务及依赖；
+- 验收台账新增EV-097至EV-126，三层验收初始NOT_RUN；
+- 用例映射和独立断言增加跨文件场景；
+- Pack10标记为可选扩展；
+- 更新manifest/hash并独立核验工作簿公式、数据验证和引用范围。
+
+未生成并核验V0.3前，本轮新增任务保持SPEC_ONLY/HOLD，不得交给Codex执行。
