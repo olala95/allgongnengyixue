@@ -97,3 +97,19 @@ python -m unittest discover -s "04_方案编写工作区/20261102_架构优化�
 **退出码：** 0=全部静态检查PASS；1=存在确定性FAIL；2=存在Owner/CR阻断；3=存在未运行或缺失证据。多个状态并存时按FAIL、BLOCKED_CR、BLOCKED_OWNER、NOT_RUN的优先级汇总。
 
 该校验器的PASS只代表其覆盖的静态文件检查通过，不代表Owner签核、CR批准、PG16运行验收、临床安全认证或生产放行。当前P0-A尚未关闭，预期报告会明确列出已知FAIL和BLOCKED项。
+
+
+### V0.1覆盖范围与未覆盖项
+
+V0.1已实现首轮P0-A01至P0-A09的静态检查入口，能够读取CR-033原始XLSX字段列、CR-032/AUTH03/DEV05原始DOCX文本，并交叉核对Registry、Crosswalk、Python模型、JSON Schema、SQL和M16脚本入口。
+
+**V0.1不是完整P0-A验收器。** 以下仍需后续版本或独立验收任务覆盖：
+
+- P0A-13至P0A-28全部验收项的完整实现；
+- 全量Canonical Object、Port、Event字段双向映射；
+- 默认分区Owner/RLS继承；
+- 正式迁移白名单、真实旧库Schema/Alembic heads兼容；
+- PG16权限、并发、恢复、迁移和回滚运行验收；
+- 跨文件变更影响分析。
+
+校验报告会将这些未覆盖项标为NOT_RUN；不得把V0.1总体状态或局部PASS解释为P0-A关闭。
