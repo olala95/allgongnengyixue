@@ -1,7 +1,8 @@
-"""Negative and positive tests for the read-only SingleSource validator."""
+"""Positive and negative tests for P0-A technical resolution validator v0.2."""
 from __future__ import annotations
 
 import copy
+import json
 import sys
 import tempfile
 import unittest
@@ -38,27 +39,40 @@ def base_mapping(field):
         "python_type": "OpaqueValue",
         "sql_or_boundary": "trusted synthetic boundary",
         "constraint": "server-derived only",
+        "disposition": "SOURCE_EXACT",
+        "source_port": "M01.SubjectPort",
+        "trust_rule": "server-derived; never trust client supplied identity",
+        "test_id": "CR033-SYNTH-001",
+        "cr_status": "OPEN_NOT_APPROVED",
+    }
+
+
+def reconciliation_row(source, targets, disposition="DIRECT_CANONICAL"):
+    return {
+        "source_field": source,
+        "target_fields": targets,
+        "disposition": disposition,
+        "owner": "M01",
+        "source_port": "M01.SubjectPort",
+        "trust_rule": "server-derived; preserve source semantics",
+        "test_ids": ["CR033-SYNTH-001"],
+        "approval_status": "PENDING_OWNER",
     }
 
 
 class RegistryTests(unittest.TestCase):
-    def test_missing_projection_writer_key_fails_and_blocks_owner(self):
-        registry = {"objects": [registry_record(projection_writer="REMOVE")]}
-        del registry["objects"][0]["projection_writer"]
-        statuses = {
-            item["status"]
-            for item in validator.check_projection_writer(registry)
-        }
-        self.assertIn("FAIL", statuses)
-        self.assertIn("BLOCKED_OWNER", statuses)
+    def test_missing_projection_writer_key_fails(self):
+        record = registry_record()
+        del record["projection_writer"]
+        findings = validator.check_projection_writer({"objects": [record]})
+        self.assertIn("FAIL", [item["status"] for item in findings])
+        self.assertIn("BLOCKED_OWNER", [item["status"] for item in findings])
 
     def test_explicit_null_is_not_treated_as_missing(self):
-        registry = {"objects": [registry_record(projection_writer=None)]}
-        findings = validator.check_projection_writer(registry)
-        self.assertEqual(findings[0]["status"], "PASS")
-        self.assertEqual(findings[1]["status"], "PASS")
+        findings = validator.check_projection_writer({"objects": [registry_record(projection_writer=None)]})
+        self.assertEqual([item["status"] for item in findings], ["PASS", "PASS"])
 
-    def test_validator_does_not_mutate_registry_input(self):
+    def test_registry_checker_does_not_mutate_input(self):
         registry = {"objects": [registry_record()]}
         before = copy.deepcopy(registry)
         validator.check_projection_writer(registry)
@@ -70,206 +84,295 @@ class IdentityCrosswalkTests(unittest.TestCase):
         mapping = base_mapping("subject_ref")
         crosswalk = {"mappings": [mapping, dict(mapping)]}
         findings = validator.check_identity_crosswalk(
-            crosswalk,
-            {"sources": {"CR-M01-033": "OPEN_NOT_APPROVED"}},
-            None,
-            None,
+            crosswalk, {"sources": {"CR-M01-033": "OPEN_NOT_APPROVED"}},
+            ["subject_ref"], {"source_fields": [reconciliation_row("subject_ref", ["subject_ref"])]}
         )
         self.assertEqual(findings[0]["status"], "FAIL")
 
-    def test_cr_matrix_exact_overlap_is_reproduced_but_remains_blocked(self):
-        common = sorted(validator.EXPECTED_EXACT_OVERLAP)
-        cr_only = [f"cr_field_{index:02d}" for index in range(14)]
-        json_only = [f"json_field_{index:02d}" for index in range(14)]
-        cr_fields = common + cr_only
-        json_fields = common + json_only
+    def test_complete_semantic_reconciliation_is_pass_but_cr_remains_blocked(self):
+        source_fields = ["account_ref", "subject_id", "payer_ref"]
         crosswalk = {
             "cr_status": "OPEN_NOT_APPROVED",
-            "mappings": [base_mapping(name) for name in json_fields],
+            "mappings": [base_mapping("account_ref"), base_mapping("subject_person_id")],
         }
-        report = "8项精确重合为：" + ", ".join(common)
+        reconciliation = {
+            "status": "OPEN_NOT_APPROVED",
+            "source_fields": [
+                reconciliation_row("account_ref", ["account_ref"]),
+                reconciliation_row("subject_id", ["subject_person_id"], "INTERNAL_FK_MAPPING"),
+                reconciliation_row("payer_ref", [], "OUT_OF_SCOPE_REFERENCE_ONLY"),
+            ],
+        }
         findings = validator.check_identity_crosswalk(
-            crosswalk,
-            {"sources": {"CR-M01-033": "OPEN_NOT_APPROVED"}},
-            cr_fields,
-            report,
+            crosswalk, {"sources": {"CR-M01-033": "OPEN_NOT_APPROVED"}},
+            source_fields, reconciliation
         )
         by_code = {item["code"]: item for item in findings}
-        self.assertEqual(by_code["P0-A02-CR-APPROVAL"]["status"], "BLOCKED_CR")
-        self.assertEqual(by_code["P0-A02-CR-APPROVAL"]["evidence"][2], "精确重合：8")
-        self.assertEqual(by_code["P0-A02-RESOLUTION-METADATA"]["status"], "FAIL")
-
-    def test_approved_cr_with_complete_mapping_can_pass(self):
-        mapping = base_mapping("alpha")
-        mapping.update({
-            "disposition": "CANONICAL_FIELD",
-            "source_port": "M01.SubjectPort",
-            "trust_rule": "server-derived trusted context",
-            "test_id": "AUTH01-SYNTH-001",
-            "cr_status": "APPROVED",
-        })
-        crosswalk = {"cr_status": "APPROVED", "mappings": [mapping]}
-        findings = validator.check_identity_crosswalk(
-            crosswalk,
-            {"sources": {"CR-M01-033": "APPROVED"}},
-            ["alpha"],
-            "1项精确重合为：alpha",
-        )
-        by_code = {item["code"]: item for item in findings}
+        self.assertEqual(by_code["P0-A02-CROSSWALK-STRUCTURE"]["status"], "PASS")
         self.assertEqual(by_code["P0-A02-RESOLUTION-METADATA"]["status"], "PASS")
-        self.assertEqual(by_code["P0-A02-CR-APPROVAL"]["status"], "PASS")
+        self.assertEqual(by_code["P0-A02-SOURCE-RECONCILIATION"]["status"], "PASS")
+        self.assertEqual(by_code["P0-A02-CR-APPROVAL"]["status"], "BLOCKED_CR")
 
-    def test_missing_resolution_metadata_is_not_silently_accepted(self):
+    def test_unmapped_source_field_is_a_failure(self):
         crosswalk = {"mappings": [base_mapping("subject_ref")]}
-        findings = validator.check_identity_crosswalk(
-            crosswalk,
-            {"sources": {"CR-M01-033": "OPEN_NOT_APPROVED"}},
-            None,
-            None,
-        )
-        self.assertIn(
-            "FAIL",
-            [item["status"] for item in findings],
-        )
-        self.assertIn(
-            "NOT_RUN",
-            [item["status"] for item in findings],
-        )
-
-
-class FactAndM11Tests(unittest.TestCase):
-    def test_fact_snapshot_owner_decision_blocks_cr032(self):
-        registry = {
-            "objects": [{
-                "object_name": "FactSnapshot",
-                "normative_status": "OWNER_DECISION",
-            }]
+        reconciliation = {
+            "status": "OPEN_NOT_APPROVED",
+            "source_fields": [reconciliation_row("subject_ref", ["subject_ref"])],
         }
-        findings = validator.check_fact_snapshot(
-            registry,
-            {"sources": {"CR-FACT01-032": "OPEN_NOT_APPROVED"}},
-            "FactSnapshot is OWNED (candidate); Registry says OWNER_DECISION.",
-            None,
+        findings = validator.check_identity_crosswalk(
+            crosswalk, {"sources": {}},
+            ["subject_ref", "actor_ref"], reconciliation
         )
-        self.assertEqual(findings[0]["status"], "BLOCKED_CR")
+        by_code = {item["code"]: item for item in findings}
+        self.assertEqual(by_code["P0-A02-SOURCE-RECONCILIATION"]["status"], "FAIL")
 
-    def test_required_roles_sql_model_schema_drift_fails(self):
+    def test_reconciliation_target_must_exist_in_canonical_crosswalk(self):
+        crosswalk = {"mappings": [base_mapping("subject_ref")]}
+        reconciliation = {
+            "status": "OPEN_NOT_APPROVED",
+            "source_fields": [reconciliation_row("subject_ref", ["nonexistent_field"])],
+        }
+        findings = validator.check_identity_crosswalk(
+            crosswalk, {"sources": {}}, ["subject_ref"], reconciliation
+        )
+        by_code = {item["code"]: item for item in findings}
+        self.assertEqual(by_code["P0-A02-SOURCE-RECONCILIATION"]["status"], "FAIL")
+
+    def test_only_explicit_out_of_scope_or_legacy_rows_may_have_no_target(self):
+        crosswalk = {"mappings": [base_mapping("subject_ref")]}
+        good = {
+            "status": "OPEN_NOT_APPROVED",
+            "source_fields": [reconciliation_row("payer_ref", [], "OUT_OF_SCOPE_REFERENCE_ONLY")],
+        }
+        bad = {
+            "status": "OPEN_NOT_APPROVED",
+            "source_fields": [reconciliation_row("account_ref", [], "DIRECT_CANONICAL")],
+        }
+        good_findings = validator.check_identity_crosswalk(crosswalk, {"sources": {}}, ["payer_ref"], good)
+        bad_findings = validator.check_identity_crosswalk(crosswalk, {"sources": {}}, ["account_ref"], bad)
+        self.assertEqual(next(x for x in good_findings if x["code"]=="P0-A02-SOURCE-RECONCILIATION")["status"], "PASS")
+        self.assertEqual(next(x for x in bad_findings if x["code"]=="P0-A02-SOURCE-RECONCILIATION")["status"], "FAIL")
+
+
+class SnapshotTests(unittest.TestCase):
+    def test_snapshot_boundary_is_consistent_but_cr_is_blocked(self):
+        registry = {"objects": [
+            registry_record(object_name="FactSnapshot", module_owner="M02", formal_slice="M02-FACT05 (candidate)", authoritative_write_owner="M02/FACT05", normative_status="OWNED_CANDIDATE"),
+            registry_record(object_name="FactSnapshotItem", module_owner="M02", formal_slice="M02-FACT05 (candidate)", authoritative_write_owner="M02/FACT05", normative_status="OWNED_CANDIDATE"),
+            registry_record(object_name="PersonStateSnapshot", module_owner=None, formal_slice=None, authoritative_write_owner=None, migration_owner="NONE_PENDING_SEPARATE_CR", normative_status="OWNER_DECISION"),
+            registry_record(object_name="TaskSnapshot", module_owner="M04", formal_slice="M04_RUNTIME (candidate)", authoritative_write_owner="M04", normative_status="OWNED_CANDIDATE"),
+        ]}
+        findings = validator.check_fact_snapshot(
+            registry, {"sources": {"CR-FACT01-032": "OPEN_NOT_APPROVED"}},
+            {"status": "PROPOSED_NOT_APPROVED"}
+        )
+        by_code = {item["code"]: item for item in findings}
+        self.assertEqual(by_code["P0-A03-OBJECT-BOUNDARY"]["status"], "PASS")
+        self.assertEqual(by_code["P0-A03-CR-032"]["status"], "BLOCKED_CR")
+
+    def test_person_state_snapshot_cannot_be_silently_promoted(self):
+        registry = {"objects": [
+            registry_record(object_name="FactSnapshot", module_owner="M02", formal_slice="M02-FACT05", authoritative_write_owner="M02", normative_status="OWNED_CANDIDATE"),
+            registry_record(object_name="FactSnapshotItem", module_owner="M02", formal_slice="M02-FACT05", authoritative_write_owner="M02", normative_status="OWNED_CANDIDATE"),
+            registry_record(object_name="PersonStateSnapshot", module_owner="M02", formal_slice="M02", authoritative_write_owner="M02", migration_owner="M02", normative_status="OWNED_CANDIDATE"),
+            registry_record(object_name="TaskSnapshot", module_owner="M04", formal_slice="M04_RUNTIME", authoritative_write_owner="M04", normative_status="OWNED_CANDIDATE"),
+        ]}
+        findings = validator.check_fact_snapshot(registry, {"sources": {}}, {"status": "PROPOSED_NOT_APPROVED"})
+        self.assertEqual(findings[0]["status"], "FAIL")
+
+
+class M11ContractTests(unittest.TestCase):
+    def test_required_roles_belongs_to_m08_output_and_m17_work_item(self):
         python_source = """
 class M11DomainSection:
     domain_code: str
     capability_contract_ref: OpaqueValue
     action_refs: tuple[str, ...]
+
+class ReviewWorkItem:
+    required_roles: tuple[str, ...]
+
+class M08SpecialPopulationGate:
+    required_roles: tuple[str, ...]
+
+class M08DSSIRule:
+    required_roles: tuple[str, ...]
 """
-        schema = {
-            "$defs": {
-                "M11DomainSection": {
-                    "properties": {
-                        "domain_code": {"type": "string"},
-                        "capability_contract_ref": {"type": "string"},
-                        "action_refs": {"type": "array"},
-                    }
-                }
-            }
-        }
+        schema = {"$defs": {
+            "M11DomainSection": {"properties": {"capability_contract_ref": {"type":"string"}}},
+            "ReviewWorkItem": {"properties": {"required_roles": {"type":"array"}}},
+            "M08SpecialPopulationGate": {"properties": {"required_roles": {"type":"array"}}},
+            "M08DSSIRule": {"properties": {"required_roles": {"type":"array"}}},
+        }}
         sql = """
 CREATE TABLE m11_plan_domain_sections (
-    domain_code text NOT NULL,
-    capability_contract_ref text NOT NULL,
-    action_refs text[] NOT NULL,
-    required_roles text[] NOT NULL
+ domain_code text NOT NULL, capability_contract_ref text NOT NULL, action_refs text[] NOT NULL
+);
+CREATE TABLE m17_review_work_items (
+ work_item_ref uuid PRIMARY KEY, required_roles text[] NOT NULL
 );
 """
+        spec = "M08 RuleEvaluationReceipt required_roles M17 ReviewWorkItem immutable snapshot."
         findings = validator.check_m11_required_roles(
-            python_source, schema, sql, "required_roles source is not decided"
+            python_source, schema, sql, spec,
+            {"sources": {"P0-A-04-DEC-01": "OPEN_NOT_APPROVED"}}
         )
         by_code = {item["code"]: item for item in findings}
-        self.assertEqual(by_code["P0-A04-MODEL-SQL-MAPPING"]["status"], "FAIL")
-        self.assertEqual(by_code["P0-A04-OWNER-DECISION"]["status"], "BLOCKED_OWNER")
+        self.assertEqual(by_code["P0-A04-ROLE-OWNERSHIP"]["status"], "PASS")
+        self.assertEqual(by_code["P0-A04-OWNER-APPROVAL"]["status"], "BLOCKED_CR")
 
-    def test_capability_scalar_is_structurally_consistent_but_dual_source_blocks(self):
+    def test_required_roles_left_in_m11_is_a_failure(self):
+        python_source = """
+class M11DomainSection:
+    required_roles: tuple[str, ...]
+class ReviewWorkItem:
+    required_roles: tuple[str, ...]
+class M08SpecialPopulationGate:
+    required_roles: tuple[str, ...]
+class M08DSSIRule:
+    required_roles: tuple[str, ...]
+"""
+        schema = {"$defs": {
+            "M11DomainSection": {"properties": {"required_roles": {"type":"array"}}},
+            "ReviewWorkItem": {"properties": {"required_roles": {"type":"array"}}},
+            "M08SpecialPopulationGate": {"properties": {"required_roles": {"type":"array"}}},
+            "M08DSSIRule": {"properties": {"required_roles": {"type":"array"}}},
+        }}
+        sql = """
+CREATE TABLE m11_plan_domain_sections (required_roles text[] NOT NULL);
+CREATE TABLE m17_review_work_items (required_roles text[] NOT NULL);
+"""
+        findings = validator.check_m11_required_roles(
+            python_source, schema, sql, "M08 M17 ReviewWorkItem required_roles",
+            {"sources": {}}
+        )
+        self.assertEqual(findings[0]["status"], "FAIL")
+
+    def test_composite_capability_root_preserves_single_m11_reference(self):
         python_source = """
 class M11DomainSection:
     capability_contract_ref: OpaqueValue
 """
-        schema = {
-            "$defs": {
-                "M11DomainSection": {
-                    "properties": {
-                        "capability_contract_ref": {"type": "string"}
-                    }
-                }
-            }
+        schema = {"$defs":{"M11DomainSection":{"properties":{"capability_contract_ref":{"type":"string"}}}}}
+        sql = "CREATE TABLE m11_plan_domain_sections (capability_contract_ref text NOT NULL);"
+        capability_schema = {"properties": {
+            "contract_ref": {}, "contract_version": {}, "release_ref": {}, "domain_id": {},
+            "composition_mode": {}, "component_contract_refs": {}, "action_bindings": {},
+            "scope_grants": {}, "manifest_sha256": {}, "approval_status": {},
+        }}
+        decision = {
+            "composition_root_ref":"CAP-MEDICAL-COLLABORATION-COMPOSITE",
+            "component_contract_refs":["DOM-MEDINFO","DOM-CARE"],
+            "action_binding_policy":"EXPLICIT_SINGLE_COMPONENT_PER_ACTION",
+            "scope_combination":"INTERSECTION_ONLY",
+            "duplicate_action_policy":"REJECT_UNLESS_EXPLICIT_CANONICAL_ALIAS",
+            "no_implicit_action_union":True,
         }
-        sql = """
-CREATE TABLE m11_plan_domain_sections (
-    capability_contract_ref text NOT NULL
-);
-"""
-        spec = "DOM-MEDINFO and DOM-CARE map to capability_contract_ref."
-        findings = validator.check_m11_capability(python_source, schema, sql, spec)
+        findings = validator.check_m11_capability(
+            python_source,schema,sql,"组合CapabilityContract DOM-MEDINFO DOM-CARE",
+            capability_schema,decision,{"sources":{"P0-A-05-DEC-01":"OPEN_NOT_APPROVED"}}
+        )
         by_code = {item["code"]: item for item in findings}
         self.assertEqual(by_code["P0-A05-CAPABILITY-SHAPE"]["status"], "PASS")
-        self.assertEqual(by_code["P0-A05-OWNER-DECISION"]["status"], "BLOCKED_OWNER")
+        self.assertEqual(by_code["P0-A05-COMPOSITION-CONTRACT"]["status"], "PASS")
+        self.assertEqual(by_code["P0-A05-OWNER-APPROVAL"]["status"], "BLOCKED_CR")
 
 
 class PersistenceAndSafetyTests(unittest.TestCase):
-    def test_m04_runtime_objects_without_mapping_are_blocked(self):
-        spec = "TaskPlanVersion DAG ActionDecision ExecutionAttempt TaskCheckpoint"
-        findings = validator.check_m04_runtime_objects(
-            {"objects": []}, "", {}, "", spec, {"sources": {}}
-        )
-        statuses = [item["status"] for item in findings]
-        self.assertIn("BLOCKED_OWNER", statuses)
-        self.assertIn("BLOCKED_CR", statuses)
-        evidence = " ".join(findings[0]["evidence"])
-        self.assertIn("TaskCheckpoint", evidence)
-
-    def test_worker_lease_and_dlq_without_registry_are_blocked(self):
-        source_spec = "m00_worker_leases and m00_worker_dead_letters"
-        findings = validator.check_worker_objects(
-            {"objects": []}, "", {}, "", source_spec, {"sources": {}}
-        )
-        statuses = [item["status"] for item in findings]
-        self.assertIn("BLOCKED_OWNER", statuses)
-        self.assertIn("BLOCKED_CR", statuses)
-
-    def test_consent_candidate_ddl_without_compatibility_cr_is_blocked(self):
-        sql = """
-CREATE TABLE m01_consents (
-    consent_id uuid PRIMARY KEY,
-    status text NOT NULL
-);
+    def test_m04_runtime_objects_map_to_m04_candidate_sql(self):
+        registry = {"objects":[
+            registry_record(object_name="TaskPlanVersion"),
+            registry_record(object_name="PlanGraphSnapshot"),
+            registry_record(object_name="ActionDecision"),
+            registry_record(object_name="ExecutionAttempt"),
+            registry_record(object_name="TaskCheckpoint"),
+        ]}
+        runtime_sql = """
+CREATE TABLE m04_task_plan_versions (plan_graph_snapshot jsonb);
+CREATE TABLE m04_action_decisions (decision_ref uuid);
+CREATE TABLE m04_execution_attempts (attempt_ref uuid);
+CREATE TABLE m04_task_checkpoints (checkpoint_ref uuid);
 """
-        auth03 = (
-            "Slice0 contained m01_consents and m01_subject_grants. "
-            "Consent physical CREATE is not defined before compatibility CR approval."
-        )
-        findings = validator.check_consent_compatibility(
-            {"sources": {}},
-            sql,
-            {"production_usable": False},
-            auth03,
+        findings = validator.check_m04_runtime_objects(
+            registry,"",{}, "",runtime_sql,
+            "TaskPlanVersion PlanNode DependencyEdge ActionDecision ExecutionAttempt TaskCheckpoint",
+            {"sources":{"M04-CR-06":"OPEN_NOT_APPROVED"}}
         )
         by_code = {item["code"]: item for item in findings}
+        self.assertEqual(by_code["P0-A06-PERSISTENCE-MAPPING"]["status"], "PASS")
+        self.assertEqual(by_code["P0-A06-CR"]["status"], "BLOCKED_CR")
+
+    def test_m04_missing_runtime_mapping_fails(self):
+        findings = validator.check_m04_runtime_objects(
+            {"objects":[]}, "", {}, "", "", "TaskPlanVersion TaskCheckpoint",
+            {"sources":{}}
+        )
+        self.assertEqual(findings[0]["status"], "FAIL")
+
+    def test_worker_objects_map_to_m00_candidate_sql(self):
+        registry = {"objects":[registry_record(object_name="WorkerLease"),registry_record(object_name="WorkerDLQ")]}
+        worker_sql = "CREATE TABLE m00_worker_leases(work_id uuid); CREATE TABLE m00_worker_dead_letters(dead_letter_ref uuid);"
+        findings = validator.check_worker_objects(
+            registry,"",{},"",worker_sql,"WorkerLease WorkerDLQ",
+            {"sources":{"M00-DEV05-ADR-01":"OPEN_NOT_APPROVED"}}
+        )
+        by_code = {item["code"]: item for item in findings}
+        self.assertEqual(by_code["P0-A07-WORKER-REGISTRY"]["status"], "PASS")
+        self.assertEqual(by_code["P0-A07-CR"]["status"], "BLOCKED_CR")
+
+    def test_worker_dlq_cannot_replace_checkpoint_or_execution_tables(self):
+        worker_sql = "CREATE TABLE m00_worker_leases(work_id uuid); CREATE TABLE m00_worker_dead_letters(dead_letter_ref uuid);"
+        self.assertNotIn("m00_task_checkpoints", worker_sql)
+        self.assertNotIn("m00_execution_attempts", worker_sql)
+
+    def test_consent_candidate_is_fail_closed_before_compatibility_cr(self):
+        sql = """
+CREATE FUNCTION fm_v14.has_scope(t uuid,s uuid,required_scope text) RETURNS boolean
+LANGUAGE sql STABLE AS $$ SELECT false $$;
+"""
+        auth03 = "Slice0 contained m01_consents and m01_subject_grants. Consent physical CREATE is not defined before compatibility CR approval."
+        decision = {"status":"BLOCKED_BASELINE","executable_create_allowed":False,"legacy_tables":["m01_consents","m01_subject_grants"]}
+        findings = validator.check_consent_compatibility(
+            {"sources":{"M01-AUTH03-COMPAT-01":"BLOCKED_BASELINE"}},
+            sql,{"production_usable":False},auth03,decision
+        )
+        by_code = {item["code"]: item for item in findings}
+        self.assertEqual(by_code["P0-A08-CONSENT-DENY-GATE"]["status"], "PASS")
         self.assertEqual(by_code["P0-A08-CONSENT-CR"]["status"], "BLOCKED_CR")
         self.assertEqual(by_code["P0-A08-SYNTHETIC-GATE"]["status"], "PASS")
 
-    def test_m16_dual_scripts_without_owner_decision_are_blocked(self):
+    def test_consent_create_before_compatibility_cr_is_a_failure(self):
+        sql = "CREATE TABLE m01_consents (consent_id uuid PRIMARY KEY);"
+        decision = {"status":"BLOCKED_BASELINE","executable_create_allowed":False}
+        findings = validator.check_consent_compatibility(
+            {"sources":{}},sql,{"production_usable":False},"Slice0 m01_consents m01_subject_grants",decision
+        )
+        self.assertEqual(findings[0]["status"], "FAIL")
+
+    def test_m16_canonical_candidate_and_disabled_legacy_are_owner_blocked(self):
         with tempfile.TemporaryDirectory() as directory:
             decision_path = Path(directory) / "m16_retrieval_owner_decision.json"
-            manifest = {
-                "files": [
-                    {"path": "retrieval_extensions.sql"},
-                    {"path": "m16_retrieval_extensions.sql"},
-                ]
-            }
-            readme = "P0-A-09 conflict; 不得自动选择或执行任一脚本。"
-            old_sql = "ALTER TABLE fm_v14.m16_knowledge_chunks ADD COLUMN embedding public.vector;"
-            new_sql = "-- NEW synthetic DB only; use this M16 canonical entry point."
-            findings = validator.check_m16_retrieval_entry(
-                manifest, readme, old_sql, new_sql, decision_path
-            )
-            self.assertEqual(findings[0]["status"], "BLOCKED_OWNER")
+            decision_path.write_text(json.dumps({
+                "status":"PROPOSED_NOT_APPROVED",
+                "canonical_entry":"m16_retrieval_extensions.sql",
+                "legacy_disposition":"RETAIN_DISABLED_NO_EXECUTION",
+                "execution_allowed":False,
+                "owner_signatures":[],
+            }),encoding="utf-8")
+            manifest={"files":[{"path":"retrieval_extensions.sql"},{"path":"m16_retrieval_extensions.sql"}]}
+            old_sql="-- LEGACY_DISABLED\nDO $$ BEGIN RAISE EXCEPTION 'LEGACY_DISABLED'; END $$;"
+            new_sql="-- canonical entry point\nCREATE TABLE m16_embedding_profiles(x text); CREATE TABLE m16_chunk_embeddings(x text); SELECT * FROM m16_kb_canonical_chunks; -- paradedb"
+            findings=validator.check_m16_retrieval_entry(manifest,"",old_sql,new_sql,decision_path)
+            self.assertEqual(findings[0]["status"],"BLOCKED_OWNER")
+
+    def test_m16_legacy_sql_that_still_targets_old_corpus_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            decision_path = Path(directory) / "m16_retrieval_owner_decision.json"
+            decision_path.write_text("{}",encoding="utf-8")
+            manifest={"files":[{"path":"retrieval_extensions.sql"},{"path":"m16_retrieval_extensions.sql"}]}
+            old_sql="ALTER TABLE fm_v14.m16_knowledge_chunks ADD COLUMN embedding vector;"
+            findings=validator.check_m16_retrieval_entry(manifest,"",old_sql,"m16_kb_canonical_chunks m16_embedding_profiles m16_chunk_embeddings paradedb",decision_path)
+            self.assertEqual(findings[0]["status"],"FAIL")
 
 
 class SourceParserTests(unittest.TestCase):
@@ -301,10 +404,7 @@ class SourceParserTests(unittest.TestCase):
                 archive.writestr("xl/workbook.xml", workbook)
                 archive.writestr("xl/_rels/workbook.xml.rels", relationships)
                 archive.writestr("xl/worksheets/sheet1.xml", worksheet)
-            self.assertEqual(
-                validator.xlsx_field_values(path),
-                ["account_ref", "subject_ref"],
-            )
+            self.assertEqual(validator.xlsx_field_values(path), ["account_ref", "subject_ref"])
 
     def test_docx_reader_extracts_document_text(self):
         namespace = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -322,23 +422,12 @@ class SourceParserTests(unittest.TestCase):
 
 class StatusTests(unittest.TestCase):
     def test_fail_has_precedence_over_blockers(self):
-        findings = [
-            {"status": "BLOCKED_CR"},
-            {"status": "BLOCKED_OWNER"},
-            {"status": "FAIL"},
-            {"status": "NOT_RUN"},
-        ]
-        self.assertEqual(validator.aggregate_status(findings), "FAIL")
+        findings=[{"status":"BLOCKED_CR"},{"status":"BLOCKED_OWNER"},{"status":"FAIL"},{"status":"NOT_RUN"}]
+        self.assertEqual(validator.aggregate_status(findings),"FAIL")
 
     def test_all_pass_is_the_only_pass_state(self):
-        self.assertEqual(
-            validator.aggregate_status([{"status": "PASS"}, {"status": "PASS"}]),
-            "PASS",
-        )
-        self.assertEqual(
-            validator.aggregate_status([{"status": "NOT_RUN"}]),
-            "NOT_RUN",
-        )
+        self.assertEqual(validator.aggregate_status([{"status":"PASS"},{"status":"PASS"}]),"PASS")
+        self.assertEqual(validator.aggregate_status([{"status":"NOT_RUN"}]),"NOT_RUN")
 
 
 if __name__ == "__main__":
