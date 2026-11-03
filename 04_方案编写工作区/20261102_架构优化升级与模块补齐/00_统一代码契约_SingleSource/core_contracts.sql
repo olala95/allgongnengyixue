@@ -69,8 +69,8 @@ CREATE TABLE m01_cancellation_signals (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, authorization_epoch bigint NOT NULL,
  consent_id uuid NOT NULL, signal_id uuid NOT NULL,
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
- PRIMARY KEY(tenant_id,signal_id), UNIQUE(tenant_id,subject_person_id,authorization_epoch),
- FOREIGN KEY(tenant_id,consent_id) REFERENCES m01_consents
+ PRIMARY KEY(tenant_id,signal_id), UNIQUE(tenant_id,subject_person_id,authorization_epoch)
+ -- consent_id remains an opaque reference until AUTH03 compatibility CR.
 );
 
 -- Fail closed until AUTH03 Consent compatibility CR and real legacy baseline are approved.
