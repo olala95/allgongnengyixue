@@ -484,3 +484,6 @@ Pack10为可选MCP远端适配扩展，不是核心Agent首期运行的硬依赖
 - 更新manifest/hash并独立核验工作簿公式、数据验证和引用范围。
 
 未生成并核验V0.3前，本轮新增任务保持SPEC_ONLY/HOLD，不得交给Codex执行。
+
+
+M11DomainSection当前只有一个capability_contract_ref。DOM-MEDINFO与DOM-CARE均可能为MEDICAL_COLLABORATION提供候选内容，但未获M11 Owner批准的组合契约或多引用CR前，不得将两者动作直接合并。DOM-ENV若无正式计划字段，不得写入未定义JSON。此项必须在P07-04退出标准中验收。
