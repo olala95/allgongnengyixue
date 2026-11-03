@@ -1003,7 +1003,7 @@ def check_m16_retrieval_entry(
         old_sql
         and "LEGACY_DISABLED" in old_sql
         and "RAISE EXCEPTION" in old_sql
-        and not re.search(r"(?:ALTER|CREATE)\\s+TABLE[\\s\\S]{0,120}m16_knowledge_chunks", old_sql, re.IGNORECASE)
+        and not re.search(r"(?:ALTER|CREATE)\s+TABLE[\s\S]{0,120}m16_knowledge_chunks", old_sql, re.IGNORECASE)
     )
     canonical_candidate = bool(
         new_sql
