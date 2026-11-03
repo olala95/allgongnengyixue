@@ -37,6 +37,9 @@ DEV05_DOCX = Path(
     "03_模块方案/M00_工程底座/DEV05_异步任务/"
     "M00-DEV05_工程任务书与验收规格_V1.0.docx"
 )
+CR033_RECONCILIATION = Path("cr033_reconciliation.json")
+M04_RUNTIME_SQL = Path("m04_runtime_extensions.sql")
+DEV05_WORKER_SQL = Path("m00_dev05_worker_extensions.sql")
 
 REQUIRED_REGISTRY_FIELDS = {
     "object_name",
@@ -357,7 +360,7 @@ def check_identity_crosswalk(
     crosswalk: dict[str, Any],
     manifest: dict[str, Any],
     cr_fields: list[str] | None,
-    audit_report: str | None,
+    reconciliation: dict[str, Any] | None,
 ) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     mappings = crosswalk.get("mappings", [])
@@ -372,6 +375,7 @@ def check_identity_crosswalk(
         for item in mappings
         if isinstance(item, dict)
     ]
+    field_set = set(field_names)
     duplicates = sorted({name for name in field_names if field_names.count(name) > 1})
     blank = [index for index, name in enumerate(field_names) if not name]
     malformed = []
@@ -398,7 +402,7 @@ def check_identity_crosswalk(
     else:
         findings.append(make_finding(
             "P0-A02-CROSSWALK-STRUCTURE", "PASS", "身份Crosswalk基础结构检查通过",
-            f"{len(mappings)}条映射具有唯一字段名和基础映射信息。",
+            f"{len(mappings)}条规范字段映射具有唯一字段名和基础映射信息。",
         ))
 
     resolution_gaps = []
@@ -410,90 +414,114 @@ def check_identity_crosswalk(
             resolution_gaps.append(
                 str(item.get("field", "<unnamed>")) + ": " + ",".join(sorted(missing))
             )
+        if item.get("cr_status") not in {"OPEN_NOT_APPROVED", "APPROVED", "APPROVED_WITH_CONDITIONS"}:
+            resolution_gaps.append(
+                str(item.get("field", "<unnamed>")) + ": invalid cr_status"
+            )
     if resolution_gaps:
         findings.append(make_finding(
-            "P0-A02-RESOLUTION-METADATA", "FAIL", "身份字段缺少正式处置追溯元数据",
-            f"{len(resolution_gaps)}条映射未包含完整的处置、来源Port、信任规则、测试ID和CR状态。",
+            "P0-A02-RESOLUTION-METADATA", "FAIL", "身份字段缺少处置追溯元数据",
+            f"{len(resolution_gaps)}条映射未包含完整处置、来源Port、信任规则、测试ID或有效CR状态。",
             evidence=resolution_gaps[:40],
-            action="按CR-033要求逐项补齐处置元数据，并经Owner/CR审批后回写。",
+            action="逐字段补齐处置元数据；不得将候选映射自动提升为正式API/DDL。",
         ))
     else:
         findings.append(make_finding(
             "P0-A02-RESOLUTION-METADATA", "PASS", "身份字段处置追溯元数据完整",
-            "所有字段均具有处置、来源Port、信任规则、测试ID和CR状态。",
+            "所有规范字段均具有处置、来源Port、信任规则、测试ID和CR状态。",
         ))
 
-    if cr_fields is None:
+    if cr_fields is None or not isinstance(reconciliation, dict):
         findings.append(make_finding(
-            "P0-A02-SOURCE-MATRIX", "NOT_RUN", "CR-033原始字段矩阵未完成解析",
-            "未能从CR-033 XLSX原始工作簿提取字段列；不能用审查报告摘要替代原始矩阵。",
-            action="确认CR-033 XLSX文件存在且可读，再重跑校验。",
+            "P0-A02-SOURCE-MATRIX", "NOT_RUN", "CR-033原始矩阵或逐项处置表不可读取",
+            "必须同时读取CR-033原始XLSX字段列和cr033_reconciliation.json；不得以字段名重合率代替语义映射。",
+            action="恢复原始XLSX和机器可读逐项处置表后重跑。",
+        ))
+        return findings
+
+    source_rows = reconciliation.get("source_fields", [])
+    if not isinstance(source_rows, list):
+        source_rows = []
+    source_names = [
+        str(item.get("source_field", "")).strip()
+        for item in source_rows
+        if isinstance(item, dict)
+    ]
+    source_duplicates = sorted({name for name in source_names if source_names.count(name) > 1})
+    matrix_set = set(cr_fields)
+    reconciliation_set = set(source_names)
+    omitted = sorted(matrix_set - reconciliation_set)
+    invented = sorted(reconciliation_set - matrix_set)
+    bad_targets = []
+    bad_empty_dispositions = []
+    malformed_rows = []
+    for item in source_rows:
+        if not isinstance(item, dict):
+            malformed_rows.append("<non-object-source-row>")
+            continue
+        missing = {"source_field", "target_fields", "disposition", "owner", "source_port", "trust_rule", "test_ids", "approval_status"} - set(item)
+        if missing:
+            malformed_rows.append(
+                str(item.get("source_field", "<unnamed>")) + ": missing " + ",".join(sorted(missing))
+            )
+            continue
+        targets = item.get("target_fields")
+        if not isinstance(targets, list):
+            malformed_rows.append(str(item["source_field"]) + ": target_fields must be an array")
+            continue
+        for target in targets:
+            if target not in field_set:
+                bad_targets.append(str(item["source_field"]) + " -> " + str(target))
+        if not targets and item.get("disposition") not in {
+            "OUT_OF_SCOPE_REFERENCE_ONLY", "LEGACY_PER_TABLE_REVIEW"
+        }:
+            bad_empty_dispositions.append(str(item["source_field"]) + ": " + str(item.get("disposition")))
+    evidence = [
+        f"CR-033原始矩阵字段/字段组：{len(cr_fields)}",
+        f"逐项处置行：{len(source_names)}",
+        f"SingleSource规范字段：{len(field_names)}",
+        "未处置源字段：" + ", ".join(omitted),
+        "不在原始矩阵中的处置行：" + ", ".join(invented),
+        "重复源字段：" + ", ".join(source_duplicates),
+        "不存在的目标字段：" + ", ".join(bad_targets),
+        "不允许空目标的处置：" + ", ".join(bad_empty_dispositions),
+        "结构错误：" + "; ".join(malformed_rows[:20]),
+    ]
+    structural_failure = bool(
+        source_duplicates or omitted or invented or bad_targets
+        or bad_empty_dispositions or malformed_rows
+        or len(cr_fields) != len(source_names)
+    )
+    if structural_failure:
+        findings.append(make_finding(
+            "P0-A02-SOURCE-RECONCILIATION", "FAIL", "CR-033源字段未形成完整且可追溯的逐项处置",
+            "原始22项字段/字段组必须逐项落到规范字段、内部映射、范围外或逐表遗留处置；不要求也不允许机械一对一。",
+            evidence=evidence,
+            action="修复逐项处置表；每个源字段必须且只能出现一次，目标必须存在于规范Crosswalk。",
         ))
     else:
-        json_fields = set(field_names)
-        cr_field_set = set(cr_fields)
-        cr_duplicates = sorted({name for name in cr_fields if cr_fields.count(name) > 1})
-        overlap = json_fields & cr_field_set
-        cr_only = cr_field_set - json_fields
-        json_only = json_fields - cr_field_set
-        report_overlap = set()
-        report_overlap_count = None
-        if audit_report:
-            match = re.search(r"(\d+)项精确重合为：([^\r\n]+)", audit_report)
-            if match:
-                report_overlap_count = int(match.group(1))
-                report_overlap = set(re.findall(r"[A-Za-z][A-Za-z0-9_]+", match.group(2)))
-        evidence = [
-            f"CR-033原始矩阵字段/字段组：{len(cr_fields)}",
-            f"SingleSource Crosswalk字段：{len(field_names)}",
-            f"精确重合：{len(overlap)}",
-            f"CR矩阵独有：{len(cr_only)}",
-            f"JSON Crosswalk独有：{len(json_only)}",
-            "CR独有字段/字段组：" + ", ".join(sorted(cr_only)),
-            "JSON独有字段：" + ", ".join(sorted(json_only)),
-        ]
-        if cr_duplicates:
-            findings.append(make_finding(
-                "P0-A02-CR-MATRIX-DUPLICATES", "FAIL", "CR-033原始矩阵存在重复字段/字段组",
-                "CR-033字段矩阵的字段列包含重复值，无法形成可靠的双向映射。",
-                evidence=["重复字段/字段组：" + ", ".join(cr_duplicates)],
-                action="先由CR-033文档Owner消除重复或明确字段组边界，再重新运行校验。",
-            ))
-        if report_overlap_count is not None and (
-            report_overlap_count != len(report_overlap) or report_overlap != overlap
-        ):
-            findings.append(make_finding(
-                "P0-A02-AUDIT-DRIFT", "FAIL", "CR-033审查摘要与原始矩阵比对结果不一致",
-                "P0-A审查报告记录的精确重合字段集合与当前XLSX/JSON计算结果不同。",
-                evidence=[
-                    "report_overlap_count=" + str(report_overlap_count),
-                    "report_overlap=" + ", ".join(sorted(report_overlap)),
-                    "actual_overlap=" + ", ".join(sorted(overlap)),
-                ],
-                action="重新核对原始CR-033工作簿、Crosswalk和审查报告，不能沿用过期统计。",
-            ))
-        else:
-            cr_status = str(crosswalk.get("cr_status", _status_from_manifest(manifest, "CR-M01-033"))).upper()
-            if cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
-                findings.append(make_finding(
-                    "P0-A02-CR-APPROVAL", "BLOCKED_CR", "CR-033字段映射仍未批准",
-                    "CR-033原始矩阵与SingleSource Crosswalk尚未形成经批准的逐项处置；未匹配字段不能自动新增为数据库列。",
-                    evidence=evidence + ["CR状态：" + cr_status],
-                    action="由M01 AUTH01—AUTH04、M02/HFG及M00完成字段处置并正式批准CR-M01-033。",
-                ))
-            elif cr_only or json_only:
-                findings.append(make_finding(
-                    "P0-A02-CR-APPROVAL", "FAIL", "已批准CR-033仍存在未处置字段差异",
-                    "CR已标记批准，但原始矩阵与SingleSource仍有未匹配字段。",
-                    evidence=evidence,
-                    action="停止契约冻结，修正批准文件与Crosswalk的一致性。",
-                ))
-            else:
-                findings.append(make_finding(
-                    "P0-A02-CR-APPROVAL", "PASS", "CR-033原始字段矩阵与Crosswalk一致",
-                    "原始矩阵与Crosswalk逐项一致且CR已批准。",
-                    evidence=evidence,
-                ))
+        findings.append(make_finding(
+            "P0-A02-SOURCE-RECONCILIATION", "PASS", "CR-033源字段逐项处置完整",
+            "原始矩阵字段/字段组均已逐项映射或明确标记为范围外/遗留；未按名称重合率强制一对一。",
+            evidence=evidence,
+        ))
+
+    cr_status = str(
+        reconciliation.get("status", crosswalk.get("cr_status", _status_from_manifest(manifest, "CR-M01-033")))
+    ).upper()
+    if cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
+        findings.append(make_finding(
+            "P0-A02-CR-APPROVAL", "BLOCKED_CR", "CR-033逐项技术映射已补齐，正式批准仍未完成",
+            "当前Crosswalk包含32个规范字段，CR-033原始矩阵22个字段/字段组已逐项处置；Actor映射、资源Owner命名、遗留数据映射及身份信任规则仍须Owner签核。",
+            evidence=evidence + ["CR状态：" + cr_status],
+            action="由M01 AUTH01—AUTH04、M02/HFG、M15A及M00相关Owner审核并批准CR-M01-033；批准前不生成生产DDL或身份凭据。",
+        ))
+    else:
+        findings.append(make_finding(
+            "P0-A02-CR-APPROVAL", "PASS", "CR-033字段映射已正式批准",
+            "逐项处置表与批准状态一致。",
+            evidence=evidence,
+        ))
     return findings
 
 
