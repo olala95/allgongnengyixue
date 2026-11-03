@@ -432,14 +432,17 @@ def check_identity_crosswalk(
     else:
         json_fields = set(field_names)
         cr_field_set = set(cr_fields)
+        cr_duplicates = sorted({name for name in cr_fields if cr_fields.count(name) > 1})
         overlap = json_fields & cr_field_set
         cr_only = cr_field_set - json_fields
         json_only = json_fields - cr_field_set
         report_overlap = set()
+        report_overlap_count = None
         if audit_report:
-            match = re.search(r"8项精确重合为：([^\r\n]+)", audit_report)
+            match = re.search(r"(\\d+)项精确重合为：([^\\r\\n]+)", audit_report)
             if match:
-                report_overlap = set(re.findall(r"[A-Za-z][A-Za-z0-9_]+", match.group(1)))
+                report_overlap_count = int(match.group(1))
+                report_overlap = set(re.findall(r"[A-Za-z][A-Za-z0-9_]+", match.group(2)))
         evidence = [
             f"CR-033原始矩阵字段/字段组：{len(cr_fields)}",
             f"SingleSource Crosswalk字段：{len(field_names)}",
@@ -449,29 +452,32 @@ def check_identity_crosswalk(
             "CR独有字段/字段组：" + ", ".join(sorted(cr_only)),
             "JSON独有字段：" + ", ".join(sorted(json_only)),
         ]
-        if report_overlap and report_overlap != overlap:
+        if cr_duplicates:
+            findings.append(make_finding(
+                "P0-A02-CR-MATRIX-DUPLICATES", "FAIL", "CR-033原始矩阵存在重复字段/字段组",
+                "CR-033字段矩阵的字段列包含重复值，无法形成可靠的双向映射。",
+                evidence=["重复字段/字段组：" + ", ".join(cr_duplicates)],
+                action="先由CR-033文档Owner消除重复或明确字段组边界，再重新运行校验。",
+            ))
+        if report_overlap_count is not None and (
+            report_overlap_count != len(report_overlap) or report_overlap != overlap
+        ):
             findings.append(make_finding(
                 "P0-A02-AUDIT-DRIFT", "FAIL", "CR-033审查摘要与原始矩阵比对结果不一致",
                 "P0-A审查报告记录的精确重合字段集合与当前XLSX/JSON计算结果不同。",
                 evidence=[
+                    "report_overlap_count=" + str(report_overlap_count),
                     "report_overlap=" + ", ".join(sorted(report_overlap)),
                     "actual_overlap=" + ", ".join(sorted(overlap)),
                 ],
                 action="重新核对原始CR-033工作簿、Crosswalk和审查报告，不能沿用过期统计。",
-            ))
-        elif len(cr_fields) != 22 or len(field_names) != 22 or len(overlap) != 8:
-            findings.append(make_finding(
-                "P0-A02-AUDIT-DRIFT", "FAIL", "CR-033字段矩阵与审查基线统计不一致",
-                "字段数或精确重合数与当前审查基线不一致，需要重新审查而非自动补列。",
-                evidence=evidence,
-                action="重新核对字段组边界和逐项处置。",
             ))
         else:
             cr_status = str(crosswalk.get("cr_status", _status_from_manifest(manifest, "CR-M01-033"))).upper()
             if cr_status not in {"APPROVED", "APPROVED_WITH_CONDITIONS"}:
                 findings.append(make_finding(
                     "P0-A02-CR-APPROVAL", "BLOCKED_CR", "CR-033字段映射仍未批准",
-                    "静态比对复现当前基线：22对22条、精确重合8项，双方各有14项未精确对应；该差异必须逐项裁决。",
+                    "CR-033原始矩阵与SingleSource Crosswalk尚未形成经批准的逐项处置；未匹配字段不能自动新增为数据库列。",
                     evidence=evidence + ["CR状态：" + cr_status],
                     action="由M01 AUTH01—AUTH04、M02/HFG及M00完成字段处置并正式批准CR-M01-033。",
                 ))
