@@ -49,6 +49,19 @@ jobs:
           echo "Validator diagnostic exit code: ${validator_rc}"
           echo "Exit codes 1/2/3 are expected while P0-A findings remain unresolved."
 
+      - name: Print P0-A finding summary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("crosswalk-validation-report.json").read_text(encoding="utf-8"))
+          print("Validator version:", report.get("version"))
+          print("Overall status:", report.get("overall_status"))
+          print("Summary:", json.dumps(report.get("summary", {}), ensure_ascii=False, sort_keys=True))
+          for finding in report.get("findings", []):
+              print(f"[{finding.get('status')}] {finding.get('code')}: {finding.get('title')}")
+          PY
+
       - name: Upload diagnostic report
         uses: actions/upload-artifact@v4
         with:
