@@ -1,0 +1,58 @@
+name: SingleSource Contract Crosswalk Validator
+
+on:
+  push:
+    branches:
+      - research/full-agent-technology-transfer-v1
+    paths:
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/**"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_contract_crosswalk.py"
+      - ".github/workflows/singlesource-crosswalk-validator.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/**"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_contract_crosswalk.py"
+      - ".github/workflows/singlesource-crosswalk-validator.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract-crosswalk-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run validator unit tests
+        run: |
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
+            -p "test_contract_crosswalk.py" -v
+
+      - name: Generate read-only P0-A diagnostic report
+        shell: bash
+        run: |
+          set +e
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/validate_contract_crosswalk.py" --format json > crosswalk-validation-report.json
+          validator_rc=$?
+          set -e
+          python -m json.tool crosswalk-validation-report.json > /dev/null
+          echo "Validator diagnostic exit code: ${validator_rc}"
+          echo "Exit codes 1/2/3 are expected while P0-A findings remain unresolved."
+
+      - name: Upload diagnostic report
+        uses: actions/upload-artifact@v4
+        with:
+          name: singlesource-crosswalk-validation-report
+          path: crosswalk-validation-report.json
+          if-no-files-found: error
+          retention-days: 14
