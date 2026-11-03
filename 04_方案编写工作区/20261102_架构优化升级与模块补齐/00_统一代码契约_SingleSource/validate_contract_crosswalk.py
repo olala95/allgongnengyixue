@@ -1277,7 +1277,7 @@ class ContractCrosswalkValidator:
             action="由M00/M01 Owner在授权环境只读盘点真实Schema和migration heads，不执行迁移。",
         ))
         self.findings.append(make_finding(
-            "P0A-STATIC-REMAINDER", "NOT_RUN", "P0-A其余全局Crosswalk验收尚未纳入V0.2",
+            "P0A-STATIC-REMAINDER", "NOT_RUN", "P0-A其余全局Crosswalk验收尚未纳入V0.3",
             "本版本覆盖A01-A09候选技术决议、A01逐对象Owner状态、A02组合根跨文档一致性、M04 Attempt事件流/Checkpoint租约引用和DEV05租约状态守卫；仍未完整检查所有Port/Event字段、分区Owner继承、迁移白名单、全量Schema/DDL双向映射及变更影响分析。",
             evidence=[
                 "P0A-13至P0A-28仍需逐项实现或明确由其他验收任务覆盖。",
