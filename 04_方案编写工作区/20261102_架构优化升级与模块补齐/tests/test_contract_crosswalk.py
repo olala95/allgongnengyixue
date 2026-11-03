@@ -221,6 +221,8 @@ class PersistenceAndSafetyTests(unittest.TestCase):
         statuses = [item["status"] for item in findings]
         self.assertIn("BLOCKED_OWNER", statuses)
         self.assertIn("BLOCKED_CR", statuses)
+        evidence = " ".join(findings[0]["evidence"])
+        self.assertIn("TaskCheckpoint", evidence)
 
     def test_worker_lease_and_dlq_without_registry_are_blocked(self):
         source_spec = "m00_worker_leases and m00_worker_dead_letters"
