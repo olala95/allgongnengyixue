@@ -381,3 +381,62 @@ CR-032/033、医学来源/TTL/DSSI/UL、人员资质和法域、DEV04锁/事件�
 
 本轮检查限文档、32任务依赖图、25断言组、42 F01及16 M04/10 VU映射、300节点完整性、工作簿公式/排版和文件hash。真实PG16、CI、VM隔离、业务仿真、OCR和真实求解后端仍NOT_RUN。全套SHA256清单与原件保护核验共同构成本次交付证据；不得以清单存在推断模块运行验收。
 
+
+<!-- PAGEBREAK -->
+
+## 16 A02领域能力、Evidence Intelligence与M05 MCP补充任务
+
+本节是V0.2 Codex开发手册的增量任务约束，与01总控、A02补充规格、M04 V1.2、M16 V1.0、M05 MCP规格及M17补充测试联合使用。原Pack0至Pack9及既有任务ID不被删除或重新编号；新增任务须同步进入11号台账后才能排期执行。
+
+### 16.1 新增权威输入
+
+| 输入ID | 候选规格 |
+|---|---|
+| A02-CAP | 03_模块方案/M04_动态决策与领域能力/04_A02动态领域能力与共享循证能力架构补充规格_V0.2.md |
+| M05-TOOL | 03_模块方案/M05_工具治理与MCP接入/01_M05统一工具治理与MCP接入工程规格_V0.1.md |
+| ORCH-ADD | 本目录03_M04...V1.2候选版.md第15节 |
+| KB-ADD | 本目录05_M16...V1.0候选版.md第15节 |
+| EVAL-ADD | 本目录09_M17...V1.0候选版.md第13节 |
+
+### 16.2 新增原子任务建议
+
+| 任务ID | 内容 | Owner/依赖 | 退出要求 |
+|---|---|---|---|
+| A02-01 | 既有八领域与分析能力分层映射 | A02/M04/M16 | 八个既有domain_id不变；分析能力不进入Domain Registry |
+| A02-02 | Evidence Intelligence与EvidenceBrief兼容映射 | M16/M05/M17 | ClaimSpec、研究设计评价、反证、适用性和发布边界明确 |
+| A02-03 | 证据/事实/行动/安全/专业冲突路由 | M02/M04/M08/M16/M17 | 每类冲突归唯一Owner；无统一投票仲裁 |
+| A02-04 | M04 PEV动态能力调用接口 | M04/M05 | 版本、ScopeGrant、授权、预算、幂等、回执和恢复完整 |
+| A02-05 | A02能力路由与循证合成回归 | M17 | 新增场景有独立断言和证据记录 |
+| M05-TOOL-01 | 内部Native Tool及现有Port盘点 | M05/M00/M04 | 只读盘点，不改业务行为 |
+| M05-TOOL-02 | Tool Registry/Descriptor/Receipt契约 | M05/M01/M04 | 完成SingleSource CR和Owner映射 |
+| M05-TOOL-03 | Tool Policy Engine与统一执行网关 | M05/M01/M04/M08 | 授权、数据最小化、预算、超时、幂等、审计 |
+| M05-MCP-01 | MCP Server注册与生命周期 | M05/安全隐私 | Server身份、协议、认证、许可、地域和审批状态 |
+| M05-MCP-02 | MCP 2026-07-28 Protocol Adapter | M05 | server/discover、tools/list、tools/call、版本兼容和缓存测试 |
+| M05-MCP-03 | OAuth/出站网络/SSRF安全 | M01/M05/安全隐私 | audience、issuer、DNS、重定向、私网和密钥安全 |
+| M05-MCP-04 | Result Sanitizer与副作用对账 | M00/M04/M05 | 注入隔离、Schema校验、UNKNOWN状态和恢复 |
+| M05-MCP-05 | 公开医学只读服务Mock联调 | M05/M16 | 不发送患者数据，不直接入正式知识 |
+| M05-MCP-06 | MCP安全对抗与独立验收 | M17 | 30项MCP合成测试全部有结果 |
+
+### 16.3 开发顺序约束
+
+1. 先完成A02-01至A02-03的契约和Owner审查，不先创建多个专家Agent。
+2. 先完成M05-TOOL-01至03的Native Tool盘点、统一注册与执行治理，再实现MCP Adapter。
+3. M05基础Tool Gateway是M04运行时完整集成的前置；但MCP远端接入是可选增强，不是核心Agent启动的硬依赖。
+4. M16先使用现有内部检索和已批准外部源白名单；未完成MCP时可继续使用受控API Adapter，不得为了MCP阻塞知识库内部能力。
+5. 先用Mock MCP Server、合成数据和隔离网络完成测试；未经安全/隐私/专业批准，不连接生产患者数据。
+6. A02/MCP相关新增任务须更新11号Excel台账及Manifest；未更新前不得声称已纳入原32任务。
+7. 不得为了加入MCP修改M02/M08/M09/M11/M16等内部Owner接口；任何公共Schema、事件、RLS、权限枚举变化必须先走CR并同步SingleSource。
+
+### 16.4 新增验收硬门禁
+
+- 不增加第三个主Agent。
+- 既有八个domain_id保持不变。
+- Evidence Intelligence不是独立临床决策Agent。
+- Evidence Tier、GRADE、适用性、假设可信度和安全状态分离。
+- 反证未完成时不能声称无反证。
+- 冲突按M02/M04/M08/M16/M17/M01权威归属处理。
+- A02不能直连MCP Server。
+- 未注册或未批准的MCP Server/Tool不可执行。
+- 工具结果不得覆盖M08，不得直接写M02/M16正式知识/M11正式计划。
+- MCP未知副作用不得盲目重试；M04预算和M00幂等身份不得重置。
+- 新增测试初始NOT_RUN；安全关键失败阻断发布。
