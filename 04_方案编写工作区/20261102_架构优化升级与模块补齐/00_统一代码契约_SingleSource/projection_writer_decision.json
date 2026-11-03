@@ -1,0 +1,295 @@
+{
+  "schema_version": "1.0",
+  "decision_id": "P0-A-01-DEC-01",
+  "status": "PROPOSED_NOT_APPROVED",
+  "rule": "projection_writer=null means the registered object is authoritative and is not a derived projection. It is not an unassigned writer.",
+  "objects": [
+    {
+      "object_name": "m07_calculation_fact_inputs",
+      "module_owner": "M07",
+      "formal_slice": "M07_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m07_calculation_receipts",
+      "module_owner": "M07",
+      "formal_slice": "M07_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m07_catalog_releases",
+      "module_owner": "M07",
+      "formal_slice": "M07_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m07_cook_retention_factors",
+      "module_owner": "M07",
+      "formal_slice": "M07_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m07_cooking_profiles",
+      "module_owner": "M07",
+      "formal_slice": "M07_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m07_food_nutrients",
+      "module_owner": "M07",
+      "formal_slice": "M07_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m07_food_nutrition_catalog",
+      "module_owner": "M07",
+      "formal_slice": "M07_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m07_recipe_recalculations",
+      "module_owner": "M07",
+      "formal_slice": "M07_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m09_infeasibility_certificates",
+      "module_owner": "M09",
+      "formal_slice": "M09_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m09_solution_lines",
+      "module_owner": "M09",
+      "formal_slice": "M09_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m09_solution_nutrient_totals",
+      "module_owner": "M09",
+      "formal_slice": "M09_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m09_solver_constraints",
+      "module_owner": "M09",
+      "formal_slice": "M09_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m09_solver_requests",
+      "module_owner": "M09",
+      "formal_slice": "M09_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m09_solver_solutions",
+      "module_owner": "M09",
+      "formal_slice": "M09_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m11_activation_receipts",
+      "module_owner": "M11",
+      "formal_slice": "M11_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m11_confirmation_revocations",
+      "module_owner": "M11",
+      "formal_slice": "M11_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m11_goal_versions",
+      "module_owner": "M11",
+      "formal_slice": "M11_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m11_plan_domain_sections",
+      "module_owner": "M11",
+      "formal_slice": "M11_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m11_plan_fact_dependencies",
+      "module_owner": "M11",
+      "formal_slice": "M11_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m11_plan_hold_events",
+      "module_owner": "M11",
+      "formal_slice": "M11_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m11_plan_revision_links",
+      "module_owner": "M11",
+      "formal_slice": "M11_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m11_plan_state_events",
+      "module_owner": "M11",
+      "formal_slice": "M11_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m11_plan_states",
+      "module_owner": "M11",
+      "formal_slice": "M11_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m11_plan_versions",
+      "module_owner": "M11",
+      "formal_slice": "M11_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m11_user_confirmations",
+      "module_owner": "M11",
+      "formal_slice": "M11_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m17_credential_attestations",
+      "module_owner": "M17",
+      "formal_slice": "M17_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m17_credential_revocations",
+      "module_owner": "M17",
+      "formal_slice": "M17_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m17_decision_revocations",
+      "module_owner": "M17",
+      "formal_slice": "M17_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m17_professional_review_decisions",
+      "module_owner": "M17",
+      "formal_slice": "M17_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m17_review_work_items",
+      "module_owner": "M17",
+      "formal_slice": "M17_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "object_name": "m17_tech_verification_receipts",
+      "module_owner": "M17",
+      "formal_slice": "M17_CANDIDATE",
+      "projection_writer": null,
+      "disposition": "NOT_APPLICABLE_AUTHORITATIVE_RECORD",
+      "rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly.",
+      "approval_status": "PENDING_OWNER"
+    }
+  ],
+  "owner_signatures": [],
+  "approval_gate": [
+    "M07 Owner",
+    "M09 Owner",
+    "M11 Owner",
+    "M17 Owner",
+    "M00 data architecture Owner"
+  ]
+}
