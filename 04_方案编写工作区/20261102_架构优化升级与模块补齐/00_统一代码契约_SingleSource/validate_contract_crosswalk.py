@@ -439,7 +439,7 @@ def check_identity_crosswalk(
         report_overlap = set()
         report_overlap_count = None
         if audit_report:
-            match = re.search(r"(\\d+)项精确重合为：([^\\r\\n]+)", audit_report)
+            match = re.search(r"(\d+)项精确重合为：([^\r\n]+)", audit_report)
             if match:
                 report_overlap_count = int(match.group(1))
                 report_overlap = set(re.findall(r"[A-Za-z][A-Za-z0-9_]+", match.group(2)))
