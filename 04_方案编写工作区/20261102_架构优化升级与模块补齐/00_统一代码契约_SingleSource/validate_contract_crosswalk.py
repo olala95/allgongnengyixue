@@ -1084,11 +1084,19 @@ class ContractCrosswalkValidator:
         manifest = load_json(self.contract_dir / "contract_manifest.json")
         registry = load_json(self.contract_dir / "ownership_registry.json")
         crosswalk = load_json(self.contract_dir / "identity_field_crosswalk.json")
+        reconciliation = load_json(self.contract_dir / CR033_RECONCILIATION)
         schema = load_json(self.contract_dir / "core_contracts.schema.json")
+        capability_schema = load_json(self.contract_dir / "domain_capability_contract.schema.json")
         approval = load_json(self.contract_dir / "synthetic_dev_gate_approvals.json")
+
+        cr032_decision = load_json(self.contract_dir / "cr032_object_ownership_decision.json")
+        capability_decision = load_json(self.contract_dir / "domain_capability_composition_decision.json")
+        consent_decision = load_json(self.contract_dir / "consent_compatibility_decision.json")
 
         python_source = read_text(self.contract_dir / "core_schemas.py")
         sql_text = read_text(self.contract_dir / "core_contracts.sql")
+        runtime_sql = read_text(self.contract_dir / M04_RUNTIME_SQL)
+        worker_sql = read_text(self.contract_dir / DEV05_WORKER_SQL)
         readme = read_text(self.contract_dir / "README_契约使用与隔离运行.md")
         old_retrieval = read_text(self.contract_dir / "retrieval_extensions.sql")
         new_retrieval = read_text(self.contract_dir / "m16_retrieval_extensions.sql")
@@ -1140,23 +1148,26 @@ class ContractCrosswalkValidator:
             if cr_fields == []:
                 cr_fields = None
             self.findings.extend(
-                check_identity_crosswalk(crosswalk, manifest, cr_fields, audit_report)
+                check_identity_crosswalk(crosswalk, manifest, cr_fields, reconciliation)
             )
         if isinstance(registry, dict) and isinstance(manifest, dict):
-            cr032_text = docx_text(self.repo_root / CR032_DOCX)
             self.findings.extend(
-                check_fact_snapshot(registry, manifest, audit_report, cr032_text)
+                check_fact_snapshot(registry, manifest, cr032_decision)
             )
         if (
             python_source is not None
             and isinstance(schema, dict)
             and sql_text is not None
+            and isinstance(manifest, dict)
         ):
             self.findings.extend(
-                check_m11_required_roles(python_source, schema, sql_text, m11_spec)
+                check_m11_required_roles(python_source, schema, sql_text, m11_spec, manifest)
             )
             self.findings.extend(
-                check_m11_capability(python_source, schema, sql_text, m11_spec)
+                check_m11_capability(
+                    python_source, schema, sql_text, m04_spec,
+                    capability_schema, capability_decision, manifest
+                )
             )
         if (
             isinstance(registry, dict)
@@ -1167,19 +1178,21 @@ class ContractCrosswalkValidator:
         ):
             self.findings.extend(
                 check_m04_runtime_objects(
-                    registry, python_source, schema, sql_text, m04_spec, manifest
+                    registry, python_source, schema, sql_text, runtime_sql, m04_spec, manifest
                 )
             )
             dev05_text = docx_text(self.repo_root / DEV05_DOCX)
             self.findings.extend(
                 check_worker_objects(
-                    registry, python_source, schema, sql_text, dev05_text, manifest
+                    registry, python_source, schema, sql_text, worker_sql, dev05_text, manifest
                 )
             )
         if isinstance(manifest, dict) and sql_text is not None and isinstance(approval, dict):
             auth03_text = docx_text(self.repo_root / AUTH03_DOCX)
             self.findings.extend(
-                check_consent_compatibility(manifest, sql_text, approval, auth03_text)
+                check_consent_compatibility(
+                    manifest, sql_text, approval, auth03_text, consent_decision
+                )
             )
         if isinstance(manifest, dict):
             self.findings.extend(
@@ -1203,8 +1216,8 @@ class ContractCrosswalkValidator:
             action="由M00/M01 Owner在授权环境只读盘点真实Schema和migration heads，不执行迁移。",
         ))
         self.findings.append(make_finding(
-            "P0A-STATIC-REMAINDER", "NOT_RUN", "P0-A其余全局Crosswalk验收尚未纳入V0.1",
-            "V0.1覆盖首轮9项P0问题的静态证据；尚未完整检查所有Port/Event字段、分区Owner继承、迁移白名单、全量Schema/DDL双向映射及变更影响分析。",
+            "P0A-STATIC-REMAINDER", "NOT_RUN", "P0-A其余全局Crosswalk验收尚未纳入V0.2",
+            "本版本覆盖A01-A09技术决议的静态证据，但尚未完整检查所有Port/Event字段、分区Owner继承、迁移白名单、全量Schema/DDL双向映射及变更影响分析。",
             evidence=[
                 "P0A-13至P0A-28仍需逐项实现或明确由其他验收任务覆盖。",
                 "本校验器PASS不能替代完整P0-A关闭条件。",
@@ -1218,7 +1231,7 @@ class ContractCrosswalkValidator:
         }
         return {
             "validator": "validate_contract_crosswalk",
-            "version": VALIDATION_VERSION,
+            "version": "0.2.0",
             "mode": "READ_ONLY_STATIC",
             "contract_version": manifest.get("contract_version") if isinstance(manifest, dict) else None,
             "manifest_status": manifest.get("status") if isinstance(manifest, dict) else None,
@@ -1226,12 +1239,16 @@ class ContractCrosswalkValidator:
             "summary": summary,
             "finding_count": len(self.findings),
             "coverage": {
-                "implemented_static_items": ["P0-A01", "P0-A02", "P0-A03", "P0-A04", "P0-A05", "P0-A06", "P0-A07", "P0-A08", "P0-A09"],
+                "implemented_static_items": [
+                    "A01", "A02", "A03", "A04", "A05",
+                    "M04-CR-06 candidate mapping", "DEV05 worker candidate mapping",
+                    "AUTH03 Consent fail-closed compatibility gate", "M16 canonical/legacy entry gate",
+                ],
                 "not_implemented_or_not_run": [
                     "P0A-13至P0A-28的完整全局验收",
                     "全量Port/Event字段双向Crosswalk",
                     "默认分区Owner/RLS继承",
-                    "正式迁移白名单与既有数据库兼容性",
+                    "正式迁移白名单与真实旧库Schema/Alembic heads兼容",
                     "PG16权限、并发、恢复、迁移和回滚运行验收",
                     "跨文件变更影响分析",
                 ],
@@ -1245,6 +1262,8 @@ class ContractCrosswalkValidator:
                 "auto_repairs_contracts": False,
             },
         }
+
+
 
 
 def main(argv: list[str] | None = None) -> int:
