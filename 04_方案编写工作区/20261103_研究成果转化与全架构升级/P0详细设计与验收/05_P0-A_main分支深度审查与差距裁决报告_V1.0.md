@@ -312,7 +312,9 @@ README也说明SQL与Python存在物理列、服务端字段和Port差异，需�
 - test_m16_m03_contracts.py中的test_field_crosswalk_matches_python只验证M03的11项投影字段映射与M03_FIELD_SOURCES一致，不是全局SQL/Owner/Port Crosswalk。
 - 当前M17评测设计测试也不替代P0-A对象权属测试。
 
-**建议新增独立的validate_contract_crosswalk.py及静态测试集**，只读解析Manifest、Registry、Pydantic/JSON Schema、SQL DDL、Crosswalk、Port、Event和CR状态，输出机器可读差异报告。它不得自动改写Owner、DDL或字段映射。
+**已新增只读校验器V0.1：** `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/validate_contract_crosswalk.py`，并新增18项单元测试与GitHub Actions工作流。V0.1读取Manifest、Registry、CR-033原始XLSX、CR-032/AUTH03/DEV05原始DOCX、Pydantic/JSON Schema、SQL及M04/M11/M16相关规格，输出机器可读差异报告；只读运行，不自动改写Owner、DDL或字段映射。
+
+最新已核验CI运行18/18测试通过；静态诊断报告整体为FAIL，准确暴露现有契约差异。V0.1只覆盖首轮P0-A01至P0-A09静态检查；全量Port/Event Crosswalk、分区继承、迁移白名单、变更影响分析及P0A-13至28完整验收仍未实现/未运行，不能视为全局验收完成。
 
 ## 6. P0-A修复/裁决顺序
 
@@ -327,13 +329,13 @@ README也说明SQL与Python存在物理列、服务端字段和Port差异，需�
 | A6 | 裁决M11DomainSection.required_roles与Capability基数 | M11、M17、M08、A02 | M11 CR |
 | A7 | 裁决AUTH03 Consent物理表与旧表兼容 | M01 AUTH03、M00、数据Owner | Consent compatibility CR |
 | A8 | 裁决M16新旧检索扩展入口及Legacy表生命周期 | M16、M00、M17 | M16 extension CR/manifest |
-| A9 | 建立全局Contract Crosswalk Validator和负向静态测试 | M00、QA、各模块Owner | P0-A静态验收 |
+| A9 | 建立全局Contract Crosswalk Validator和负向静态测试 | M00、QA、各模块Owner | V0.1已交付；完整全局静态验收仍待补齐 |
 
 A2/A3/A4/A6/A7/A8未批准前，不得把候选字段或候选表写入正式数据库迁移。
 
 ## 7. P0-A新增/强化验收矩阵
 
-以下新增测试均为设计项，初始NOT_RUN：
+以下P0A-13至P0A-28验收场景仍为设计项/NOT_RUN。V0.1另有18项单元测试已在GitHub Actions执行并通过；这18项不替代本矩阵全部验收：
 
 | ID | 验收场景 | 通过标准 |
 |---|---|---|
