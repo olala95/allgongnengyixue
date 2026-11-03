@@ -37,8 +37,8 @@
     {
       "object": "ExecutionAttempt",
       "owner": "M04",
-      "storage": "fm_v14.m04_execution_attempts",
-      "decision": "Append-only execution attempt; distinct from M04 m04_tool_invocations and M05 external receipt."
+      "storage": "fm_v14.m04_execution_attempts as append-only event stream keyed by tenant_id + attempt_ref + event_seq",
+      "decision": "Each row is one immutable state event; STARTED is first, event_seq increases monotonically, latest event derives state, UNKNOWN resolves only through receipt reconciliation; no mutable attempt_state/completed_at columns."
     },
     {
       "object": "TaskCheckpoint",
@@ -58,7 +58,9 @@
     "No m00_task_checkpoints, m00_execution_attempts or m00_agent_tasks tables.",
     "M04 m04_tool_invocations remains the tool-call/idempotency ledger and does not replace ExecutionAttempt.",
     "M04 CheckpointStorePort calls M00 LeaseGuardPort to verify current lease token/fencing before append; Worker never writes M04 repository directly.",
-    "M11 HealthPlanVersion remains a separate formal user-facing health plan; M04 TaskPlanVersion is internal execution plan."
+    "M11 HealthPlanVersion remains a separate formal user-facing health plan; M04 TaskPlanVersion is internal execution plan.",
+    "ExecutionAttempt events are append-only; retry creates a new attempt_ref; UNKNOWN must be reconciled through M05 receipt before a new side-effect attempt.",
+    "TaskCheckpoint worker_work_id and lease_fencing_token are both null for non-Worker Fast Path or both present for DEV05 Worker execution; M04 LeaseGuard verifies the latter."
   ],
   "execution_gate": [
     "M04 Owner sign-off",

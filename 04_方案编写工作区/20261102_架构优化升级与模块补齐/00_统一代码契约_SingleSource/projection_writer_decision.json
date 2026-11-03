@@ -291,5 +291,11 @@
     "M11 Owner",
     "M17 Owner",
     "M00 data architecture Owner"
-  ]
+  ],
+  "approval_semantics": {
+    "explicit_null_is_candidate_disposition_only": true,
+    "owner_approval_required_for_each_object": true,
+    "required_final_status": "APPROVED",
+    "no_auto_inference_from_registry_shape": true
+  }
 }

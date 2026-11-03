@@ -37,5 +37,23 @@
     "M00 migration Owner",
     "AUTH04 Owner",
     "M02/M04/M05 ConsumerGuard Owners"
-  ]
+  ],
+  "compatibility_cr": {
+    "cr_number": null,
+    "status": "NOT_CREATED_OWNER_ASSIGNMENT_REQUIRED",
+    "decision_id_is_not_cr_number": true,
+    "number_assigned_by": [
+      "M01 AUTH03 Owner",
+      "M00 migration Owner"
+    ],
+    "required_sections": [
+      "legacy schema/Alembic read-only baseline evidence",
+      "logical ConsentRecord to physical field mapping",
+      "m01_consents and m01_subject_grants disposition",
+      "legacy Grant provenance and no automatic ACTIVE Consent conversion",
+      "AUTH04 revocation epoch/event/consumer ACK contract",
+      "migration, rollback, retention and audit plan",
+      "synthetic PG16 positive/negative regression matrix"
+    ]
+  }
 }

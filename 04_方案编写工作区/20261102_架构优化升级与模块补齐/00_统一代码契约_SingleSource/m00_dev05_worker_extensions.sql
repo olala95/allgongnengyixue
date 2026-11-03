@@ -48,11 +48,11 @@ CREATE TABLE fm_v14.m00_worker_leases (
  UNIQUE(tenant_id,source_event_ref),
  CHECK((checkpoint_ref IS NULL)=(checkpoint_version IS NULL)),
  CHECK(
-   (state='LEASED' AND worker_ref IS NOT NULL AND lease_token IS NOT NULL AND lease_until IS NOT NULL AND heartbeat_at IS NOT NULL)
+   (state='LEASED' AND worker_ref IS NOT NULL AND lease_token IS NOT NULL AND lease_until IS NOT NULL AND heartbeat_at IS NOT NULL AND retry_at IS NULL)
    OR
-   (state<>'LEASED' AND worker_ref IS NULL AND lease_token IS NULL AND lease_until IS NULL)
+   (state<>'LEASED' AND worker_ref IS NULL AND lease_token IS NULL AND lease_until IS NULL AND heartbeat_at IS NULL)
  ),
- CHECK(state<>'RETRY_WAIT' OR retry_at IS NOT NULL)
+ CHECK((state='RETRY_WAIT' AND retry_at IS NOT NULL) OR (state<>'RETRY_WAIT' AND retry_at IS NULL))
 );
 CREATE INDEX m00_worker_lease_claim_idx
  ON fm_v14.m00_worker_leases(state,retry_at,created_at)
@@ -67,7 +67,7 @@ BEGIN
  IF TG_OP='INSERT' THEN
    IF NEW.state<>'QUEUED' OR NEW.state_version<>1 OR NEW.fencing_token<>0
       OR NEW.claim_attempt<>0 OR NEW.worker_ref IS NOT NULL OR NEW.lease_token IS NOT NULL
-      OR NEW.lease_until IS NOT NULL THEN
+      OR NEW.lease_until IS NOT NULL OR NEW.heartbeat_at IS NOT NULL OR NEW.retry_at IS NOT NULL THEN
      RAISE EXCEPTION 'WORKER_MUST_START_QUEUED';
    END IF;
    NEW.created_at:=clock_timestamp();
@@ -90,6 +90,7 @@ BEGIN
      RAISE EXCEPTION 'INVALID_WORKER_CLAIM';
    END IF;
    NEW.heartbeat_at:=clock_timestamp();
+   NEW.retry_at:=NULL;
  ELSIF NEW.state='LEASED' AND OLD.state='LEASED' THEN
    IF NEW.lease_token IS DISTINCT FROM OLD.lease_token
       OR NEW.worker_ref IS DISTINCT FROM OLD.worker_ref
@@ -98,11 +99,15 @@ BEGIN
      RAISE EXCEPTION 'INVALID_WORKER_HEARTBEAT';
    END IF;
    NEW.heartbeat_at:=clock_timestamp();
+   NEW.retry_at:=NULL;
  ELSIF OLD.state='LEASED' AND NEW.state<>'LEASED' THEN
    IF NEW.lease_token IS NOT NULL OR NEW.worker_ref IS NOT NULL OR NEW.lease_until IS NOT NULL THEN
      RAISE EXCEPTION 'LEASE_RELEASE_MUST_CLEAR_TOKEN';
    END IF;
+   NEW.heartbeat_at:=NULL;
  END IF;
+ IF NEW.state<>'LEASED' THEN NEW.heartbeat_at:=NULL; END IF;
+ IF NEW.state<>'RETRY_WAIT' THEN NEW.retry_at:=NULL; END IF;
  IF OLD.state IN ('FINISHED','CANCELLED','DEAD_LETTERED') AND NEW.state<>OLD.state THEN
    RAISE EXCEPTION 'WORK_ITEM_TERMINAL';
  END IF;
