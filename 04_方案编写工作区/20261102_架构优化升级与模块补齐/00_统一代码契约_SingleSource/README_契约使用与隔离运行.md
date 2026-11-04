@@ -184,3 +184,17 @@ python "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_�
 
 GitHub Actions已将该检查置于单元测试和只读静态诊断之前。检查PASS只证明源清单计数和引用覆盖一致，不代表Port/Event完整、SQL语义映射完成或Owner/CR批准。
 
+## P0A-24 Python↔JSON Schema逐字段结构审计（2026-11-04）
+
+新增只读审计器`validate_p0a_python_schema_alignment.py`，以AST解析core_schemas.py与deep_patch_models.py，不导入模型、不执行代码、不连接数据库。审计Manifest 94个模型的Python注解字段（含本项目继承字段）是否与JSON Schema $defs properties逐模型完全一致，并检查全局Crosswalk目标路径。
+
+从仓库根目录运行：
+
+~~~bash
+python "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/validate_p0a_python_schema_alignment.py"
+~~~
+
+当前CI实测：94/94模型、1,111/1,111字段结构对齐，13个EventEnvelope字段保持CR_REQUIRED。新增5项测试包含删除Schema字段和伪造SQL EXACT的负向用例。
+
+该检查只证明Python↔JSON Schema结构字段一致；所有模型字段的SQL目标仍必须保持sql:OWNER_REVIEW/OWNER_DECISION/PENDING_OWNER，SQL语义、Port/Event、Owner/CR仍待完成。
+
