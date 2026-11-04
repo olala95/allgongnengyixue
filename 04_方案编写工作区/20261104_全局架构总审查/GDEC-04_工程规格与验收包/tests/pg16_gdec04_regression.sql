@@ -185,17 +185,22 @@ VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-0000000
  '00000000-0000-4000-8000-000000000082','00000000-0000-4000-8000-000000000083',
  1,'page-1-region-1','SYNTHETIC_METRIC','5.6','synthetic-unit','5.6','synthetic-unit',
  'ocr-result-syn','vlm-result-syn','MATCH',0.99,'CONSENSUS_MATCH');
+RESET ROLE;
+SET LOCAL ROLE fm_v14_m02;
 INSERT INTO fm_v14.m02_fact_source_evidence(tenant_id,subject_person_id,evidence_id,source_module,source_object_ref,
  source_version_ref,evidence_kind,source_origin,source_hash,source_check_state)
 VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000086',
  'M02-R','00000000-0000-4000-8000-000000000081','00000000-0000-4000-8000-000000000082',
  'REPORT_ARTIFACT','LAB_REPORT',repeat('a',64),'SOURCE_UNVERIFIED');
+RESET ROLE;
+SET LOCAL ROLE fm_v14_m02r;
 DO $m02r_assert$
 BEGIN
  IF (SELECT count(*) FROM fm_v14.m02r_report_artifact_versions)<>1 THEN RAISE EXCEPTION 'G04-PG-018 M02-R artifact version'; END IF;
  IF (SELECT count(*) FROM fm_v14.m02r_extracted_fields WHERE field_state='CONSENSUS_MATCH')<>1 THEN RAISE EXCEPTION 'G04-PG-019 M02-R extracted field'; END IF;
  IF has_table_privilege(current_user,'fm_v14.m02_health_facts','INSERT') THEN RAISE EXCEPTION 'G04-PG-020 M02-R must not write FACT01'; END IF;
  IF has_table_privilege(current_user,'fm_v14.m02_hfg_proposals','INSERT') THEN RAISE EXCEPTION 'G04-PG-021 M02-R must submit via HFG Port'; END IF;
+  IF has_table_privilege(current_user,'fm_v14.m02_fact_source_evidence','INSERT') THEN RAISE EXCEPTION 'G04-PG-032 M02-R must not write FACT01/F04 SourceEvidenceRef'; END IF;
 END
 $m02r_assert$;
 DO $m02r_rls$
@@ -210,8 +215,16 @@ BEGIN
 END
 $m02r_rls$;
 
--- M10 role: immutable daily record versions, mutable CAS head, and device batch.
+-- M10 has no direct FACT01/F04 source-reference write permission.
+RESET ROLE;
 SET LOCAL ROLE fm_v14_m10;
+DO $evidence_owner_m10$
+BEGIN
+ IF has_table_privilege(current_user,'fm_v14.m02_fact_source_evidence','INSERT') THEN RAISE EXCEPTION 'G04-PG-033 M10 must not write FACT01/F04 SourceEvidenceRef'; END IF;
+END
+$evidence_owner_m10$;
+
+-- M10 role: immutable daily record versions, mutable CAS head, and device batch.
 INSERT INTO fm_v14.m10_daily_records(tenant_id,subject_person_id,record_id,record_type)
 VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000091','FOOD_INTAKE');
 INSERT INTO fm_v14.m10_daily_record_versions(tenant_id,subject_person_id,record_id,record_version_ref,record_version,
@@ -244,6 +257,16 @@ END
 $m10_cas$;
 INSERT INTO fm_v14.m10_device_sync_batches(tenant_id,subject_person_id,device_ref,batch_ref,payload_hash,source_cursor)
 VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'device-syn-001','batch-syn-001',repeat('f',64),'cursor-syn-001');
+DO $m10_boundary$
+BEGIN
+ BEGIN
+  INSERT INTO fm_v14.m10_daily_records(tenant_id,subject_person_id,record_id,record_type)
+  VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000118','DEVICE_RAW_STREAM');
+  RAISE EXCEPTION 'G04-PG-040 DEVICE_RAW_STREAM unexpectedly accepted as DailyRecord';
+ EXCEPTION WHEN check_violation THEN NULL;
+ END;
+END
+$m10_boundary$;
 
 -- HFG/FACT02, FACT03, FACT05 and reconciliation objects are written only by M02.
 SET LOCAL ROLE fm_v14_m02;
@@ -266,12 +289,110 @@ VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-0000000
 DO $hfg_assert$
 BEGIN
  IF (SELECT count(*) FROM fm_v14.m02_hfg_proposals)<>1 THEN RAISE EXCEPTION 'G04-PG-026 FACT02 proposal persistence'; END IF;
- IF (SELECT count(*) FROM fm_v14.m02_fact_source_evidence)<>1 THEN RAISE EXCEPTION 'G04-PG-027 FACT03 source evidence'; END IF;
+ IF (SELECT count(*) FROM fm_v14.m02_fact_source_evidence)<>1 THEN RAISE EXCEPTION 'G04-PG-027 FACT01/F04 SourceEvidenceRef'; END IF;
  IF (SELECT count(*) FROM fm_v14.m02_fact_snapshot_members)<>1 THEN RAISE EXCEPTION 'G04-PG-028 FACT05 reference manifest'; END IF;
  IF (SELECT count(*) FROM fm_v14.m02_hfg_reconciliation_receipts)<>1 THEN RAISE EXCEPTION 'G04-PG-029 reconciliation receipt'; END IF;
 END
 $hfg_assert$;
 
+-- G04-PG-034: FACT01/F04 stores an append-only N:N source-to-version association.
+INSERT INTO fm_v14.m02_fact_version_sources(tenant_id,subject_person_id,fact_version_ref,evidence_id,source_role,linked_by_actor_ref,reason_code)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000056',
+ '00000000-0000-4000-8000-000000000086','PRIMARY','gdec04-m02-service','INITIAL_ACCEPTANCE');
+DO $fact_source_link$
+BEGIN
+ IF (SELECT count(*) FROM fm_v14.m02_fact_version_sources WHERE fact_version_ref='00000000-0000-4000-8000-000000000056')<>1 THEN
+  RAISE EXCEPTION 'G04-PG-034 FactVersionSource missing';
+ END IF;
+ BEGIN
+  UPDATE fm_v14.m02_fact_version_sources SET reason_code='MUTATED';
+  RAISE EXCEPTION 'G04-PG-034 FactVersionSource mutation unexpectedly allowed';
+ EXCEPTION WHEN SQLSTATE '55000' THEN NULL;
+ END;
+END
+$fact_source_link$;
+
+-- G04-PG-035: HFG batch receipt preserves item-level partial success.
+INSERT INTO fm_v14.m02_hfg_proposal_batches(tenant_id,subject_person_id,batch_id,batch_version,producer_module,operation_code,
+ purpose_ref,consent_ref,authorization_epoch,atomicity_mode,item_count,idempotency_key_hash,request_hash)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000111',1,'M02-R','REPORT_FIELD_IMPORT',
+ 'HEALTH_MANAGEMENT','consent-syn-01',1,'INDEPENDENT_ITEMS',2,repeat('5',64),repeat('6',64));
+INSERT INTO fm_v14.m02_hfg_proposal_items(tenant_id,subject_person_id,batch_id,item_id,item_index,proposal_ref,proposal_version,
+ source_module,source_ref,source_version_ref,fact_type,metric_code,payload_schema_ref,item_payload,expected_version,request_hash)
+VALUES
+(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000111','00000000-0000-4000-8000-000000000112',1,'proposal-syn-1',1,'M02-R','report-field-1','report-version-1','LAB_RESULT','SYNTHETIC_A','schema-v1','{"synthetic":true}'::jsonb,0,repeat('7',64)),
+(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000111','00000000-0000-4000-8000-000000000113',2,'proposal-syn-2',1,'M02-R','report-field-2','report-version-1','LAB_RESULT','SYNTHETIC_B','schema-v1','{"synthetic":true}'::jsonb,0,repeat('8',64));
+INSERT INTO fm_v14.m02_hfg_item_receipts(tenant_id,subject_person_id,receipt_id,batch_id,item_id,decision_code,reason_codes,
+ fact_version_ref,audit_ref,receipt_hash)
+VALUES
+(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000114','00000000-0000-4000-8000-000000000111',
+ '00000000-0000-4000-8000-000000000112','ACCEPTED','[]'::jsonb,'00000000-0000-4000-8000-000000000056','audit-syn-1',repeat('9',64)),
+(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000115','00000000-0000-4000-8000-000000000111',
+ '00000000-0000-4000-8000-000000000113','NEEDS_VERIFICATION','["EVIDENCE_INCOMPLETE"]'::jsonb,NULL,'verify-syn-1',repeat('a',64));
+INSERT INTO fm_v14.m02_hfg_batch_receipts(tenant_id,subject_person_id,batch_receipt_id,batch_id,batch_outcome,item_count,
+ accepted_count,verification_count,conflict_count,rejected_count,item_receipt_refs,receipt_hash)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000116',
+ '00000000-0000-4000-8000-000000000111','PARTIAL_ACCEPTED',2,1,1,0,0,
+ '["00000000-0000-4000-8000-000000000114","00000000-0000-4000-8000-000000000115"]'::jsonb,repeat('b',64));
+DO $batch_receipt_assert$
+BEGIN
+ IF (SELECT batch_outcome FROM fm_v14.m02_hfg_batch_receipts WHERE batch_id='00000000-0000-4000-8000-000000000111')<>'PARTIAL_ACCEPTED' THEN
+  RAISE EXCEPTION 'G04-PG-035 partial batch receipt lost item outcomes';
+ END IF;
+END
+$batch_receipt_assert$;
+
+-- G04-PG-036/037: idempotency replay and mismatch.
+DO $idempotency_replay$
+DECLARE v1 text; v2 text;
+BEGIN
+ v1:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'receipt-syn-001');
+ v2:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'receipt-syn-002');
+ IF v1<>'NEW' OR v2<>'REPLAY:receipt-syn-001' THEN RAISE EXCEPTION 'G04-PG-036 idempotency replay did not reuse original receipt'; END IF;
+END
+$idempotency_replay$;
+DO $idempotency_mismatch$
+DECLARE v text;
+BEGIN
+ v:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('e',64),'receipt-syn-003');
+ IF v<>'HASH_MISMATCH' THEN RAISE EXCEPTION 'G04-PG-037 idempotency key reuse with different hash was not rejected'; END IF;
+END
+$idempotency_mismatch$;
+
+RESET ROLE;
+SET LOCAL ROLE fm_v14_m00;
+DO $event_registry_gate$
+BEGIN
+ BEGIN
+  PERFORM fm_v14.gdec04_assert_registered_event('m02.health_fact.accepted',1,'{"object_ref":"fact-syn","aggregate_version":1}'::jsonb);
+  RAISE EXCEPTION 'G04-PG-038 unregistered domain event unexpectedly accepted';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN
+  IF SQLERRM<>'UNREGISTERED_EVENT' THEN RAISE; END IF;
+ END;
+END
+$event_registry_gate$;
+DO $event_payload_allowlist$
+BEGIN
+ PERFORM fm_v14.gdec04_assert_registered_event('m00.test.echo',1,'{"object_ref":"test-ref","aggregate_version":1,"reason_code":"TEST"}'::jsonb);
+ BEGIN
+  PERFORM fm_v14.gdec04_assert_registered_event('m00.test.echo',1,'{"object_ref":"test-ref","ocr_text":"sensitive"}'::jsonb);
+  RAISE EXCEPTION 'G04-PG-039 sensitive event payload unexpectedly accepted';
+ EXCEPTION WHEN SQLSTATE 'P0001' THEN
+  IF SQLERRM<>'EVENT_PAYLOAD_FORBIDDEN' THEN RAISE; END IF;
+ END;
+END
+$event_payload_allowlist$;
+RESET ROLE;
+SET LOCAL ROLE fm_v14_m10;
+DO $m10_stale_cas$
+DECLARE n integer;
+BEGIN
+ UPDATE fm_v14.m10_daily_record_heads SET current_version_no=3
+ WHERE record_id='00000000-0000-4000-8000-000000000091' AND current_version_no=1;
+ GET DIAGNOSTICS n=ROW_COUNT;
+ IF n<>0 THEN RAISE EXCEPTION 'G04-PG-040 stale expected_version CAS unexpectedly advanced'; END IF;
+END
+$m10_stale_cas$;
 RESET ROLE;
 DO $immutable_assert$
 BEGIN
