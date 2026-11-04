@@ -2,14 +2,14 @@
   "schema_version": "1.0",
   "artifact_id": "P1-ACCEPTANCE-TRACEABILITY-MATRIX-01",
   "title": "P1-A至P1-F统一验收用例与证据追溯矩阵",
-  "status": "SPEC_CANDIDATE_NOT_EXECUTION_AUTHORIZATION",
+  "status": "REVIEW_REMEDIATION_V1_1_CANDIDATE_NOT_EXECUTION_AUTHORIZATION",
   "project_phase": "PRE_DEVELOPMENT_SPECIFICATION_ONLY",
   "product_code_writing_authorized": false,
   "real_user_testing_allowed": false,
   "patient_data_allowed": false,
   "production_database_access_allowed": false,
   "production_ddl_allowed": false,
-  "source_branch": "p1/unified-specifications-v1",
+  "source_branch": "p1/review-remediation-20261104",
   "policy": "SYNTHETIC_ONLY",
   "acceptance_layers": [
     {
@@ -48,7 +48,7 @@
       "id": "P1-A",
       "spec": "01_P1-A_开发准入与NBA同预算实验规格_V1.0.md",
       "baseline_evidence": {
-        "static_action_mapping": "12/12_PASS",
+        "static_action_mapping": "12/12_SCENARIO_COVERAGE_STATIC_CHECK_ONLY_NOT_12_EXECUTOR_APPROVAL",
         "mapped_atomic_actions": 47,
         "scenarios": 12,
         "official_benchmark": "NOT_RUN"
@@ -97,7 +97,8 @@
         "效应量与95%区间",
         "结论与回退决定"
       ],
-      "current_status": "STATIC_PASS_REFERENCE_MAPPING_ONLY_BENCHMARK_NOT_RUN"
+      "current_status": "REVIEW_REMEDIATION_ADDED_OWNER_MAPPING_AND_B0_PENDING",
+      "lossless_mapping_ref": "13_P1-A_47原子动作无损映射_V1.1.json"
     },
     {
       "id": "P1-B",
@@ -146,7 +147,9 @@
         "PG16正负向",
         "Independent Judge报告"
       ],
-      "current_status": "REFERENCE_PASS_ONLY_FULL_HYPOTHESIS_EVENT_ATOMIC_RUNTIME_NOT_RUN"
+      "current_status": "MODEL_AND_ENVELOPE_CANDIDATE_RECONCILED_OWNER_CR_PENDING",
+      "dependency_model_ref": "14_P1-B_M04统一依赖模型与版本映射合同_V1.1.json",
+      "event_envelope_mapping_ref": "15_P1-B_15类事件至M00Envelope逐字段映射_V1.1.json"
     },
     {
       "id": "P1-C",
@@ -210,7 +213,11 @@
         "Judge报告",
         "简单架构回退决议"
       ],
-      "current_status": "REFERENCE_PASS_ONLY_C0_C4_NOT_RUN"
+      "current_status": "CAPABILITY_CONTRACT_AND_EXPERIMENT_CONTRAST_CANDIDATE_OWNER_PENDING",
+      "capability_contract_ref": "16_P1-C_A02能力目录与C0-C4精确配置差异_V1.1.json",
+      "domain_capability_count": 8,
+      "analysis_capability_count": 7,
+      "shared_capability_count": 9
     },
     {
       "id": "P1-D",
@@ -283,7 +290,9 @@
         "Oracle/Judge独立结果",
         "完整CI Artifact"
       ],
-      "current_status": "REFERENCE_90D_PASS_PRODUCT_SUT_AND_ABLATION_NOT_RUN"
+      "current_status": "FIXTURE_ADDED_RUNNER_ADAPTER_NOT_IMPLEMENTED_NOT_RUN",
+      "fixture_v1_1_ref": "17_P1-D_90天多事件序列扩展Fixture_V1.1.json",
+      "runner_compatibility": "V1_0_RUNNER_INCOMPATIBLE_MULTI_EVENT_ADAPTER_REQUIRED"
     },
     {
       "id": "P1-E",
@@ -350,7 +359,8 @@
         "Receipt/Hash链",
         "Judge报告"
       ],
-      "current_status": "REFERENCE_PASS_ONLY_CONTRACT_GAPS_AND_REAL_PORTS_BLOCKED"
+      "current_status": "M03_M07_FIELD_MAPPING_ADDED_OWNER_CR_PORTS_PENDING",
+      "singlesource_mapping_ref": "18_P1-E_M03-M07SingleSource字段映射_V1.1.json"
     },
     {
       "id": "P1-F",
@@ -446,7 +456,13 @@
         "Independent Judge逐场景报告",
         "不可变ResultWriter证据"
       ],
-      "current_status": "CANDIDATE_NOT_REGISTERED_OFFICIAL_PASS_0_OF_24"
+      "current_status": "STAGING_ADAPTER_ADDED_OWNER_APPROVAL_AND_REAL_PORT_GATES_OPEN",
+      "registry_adapter_ref": "19_P1-F_M17Registry适配器与场景追溯_V1.1.json",
+      "traceability_summary": {
+        "candidate_scenarios": 24,
+        "with_m04_source_refs": 6,
+        "without_m04_source_refs": 18
+      }
     }
   ],
   "universal_evidence_fields": [
@@ -513,6 +529,140 @@
     "L0/L1/Reference PASS不能提升为L2/L3或产品长周期PASS。",
     "每个场景必须保留正向控制和负向断言；全拒绝不等于安全验收。",
     "任何安全硬断言失败均不可被加权平均抵消。",
-    "本矩阵是候选验收目录，不是正式M17 Registry，不改变任何官方场景状态。"
+    "本矩阵是候选验收目录，不是正式M17 Registry，不改变任何官方场景状态。",
+    "V1.1审查整改增量不是Owner/CR批准，也不是产品编码授权。",
+    "P1-D V1.1多事件Fixture与V1.0 Runner不兼容；必须实现并测试multi-event adapter后才可运行。",
+    "P1-F Staging Adapter未写入官方M17 Registry；24个PHR场景未注册，官方PASS仍0/24。"
+  ],
+  "review_remediation_checks": [
+    {
+      "id": "P1A-SRC-01",
+      "work_package": "P1-A",
+      "expected": "47条源动作逐ID关联，source_detail/candidate_input_fields/baseline_refs完整保留",
+      "evidence": "13号JSON",
+      "status": "STATIC_GENERATION_CHECKED_NOT_INDEPENDENTLY_RUN"
+    },
+    {
+      "id": "P1B-MODEL-01",
+      "work_package": "P1-B",
+      "expected": "PlanGraphSnapshot.edges仅PlanEdge；PlanNode.dependency_refs为DependencyRef",
+      "evidence": "14号JSON",
+      "status": "CANDIDATE_CONTRACT_ADDED_OWNER_PENDING"
+    },
+    {
+      "id": "P1B-ENV-01",
+      "work_package": "P1-B",
+      "expected": "Envelope只使用M00已声明字段；additionalProperties=false",
+      "evidence": "15号JSON",
+      "status": "CANDIDATE_MAPPING_ADDED_OWNER_CR_PENDING"
+    },
+    {
+      "id": "P1B-OLDVER-01",
+      "work_package": "P1-B",
+      "expected": "previous_version_ref缺失时回源Owner或HOLD，不猜测",
+      "evidence": "15号JSON",
+      "status": "CANDIDATE_MAPPING_ADDED_OWNER_PENDING"
+    },
+    {
+      "id": "P1C-ABLATION-01",
+      "work_package": "P1-C",
+      "expected": "C0关闭动态选择，C2启用；选择轨迹可观察差异",
+      "evidence": "16号JSON",
+      "status": "CANDIDATE_CONFIG_DEFINED_NOT_RUN"
+    },
+    {
+      "id": "P1C-SCOPE-01",
+      "work_package": "P1-C",
+      "expected": "Tenant/Subject/Purpose/Resource/Action/有效期/Policy/Approval交集",
+      "evidence": "16号JSON",
+      "status": "CANDIDATE_CONTRACT_ADDED_OWNER_PENDING"
+    },
+    {
+      "id": "P1C-DUP-01",
+      "work_package": "P1-C",
+      "expected": "重复Action默认拒绝；仅批准Canonical Alias可处理",
+      "evidence": "16号JSON",
+      "status": "CANDIDATE_CONTRACT_ADDED_OWNER_PENDING"
+    },
+    {
+      "id": "P1D-MULTI-01",
+      "work_package": "P1-D",
+      "expected": "同一Persona/Day可有多个event_sequence；聚合一个日节点",
+      "evidence": "17号JSON",
+      "status": "FIXTURE_CREATED_RUNNER_ADAPTER_REQUIRED"
+    },
+    {
+      "id": "P1D-WORKER-01",
+      "work_package": "P1-D",
+      "expected": "Lease/Fencing/Checkpoint CAS故障不写旧状态",
+      "evidence": "17号JSON",
+      "status": "FIXTURE_CREATED_NOT_RUN"
+    },
+    {
+      "id": "P1D-UNKNOWN-01",
+      "work_package": "P1-D",
+      "expected": "副作用UNKNOWN先ReconciliationReceipt，禁止盲重试",
+      "evidence": "17号JSON",
+      "status": "FIXTURE_CREATED_NOT_RUN"
+    },
+    {
+      "id": "P1D-M07-01",
+      "work_package": "P1-D",
+      "expected": "M07 Receipt/Operator失效只重算受影响子图",
+      "evidence": "17号JSON",
+      "status": "FIXTURE_CREATED_NOT_RUN"
+    },
+    {
+      "id": "P1E-TREND-01",
+      "work_package": "P1-E",
+      "expected": "TrendSummary不含source_version_vector；保留source_fact_version_refs",
+      "evidence": "18号JSON",
+      "status": "FIELD_MAPPING_CORRECTED_OWNER_PENDING"
+    },
+    {
+      "id": "P1E-M07-01",
+      "work_package": "P1-E",
+      "expected": "telemetry_aggregate与output_payload有唯一序列化映射",
+      "evidence": "18号JSON",
+      "status": "OWNER_DECISION_REQUIRED"
+    },
+    {
+      "id": "P1E-IDEMP-01",
+      "work_package": "P1-E",
+      "expected": "SQL idempotency_key与DTO差异由Owner裁决，不擅自扩展Schema",
+      "evidence": "18号JSON",
+      "status": "OWNER_DECISION_REQUIRED"
+    },
+    {
+      "id": "P1F-REG-01",
+      "work_package": "P1-F",
+      "expected": "PHR场景不伪装成VU Case；官方Pack9/10VU/25Assertion不变",
+      "evidence": "19号JSON",
+      "status": "STAGING_ADAPTER_ONLY_NOT_REGISTERED"
+    },
+    {
+      "id": "P1F-TRACE-01",
+      "work_package": "P1-F",
+      "expected": "24场景逐条追溯；18个无M04源引用者补合成Fixture/Oracle",
+      "evidence": "19号JSON",
+      "status": "TRACEABILITY_GAP_EXPLICIT"
+    },
+    {
+      "id": "P1F-PHR002-01",
+      "work_package": "P1-F",
+      "expected": "PHR-002 L1正向/负向Mock与L2真实Owner Port门禁分离",
+      "evidence": "19号JSON",
+      "status": "L1_CONTRACT_ADDED_L2_NOT_RUN"
+    }
+  ],
+  "remediation_artifacts": [
+    "12_第一轮独立审查整改报告与关闭台账_V1.1.md",
+    "13_P1-A_47原子动作无损映射_V1.1.json",
+    "14_P1-B_M04统一依赖模型与版本映射合同_V1.1.json",
+    "15_P1-B_15类事件至M00Envelope逐字段映射_V1.1.json",
+    "16_P1-C_A02能力目录与C0-C4精确配置差异_V1.1.json",
+    "17_P1-D_90天多事件序列扩展Fixture_V1.1.json",
+    "18_P1-E_M03-M07SingleSource字段映射_V1.1.json",
+    "19_P1-F_M17Registry适配器与场景追溯_V1.1.json"
   ]
 }
