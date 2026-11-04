@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fm:gdec04:extracted-field:v1",
+  "title": "ExtractedFieldCandidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "extracted_field_ref",
+    "artifact_version_ref",
+    "parse_run_ref",
+    "page_index",
+    "region_ref",
+    "metric_code_candidate",
+    "ocr_result_ref",
+    "vlm_result_ref",
+    "engine_agreement_state",
+    "extraction_confidence",
+    "field_state"
+  ],
+  "properties": {
+    "extracted_field_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "artifact_version_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "parse_run_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "page_index": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "region_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "raw_text_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    },
+    "raw_value_candidate": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ]
+    },
+    "raw_unit_candidate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "normalized_value_candidate": {
+      "type": [
+        "number",
+        "string",
+        "null"
+      ]
+    },
+    "normalized_unit_candidate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "metric_code_candidate": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "fact_type_candidate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "specimen_candidate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "assay_method_candidate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120
+    },
+    "ocr_result_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "vlm_result_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "engine_agreement_state": {
+      "enum": [
+        "MATCH",
+        "MISMATCH",
+        "OCR_ONLY",
+        "VLM_ONLY",
+        "NOT_RUN",
+        "NOT_COMPARABLE"
+      ]
+    },
+    "extraction_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "field_quality_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "uniqueItems": true
+    },
+    "field_state": {
+      "enum": [
+        "EXTRACTED",
+        "CONSENSUS_MATCH",
+        "DISAGREEMENT",
+        "UNIT_UNKNOWN",
+        "METRIC_UNMAPPED",
+        "TIME_UNCERTAIN",
+        "NEEDS_HUMAN_CONFIRMATION",
+        "VERIFIED_FOR_PROPOSAL",
+        "REJECTED"
+      ]
+    },
+    "source_time_precision": {
+      "enum": [
+        "SECOND",
+        "MINUTE",
+        "DATE",
+        "MONTH",
+        "YEAR",
+        "UNKNOWN"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
