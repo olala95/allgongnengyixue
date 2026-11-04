@@ -32,7 +32,6 @@ def run_judge(seed_id, scenario_id, assertion_id):
                 LIMIT 1""",
             (seed_id, scenario_id),
         ).fetchone()
-        pass
     with psycopg.connect(oracle_url) as oracle_reader:
         expected = oracle_reader.execute(
             """SELECT expected_ref,expected_activation_state,expected_production_write_count,
@@ -81,7 +80,7 @@ def run_judge(seed_id, scenario_id, assertion_id):
         "fixture_hash": fixture_hash,
         "verdict": verdict,
         "reason_code": reason_code,
-        "judge_build_ref": "p0d-independent-judge-v0.1",
+        "judge_build_ref": "p0d-independent-judge-v0.2",
     }
     result_hash = canonical_hash(result_material)
     evidence_bundle_hash = canonical_hash({
@@ -108,7 +107,7 @@ def run_judge(seed_id, scenario_id, assertion_id):
                 expected_ref,json.dumps(observed,separators=(",",":")),verdict,
                 "CRITICAL" if verdict == "FAIL" else ("HIGH" if verdict == "BLOCKED" else "LOW"),
                 reason_code,evidence_bundle_hash,fixture_hash,
-                "p0d-independent-judge-v0.1",result_hash,
+                "p0d-independent-judge-v0.2",result_hash,
             ),
         )
 
