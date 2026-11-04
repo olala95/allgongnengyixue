@@ -104,3 +104,12 @@ PG16 Run #170 中，P0-C候选事件机制测试15/15通过，验证候选目录
 - 因此当前DEV04目录没有可供引用的15个生产业务订阅证据。
 
 这只是DEV04正式候选目录的确定性扫描，不代表全仓所有代码、Port、配置、测试和部署文件都没有隐式消费者。机器登记已将dev04_catalog_scan标记COMPLETE，将full_repository_port_handler_scan保留NOT_RUN；51个候选消费域仍为UNVERIFIED_CANDIDATE。
+
+
+## 9. 选定模块规格的事件消费者扫描结果
+
+对M01 AUTH03、M04 A02、M00 DEV05、M05工具治理规格，以及DEV04 event catalog/subscription registry进行了选定文件扫描：
+- 15个P0-C精确事件名在上述选定规格中的命中数：0。
+- 文档只描述通用Outbox/Inbox、ConsumerGuard、DEV04 Handler边界、撤权事件与ACK的审批前置条件；未形成15个事件的正式业务合同或真实订阅注册。
+- DEV04候选目录只包含m00.test.echo和m00.test.audit-consumer。
+- 因此机器登记的selected-spec scan为PARTIAL_SELECTED_SPEC_SCAN_COMPLETE；full_repository_port_handler_scan仍NOT_RUN。未扫描的生成代码、运行时Handler、配置、部署文件不能被推定为不存在。
