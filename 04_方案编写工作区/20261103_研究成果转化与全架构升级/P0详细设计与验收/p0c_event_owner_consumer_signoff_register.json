@@ -1871,14 +1871,30 @@
     "rule": "Candidate consumer domains are scan targets only. Do not register any consumer or event until repository evidence and accountable Owner signatures are recorded."
   },
   "consumer_discovery": {
-    "status": "NOT_EXECUTED_FULL_REPOSITORY_PORT_AND_HANDLER_SCAN_REQUIRED",
-    "required_sources": [
-      "M00 DEV04 event catalog and handler registry",
-      "module Port/API contracts",
-      "dependency manifests",
-      "subscription/config registries",
-      "tests and deployment manifests"
-    ],
+    "status": "PARTIAL_SCAN_DEV04_CATALOG_COMPLETE_FULL_REPOSITORY_SCAN_REQUIRED",
+    "dev04_catalog_scan": {
+      "status": "COMPLETE",
+      "catalog_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-catalog.candidate.yaml",
+      "subscription_registry_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/subscription-registry.example.yaml",
+      "domain_events_registered": 0,
+      "test_events_registered": 1,
+      "test_consumers_registered": 1,
+      "production_consumers_registered": 0,
+      "finding": "DEV04 candidate catalog contains only m00.test.echo and m00.test.audit-consumer. Its comments explicitly state domain events require source-owner approved contracts and CR. None of the 15 P0-C domain candidates are registered there.",
+      "production_allowlist_changed": false
+    },
+    "full_repository_port_handler_scan": {
+      "status": "NOT_RUN",
+      "required_sources": [
+        "module Port/API contracts",
+        "dependency manifests",
+        "subscription/config registries",
+        "event handlers",
+        "tests",
+        "deployment manifests"
+      ],
+      "reason": "DEV04 catalog evidence is available, but this does not prove that no handler or implicit consumer exists elsewhere in the repository."
+    },
     "no_consumer_found_policy": "Record NO_CONSUMER_FOUND with scan evidence; do not invent a subscriber."
   }
 }
