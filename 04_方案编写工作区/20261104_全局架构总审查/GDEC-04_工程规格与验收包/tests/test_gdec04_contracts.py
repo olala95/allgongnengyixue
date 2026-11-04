@@ -26,6 +26,10 @@ def _type_ok(value: Any, expected: str) -> bool:
 
 
 def validate_subset(instance: Any, schema: dict[str, Any], path: str = "$") -> list[str]:
+    if "$ref" in schema:
+        ref_name = schema["$ref"].rsplit("/", 1)[-1]
+        target = json.loads((CONTRACTS / ref_name).read_text(encoding="utf-8"))
+        return validate_subset(instance, target, path)
     errors: list[str] = []
     expected_type = schema.get("type")
     if expected_type is not None:
@@ -89,7 +93,7 @@ class GDEC04ContractTests(unittest.TestCase):
     def test_all_schemas_parse_and_are_closed_objects(self) -> None:
         for name in ["report-artifact.schema.json", "extracted-field.schema.json", "daily-record.schema.json",
                      "health-fact-write-proposal.schema.json", "decision-receipt.schema.json",
-                     "reconciliation-receipt.schema.json"]:
+                     "reconciliation-receipt.schema.json", "proposal-batch.schema.json", "batch-receipt.schema.json"]:
             self.load_schema(name)
 
     def test_synthetic_fixtures_match_schemas(self) -> None:
@@ -100,6 +104,8 @@ class GDEC04ContractTests(unittest.TestCase):
             ("proposals", "health-fact-write-proposal.schema.json"),
             ("decision_receipts", "decision-receipt.schema.json"),
             ("reconciliation_receipts", "reconciliation-receipt.schema.json"),
+            ("proposal_batches", "proposal-batch.schema.json"),
+            ("batch_receipts", "batch-receipt.schema.json"),
         ]
         for fixture_key, schema_name in cases:
             schema = self.load_schema(schema_name)
@@ -193,7 +199,7 @@ class GDEC04ContractTests(unittest.TestCase):
 
     def test_40_synthetic_reference_suite_is_exactly_40_cases(self) -> None:
         suite = (TESTS / "test_gdec04_40_synthetic.py").read_text(encoding="utf-8")
-        methods = re.findall(r"^    def test_SYN_\\d{3}_", suite, flags=re.MULTILINE)
+        methods = re.findall(r"^    def test_SYN_\d{3}_", suite, flags=re.MULTILINE)
         self.assertEqual(len(methods), 40)
         with (TESTS / "40_synthetic_acceptance_matrix.csv").open(encoding="utf-8-sig", newline="") as stream:
             rows = list(csv.DictReader(stream))
@@ -202,7 +208,7 @@ class GDEC04ContractTests(unittest.TestCase):
 
     def test_fact03_is_reserved_and_source_evidence_is_fact01_f04(self) -> None:
         mapping = (ROOT / "04_M02_FACT01-05对象字段与读写权威映射矩阵_V1.0候选版.md").read_text(encoding="utf-8")
-        self.assertIn("FACT03 保持RESERVED", mapping)
+        self.assertIn("FACT03保持RESERVED / OWNER_DECISION", mapping)
         self.assertIn("SourceEvidenceRef", mapping)
         self.assertIn("FACT01/F04", mapping)
         self.assertNotIn("FACT03的描述是补齐来源证据链", mapping)
@@ -223,8 +229,17 @@ class GDEC04ContractTests(unittest.TestCase):
 
     def test_pg16_regression_names_40_candidate_assertions(self) -> None:
         sql = (TESTS / "pg16_gdec04_regression.sql").read_text(encoding="utf-8")
-        ids = set(re.findall(r"G04-PG-(\\d{3})", sql))
+        ids = set(re.findall(r"G04-PG-(\d{3})", sql))
         self.assertEqual(ids, {f"{i:03d}" for i in range(1, 41)})
+
+
+    def test_machine_readable_field_crosswalk_is_complete_and_fact03_reserved(self) -> None:
+        with (TESTS / "fact01_05_field_crosswalk.csv").open(encoding="utf-8-sig", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertGreaterEqual(len(rows), 150)
+        fact03 = [row for row in rows if row["subdomain"] == "FACT03"]
+        self.assertEqual(len(fact03), 1)
+        self.assertEqual(fact03[0]["approval_status"], "RESERVED_OWNER_DECISION")
 
 
 if __name__ == "__main__":
