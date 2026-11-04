@@ -226,11 +226,14 @@ class GDEC04ContractTests(unittest.TestCase):
         block = ddl[start:end]
         self.assertIn("DIARY_ENTRY", block)
         self.assertNotIn("DEVICE_RAW_STREAM", block)
+        self.assertIn("CREATE TABLE fm_v14.m10_device_cursors", ddl)
+        self.assertIn("CREATE OR REPLACE FUNCTION fm_v14.m10_advance_device_cursor", ddl)
+        self.assertNotIn("GRANT UPDATE ON fm_v14.m10_device_cursors TO fm_v14_m10", ddl)
 
-    def test_pg16_regression_names_40_candidate_assertions(self) -> None:
+    def test_pg16_regression_names_43_candidate_assertions(self) -> None:
         sql = (TESTS / "pg16_gdec04_regression.sql").read_text(encoding="utf-8")
         ids = set(re.findall(r"G04-PG-(\d{3})", sql))
-        self.assertEqual(ids, {f"{i:03d}" for i in range(1, 41)})
+        self.assertEqual(ids, {f"{i:03d}" for i in range(1, 44)})
 
 
     def test_machine_readable_field_crosswalk_is_complete_and_fact03_reserved(self) -> None:
