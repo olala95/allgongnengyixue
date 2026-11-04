@@ -1,0 +1,45 @@
+name: P0 Synthetic PostgreSQL 16 Acceptance
+on:
+  push:
+    branches: [research/full-agent-technology-transfer-v1]
+    paths:
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/pg16_synthetic_harness.sql"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_pg16_synthetic_acceptance.py"
+      - ".github/workflows/p0-synthetic-pg16.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/pg16_synthetic_harness.sql"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_pg16_synthetic_acceptance.py"
+      - ".github/workflows/p0-synthetic-pg16.yml"
+permissions:
+  contents: read
+jobs:
+  pg16-synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: fm_eval_synthetic
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fm_eval_synthetic"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:synthetic-ci-only@localhost:5432/fm_eval_synthetic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check "psycopg[binary]==3.2.3"
+      - name: Assert PostgreSQL major version 16
+        run: python -c "import os,psycopg; c=psycopg.connect(os.environ['DATABASE_URL']); v=c.execute('show server_version_num').fetchone()[0]; print(v); assert 160000 <= int(v) < 170000"
+      - name: Create isolated synthetic schema and roles
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/pg16_synthetic_harness.sql"
+      - name: Execute PG16 receipt, UNKNOWN, idempotency and Judge RLS tests
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_pg16_synthetic_acceptance.py"
