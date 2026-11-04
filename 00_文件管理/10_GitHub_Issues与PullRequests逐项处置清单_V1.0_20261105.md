@@ -148,7 +148,7 @@ PR #14的Runbook/source_inventory显示：
 
 - 保留：七大方向国际研究对标、R7任务去重、M16 DOCX/Markdown差异裁决、V0.3逐表审计、Owner/RACI和审计脚本。
 - V0.3工作簿保留候选状态：43项任务、129条EV、79条用例映射、37条独立断言。
-- 37 PASS / 1 NOT_RUN / 0 FAIL；唯一NOT_RUN是Windows桌面Excel COM实际打开、重算、另存和重读验证。PowerShell语法解析PASS不能当作Excel实测PASS。
+- 37 PASS / 1 NOT_RUN / 0 FAIL；唯一NOT_RUN是正式候选工作簿的WPS重算、另存、关闭后重读验证。WPS COM身份和只读打开已验证；原件模块开发包的WPS ListObjects.Count为0，诊断副本创建T_1_DIAG并保存成功，但尚未修复正式候选文件。Microsoft Excel不是本项目验收要求。
 - 合并前完成P0历史refs清理、与PR #14/#9/#16索引冲突整合、V0.3桌面验证和Owner/CR审查。
 - 结论：保留为研究与台账候选PR，不与PR #2合并成大包。
 
@@ -425,9 +425,9 @@ PR #14的Runbook/source_inventory显示：
 | #3 | `90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip` | P0-保持删除 | 受限原件/派生缓存；不得恢复。当前树删除不等于历史清理，必须纳入P0全refs历史改写。 |
 | #3 | `99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt` | P0-保持删除 | 受限原件/派生缓存；不得恢复。当前树删除不等于历史清理，必须纳入P0全refs历史改写。 |
 | #3 | `99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt` | P0-保持删除 | 受限原件/派生缓存；不得恢复。当前树删除不等于历史清理，必须纳入P0全refs历史改写。 |
-| #3 | `scripts/audit_v03_workbook.py` | KEEP-台账候选 | 保留工作簿和审计脚本/侧车；Excel桌面COM实测仍NOT_RUN，不能升级为PASS或正式基线。 |
-| #3 | `scripts/materialize_v03_raci_columns.py` | KEEP-台账候选 | 保留工作簿和审计脚本/侧车；Excel桌面COM实测仍NOT_RUN，不能升级为PASS或正式基线。 |
-| #3 | `scripts/verify_v03_excel_desktop.ps1` | KEEP-台账候选 | 保留工作簿和审计脚本/侧车；Excel桌面COM实测仍NOT_RUN，不能升级为PASS或正式基线。 |
+| #3 | `scripts/audit_v03_workbook.py` | KEEP-台账候选 | 保留工作簿和审计脚本/侧车；WPS正式候选工作簿roundtrip仍NOT_RUN；WPS身份/诊断副本已验证，T_1兼容性差异待修复。 |
+| #3 | `scripts/materialize_v03_raci_columns.py` | KEEP-台账候选 | 保留工作簿和审计脚本/侧车；WPS正式候选工作簿roundtrip仍NOT_RUN；WPS身份/诊断副本已验证，T_1兼容性差异待修复。 |
+| #3 | `scripts/verify_v03_excel_desktop.ps1` | KEEP-台账候选 | 保留工作簿和审计脚本/侧车；WPS正式候选工作簿roundtrip仍NOT_RUN；WPS身份/诊断副本已验证，T_1兼容性差异待修复。 |
 
 ### PR #9｜全局架构总审查与P0决议执行矩阵
 
