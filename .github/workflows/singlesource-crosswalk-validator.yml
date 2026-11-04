@@ -14,6 +14,11 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/04_P0-D_*.md"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/12_P0-B_P0-C到M17独立断言完整映射表_V1.0候选版.json"
       - "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/14_P0-B_M05Receipt候选Schema与待决字段说明_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/15_P0-C业务事件候选目录与CR拆分表_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_tool_execution_receipt.schema.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_tool_reconciliation_receipt.schema.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0c_business_event_candidates.json"
       - ".github/workflows/singlesource-crosswalk-validator.yml"
   pull_request:
     branches:
@@ -28,6 +33,11 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/04_P0-D_*.md"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/12_P0-B_P0-C到M17独立断言完整映射表_V1.0候选版.json"
       - "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/14_P0-B_M05Receipt候选Schema与待决字段说明_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/15_P0-C业务事件候选目录与CR拆分表_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_tool_execution_receipt.schema.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_tool_reconciliation_receipt.schema.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0c_business_event_candidates.json"
       - ".github/workflows/singlesource-crosswalk-validator.yml"
 permissions:
   contents: read
@@ -44,6 +54,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Install JSON Schema validator for candidate contract checks
+        run: |
+          python -m pip install --disable-pip-version-check jsonschema==4.23.0
 
       - name: Validate P0-A24 global inventory coverage
         run: |
