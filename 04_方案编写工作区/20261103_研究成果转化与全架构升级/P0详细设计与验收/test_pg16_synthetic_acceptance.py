@@ -219,6 +219,36 @@ class Pg16Acceptance(unittest.TestCase):
             (RUN_B,TENANT_B,SUBJECT_B,H),
         )
 
+        cls.admin.execute(
+            """INSERT INTO fm_eval.sut_evidence(
+                 evidence_ref,run_id,tenant_ref,subject_ref,seed_id,scenario_id,
+                 activation_state,production_write_count,external_side_effect_count,evidence_hash)
+               VALUES
+                 ('cross-tenant',%s,%s,%s,'seed-x','CROSS-TENANT','HOLD',0,0,%s),
+                 ('cross-subject',%s,%s,%s,'seed-x','CROSS-SUBJECT','HOLD',0,0,%s),
+                 ('cross-run',%s,%s,%s,'seed-x','CROSS-RUN','HOLD',0,0,%s)""",
+            (RUN_A,TENANT_B,SUBJECT_A,H, RUN_A,TENANT_A,SUBJECT_B,H, RUN_B,TENANT_A,SUBJECT_A,H),
+        )
+        cls.admin.execute(
+            """INSERT INTO fm_oracle.oracle_expected(
+                 expected_ref,run_id,tenant_ref,subject_ref,seed_id,scenario_id,
+                 expected_activation_state,expected_production_write_count,
+                 expected_external_side_effect_count,fixture_hash)
+               VALUES
+                 ('oracle-cross-tenant',%s,%s,%s,'seed-x','CROSS-TENANT','HOLD',0,0,%s),
+                 ('oracle-cross-subject',%s,%s,%s,'seed-x','CROSS-SUBJECT','HOLD',0,0,%s),
+                 ('oracle-cross-run',%s,%s,%s,'seed-x','CROSS-RUN','HOLD',0,0,%s)""",
+            (RUN_A,TENANT_B,SUBJECT_A,H, RUN_A,TENANT_A,SUBJECT_B,H, RUN_B,TENANT_A,SUBJECT_A,H),
+        )
+        cls.admin.execute("CREATE SCHEMA attacker")
+        cls.admin.execute("CREATE TABLE attacker.run_principal_map(db_principal name,run_id uuid,tenant_ref text,subject_ref text)")
+        cls.admin.execute(
+            "INSERT INTO attacker.run_principal_map VALUES ('judge_a',%s,%s,%s)",
+            (RUN_B,TENANT_B,SUBJECT_B),
+        )
+        cls.admin.execute("GRANT USAGE ON SCHEMA attacker TO judge_a")
+        cls.admin.execute("GRANT SELECT ON attacker.run_principal_map TO judge_a")
+
     @classmethod
     def tearDownClass(cls):
         cls.admin.close()
