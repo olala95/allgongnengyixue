@@ -41,6 +41,12 @@ CREATE TABLE IF NOT EXISTS fm_eval.tool_reconciliation_receipt(
          (observed_status IN ('UNKNOWN','ERROR') AND reconciliation_status='UNRESOLVED') OR
          (observed_status='MISMATCH' AND reconciliation_status='REJECTED_INTEGRITY_FAILURE'))
 );
+CREATE OR REPLACE FUNCTION fm_eval.current_run_id() RETURNS uuid
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = fm_eval, pg_temp
+AS $ SELECT run_id FROM fm_eval.run_principal_map WHERE db_principal = session_user $;
+REVOKE ALL ON FUNCTION fm_eval.current_run_id() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fm_eval.current_run_id() TO fm_eval_judge_ro;
 CREATE TABLE IF NOT EXISTS fm_eval.assertion_result(
   result_id bigserial PRIMARY KEY, run_id uuid NOT NULL, assertion_id text NOT NULL,
   verdict text NOT NULL CHECK(verdict IN ('PASS','FAIL','BLOCKED')), evidence_hash char(64) NOT NULL,
@@ -61,7 +67,7 @@ ALTER TABLE fm_eval.assertion_result ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fm_eval.assertion_result FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS judge_run_read ON fm_eval.assertion_result;
 CREATE POLICY judge_run_read ON fm_eval.assertion_result FOR SELECT TO fm_eval_judge_ro
-USING (run_id = (SELECT run_id FROM fm_eval.run_principal_map WHERE db_principal=session_user));
+USING (run_id = fm_eval.current_run_id());
 REVOKE ALL ON ALL TABLES IN SCHEMA fm_eval FROM PUBLIC;
 GRANT fm_eval_judge_ro TO judge_a,judge_b;\nGRANT USAGE ON SCHEMA fm_eval TO fm_eval_sut,fm_eval_judge_ro,fm_eval_result_writer;
 GRANT SELECT,INSERT ON fm_eval.tool_execution_receipt,fm_eval.tool_reconciliation_receipt TO fm_eval_sut;
