@@ -18,7 +18,9 @@
     "unified_architecture": "04_方案编写工作区/20261104_P1方案统一与开发前规格/01_P1-A至P1-F全链路统一架构与接口合同_V1.0候选版.md",
     "unified_experiment_protocol": "04_方案编写工作区/20261104_P1方案统一与开发前规格/02_P1-A至P1-F统一实验协议与验收证据合同_V1.0候选版.md",
     "owner_decision_ledger": "04_方案编写工作区/20261104_P1方案统一与开发前规格/03_P1-A至P1-F跨模块依赖与Owner决策台账_V1.0候选版.json",
-    "index": "04_方案编写工作区/20261104_P1方案统一与开发前规格/00_P1-A至P1-F统一规格包索引与阅读顺序_V1.0.md"
+    "index": "04_方案编写工作区/20261104_P1方案统一与开发前规格/00_P1-A至P1-F统一规格包索引与阅读顺序_V1.0.md",
+    "p1e_field_contract": "04_方案编写工作区/20261104_P1方案统一与开发前规格/04_P1-E_M03-M07真实接口逐字段合同与差异裁决_V1.0候选版.md",
+    "p1e_machine_crosswalk": "04_方案编写工作区/20261104_P1方案统一与开发前规格/05_P1-E_M03-M07接口字段映射与合同差异台账_V1.0候选版.json"
   },
   "global_invariants": [
     "A01前台交互核、A02后台推理核；M04是唯一业务Orchestrator",
@@ -65,8 +67,11 @@
     "P1_E": {
       "candidate_scenarios": 15,
       "reference_tests": 16,
-      "reference_status": "PASS_REFERENCE_ONLY",
-      "real_M03_M07_ports": "NOT_IMPLEMENTED"
+      "reference_status": "PASS_REFERENCE_ONLY_UNCHANGED",
+      "real_M03_M07_ports": "NOT_IMPLEMENTED_BLOCKED",
+      "contract_gap_discovered": true,
+      "contract_static_checks": 9,
+      "contract_static_checks_status": "NOT_RUN"
     },
     "P1_F": {
       "candidate_scenarios": 24,
@@ -262,7 +267,7 @@
     {
       "id": "P1-E",
       "title": "M03/M07个人健康数据分析接口",
-      "status": "REFERENCE_PASS_REAL_PORTS_NOT_IMPLEMENTED",
+      "status": "CONTRACT_GAP_DISCOVERED_REFERENCE_PASS_REAL_PORTS_NOT_IMPLEMENTED",
       "source_document": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1增量能力与长期评测/05_P1-E_通用个人健康数据分析能力覆盖规格_V1.0候选版.md",
       "golden_scenarios": 15,
       "reference_tests": 16,
@@ -297,7 +302,14 @@
             "M03校验Receipt与subject/purpose/authorization_epoch/窗口一致后，生成只读投影或趋势",
             "M03响应回传精确source_fact_version_refs、source_version_vector与状态"
           ],
-          "owner_decision_required": "M02/M03 Owner需确认M02ReadReceipt的范围、有效期、重用策略和M03回源方式；不得绕过M02权威ReadPort"
+          "owner_decision_required": "M02/M03 Owner需确认M02ReadReceipt的范围、有效期、重用策略和M03回源方式；不得绕过M02权威ReadPort",
+          "audit_status": "CONTRACT_GAP_DISCOVERED",
+          "gaps": [
+            "M03TrendRequest requires m02_read_receipt_ref but no complete M02ReadReceipt model was found in audited core_schemas.py/deep_patch_models.py and no receipt table was found in audited core_contracts.sql",
+            "M03TrendRequest lacks tenant_id, authorization_epoch and guard_receipt_ref; these must be carried by an M01-approved server-to-server TrustedContext transport, not client/LLM fields",
+            "M03PersonProfileProjection carries guard_receipt_ref and source_version_vector but no explicit M02ReadReceipt; profile receipt coverage must be decided",
+            "M03 status enum does not include transport/security errors; keep AUTH_DENIED/RECEIPT_INVALID/EPOCH_MISMATCH outside status unless Owner/CR approves"
+          ]
         },
         "M07_CalculationPort": {
           "request": "M07CalculationRequest",
@@ -310,6 +322,15 @@
             "Decimal exactness",
             "idempotency",
             "blocked results contain no actionable numeric value"
+          ],
+          "audit_status": "CONTRACT_GAP_DISCOVERED",
+          "gaps": [
+            "M07CalculationRequest requires m02_eligibility_receipt_refs but DeliveryEligibilityRequest is a request, not an eligibility receipt; complete M02EligibilityReceipt model not found in audited files",
+            "M07CalculationRequest has no explicit idempotency_key while SQL m07_calculation_receipts requires a unique idempotency_key",
+            "M07CalculationReceipt DTO omits SQL fields unit_dictionary_release_ref, rounding_policy_ref, purpose, output_schema_ref and output_payload",
+            "DTO result_decimal string is not explicitly mapped to SQL result_value NUMERIC(38,12); precision, rounding and overflow are undecided",
+            "M07PathwayRatioReceipt and LongitudinalChangeReceipt exist as specialized types while generic operator_code includes METABOLITE_RATIO and CHANGE_RATE; response mapping is undecided",
+            "TrustedContext Epoch and Guard are not embedded in M07 request/receipt DTO and require approved server-side transport"
           ]
         }
       },
@@ -325,7 +346,23 @@
         "15项Golden正负向通过",
         "真实Owner Port隔离PG16测试",
         "Independent Judge独立复算",
-        "无诊断/因果/行动授权/事实写入"
+        "无诊断/因果/行动授权/事实写入",
+        "P1E-OD-03至P1E-OD-09完成Owner决议或由Owner明确给出等价合同",
+        "M02ReadReceipt与M02EligibilityReceipt语义/签发/验证/撤权合同明确",
+        "M01 TrustedContext内部传输和M03/M07字段一致性合同明确",
+        "M07 Pydantic DTO与SQL字段/Decimal精度/舍入/幂等映射冻结",
+        "9项P1E-CONTRACT静态/参考验收通过，且不改变原15 Golden分母"
+      ],
+      "contract_static_checks": [
+        "P1E-CONTRACT-01_M02ReadReceipt_exact_version_and_scope",
+        "P1E-CONTRACT-02_TrustedContext_transport_and_field_match",
+        "P1E-CONTRACT-03_Receipt_expiry_revocation_and_epoch",
+        "P1E-CONTRACT-04_M02EligibilityReceipt_issuer_and_semantics",
+        "P1E-CONTRACT-05_M07_DTO_SQL_decimal_parity",
+        "P1E-CONTRACT-06_M07_idempotency",
+        "P1E-CONTRACT-07_operator_receipt_type_mapping",
+        "P1E-CONTRACT-08_M03_profile_receipt_coverage",
+        "P1E-CONTRACT-09_blocked_calculation_has_no_numeric_value"
       ]
     },
     {
@@ -679,6 +716,73 @@
       "decision": "按DomainCapabilityContract Schema确认各能力的contract_ref/version/release_ref/action_bindings/scope_grants/manifest_hash/approval与revocation引用",
       "status": "DESIGN_REQUIRED",
       "blocked_behavior": "无已批准Release/ScopeGrant的能力不得被Planner选择或执行"
+    },
+    {
+      "id": "P1E-OD-04",
+      "owner": [
+        "M01",
+        "M03",
+        "M07",
+        "M04"
+      ],
+      "decision": "批准TrustedContext在内部Port间的服务端传输载体、请求字段匹配、Epoch/Guard校验与出站重验",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "不得让客户端/LLM构造authorization_epoch或guard_receipt_ref；未批准前真实敏感读取DENY"
+    },
+    {
+      "id": "P1E-OD-05",
+      "owner": [
+        "M02",
+        "M07",
+        "M08",
+        "M04"
+      ],
+      "decision": "确认M02EligibilityReceipt权威签发者、模型、与DeliveryEligibilityRequest/HFG/M08回执的区别及撤回机制",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "不得将请求对象、HFG写入回执或M08适用性回执冒充M02资格回执"
+    },
+    {
+      "id": "P1E-OD-06",
+      "owner": [
+        "M07",
+        "M00_DB_MIGRATION",
+        "QA"
+      ],
+      "decision": "确认M07CalculationReceipt DTO与SQL字段一一映射、Decimal精度/舍入/溢出、输出Payload和版本兼容",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "未冻结前禁止真实CalculationPort实现；不得假设NUMERIC(38,12)与DTO Decimal字符串无损等价"
+    },
+    {
+      "id": "P1E-OD-07",
+      "owner": [
+        "M07",
+        "M04"
+      ],
+      "decision": "确认CHANGE_RATE、METABOLITE_RATIO及专用算子使用通用Receipt、带discriminator的专用Receipt还是独立Port/Endpoint",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "调用方不得猜测响应类型或丢弃LongitudinalChange/PathwayRatio专用字段"
+    },
+    {
+      "id": "P1E-OD-08",
+      "owner": [
+        "M02",
+        "M03",
+        "M01",
+        "M04"
+      ],
+      "decision": "确认M03PersonProfileProjection的M02读取证明覆盖范围、字段级版本向量和跨Owner重建一致性",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "缺少M02读取证明或字段版本来源时不得输出当前健康档案投影"
+    },
+    {
+      "id": "P1E-OD-09",
+      "owner": [
+        "M04",
+        "M07"
+      ],
+      "decision": "确认M07 CalculationRequest幂等键生成方、作用域、同键异Hash处理和重试语义",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "禁止每次重试生成新幂等键造成重复计算/回执"
     }
   ],
   "cross_cutting_gates": [
@@ -736,6 +840,31 @@
       "id": "G-P0D-02",
       "status": "OPEN_NOT_APPROVED",
       "effect": "四角色隔离与端到端仿真未部署/执行"
+    },
+    {
+      "id": "P1E-M02-READ-RECEIPT-CONTRACT",
+      "status": "BLOCKED_OWNER_DECISION",
+      "effect": "M03真实Trend Port不能消费未定义/不可验证的M02ReadReceipt"
+    },
+    {
+      "id": "P1E-M02-ELIGIBILITY-RECEIPT-CONTRACT",
+      "status": "BLOCKED_OWNER_DECISION",
+      "effect": "M07真实计算不能消费未定义的M02EligibilityReceipt"
+    },
+    {
+      "id": "P1E-M01-CONTEXT-TRANSPORT",
+      "status": "BLOCKED_OWNER_DECISION",
+      "effect": "M03/M07不得接收客户端构造的授权Epoch/Guard字段"
+    },
+    {
+      "id": "P1E-M07-DTO-SQL-PARITY",
+      "status": "BLOCKED_OWNER_DECISION",
+      "effect": "M07 Receipt字段/精度/舍入/幂等/输出Payload未冻结"
+    },
+    {
+      "id": "P1E-M07-OPERATOR-RECEIPT-MAP",
+      "status": "BLOCKED_OWNER_DECISION",
+      "effect": "CHANGE_RATE/METABOLITE_RATIO通用与专用回执映射未冻结"
     }
   ],
   "unified_budget_candidate": {
