@@ -52,8 +52,8 @@ def sample_graph() -> PlanGraphSnapshot:
 def sample_plan() -> M04PlanVersion:
     graph = sample_graph().to_payload()
     return M04PlanVersion(
-        tenant_id=UUID(TENANT),
-        subject_person_id=UUID(SUBJECT_ID),
+        tenant_id=TENANT,
+        subject_person_id=SUBJECT_ID,
         task_id=TASK_ID,
         task_plan_version_ref=str(uuid4()),
         version_no=1,
@@ -320,8 +320,8 @@ def approved_binding(owner: str, response_ref: str, release_ref: str) -> PortBin
 
 def auth_context() -> AuthorizationContext:
     return AuthorizationContext(
-        tenant_id=UUID(TENANT),
-        subject_person_id=UUID(SUBJECT_ID),
+        tenant_id=TENANT,
+        subject_person_id=SUBJECT_ID,
         subject_ref="subject-synthetic-001",
         purpose="health-analysis",
         authorization_epoch=7,
@@ -385,7 +385,7 @@ class OwnerPortAdapterTests(unittest.IsolatedAsyncioTestCase):
         projection = M03PersonProfileProjection(
             projection_ref="projection-002",
             tenant_id=UUID(TENANT),
-            subject_ref="another-subject",
+            subject_ref=SubjectRef(value="another-subject"),
             purpose=context.purpose,
             authorization_epoch=7,
             guard_receipt_ref="guard-1",
