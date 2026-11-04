@@ -194,7 +194,7 @@
     "unexpected_changes": []
   },
   "judge_isolation": {
-    "status": "SOURCE_ASSETS_MIGRATED_NOT_ACL_VERIFIED",
+    "status": "SOURCE_ASSETS_MIGRATED_MAIN_AND_12_BRANCH_TIPS_CLEAN_PR_REFS_AND_HISTORY_NOT_CLEAN_ACL_NOT_VERIFIED",
     "private_repository": "olala95/allgongnengyixue-judge-private",
     "source_archive": {
       "sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9",
@@ -216,8 +216,8 @@
       "status": "PREPARED_IN_P0_PR"
     },
     "oracle_sha256": "WITHHELD_FROM_ENGINEERING_REPOSITORY",
-    "current_branch_tree_cleanup": "PREPARED_IN_P0_PR_NOT_MERGED",
-    "all_refs_history_purge": "NOT_RUN",
+    "current_branch_tree_cleanup": "PASS_MAIN_AND_12_OF_12_BRANCH_TIPS",
+    "all_refs_history_purge": "NOT_RUN_STALE_GIT_HISTORY_AND_PR_REFS_CONFIRMED",
     "codex_and_business_agent_deny": "NOT_RUN",
     "independent_judge_runner_read_only_allow": "NOT_RUN",
     "m17_four_role_runtime_isolation": "NOT_RUN",
@@ -265,6 +265,82 @@
     ],
     "branches_scanned": 12,
     "derived_private_copies_found": 5,
-    "restricted_derived_cache_count": 5
+    "restricted_derived_cache_count": 5,
+    "branch_tip_scan": {
+      "checked_at": "2026-11-04",
+      "branches_scanned": 12,
+      "branches_with_any_of_7_restricted_paths": 0,
+      "restricted_paths_checked": 7,
+      "status": "PASS_CURRENT_TREES_ONLY_NOT_HISTORY"
+    },
+    "git_tags": {
+      "scanned": true,
+      "count": 0,
+      "status": "NO_TAG_REFS_FOUND_AT_SCAN_TIME"
+    },
+    "github_pull_request_refs": {
+      "scanned": true,
+      "total_refs": 11,
+      "refs_with_restricted_paths": 6,
+      "refs_with_restricted_paths_list": [
+        {
+          "ref": "refs/pull/1/head",
+          "pr": 1,
+          "pr_state": "merged",
+          "restricted_path_count": 7
+        },
+        {
+          "ref": "refs/pull/2/merge",
+          "pr": 2,
+          "pr_state": "open",
+          "restricted_path_count": 7
+        },
+        {
+          "ref": "refs/pull/3/merge",
+          "pr": 3,
+          "pr_state": "open",
+          "restricted_path_count": 2
+        },
+        {
+          "ref": "refs/pull/7/head",
+          "pr": 7,
+          "pr_state": "merged",
+          "restricted_path_count": 2
+        },
+        {
+          "ref": "refs/pull/8/head",
+          "pr": 8,
+          "pr_state": "closed_unmerged",
+          "restricted_path_count": 7
+        },
+        {
+          "ref": "refs/pull/10/head",
+          "pr": 10,
+          "pr_state": "merged",
+          "restricted_path_count": 2
+        }
+      ],
+      "clean_refs": [
+        "refs/pull/2/head",
+        "refs/pull/3/head",
+        "refs/pull/9/head",
+        "refs/pull/9/merge",
+        "refs/pull/13/head"
+      ],
+      "cleanup_status": "NOT_RUN_GITHUB_MANAGED_REFS_REQUIRE_HISTORY_REWRITE_AND_SUPPORT_PURGE"
+    },
+    "open_prs": [
+      2,
+      3,
+      9
+    ],
+    "merged_or_closed_prs": [
+      1,
+      7,
+      8,
+      10,
+      13
+    ],
+    "pr13_status": "MERGED"
   }
 }
