@@ -41,3 +41,13 @@ Thumbs.db
 04_方案编写工作区/**/*审阅缓存/**/*.txt
 04_方案编写工作区/**/*.inspect.ndjson
 *.inspect.ndjson
+
+# Judge-private synthetic evaluation truth/source artifacts.
+# These exact source files remain tracked until private migration and full history rewrite are verified.
+**/oracle_private.json
+**/judge-private-*.zip
+**/source_bundle_original.zip
+**/source_hidden_truth_design.docx
+/Judge-Isolation/
+/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip
+/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx

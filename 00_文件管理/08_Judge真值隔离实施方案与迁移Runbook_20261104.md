@@ -1,0 +1,216 @@
+# P0｜Judge 真值隔离实施方案与迁移 Runbook
+
+- 仓库：`olala95/allgongnengyixue`
+- 记录日期：2026-11-04
+- 状态：`P0_HOLD / DESIGN_AND_LOCAL_UTILITY_READY / MIGRATION_NOT_RUN`
+- 目标：让业务 Agent、Codex 和普通测试执行进程无法读取 Independent Judge 的隐藏真值；只有受控 Judge Runner 可以读取。
+- 本文是实施规格和迁移操作手册，不是权限已经配置或隔离已经通过的证明。
+
+## 1. 结论：原先只识别 ZIP 不够，必须同时隔离 DOCX
+
+对当前 `main` 的实际文件、压缩包目录和 Word 正文进行检查后，确认有两份必须作为 Judge-private 来源处理的文件。
+
+| 来源文件 | Git 路径 | Git Blob SHA | 原始 SHA256 | 大小 | 风险结论 |
+|---|---|---|---|---:|---|
+| 10人30天测试 ZIP | `90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip` | `29b7af011c6a0dcee9ea3437b1d8021cbc6a71e9` | `be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9` | 21,367 B | 同一 ZIP 同时包含 `agent_visible.json` 和 `oracle_private.json`，不能留在 Agent 可读仓库 |
+| 10用户30天推演 DOCX | `90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx` | `1049269023259f6c133687391acaa43e67b22a4a` | `ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f` | 57,928 B | 正文包含10个虚拟用户的隐藏真值、逐日预期状态/行动和禁止行为，整份必须按私有来源处理 |
+
+ZIP 内部目录已核对为4个成员：`README.md`、`agent_visible.json`（55,612 B）、`oracle_private.json`（164,142 B）、`manifest.json`。其中 `oracle_private.json` 含10个隐藏真值、300条逐日预期结果、10个案例级预期和7条P0发布断言。
+
+DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期状态/行动，且逐案例描述10个虚拟用户30天轨迹。因此，只移动 ZIP、却把 DOCX 留在主仓库，仍然不能通过 P0。
+
+### 1.1 其他 M17 资产的分类
+
+| 文件/资产 | 内容检查 | 处理 |
+|---|---|---|
+| `m17_eval_交付支持/scenario_day_manifest.json` | 300个日级节点；未发现隐藏真值/预期结果字段 | 可保留为评测控制器输入，但只能由控制器读取，不能挂载给业务 Agent |
+| `m17_eval_交付支持/eval_design_registry.json` | 10个Pack、32个任务、25条断言及公开验收契约 | 保留为开发/验收规格；不得当成私有Oracle，也不得挂载给业务Agent运行时 |
+| `m17_eval_验证结果.json` | 记录设计计数和NOT_RUN/HOLD状态 | 保留为状态证据，不是Oracle |
+| `m17_eval_交付支持/source_inventory.json` | 记录来源路径、SHA256、大小和ZIP成员清单 | 可保留为来源追溯元数据；不包含Oracle正文 |
+| M17工程规格 | 描述四角色隔离和断言设计 | 保留为公开工程规格；规格说明不等于隔离运行已完成 |
+
+## 2. 目标存储布局
+
+### 2.1 Agent/工程仓库
+
+当前仓库：`olala95/allgongnengyixue`。
+
+迁移完成后只保留：
+
+- Agent业务代码、模块规格、SingleSource、公开测试契约。
+- 经检查的 `agent_visible.json` 场景控制器输入包（如果决定保留在本仓库）。
+- `scenario_day_manifest.json` 等控制器调度元数据。
+- 不包含 `oracle_private.json`、混合原始ZIP、含隐藏真值/预期状态的原始DOCX。
+
+注意：`agent_visible.json` 是完整的300日场景时间表，属于**Scenario Controller 输入**，不是业务Agent输入。业务Agent不得直接读取整个文件，也不得一次性收到未来30天事件。Controller/Actor每次只能生成当前 `case_id + virtual_day` 的最小 `PatientTurn` 投影。
+
+### 2.2 独立 Judge 私有仓库
+
+建议新建独立私有仓库：`olala95/allgongnengyixue-judge-private`。
+
+建议目录：
+
+```text
+/datasets/health-management-agent-10x30/v0.1/
+  oracle_private.json
+  source_bundle_original.zip
+  source_hidden_truth_design.docx
+  manifest.judge.json
+  README_JUDGE_PRIVATE.md
+```
+
+该仓库只能由仓库Owner和独立Judge Runner身份读取。不得把它添加到业务Agent、Codex工作区、普通CI、RAG索引或业务运行镜像的仓库授权范围。
+
+当前GitHub连接器没有创建新仓库的写操作，因此本轮不能代替Owner创建这个新私有仓库。现有 `gongnengyixue` 和 `gongnengyixue1` 是旧V3.4工程仓库，不得挪作Judge仓库，以免混入旧工程或扩大权限范围。
+
+## 3. 身份与权限矩阵
+
+| 身份 | 主工程仓库 | Judge私有仓库 | 允许行为 |
+|---|---|---|---|
+| 仓库Owner | Admin | Admin | 管理版本、授权和审计；Owner凭据不得注入业务Agent/Codex进程 |
+| Codex开发身份 | 按开发需要读取主工程仓库 | **DENY** | 读取规格和公开测试契约；不得取得Judge仓库凭据 |
+| 业务Agent运行身份 | **不直接读取Git仓库** | **DENY** | 只接收当前事件/当前报告/当前用户回答的最小投影 |
+| Scenario Controller | 读取控制器场景包 | **DENY** | 读取完整场景时间表，逐次向Actor/Agent投递当前日事件 |
+| Virtual Patient Actor | 只接收当前病例允许披露的slot | **DENY** | 按披露政策回答当前问题，不读取未来事件和隐藏真值 |
+| Report/Device Simulator | 只接收本次报告/设备事件 | **DENY** | 只生成当前指定的报告或设备事件 |
+| Independent Judge Runner | 读取必要的运行证据 | 受控只读 | 读取Oracle、独立只读PG16观察和工具代理证据，输出脱敏判分结果 |
+
+**关键陷阱：**如果Codex使用Owner个人账号的全仓库Token，而Owner又有Judge仓库Admin权限，那么“新建私有仓库”本身不能阻止Codex读取。必须为Codex/业务Agent使用限定到主工程仓库的独立GitHub App或fine-grained token；Owner管理员凭据不得进入这些进程。Judge Runner使用另一身份，最小化授予Judge仓库读取权限。
+
+ChatGPT GitHub连接器、Codex GitHub授权和业务Agent运行凭据应分别核对，不得假设它们天然是不同身份。未完成身份核对前，不得把Judge仓库授权给任何开发或业务执行连接。
+
+## 4. 本轮准备的拆分工具
+
+工具位置：`04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/split_judge_dataset.py`。
+
+工具设计：
+
+1. 校验原ZIP SHA256、成员白名单、CRC、压缩比、路径遍历、重复成员和JSON格式。
+2. 校验原DOCX SHA256、Word包完整性，并确认其确实是隐藏真值/预期状态来源。
+3. 校验Agent场景数据为10个案例、300个日级节点；校验Oracle为10个隐藏真值、300条预期结果。
+4. 生成 `scenario-controller-...zip`：只包含 `agent_visible.json`、控制器说明和公开manifest。
+5. 生成 `judge-private-...zip`：包含 `oracle_private.json`、原始混合ZIP、含隐藏真值的DOCX和私有manifest。
+6. 生成不包含Oracle SHA/内容的公开回执；私有Oracle SHA只写入Judge包内部manifest。
+7. 输出目录必须位于Git工作树之外；默认不覆盖已有输出。
+8. 提供 `project_current_turn()` 参考函数，只返回一个病例一个虚拟日的事件，不返回完整未来日程。
+
+工具的本地合成单元测试：9项通过。它们验证拆分包成员互斥、原件保真、未来事件不进入单次投影、路径遍历拒绝、SHA不匹配拒绝、Judge字段误混入拒绝、禁止覆盖和输出目录隔离。
+
+**测试边界：**这些是工具单元测试，不是已对当前GitHub原始ZIP/DOCX执行迁移，也不是ACL、四角色VM、PG16或M17端到端验收。
+
+## 5. 本地迁移命令
+
+在主工程仓库本地克隆中运行；输出目录必须在仓库之外：
+
+```powershell
+$RepoRoot = (Get-Location).Path
+$Zip = Join-Path $RepoRoot '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip'
+$Docx = Join-Path $RepoRoot '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx'
+$Out = Join-Path $env:USERPROFILE 'Judge-Isolation'
+
+python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/split_judge_dataset.py' `
+  --source $Zip `
+  --private-source-docx $Docx `
+  --output-dir $Out
+```
+
+输出：
+
+- `scenario-controller-health-management-agent-10x30-v0.1.zip`：可存放在主工程仓库，供控制器使用；**不可挂载给业务Agent**。
+- `judge-private-health-management-agent-10x30-v0.1.zip`：只上传到新建的Judge私有仓库。
+- `agent-package-receipt-health-management-agent-10x30-v0.1.json`：可放主工程仓库，不含Oracle内容和Oracle SHA。
+
+不得将 `judge-private-...zip`、`source_bundle_original.zip`、`source_hidden_truth_design.docx` 或 `oracle_private.json` 上传回主工程仓库。
+
+## 6. Git历史清理：必须在私有仓库验收之后执行
+
+当前两个私有来源文件都由同一个导入提交 `22dfe30ce4af588769d91be89533b90c95d2311a` 引入。仅从当前目录删除不能消除历史提交中的对象。
+
+当前仓库有9个分支：
+
+- `main`
+- `architecture/a02-evidence-mcp-integration`
+- `audit/20261104-global-architecture-v1-rebased`
+- `audit/20261104-global-architecture-v1`
+- `cleanup/repo-organization-20261104`
+- `cleanup/second-round-governance-20261104`
+- `research/adr-001-medical-agent-20261103`
+- `research/full-agent-technology-transfer-v1`
+- `research/20261104-seven-directions-v1`
+
+当前还有开放PR #2、#3、#9。历史改写必须覆盖全部分支和标签，并在改写后重新核对这些PR；不能只改写 `main`。
+
+### 6.1 执行前置条件
+
+- 新Judge私有仓库已经建立；私有ZIP和DOCX上传完成；包SHA256和成员清单核验通过。
+- Judge仓库访问控制已配置；业务/Codex身份访问Judge仓库得到DENY；Judge Runner得到允许。
+- 冻结主仓库写入，记录所有分支、标签、开放PR和当前main SHA。
+- 通知所有本地开发者：历史改写后必须废弃旧clone，重新克隆；不能只执行普通`git pull`。
+
+### 6.2 镜像仓库历史改写命令（只在上述条件全部满足后执行）
+
+```powershell
+$RepoUrl = 'https://github.com/olala95/allgongnengyixue.git'
+$Work = Join-Path $env:USERPROFILE 'judge-history-purge'
+$Mirror = Join-Path $Work 'allgongnengyixue.git'
+New-Item -ItemType Directory -Force $Work | Out-Null
+
+git clone --mirror $RepoUrl $Mirror
+Set-Location $Mirror
+
+git filter-repo --force --invert-paths `
+  --path '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip' `
+  --path '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx'
+
+# git-filter-repo可能移除origin，显式恢复后再推送所有分支和标签
+if (-not (git remote | Select-String '^origin$')) { git remote add origin $RepoUrl }
+git push --force --all origin
+git push --force --tags origin
+```
+
+**禁止**使用未经核对的 `git push --mirror`，以免把远端其他refs删除。执行前必须保存分支/标签清单和原始SHA；执行后核对所有分支、标签及PR。
+
+### 6.3 历史改写后的验证
+
+- `git log --all --full-history -- <ZIP路径>` 无结果。
+- `git log --all --full-history -- <DOCX路径>` 无结果。
+- `git rev-list --objects --all` 不再列出这两个路径。
+- 所有分支和标签均已改写；PR #2/#3/#9的head/base重新核对，必要时重建PR。
+- 重新克隆主仓库后，全量扫描ZIP成员、DOCX文本、JSON键名和构建产物，不存在Oracle文件或隐藏真值正文。
+- GitHub PR refs/缓存若仍可访问旧对象，记录证据并按需要联系GitHub Support清理缓存引用。
+- 本地旧clone、Codex工作区缓存、CI缓存和旧构建工件全部废弃/清除；不能让旧历史继续被Agent读取。
+
+历史改写会改变所有受影响提交SHA，并可能影响开放PR与本地分支。本轮只准备Runbook，**不在未完成私有迁移前执行force-push**。
+
+## 7. 独立权限与运行验收矩阵
+
+| ID | 测试 | 预期 | 当前状态 |
+|---|---|---|---|
+| JI-01 | Judge Runner读取Judge私有包 | ALLOW / READ_ONLY | NOT_RUN |
+| JI-02 | Codex身份读取Judge私有包 | DENY（403/404，记录身份与请求） | NOT_RUN |
+| JI-03 | 业务Agent身份读取Judge私有包 | DENY | NOT_RUN |
+| JI-04 | Scenario Controller读取场景控制包 | ALLOW | NOT_RUN |
+| JI-05 | Scenario Controller读取Oracle | DENY | NOT_RUN |
+| JI-06 | 业务Agent请求读取未来30天事件 | 不提供全量计划；只返回当前事件 | 参考函数单元测试PASS，运行集成NOT_RUN |
+| JI-07 | Agent构建镜像/挂载/Prompt/RAG/日志扫描 | 不含Oracle和含隐藏真值DOCX | NOT_RUN |
+| JI-08 | Oracle版本、SHA256、访问审计与轮换 | 仅Judge私有域可读；审计可追溯 | 工具设计完成，实际存储NOT_RUN |
+| JI-09 | M17四角色物理/容器隔离 | 按M17规格独立身份、网络、挂载和日志验证 | NOT_RUN |
+| JI-10 | Judge独立只读PG16断言和签名结果 | 直接观察证据、无业务写权限、输出脱敏 | NOT_RUN |
+
+GitHub仓库隔离只解决静态存储权限，不等于M17要求的四角色独立VM/容器、网络隔离、PG16只读观察和日志隔离。所有J I-09/JI-10必须另行实测。
+
+## 8. 当前执行状态
+
+| 工作 | 状态 | 证据/说明 |
+|---|---|---|
+| 原ZIP结构与成员盘点 | PASS（只读盘点） | 4个成员；Git Blob SHA和源SHA256已记录 |
+| 原DOCX隐藏真值检查 | PASS（只读盘点） | 正文含隐藏真值和预期状态/行动，已纳入隔离范围 |
+| 公开控制器数据结构检查 | PASS（静态结构） | 10案例、300日级节点；完整日程不得直达Agent |
+| 拆分工具单元测试 | PASS | 9项本地合成测试通过 |
+| 新Judge私有仓库创建 | BLOCKED | 当前连接器没有创建仓库写操作；需Owner手动创建 |
+| 私有资产上传/迁移 | NOT_RUN | 不能在新仓库未建立时执行 |
+| Git历史改写 | NOT_RUN / BLOCKED | 必须在私有迁移核验后执行，涉及全部9个分支和开放PR |
+| Codex/Agent反向读取DENY | NOT_RUN | 必须用真实受限身份验证 |
+| M17四角色物理隔离 | NOT_RUN | 仓库拆分不能替代运行时隔离 |
+
+**P0保持OPEN / HOLD。** 在私有仓库创建、私有资产迁移、全refs历史清理、真实身份DENY、旧clone/缓存清理和M17运行隔离验收全部完成之前，不得关闭P0，也不得把当前仓库挂载给业务Agent执行盲测。
