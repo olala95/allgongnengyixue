@@ -1,12 +1,12 @@
 run:
-  run_id: "41845208431"
+  run_id: "41845804842"
   workflow: "GDEC-04 Static and PG16 Candidate Tests"
-  workflow_url: "https://github.com/olala95/allgongnengyixue/actions/runs/41845208431"
-  git_commit: "a0467c0188b614654d39c1f5415d5917f000a401"
+  workflow_url: "https://github.com/olala95/allgongnengyixue/actions/runs/41845804842"
+  git_commit: "623f661872dd6746767aabfd09bd95b057af7db5"
   branch: "audit/20261104-global-architecture-v1-rebased"
   event: "push"
   overall_workflow_conclusion: "success"
-  executed_at_utc: "2026-11-04T14:12Z"
+  executed_at_utc: "2026-11-04T14:16Z"
   environment:
     provider: "GitHub Actions"
     database: "fm_v14_synthetic_gdec04_ci"
@@ -54,8 +54,8 @@ run:
         - "unapproved freshness policy does not create decision eligibility"
     artifact:
       name: "gdec04-pg16-evidence"
-      artifact_id: "13331555263"
-      url: "https://github.com/olala95/allgongnengyixue/actions/runs/41845208431/artifacts/13331555263"
+      artifact_id: "13331056749"
+      url: "https://github.com/olala95/allgongnengyixue/actions/runs/41845804842/artifacts/13331056749"
   not_executed:
     - "76 end-to-end scenario matrix: all remain NOT_RUN"
     - "M02-R/M10 application service and API integration"
