@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:precision-agent:p1b:dependency-edge:v1-candidate",
+  "title": "M04 DependencyEdge Candidate Schema V1",
+  "description": "候选Schema，仅表达当前P1-B语义字段；必须经M04及相关Source Owner批准后才能绑定到PlanGraphSnapshot。不是生产DDL，也不是已批准Owner合同。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "edge_ref",
+    "consumer_node_ref",
+    "dependency_kind",
+    "source_owner",
+    "source_object_type",
+    "source_ref",
+    "source_version_ref",
+    "required_status",
+    "invalidation_policy",
+    "purpose_scope_ref",
+    "evidence_receipt_refs",
+    "dependency_fingerprint"
+  ],
+  "properties": {
+    "edge_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "当前不可变PlanGraphSnapshot内唯一稳定边引用。"
+    },
+    "consumer_node_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "依赖该来源的消费PlanNode引用。"
+    },
+    "dependency_kind": {
+      "type": "string",
+      "enum": [
+        "FACT",
+        "FACT_CONFLICT",
+        "KNOWLEDGE_RELEASE",
+        "SOURCE_STATUS",
+        "RULE_RELEASE",
+        "CALCULATION_RECEIPT",
+        "AUTHORIZATION_EPOCH",
+        "GOAL",
+        "PREFERENCE",
+        "PLAN_VERSION",
+        "EXTERNAL_RECEIPT"
+      ]
+    },
+    "source_owner": {
+      "type": "string",
+      "enum": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M07",
+        "M08",
+        "M11",
+        "M16",
+        "M17"
+      ]
+    },
+    "source_object_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "必须在对应Source Owner发布的对象类型注册表中。"
+    },
+    "source_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "不透明权威对象引用；不得放健康原文。"
+    },
+    "source_version_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "不透明精确版本/Release/Receipt/Epoch引用。M04不得跨Owner按字符串或字典序比较；通过Source Owner ReadPort/Receipt验证当前版本。"
+    },
+    "required_status": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "由source_owner + source_object_type定义的所需状态；必须通过Owner状态字典验证。"
+    },
+    "invalidation_policy": {
+      "type": "string",
+      "enum": [
+        "HOLD",
+        "RECHECK",
+        "RECOMPUTE",
+        "REPLAN",
+        "CANCEL",
+        "RECONCILE"
+      ]
+    },
+    "freshness_policy_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "purpose_scope_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "指向M01可信用途/Scope上下文，不是客户端自报字段。"
+    },
+    "evidence_receipt_refs": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receipt_owner",
+          "receipt_type",
+          "receipt_ref"
+        ],
+        "properties": {
+          "receipt_owner": {
+            "type": "string",
+            "enum": [
+              "M01",
+              "M02",
+              "M03",
+              "M05",
+              "M07",
+              "M08",
+              "M11",
+              "M16",
+              "M17"
+            ]
+          },
+          "receipt_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "receipt_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    },
+    "dependency_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of canonical edge content excluding dependency_fingerprint itself; exact canonicalization profile is an Owner decision."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "dependency_kind": {
+            "const": "AUTHORIZATION_EPOCH"
+          }
+        },
+        "required": [
+          "dependency_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_owner": {
+            "const": "M01"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dependency_kind": {
+            "const": "FACT"
+          }
+        },
+        "required": [
+          "dependency_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_owner": {
+            "const": "M02"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dependency_kind": {
+            "const": "FACT_CONFLICT"
+          }
+        },
+        "required": [
+          "dependency_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_owner": {
+            "const": "M02"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dependency_kind": {
+            "const": "RULE_RELEASE"
+          }
+        },
+        "required": [
+          "dependency_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_owner": {
+            "const": "M08"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dependency_kind": {
+            "const": "KNOWLEDGE_RELEASE"
+          }
+        },
+        "required": [
+          "dependency_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_owner": {
+            "const": "M16"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dependency_kind": {
+            "const": "CALCULATION_RECEIPT"
+          }
+        },
+        "required": [
+          "dependency_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_owner": {
+            "const": "M07"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "dependency_kind": {
+            "const": "PLAN_VERSION"
+          }
+        },
+        "required": [
+          "dependency_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source_owner": {
+            "const": "M11"
+          }
+        }
+      }
+    }
+  ],
+  "x-owner-review-required": {
+    "status": "NOT_APPROVED",
+    "unresolved": [
+      "whether M17 credential/review-decision and M05 tool-binding/M04 capability-release require new dependency_kind values or remain SOURCE_STATUS/EXTERNAL_RECEIPT",
+      "whether M04 PlanNode output dependencies require a dedicated dependency_kind/source_object_type",
+      "exact source_version_ref comparison/refresh protocol for every Owner",
+      "exact required_status dictionary per source_object_type",
+      "invalidation_policy matrix and recovery transitions",
+      "evidence_receipt_refs nested object shape approval",
+      "canonicalization profile for edge fingerprint and TaskPlanVersion dependency_sha256",
+      "whether freshness_policy_ref is mandatory for selected dependency kinds"
+    ],
+    "storage": "embedded in immutable m04_task_plan_versions.plan_graph_snapshot.edges; no standalone table",
+    "no_physical_migration_authorized": true
+  }
+}
