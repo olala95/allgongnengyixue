@@ -55,7 +55,7 @@ run:
     artifact:
       name: "gdec04-pg16-evidence"
       artifact_id: "13331776505"
-      url: "https://github.com/olala95/allgongnengyixue/actions/runs/41845804842/artifacts/13331056749"
+      url: "https://github.com/olala95/allgongnengyixue/actions/runs/41846248925/artifacts/13331776505"
   not_executed:
     - "76 end-to-end scenario matrix: all remain NOT_RUN"
     - "M02-R/M10 application service and API integration"
