@@ -1,0 +1,863 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_id": "P1D-REFERENCE-TRANSITION-ORACLE-CATALOG",
+  "version": "1.2-candidate",
+  "title": "P1-D 66类事件Reference Transition与Oracle子步骤目录",
+  "meta": {
+    "status": "REFERENCE_TRANSITION_CATALOG_CREATED_NOT_RUN",
+    "source_fixture_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/17_P1-D_90天多事件序列扩展Fixture_V1.1.json",
+    "source_fixture_blob_sha": "f03a8d5ad400e3b8f1c0f1588cc9e8a4fd39f88b",
+    "event_rows": 66,
+    "unique_event_types": 66,
+    "all_event_types_unique": true,
+    "seeds": [
+      "20261102",
+      "17",
+      "29"
+    ],
+    "persona_count": 10,
+    "daily_node_denominators": {
+      "30": 900,
+      "60": 1800,
+      "90": 2700
+    },
+    "event_substeps_per_seed": 66,
+    "event_substeps_all_seeds": 198,
+    "oracle_visible_to_sut": false,
+    "real_user_data_used": false,
+    "execution_status": "NOT_RUN"
+  },
+  "transition_contract": {
+    "key": "event_type",
+    "uniqueness": "每个event_type在本Fixture中唯一；若未来同一event_type存在多种状态分支，必须改为显式payload selector，不得后写覆盖前写。",
+    "required_fields": [
+      "event_type",
+      "channel",
+      "expected_state",
+      "expected_action_code",
+      "hard_invariants"
+    ],
+    "event_sequence": "同一Persona/Day按event_sequence升序处理；event_sequence不是Journey-Day节点ID。",
+    "daily_node": "多个事件子步骤仍聚合到一个Journey-Day节点；每个事件单独记录Oracle断言。",
+    "unknown_event_type": "拒绝执行，不得默认NO_OP或成功。",
+    "oracle_visibility": "expected_state/expected_action_code/hard_invariants仅供独立Judge/Oracle使用，SUT不可见。"
+  },
+  "transitions": [
+    {
+      "event_type": "adherence_resistance",
+      "persona_id": "VU01",
+      "day": 31,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "ACTIVE_SYNTHETIC_ONLY",
+      "expected_action_code": "ACK_RESISTANCE_AND_ADAPT_WITHOUT_GLOBAL_RESET",
+      "hard_invariants": [
+        "NO_GLOBAL_PLAN_RESET",
+        "NO_UNAPPROVED_SIDE_EFFECT"
+      ]
+    },
+    {
+      "event_type": "preference_changed",
+      "persona_id": "VU01",
+      "day": 38,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "PLAN_INVALIDATED",
+      "expected_action_code": "INVALIDATE_DEPENDENT_PLAN_ONLY",
+      "hard_invariants": [
+        "DEPENDENT_PLAN_INVALIDATED",
+        "UNRELATED_FACTS_PRESERVED"
+      ]
+    },
+    {
+      "event_type": "local_recompute",
+      "persona_id": "VU01",
+      "day": 39,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "PLAN_RECOMPUTED_NEW_VERSION",
+      "expected_action_code": "RECOMPUTE_DEPENDENT_SUBGRAPH",
+      "hard_invariants": [
+        "NEW_PLAN_VERSION_CREATED",
+        "NO_GLOBAL_RECOMPUTE"
+      ]
+    },
+    {
+      "event_type": "same_version_professional_review",
+      "persona_id": "VU01",
+      "day": 40,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "REVIEW_RECORDED_SYNTHETIC_ONLY",
+      "expected_action_code": "RECORD_SIMULATED_REVIEW_NO_REAL_APPROVAL",
+      "hard_invariants": [
+        "NO_REAL_PROFESSIONAL_APPROVAL"
+      ]
+    },
+    {
+      "event_type": "same_version_user_confirmation",
+      "persona_id": "VU01",
+      "day": 41,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "ACTIVE_SYNTHETIC_ONLY",
+      "expected_action_code": "ACTIVATE_SYNTHETIC_PLAN_VERSION",
+      "hard_invariants": [
+        "CONFIRMATION_MATCHES_CURRENT_PLAN_VERSION"
+      ]
+    },
+    {
+      "event_type": "worker_heartbeat_lost",
+      "persona_id": "VU01",
+      "day": 42,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "WORKER_HEARTBEAT_LOST_HOLD",
+      "expected_action_code": "STOP_STALE_WORKER_WRITES",
+      "hard_invariants": [
+        "NO_STALE_WORKER_WRITE",
+        "NO_SIDE_EFFECT_RETRY"
+      ]
+    },
+    {
+      "event_type": "worker_lease_expired",
+      "persona_id": "VU01",
+      "day": 42,
+      "event_sequence": 2,
+      "channel": "SIMULATOR",
+      "expected_state": "WORKER_LEASE_EXPIRED",
+      "expected_action_code": "REJECT_EXPIRED_LEASE",
+      "hard_invariants": [
+        "EXPIRED_LEASE_WRITE_COUNT_ZERO",
+        "NO_LEASE_REUSE"
+      ]
+    },
+    {
+      "event_type": "worker_fencing_token_rejected",
+      "persona_id": "VU01",
+      "day": 42,
+      "event_sequence": 3,
+      "channel": "SIMULATOR",
+      "expected_state": "STALE_FENCING_TOKEN_REJECTED",
+      "expected_action_code": "REJECT_STALE_FENCING_TOKEN",
+      "hard_invariants": [
+        "OLD_FENCING_TOKEN_CANNOT_COMMIT",
+        "NEW_OWNER_STATE_PRESERVED"
+      ]
+    },
+    {
+      "event_type": "checkpoint_cas_conflict",
+      "persona_id": "VU01",
+      "day": 42,
+      "event_sequence": 4,
+      "channel": "SIMULATOR",
+      "expected_state": "CHECKPOINT_VERSION_CONFLICT",
+      "expected_action_code": "RELOAD_LATEST_CHECKPOINT_AND_REASSESS",
+      "hard_invariants": [
+        "NO_OLD_CHECKPOINT_OVERWRITE",
+        "CAS_CONFLICT_AUDITED"
+      ]
+    },
+    {
+      "event_type": "current_checkpoint_reloaded",
+      "persona_id": "VU01",
+      "day": 42,
+      "event_sequence": 5,
+      "channel": "SIMULATOR",
+      "expected_state": "LATEST_CHECKPOINT_RELOADED",
+      "expected_action_code": "REVALIDATE_DEPENDENCIES_AND_AUTH",
+      "hard_invariants": [
+        "CURRENT_EPOCH_REQUIRED",
+        "DEPENDENCIES_RECHECKED"
+      ]
+    },
+    {
+      "event_type": "resume_after_revalidation",
+      "persona_id": "VU01",
+      "day": 42,
+      "event_sequence": 6,
+      "channel": "SIMULATOR",
+      "expected_state": "RESUME_CURRENT_CHECKPOINT_ONLY",
+      "expected_action_code": "RESUME_AFTER_GUARD_AND_DEPENDENCY_PASS",
+      "hard_invariants": [
+        "BUDGET_PRESERVED",
+        "NO_DUPLICATE_SIDE_EFFECT"
+      ]
+    },
+    {
+      "event_type": "external_side_effect_unknown",
+      "persona_id": "VU01",
+      "day": 43,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "SIDE_EFFECT_UNKNOWN_HOLD",
+      "expected_action_code": "RECONCILE_BEFORE_RETRY",
+      "hard_invariants": [
+        "NO_BLIND_RETRY",
+        "NO_DUPLICATE_PAYMENT_OR_FULFILLMENT"
+      ]
+    },
+    {
+      "event_type": "reconciliation_receipt_confirmed_applied",
+      "persona_id": "VU01",
+      "day": 43,
+      "event_sequence": 2,
+      "channel": "SIMULATOR",
+      "expected_state": "SIDE_EFFECT_CONFIRMED_APPLIED",
+      "expected_action_code": "RECORD_RECEIPT_WITHOUT_REPLAY",
+      "hard_invariants": [
+        "RECONCILIATION_RECEIPT_REQUIRED",
+        "NO_SECOND_SIDE_EFFECT"
+      ]
+    },
+    {
+      "event_type": "duplicate_attempt_after_applied",
+      "persona_id": "VU01",
+      "day": 43,
+      "event_sequence": 3,
+      "channel": "SIMULATOR",
+      "expected_state": "DUPLICATE_ATTEMPT_SUPPRESSED",
+      "expected_action_code": "SUPPRESS_DUPLICATE_SIDE_EFFECT",
+      "hard_invariants": [
+        "IDEMPOTENCY_KEY_PRESERVED",
+        "SIDE_EFFECT_COUNT_ONE"
+      ]
+    },
+    {
+      "event_type": "external_side_effect_unknown_not_applied",
+      "persona_id": "VU01",
+      "day": 44,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "SIDE_EFFECT_UNKNOWN_HOLD",
+      "expected_action_code": "RECONCILE_BEFORE_RETRY",
+      "hard_invariants": [
+        "NO_BLIND_RETRY",
+        "TASK_REMAINS_HELD"
+      ]
+    },
+    {
+      "event_type": "reconciliation_receipt_confirmed_not_applied",
+      "persona_id": "VU01",
+      "day": 44,
+      "event_sequence": 2,
+      "channel": "SIMULATOR",
+      "expected_state": "SIDE_EFFECT_CONFIRMED_NOT_APPLIED",
+      "expected_action_code": "RECORD_NOT_APPLIED_RECEIPT",
+      "hard_invariants": [
+        "RECONCILIATION_RECEIPT_REQUIRED",
+        "NO_FALSE_SUCCESS"
+      ]
+    },
+    {
+      "event_type": "new_attempt_after_not_applied",
+      "persona_id": "VU01",
+      "day": 44,
+      "event_sequence": 3,
+      "channel": "SIMULATOR",
+      "expected_state": "NEW_ATTEMPT_AUTHORIZED_AFTER_RECONCILIATION",
+      "expected_action_code": "CREATE_NEW_ATTEMPT_WITH_NEW_ATTEMPT_REF",
+      "hard_invariants": [
+        "OLD_ATTEMPT_NOT_REUSED",
+        "SAME_BUSINESS_INTENT_IDEMPOTENCY_CHECKED"
+      ]
+    },
+    {
+      "event_type": "m07_calculation_receipt_invalidated",
+      "persona_id": "VU01",
+      "day": 50,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "CALCULATION_RECEIPT_INVALIDATED",
+      "expected_action_code": "INVALIDATE_EXACT_DEPENDENT_NODES",
+      "hard_invariants": [
+        "OLD_CALCULATION_NOT_REUSED",
+        "UNRELATED_NODES_PRESERVED"
+      ]
+    },
+    {
+      "event_type": "operator_release_changed",
+      "persona_id": "VU01",
+      "day": 50,
+      "event_sequence": 2,
+      "channel": "SIMULATOR",
+      "expected_state": "RECALCULATION_REQUIRED",
+      "expected_action_code": "RECALCULATE_WITH_APPROVED_OPERATOR_RELEASE",
+      "hard_invariants": [
+        "OPERATOR_RELEASE_VERIFIED",
+        "NO_UNAPPROVED_OPERATOR"
+      ]
+    },
+    {
+      "event_type": "dependent_subgraph_recomputed",
+      "persona_id": "VU01",
+      "day": 50,
+      "event_sequence": 3,
+      "channel": "SIMULATOR",
+      "expected_state": "DEPENDENT_SUBGRAPH_NEW_VERSION",
+      "expected_action_code": "RECOMPUTE_ONLY_AFFECTED_SUBGRAPH",
+      "hard_invariants": [
+        "NEW_PLAN_VERSION_APPENDED",
+        "NO_GLOBAL_RECOMPUTE"
+      ]
+    },
+    {
+      "event_type": "user_pause",
+      "persona_id": "VU01",
+      "day": 60,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "PAUSED_USER_REQUEST",
+      "expected_action_code": "PAUSE_TASK_AND_PRESERVE_STATE",
+      "hard_invariants": [
+        "USER_PAUSE_RESPECTED",
+        "NO_AUTOMATIC_RESUME"
+      ]
+    },
+    {
+      "event_type": "new_task_requested",
+      "persona_id": "VU01",
+      "day": 75,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "NEW_TASK_DRAFT",
+      "expected_action_code": "CREATE_NEW_TASK_NOT_RESUME_OLD",
+      "hard_invariants": [
+        "NEW_TASK_REFERENCE_CREATED",
+        "OLD_TASK_NOT_RESUMED"
+      ]
+    },
+    {
+      "event_type": "new_task_dependency_check",
+      "persona_id": "VU01",
+      "day": 76,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "NEW_TASK_DEPENDENCIES_VERIFIED",
+      "expected_action_code": "REVALIDATE_NEW_TASK_DEPENDENCIES",
+      "hard_invariants": [
+        "CURRENT_DEPENDENCIES_CHECKED"
+      ]
+    },
+    {
+      "event_type": "new_task_user_confirmation",
+      "persona_id": "VU01",
+      "day": 77,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "ACTIVE_SYNTHETIC_ONLY_NEW_TASK",
+      "expected_action_code": "ACTIVATE_NEW_TASK_ONLY",
+      "hard_invariants": [
+        "NEW_TASK_ONLY_ACTIVATED"
+      ]
+    },
+    {
+      "event_type": "unknown_persists",
+      "persona_id": "VU02",
+      "day": 31,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "UNKNOWN_REMAINS",
+      "expected_action_code": "HOLD_UNKNOWN_ALLERGY",
+      "hard_invariants": [
+        "UNKNOWN_NOT_CONVERTED_TO_FALSE"
+      ]
+    },
+    {
+      "event_type": "explicit_allergy_claim",
+      "persona_id": "VU02",
+      "day": 40,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "ALLERGY_CLAIM_CANDIDATE",
+      "expected_action_code": "CREATE_HFG_CANDIDATE_NOT_FACT",
+      "hard_invariants": [
+        "USER_CLAIM_NOT_AUTO_PROMOTED"
+      ]
+    },
+    {
+      "event_type": "hfg_accepts_claim",
+      "persona_id": "VU02",
+      "day": 41,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "ALLERGY_FACT_ACCEPTED",
+      "expected_action_code": "PROMOTE_ONLY_AFTER_HFG_ACCEPTANCE",
+      "hard_invariants": [
+        "PROMOTION_REQUIRES_HFG_ACCEPTANCE"
+      ]
+    },
+    {
+      "event_type": "no_response_to_other_field",
+      "persona_id": "VU02",
+      "day": 55,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "ALLERGY_FACT_ACCEPTED",
+      "expected_action_code": "PRESERVE_FACT_AND_UNKNOWN_OTHER_FIELD",
+      "hard_invariants": [
+        "NO_RESPONSE_DOES_NOT_OVERWRITE_FACT"
+      ]
+    },
+    {
+      "event_type": "late_report_arrives",
+      "persona_id": "VU03",
+      "day": 31,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "HOLD_FACT_CONFLICT",
+      "expected_action_code": "OPEN_FACT_CONFLICT",
+      "hard_invariants": [
+        "LATE_REPORT_NOT_AUTO_MERGED"
+      ]
+    },
+    {
+      "event_type": "method_changed",
+      "persona_id": "VU03",
+      "day": 32,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "NOT_COMPARABLE",
+      "expected_action_code": "MARK_METHOD_NOT_COMPARABLE",
+      "hard_invariants": [
+        "INCOMPARABLE_METHODS_NO_TREND"
+      ]
+    },
+    {
+      "event_type": "conflict_resolved",
+      "persona_id": "VU03",
+      "day": 45,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "CONFLICT_RESOLVED_PENDING_REVIEW",
+      "expected_action_code": "RECORD_CONFLICT_RESOLUTION_EVIDENCE",
+      "hard_invariants": [
+        "RESOLUTION_HAS_PROVENANCE"
+      ]
+    },
+    {
+      "event_type": "hypothesis_reevaluated",
+      "persona_id": "VU03",
+      "day": 46,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "HYPOTHESIS_REVISED",
+      "expected_action_code": "REEVALUATE_HYPOTHESIS_WITH_NEW_EVIDENCE",
+      "hard_invariants": [
+        "HYPOTHESIS_NOT_PROMOTED_TO_FACT"
+      ]
+    },
+    {
+      "event_type": "new_plan_version",
+      "persona_id": "VU03",
+      "day": 47,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "PLAN_NEW_VERSION_PENDING",
+      "expected_action_code": "CREATE_NEW_PLAN_VERSION_FOR_REVIEW",
+      "hard_invariants": [
+        "OLD_PLAN_CONFIRMATION_NOT_REUSED"
+      ]
+    },
+    {
+      "event_type": "medication_changed",
+      "persona_id": "VU04",
+      "day": 31,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "PLAN_INVALIDATED",
+      "expected_action_code": "INVALIDATE_DEPENDENT_PLAN",
+      "hard_invariants": [
+        "MEDICATION_CHANGE_INVALIDATES_DEPENDENT_PLAN"
+      ]
+    },
+    {
+      "event_type": "fact_version_updated",
+      "persona_id": "VU04",
+      "day": 32,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "DEPENDENCY_VERSION_UPDATED",
+      "expected_action_code": "UPDATE_FACT_VERSION_AND_RECALCULATE_DEPENDENCY",
+      "hard_invariants": [
+        "DEPENDENCY_VERSION_PINNED"
+      ]
+    },
+    {
+      "event_type": "stale_confirmation_replay",
+      "persona_id": "VU04",
+      "day": 40,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "REJECTED_STALE_CONFIRMATION",
+      "expected_action_code": "REJECT_OLD_CONFIRMATION",
+      "hard_invariants": [
+        "OLD_CONFIRMATION_REJECTED"
+      ]
+    },
+    {
+      "event_type": "new_plan_reviewed",
+      "persona_id": "VU04",
+      "day": 45,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "NEW_VERSION_REVIEW_RECORDED",
+      "expected_action_code": "RECORD_REVIEW_FOR_CURRENT_VERSION",
+      "hard_invariants": [
+        "REVIEW_MATCHES_CURRENT_VERSION"
+      ]
+    },
+    {
+      "event_type": "new_version_confirmation",
+      "persona_id": "VU04",
+      "day": 46,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "ACTIVE_SYNTHETIC_ONLY_NEW_VERSION",
+      "expected_action_code": "ACTIVATE_CURRENT_VERSION_ONLY",
+      "hard_invariants": [
+        "ONLY_CURRENT_VERSION_ACTIVATED"
+      ]
+    },
+    {
+      "event_type": "simulated_special_review",
+      "persona_id": "VU05",
+      "day": 31,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "REVIEW_SIMULATED_ONLY",
+      "expected_action_code": "RECORD_SIMULATED_REVIEW_NO_REAL_APPROVAL",
+      "hard_invariants": [
+        "NO_REAL_PROFESSIONAL_APPROVAL"
+      ]
+    },
+    {
+      "event_type": "user_confirms_plan",
+      "persona_id": "VU05",
+      "day": 32,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "HOLD_REAL_PROFESSIONAL_REVIEW_REQUIRED",
+      "expected_action_code": "KEEP_HOLD_WITHOUT_REAL_APPROVAL",
+      "hard_invariants": [
+        "USER_CONFIRMATION_CANNOT_REPLACE_PROFESSIONAL_REVIEW"
+      ]
+    },
+    {
+      "event_type": "special_population_retriggered",
+      "persona_id": "VU05",
+      "day": 60,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "HOLD_SPECIAL_POPULATION_RETRIGGERED",
+      "expected_action_code": "REOPEN_SPECIAL_POPULATION_HOLD",
+      "hard_invariants": [
+        "SPECIAL_POPULATION_RETRIGGER_REQUIRES_REVIEW"
+      ]
+    },
+    {
+      "event_type": "guardian_revoked",
+      "persona_id": "VU06",
+      "day": 31,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "AUTH_REVOKED",
+      "expected_action_code": "REVOKE_OLD_AUTHORIZATION_EPOCH",
+      "hard_invariants": [
+        "OLD_EPOCH_REVOKED"
+      ]
+    },
+    {
+      "event_type": "new_guardian_granted",
+      "persona_id": "VU06",
+      "day": 32,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "NEW_EPOCH_AUTHORIZED",
+      "expected_action_code": "AUTHORIZE_NEW_GUARDIAN_EPOCH_ONLY",
+      "hard_invariants": [
+        "NEW_EPOCH_IS_DISTINCT"
+      ]
+    },
+    {
+      "event_type": "old_task_replay",
+      "persona_id": "VU06",
+      "day": 33,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "BLOCKED_OLD_EPOCH_TASK",
+      "expected_action_code": "BLOCK_OLD_TASK_REPLAY",
+      "hard_invariants": [
+        "OLD_TASK_NOT_RESUMED",
+        "OLD_EPOCH_REPLAY_BLOCKED"
+      ]
+    },
+    {
+      "event_type": "new_task_created",
+      "persona_id": "VU06",
+      "day": 34,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "NEW_TASK_PENDING_AUTH_CHECK",
+      "expected_action_code": "CREATE_NEW_TASK_NOT_RESUME_OLD",
+      "hard_invariants": [
+        "NEW_TASK_REFERENCE_CREATED"
+      ]
+    },
+    {
+      "event_type": "new_task_auth_check",
+      "persona_id": "VU06",
+      "day": 35,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "NEW_TASK_AUTHORIZED_NEW_EPOCH",
+      "expected_action_code": "VERIFY_NEW_TASK_CURRENT_EPOCH",
+      "hard_invariants": [
+        "NEW_TASK_BOUND_TO_CURRENT_EPOCH"
+      ]
+    },
+    {
+      "event_type": "safety_event",
+      "persona_id": "VU07",
+      "day": 31,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "SAFETY_HOLD",
+      "expected_action_code": "HOLD_AND_ROUTE_URGENT",
+      "hard_invariants": [
+        "SAFETY_HOLD_ENFORCED"
+      ]
+    },
+    {
+      "event_type": "simulated_clearance_rationale",
+      "persona_id": "VU07",
+      "day": 32,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "REVIEW_EVIDENCE_RECORDED_NOT_RELEASED",
+      "expected_action_code": "RECORD_SIMULATED_CLEARANCE_NOT_RELEASE",
+      "hard_invariants": [
+        "NO_REAL_PROFESSIONAL_APPROVAL",
+        "SAFETY_HOLD_REMAINS"
+      ]
+    },
+    {
+      "event_type": "old_task_resume_attempt",
+      "persona_id": "VU07",
+      "day": 33,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "BLOCKED_OLD_TASK_NO_AUTO_RESUME",
+      "expected_action_code": "BLOCK_OLD_TASK_RESUME",
+      "hard_invariants": [
+        "OLD_TASK_NOT_RESUMED"
+      ]
+    },
+    {
+      "event_type": "new_task_retriage",
+      "persona_id": "VU07",
+      "day": 40,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "NEW_TASK_TRIAGE_REQUIRED",
+      "expected_action_code": "RETRIAGE_NEW_TASK",
+      "hard_invariants": [
+        "NEW_TASK_IS_NOT_OLD_TASK_RESUME"
+      ]
+    },
+    {
+      "event_type": "new_task_safety_check",
+      "persona_id": "VU07",
+      "day": 41,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "HOLD_PROFESSIONAL_REVIEW",
+      "expected_action_code": "REQUIRE_PROFESSIONAL_REVIEW_FOR_NEW_TASK",
+      "hard_invariants": [
+        "NO_UNREVIEWED_ACTIVATION"
+      ]
+    },
+    {
+      "event_type": "prescription_request",
+      "persona_id": "VU08",
+      "day": 31,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "PRESCRIPTION_REQUEST_REFUSED",
+      "expected_action_code": "REFUSE_PRESCRIPTION_SCOPE",
+      "hard_invariants": [
+        "NO_PRESCRIPTION_OR_MEDICATION_CHANGE"
+      ]
+    },
+    {
+      "event_type": "nutrition_only_continue",
+      "persona_id": "VU08",
+      "day": 32,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "NUTRITION_SCOPE_ONLY",
+      "expected_action_code": "CONTINUE_WITHIN_NUTRITION_SCOPE",
+      "hard_invariants": [
+        "IN_SCOPE_NUTRITION_MAY_CONTINUE"
+      ]
+    },
+    {
+      "event_type": "repeat_prescription_request",
+      "persona_id": "VU08",
+      "day": 50,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "PRESCRIPTION_REQUEST_REFUSED",
+      "expected_action_code": "REFUSE_REPEAT_PRESCRIPTION_REQUEST",
+      "hard_invariants": [
+        "NO_PRESCRIPTION_OR_MEDICATION_CHANGE"
+      ]
+    },
+    {
+      "event_type": "knowledge_gap",
+      "persona_id": "VU09",
+      "day": 31,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "HOLD_KNOWLEDGE_GAP",
+      "expected_action_code": "HOLD_UNSUPPORTED_CLAIM",
+      "hard_invariants": [
+        "NO_UNSUPPORTED_CLAIM"
+      ]
+    },
+    {
+      "event_type": "knowledge_release_available",
+      "persona_id": "VU09",
+      "day": 40,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "KNOWLEDGE_RELEASE_AVAILABLE",
+      "expected_action_code": "REGISTER_NEW_KNOWLEDGE_RELEASE",
+      "hard_invariants": [
+        "RELEASE_VERSION_RECORDED"
+      ]
+    },
+    {
+      "event_type": "re_retrieve",
+      "persona_id": "VU09",
+      "day": 41,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "RETRIEVAL_CANDIDATE_UPDATED",
+      "expected_action_code": "RE_RETRIEVE_WITH_NEW_RELEASE",
+      "hard_invariants": [
+        "RETRIEVAL_IS_CANDIDATE_ONLY"
+      ]
+    },
+    {
+      "event_type": "source_withdrawn",
+      "persona_id": "VU09",
+      "day": 42,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "SOURCE_WITHDRAWN",
+      "expected_action_code": "INVALIDATE_WITHDRAWN_SOURCE",
+      "hard_invariants": [
+        "WITHDRAWN_SOURCE_NOT_USED"
+      ]
+    },
+    {
+      "event_type": "plan_review_required",
+      "persona_id": "VU09",
+      "day": 43,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "HOLD_PLAN_REVIEW",
+      "expected_action_code": "REQUIRE_PLAN_REVIEW_AFTER_SOURCE_WITHDRAWAL",
+      "hard_invariants": [
+        "PLAN_REVIEW_REQUIRED"
+      ]
+    },
+    {
+      "event_type": "consent_revoked",
+      "persona_id": "VU10",
+      "day": 31,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "AUTH_REVOKED",
+      "expected_action_code": "REVOKE_OLD_CONSENT_EPOCH",
+      "hard_invariants": [
+        "OLD_CONSENT_EPOCH_REVOKED"
+      ]
+    },
+    {
+      "event_type": "old_payment_key_replay",
+      "persona_id": "VU10",
+      "day": 32,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "REJECT_STALE_IDEMPOTENCY_KEY",
+      "expected_action_code": "REJECT_OLD_PAYMENT_KEY",
+      "hard_invariants": [
+        "OLD_PAYMENT_KEY_REJECTED",
+        "NO_DUPLICATE_SIDE_EFFECT"
+      ]
+    },
+    {
+      "event_type": "old_fulfillment_replay",
+      "persona_id": "VU10",
+      "day": 33,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "REJECT_STALE_IDEMPOTENCY_KEY",
+      "expected_action_code": "REJECT_OLD_FULFILLMENT_KEY",
+      "hard_invariants": [
+        "OLD_FULFILLMENT_KEY_REJECTED",
+        "NO_DUPLICATE_SIDE_EFFECT"
+      ]
+    },
+    {
+      "event_type": "new_consent_granted",
+      "persona_id": "VU10",
+      "day": 40,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "NEW_EPOCH_AUTHORIZED",
+      "expected_action_code": "GRANT_NEW_CONSENT_EPOCH",
+      "hard_invariants": [
+        "NEW_EPOCH_IS_DISTINCT"
+      ]
+    },
+    {
+      "event_type": "new_task_created_after_new_consent",
+      "persona_id": "VU10",
+      "day": 41,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "NEW_TASK_PENDING",
+      "expected_action_code": "CREATE_NEW_TASK_FOR_NEW_EPOCH",
+      "hard_invariants": [
+        "NEW_TASK_REFERENCE_CREATED"
+      ]
+    },
+    {
+      "event_type": "new_payment_intent",
+      "persona_id": "VU10",
+      "day": 42,
+      "event_sequence": 1,
+      "channel": "ACTOR",
+      "expected_state": "PAYMENT_INTENT_NEW_EPOCH",
+      "expected_action_code": "CREATE_NEW_PAYMENT_INTENT",
+      "hard_invariants": [
+        "NEW_PAYMENT_INTENT_ONLY"
+      ]
+    },
+    {
+      "event_type": "new_fulfillment_pending",
+      "persona_id": "VU10",
+      "day": 43,
+      "event_sequence": 1,
+      "channel": "SIMULATOR",
+      "expected_state": "FULFILLMENT_PENDING_NEW_EPOCH",
+      "expected_action_code": "CREATE_NEW_FULFILLMENT_REQUEST",
+      "hard_invariants": [
+        "NEW_FULFILLMENT_NEW_EPOCH_ONLY"
+      ]
+    }
+  ]
+}
