@@ -30,6 +30,8 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/06_P1-F_个人健康上下文检索工程规格与合成验收_V0.1候选版.md"
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_contract_validator.py"
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1f_contract_validation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_mock_runtime.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1f_mock_runtime.py"
       - ".github/workflows/singlesource-crosswalk-validator.yml"
   pull_request:
     branches:
@@ -60,6 +62,8 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/06_P1-F_个人健康上下文检索工程规格与合成验收_V0.1候选版.md"
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_contract_validator.py"
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1f_contract_validation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_mock_runtime.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1f_mock_runtime.py"
       - ".github/workflows/singlesource-crosswalk-validator.yml"
 permissions:
   contents: read
@@ -113,6 +117,21 @@ jobs:
           python -m unittest discover \
             -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
             -p "test_p1f_contract_validation.py" -v
+
+      - name: Run P1-F L1 synthetic Owner-Port mock runtime acceptance
+        run: |
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_mock_runtime.py" --output p1f-l1-mock-runtime-report.json
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
+            -p "test_p1f_mock_runtime.py" -v
+
+      - name: Upload P1-F L1 mock runtime report
+        uses: actions/upload-artifact@v4
+        with:
+          name: p1f-l1-mock-runtime-report
+          path: p1f-l1-mock-runtime-report.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Generate read-only P0-A diagnostic report
         shell: bash
