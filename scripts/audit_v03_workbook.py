@@ -7,7 +7,7 @@ may correctly say BLOCKED; this is not an approval or Codex-ready signal.
 from __future__ import annotations
 import argparse, hashlib, json, os, re, subprocess, sys, zipfile
 from collections import Counter, defaultdict, deque
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timezone
 from pathlib import Path
 from typing import Any
 from openpyxl import load_workbook
@@ -108,12 +108,12 @@ def main():
         add(checks,"XLSX_SHA256_SIDECAR",registered==digest,"SHA256 matches sidecar",digest,registered)
     else: add(checks,"XLSX_SHA256_SIDECAR",False,"SHA256 sidecar missing",digest,"sidecar present")
     wb=load_workbook(xlsx,data_only=False,read_only=False)
-    wb_cached=load_workbook(xlsx,data_only=True,read_only=True)
+    wb_cached=load_workbook(xlsx,data_only=True,read_only=False)
     add(checks,"SHEET_NAMES",wb.sheetnames==SHEETS,"Canonical six-sheet order",wb.sheetnames,SHEETS)
     records.append({"kind":"workbook","file_name":xlsx.name,"file_sha256":digest,"file_size_bytes":size,
       "git_commit":commit,"generator_version":"v03-audit-0.1.0","python_version":sys.version.split()[0],
       "openpyxl_version":__import__("openpyxl").__version__,
-      "generated_at_utc":datetime.utcnow().replace(microsecond=0).isoformat()+"Z",
+      "generated_at_utc":datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00","Z"),
       "sheet_count":len(wb.sheetnames),"validation_profile":"V0.3_CANDIDATE_READ_ONLY",
       "zip_member_count":len(members),"zip_crc_error":crc_error})
     headers={}
