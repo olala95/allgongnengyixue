@@ -4,7 +4,9 @@ REVOKE ALL ON SCHEMA fm_eval FROM PUBLIC;
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='fm_eval_sut') THEN CREATE ROLE fm_eval_sut NOLOGIN NOBYPASSRLS; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='fm_eval_judge_ro') THEN CREATE ROLE fm_eval_judge_ro NOLOGIN NOBYPASSRLS; END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='fm_eval_result_writer') THEN CREATE ROLE fm_eval_result_writer NOLOGIN NOBYPASSRLS; END IF;\n  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='judge_a') THEN CREATE ROLE judge_a LOGIN PASSWORD 'synthetic-judge-a'; END IF;\n  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='judge_b') THEN CREATE ROLE judge_b LOGIN PASSWORD 'synthetic-judge-b'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='fm_eval_result_writer') THEN CREATE ROLE fm_eval_result_writer NOLOGIN NOBYPASSRLS; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='judge_a') THEN CREATE ROLE judge_a LOGIN PASSWORD 'synthetic-judge-a'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='judge_b') THEN CREATE ROLE judge_b LOGIN PASSWORD 'synthetic-judge-b'; END IF;
 END $$;
 CREATE TABLE IF NOT EXISTS fm_eval.run_principal_map(
   db_principal name PRIMARY KEY, run_id uuid NOT NULL
