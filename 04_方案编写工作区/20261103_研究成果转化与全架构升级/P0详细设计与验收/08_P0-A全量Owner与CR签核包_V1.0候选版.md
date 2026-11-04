@@ -223,3 +223,15 @@ M04-CR-06与DEV05前置审批未通过前，扩展DDL必须保持HOLD。不能�
 本包已把可决策事项、Owner名单、CR入口、禁止事项和验收条件集中整理。它不伪造签名、不分配未经Owner确认的CR编号、不访问或修改既有数据库，也不执行候选DDL。
 
 下一步只需要相关Owner在本包中对应位置签核，或由其正式提出CR修订；签核证据进入仓库后，自动校验器才能把相应阻断转为PASS。
+
+## 11. P0A-24 Python/JSON Schema结构字段对齐证据（Run #194）
+
+新增只读AST审计器与5项回归测试：
+- 94/94 Manifest模型存在Python类并与JSON Schema字段集合精确一致；
+- 1,111/1,111 Python字段与Schema properties结构对齐；
+- EventEnvelope 13字段仍保持CR_REQUIRED/PENDING_CR；
+- SQL目标仍为sql:OWNER_REVIEW，不允许按同名字段自动认定语义相同；
+- 删除Schema字段或把SQL目标伪装成EXACT均触发FAIL。
+
+CI：[Run #194](https://github.com/olala95/allgongnengyixue/actions/runs/41790439990)，74/74单元测试通过。该证据只关闭Python↔Schema结构对齐子项，不替代SQL语义、Port/Event映射、Owner/CR和PG16验收。
+
