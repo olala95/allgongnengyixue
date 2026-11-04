@@ -2,7 +2,7 @@
 
 - 仓库：`olala95/allgongnengyixue`
 - 记录日期：2026-11-04
-- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / MAIN_AND_12_BRANCH_TIPS_CLEAN / GIT_HISTORY_AND_PR_REFS_PURGE_PENDING / ACL_NOT_VERIFIED`
+- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / MAIN_AND_14_BRANCH_TIPS_CLEAN / GIT_HISTORY_AND_PR_REFS_PURGE_PENDING / ACL_NOT_VERIFIED`
 - 目标：让业务 Agent、Codex 和普通测试执行进程无法读取 Independent Judge 的隐藏真值；只有受控 Judge Runner 可以读取。
 - 本文是实施规格和迁移操作手册，不是权限已经配置或隔离已经通过的证明。
 
@@ -31,7 +31,7 @@ DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期
 
 ### 1.2 复核所有旧分支后发现的派生真值缓存
 
-只扫描原始ZIP/DOCX还不够。对全部12个分支的当前树复核后，另发现5份历史提取副本：
+只扫描原始ZIP/DOCX还不够。对全部14个分支的当前树复核后，另发现5份历史提取副本：
 
 | 派生文件 | Git路径 | Git Blob SHA | 大小 | 内容风险 |
 |---|---|---|---:|---|
@@ -41,7 +41,7 @@ DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期
 | DOCX审阅文本缓存 | `99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt` | `6a3b76ab38a67ca65be37083e4529ef776a5df4d` | 36,307 B | 含完整提取正文 |
 | DOCX重新提取文本缓存 | `99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt` | `14a057d175c04152c5df6116926570ec25203c16` | 36,400 B | 含完整提取正文及来源SHA |
 
-这5份派生副本在最初扫描的旧分支树中被发现。完成PR #13合并及各分支清理后，已复核全部12个分支的最新文件树：7个受限路径在12/12分支tip中均不存在。但旧提交历史和GitHub管理的PR refs仍保留这些对象，不能把“当前树清洁”当作“历史已清除”。历史改写必须连同原始ZIP/DOCX和5份派生副本一起删除全部7个路径。不得把这些副本继续留在审阅缓存或RAG输入中。
+这5份派生副本在最初扫描的旧分支树中被发现。完成PR #13合并及各分支清理后，已复核全部14个分支的最新文件树：7个受限路径在14/14分支tip中均不存在。但旧提交历史和GitHub管理的PR refs仍保留这些对象，不能把“当前树清洁”当作“历史已清除”。历史改写必须连同原始ZIP/DOCX和5份派生副本一起删除全部7个路径。不得把这些副本继续留在审阅缓存或RAG输入中。
 
 ## 2. 目标存储布局
 
@@ -135,7 +135,7 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 
 当前两个私有来源文件都由同一个导入提交 `22dfe30ce4af588769d91be89533b90c95d2311a` 引入。仅从当前目录删除不能消除历史提交中的对象。
 
-当前仓库在2026-11-04复核时有12个分支：
+当前仓库在2026-11-04复核时有14个分支：
 
 - `architecture/a02-evidence-mcp-integration`
 - `audit/20261104-global-architecture-v1-rebased`
@@ -144,13 +144,15 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 - `cleanup/second-round-governance-20261104`
 - `main`
 - `p0/judge-isolation-runbook-20261104`
+- `p0/judge-pr-ref-audit-20261104`
 - `p1/runtime-ports-implementation-v1`
 - `p1/unified-specifications-v1`
+- `p1/unified-specifications-v2`
 - `research/adr-001-medical-agent-20261103`
 - `research/full-agent-technology-transfer-v1`
 - `research/20261104-seven-directions-v1`
 
-当前开放PR为 #2、#3、#9；PR #13已合并。已关闭/已合并PR #1、#7、#8、#10仍有历史head refs。Git标签扫描为0个。全部12个分支tip均已清除7个受限路径，但提交祖先和GitHub PR refs仍需处理；历史改写必须覆盖全部12个分支、全部标签（当前0个）及所有可控Git refs，并在改写后重新核对全部PR。GitHub管理的 `refs/pull/*` 不能假设会随分支推送自动清理。
+当前开放PR为 #2、#3、#9、#14；PR #13已合并。已关闭/已合并PR #1、#7、#8、#10仍有历史head refs。Git标签扫描为0个。全部14个分支tip均已清除7个受限路径，但提交祖先和GitHub PR refs仍需处理；历史改写必须覆盖全部14个分支、全部标签（当前0个）及所有可控Git refs，并在改写后重新核对全部PR。GitHub管理的 `refs/pull/*` 不能假设会随分支推送自动清理。
 
 ### 6.1 执行前置条件
 
@@ -201,7 +203,7 @@ git push --force --tags origin
 
 ### 6.4 2026-11-04 PR refs 实际扫描结果（新增阻断）
 
-已使用GitHub Git Data API枚举 `refs/pull/*`，共发现11个PR引用（包含head和merge预览引用）。逐个读取其tree后，发现以下引用仍可见7个受限路径中的文件：
+已使用GitHub Git Data API枚举 `refs/pull/*`，共发现13个PR引用（包含head和merge预览引用）。逐个读取其tree后，发现以下引用仍可见7个受限路径中的文件：
 
 | GitHub ref | PR状态 | 仍可见的受限路径数 | 主要残留 |
 |---|---|---:|---|
@@ -212,7 +214,7 @@ git push --force --tags origin
 | `refs/pull/8/head` | PR #8已关闭、未合并 | 7/7 | 原ZIP、DOCX及5份派生缓存 |
 | `refs/pull/10/head` | PR #10已合并 | 2/7 | 原始ZIP和DOCX |
 
-本轮扫描中，`refs/pull/2/head`、`refs/pull/3/head`、`refs/pull/9/head`、`refs/pull/9/merge`、`refs/pull/13/head`未发现上述7个路径。其余未列出的PR引用也未发现这些路径。注意：PR head/merge ref 的扫描结果是当前GitHub可读取的树，不代表底层对象已经从GitHub存储中物理回收。
+本轮扫描中，`refs/pull/2/head`、`refs/pull/3/head`、`refs/pull/9/head`、`refs/pull/9/merge`、`refs/pull/13/head`、`refs/pull/14/head`、`refs/pull/14/merge`未发现上述7个路径。其余未列出的PR引用也未发现这些路径。注意：PR head/merge ref 的扫描结果是当前GitHub可读取的树，不代表底层对象已经从GitHub存储中物理回收。
 
 **处理要求：**
 
@@ -249,10 +251,10 @@ GitHub仓库隔离只解决静态存储权限，不等于M17要求的四角色�
 | 拆分工具单元测试 | PASS | 9项本地合成测试通过 |
 | 新Judge私有仓库创建 | PASS | Private仓库已建立；当前迁移连接可读写 |
 | 私有资产上传/迁移 | PASS（源完整性） | 原ZIP、原DOCX、独立Oracle、私有manifest和README已上传；SHA256/CRC/结构核验通过 |
-| Scenario Controller输入分离 | PASS（main当前树） | PR #13已合并；12/12分支tip均不含7个受限路径。完整300日输入仍仅供Scenario Controller，不得直达业务Agent |
-| Git历史改写 | NOT_RUN / BLOCKED | 12/12分支tip已清洁；旧提交祖先仍含敏感对象，7路径全历史清除未执行 |
-| GitHub PR refs清理 | NOT_RUN / BLOCKED | 扫描11个PR refs，6个ref仍可读取至少一个受限路径；需历史改写后复扫并申请GitHub Support清理不可控引用 |
+| Scenario Controller输入分离 | PASS（main当前树） | PR #13已合并；14/14分支tip均不含7个受限路径。完整300日输入仍仅供Scenario Controller，不得直达业务Agent |
+| Git历史改写 | NOT_RUN / BLOCKED | 14/14分支tip已清洁；旧提交祖先仍含敏感对象，7路径全历史清除未执行 |
+| GitHub PR refs清理 | NOT_RUN / BLOCKED | 扫描13个PR refs，6个ref仍可读取至少一个受限路径；需历史改写后复扫并申请GitHub Support清理不可控引用 |
 | Codex/Agent反向读取DENY | NOT_RUN | 必须使用与Owner/ChatGPT连接器不同的真实受限身份验证 |
 | M17四角色物理隔离 | NOT_RUN | 仓库拆分不能替代运行时隔离 |
 
-**P0保持OPEN / HOLD。** 私有源资产已迁移并校验；PR #13已合并，main及12个分支tip当前文件树均不含7个受限路径。但Git提交祖先和GitHub PR refs仍保留旧对象，已确认6个PR refs仍可读取受限文件；全历史改写、GitHub Support缓存/PR引用清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收均未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。
+**P0保持OPEN / HOLD。** 私有源资产已迁移并校验；PR #13已合并，main及14个分支tip当前文件树均不含7个受限路径。但Git提交祖先和GitHub PR refs仍保留旧对象，已确认6个PR refs仍可读取受限文件；全历史改写、GitHub Support缓存/PR引用清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收均未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。
