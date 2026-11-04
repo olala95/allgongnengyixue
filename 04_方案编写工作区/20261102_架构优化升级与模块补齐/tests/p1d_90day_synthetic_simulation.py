@@ -311,9 +311,15 @@ def build_full_report() -> dict[str, Any]:
     prefix_observed = [x for x in observed if x["day_index"] <= 30]
     prefix_expected = [x for x in expected if x["day_index"] <= 30]
     baseline_prefix_equal = prefix_observed == baseline_observed and prefix_expected == baseline_expected
+    manifest_bytes = P1D_MANIFEST.read_bytes()
     report = {
         "scenario_id": manifest["meta"]["scenario_id"],
         "status": "REFERENCE_HARNESS_ONLY_NOT_PRODUCT_RUNTIME",
+        "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+        "event_count": len(manifest["events"]),
+        "persona_count": len(manifest["meta"]["persona_ids"]),
+        "seed_ids": list(SEEDS),
+        "total_days": manifest["meta"]["total_days"],
         "baseline_30d_nodes": len(prefix_observed),
         "baseline_prefix_equal": baseline_prefix_equal,
         "checkpoint_60d": build_checkpoint_report(observed, expected, 60),
@@ -340,5 +346,8 @@ def build_full_report() -> dict[str, Any]:
 
 if __name__ == "__main__":
     report = build_full_report()
+    output_path = Path("p1d-90day-reference-report.json")
+    output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    print(f"P1D_REFERENCE_REPORT_PATH={output_path}")
     raise SystemExit(0 if report["overall_verdict"] == "PASS_REFERENCE_ONLY" else 1)
