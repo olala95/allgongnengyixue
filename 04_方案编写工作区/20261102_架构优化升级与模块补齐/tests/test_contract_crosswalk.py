@@ -801,3 +801,65 @@ DO $ DECLARE t text; BEGIN
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+class GlobalCrosswalkFileTests(unittest.TestCase):
+    def setUp(self):
+        self.crosswalk = json.loads(
+            (CONTRACTS / "p0a_global_contract_crosswalk.json").read_text(encoding="utf-8")
+        )
+        self.manifest = json.loads(
+            (CONTRACTS / "contract_manifest.json").read_text(encoding="utf-8")
+        )
+        self.schema = json.loads(
+            (CONTRACTS / "core_contracts.schema.json").read_text(encoding="utf-8")
+        )
+
+    def test_global_crosswalk_inventory_matches_all_manifest_models(self):
+        model_refs = {
+            row["source_ref"] for row in self.crosswalk["objects"]
+            if row["source_ref"].startswith("manifest:model:")
+        }
+        self.assertEqual(
+            model_refs,
+            {f"manifest:model:{name}" for name in self.manifest["models"]},
+        )
+        self.assertEqual(len(self.schema["$defs"]), len(self.manifest["models"]))
+
+    def test_global_crosswalk_inventory_covers_every_core_schema_field(self):
+        expected = {
+            f"schema:{model}.{field}"
+            for model, definition in self.schema["$defs"].items()
+            for field in definition.get("properties", {})
+        }
+        actual = {
+            row["source_ref"] for row in self.crosswalk["fields"]
+            if row["source_ref"].startswith("schema:")
+        }
+        self.assertEqual(actual, expected)
+
+    def test_global_crosswalk_is_candidate_only_and_never_fabricates_approval(self):
+        self.assertEqual(self.crosswalk["status"], "PROPOSED_NOT_APPROVED")
+        self.assertEqual(self.crosswalk["owner_signatures"], [])
+        rows = [
+            row for section in ("objects", "fields", "ports", "events")
+            for row in self.crosswalk[section]
+        ]
+        self.assertFalse(any(row["approval_status"] == "APPROVED" for row in rows))
+        self.assertTrue(all(row["approval_status"] in {"PENDING_OWNER", "PENDING_CR"} for row in rows))
+
+    def test_global_crosswalk_does_not_claim_complete_port_or_event_inventory(self):
+        self.assertFalse(self.crosswalk["coverage"]["ports"]["inventory_complete"])
+        self.assertFalse(self.crosswalk["coverage"]["events"]["inventory_complete"])
+        self.assertEqual(
+            {row["port_id"] for row in self.crosswalk["ports"]},
+            {
+                "M11GoalPlanReadPort", "AuditPort", "WorkProviderPort",
+                "CheckpointStorePort", "LeaseGuardPort", "ActivationPort",
+                "M16ReadPort", "M16PublisherPort",
+            },
+        )
+        self.assertEqual(
+            {row["event_type"] for row in self.crosswalk["events"]},
+            {"m00.test.echo", "consent.revoked", "fact.accepted", "task.created"},
+        )
+
