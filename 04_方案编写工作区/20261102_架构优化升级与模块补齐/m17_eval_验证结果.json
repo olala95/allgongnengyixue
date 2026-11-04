@@ -1,7 +1,7 @@
 {
   "baseline": "ARCH-20261102-V1.4-CANDIDATE",
   "status": "S1_NOT_APPROVED",
-  "checked_at": "2026-11-02T12:21:11.806434+00:00",
+  "checked_at": "2026-11-05",
   "design_counts": {
     "packs": 10,
     "atomic_tasks": 32,
@@ -194,7 +194,7 @@
     "unexpected_changes": []
   },
   "judge_isolation": {
-    "status": "SOURCE_ASSETS_MIGRATED_MAIN_AND_14_BRANCH_TIPS_CLEAN_PR_REFS_AND_HISTORY_NOT_CLEAN_ACL_NOT_VERIFIED",
+    "status": "SOURCE_ASSETS_MIGRATED_CURRENT_19_BRANCH_TIPS_CLEAN_6_OF_17_PR_REFS_DIRTY_LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN_ACL_NOT_VERIFIED",
     "private_repository": "olala95/allgongnengyixue-judge-private",
     "source_archive": {
       "sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9",
@@ -216,8 +216,8 @@
       "status": "MERGED_MAIN_CURRENT_TREE_CLEAN_CONTROLLER_ONLY"
     },
     "oracle_sha256": "WITHHELD_FROM_ENGINEERING_REPOSITORY",
-    "current_branch_tree_cleanup": "PASS_MAIN_AND_14_OF_14_BRANCH_TIPS",
-    "all_refs_history_purge": "NOT_RUN_STALE_GIT_HISTORY_AND_PR_REFS_CONFIRMED",
+    "current_branch_tree_cleanup": "PASS_ALL_19_OF_19_BRANCH_TIPS_AS_OF_2026-11-05",
+    "all_refs_history_purge": "LOCAL_STAGE_A_PARTIAL_967_COMMITS_27_REFS_7_DIRECT_PATHS_ZERO_HIT_BUT_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
     "codex_and_business_agent_deny": "NOT_RUN",
     "independent_judge_runner_read_only_allow": "NOT_RUN",
     "m17_four_role_runtime_isolation": "NOT_RUN",
@@ -267,8 +267,8 @@
     "derived_private_copies_found": 5,
     "restricted_derived_cache_count": 5,
     "branch_tip_scan": {
-      "checked_at": "2026-11-04",
-      "branches_scanned": 14,
+      "checked_at": "2026-11-05",
+      "branches_scanned": 19,
       "branches_with_any_of_7_restricted_paths": 0,
       "restricted_paths_checked": 7,
       "status": "PASS_CURRENT_TREES_ONLY_NOT_HISTORY"
@@ -276,11 +276,11 @@
     "git_tags": {
       "scanned": true,
       "count": 0,
-      "status": "NO_TAG_REFS_FOUND_AT_SCAN_TIME"
+      "status": "NO_TAG_REFS_FOUND_AS_OF_2026-11-05"
     },
     "github_pull_request_refs": {
       "scanned": true,
-      "total_refs": 13,
+      "total_refs": 17,
       "refs_with_restricted_paths": 6,
       "refs_with_restricted_paths_list": [
         {
@@ -321,15 +321,19 @@
         }
       ],
       "clean_refs": [
+        "refs/pull/13/head",
+        "refs/pull/14/head",
+        "refs/pull/14/merge",
+        "refs/pull/15/head",
+        "refs/pull/15/merge",
+        "refs/pull/16/head",
+        "refs/pull/16/merge",
         "refs/pull/2/head",
         "refs/pull/3/head",
         "refs/pull/9/head",
-        "refs/pull/9/merge",
-        "refs/pull/13/head",
-        "refs/pull/14/head",
-        "refs/pull/14/merge"
+        "refs/pull/9/merge"
       ],
-      "cleanup_status": "NOT_RUN_GITHUB_MANAGED_REFS_REQUIRE_HISTORY_REWRITE_AND_SUPPORT_PURGE"
+      "cleanup_status": "NOT_RUN_GITHUB_MANAGED_REFS_REQUIRE_SUPPORT_PURGE_AFTER_STAGE_A2_AND_APPROVED_STAGE_B"
     },
     "open_prs": [
       2,
@@ -344,6 +348,47 @@
       10,
       13
     ],
-    "pr13_status": "MERGED"
-  }
+    "pr13_status": "MERGED",
+    "stage_a_local_rewrite": {
+      "checked_at": "2026-11-04",
+      "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
+      "tool_version": "2.47.0",
+      "rewritten_commits": 967,
+      "changed_refs": 27,
+      "original_main": "57900bd6883c0caadf1981cecc101187e69f9a8d",
+      "rewritten_main": "3ad76a3f68bacde34fe6b04566e4d226287ce945",
+      "first_changed_commit_original": "f3fb3066762e0f10c23156a35f352bfd3bad7d90",
+      "first_changed_commit_rewritten": "2e5114fc5782bdd6ce9e46574aa02bcd7a6af3b4",
+      "affected_pr_heads": [
+        1,
+        2,
+        3,
+        7,
+        8,
+        9,
+        10,
+        13,
+        14
+      ],
+      "direct_restricted_paths_zero_hit": true,
+      "archive_chunks_still_reachable": 17,
+      "archive_chunks_by_volume": {
+        "03": 8,
+        "05": 9
+      },
+      "remote_push": "NOT_RUN",
+      "stage_a2": "REQUIRED_NEW_19_BRANCH_0_TAG_17_PR_REF_SNAPSHOT"
+    },
+    "archive_preservation_assessment": {
+      "checked_at": "2026-11-04",
+      "total_members": 657,
+      "restricted_members": 7,
+      "nonrestricted_members": 650,
+      "nonrestricted_reliable_same_path_copies": 650,
+      "main_history_copies": 417,
+      "main_tip_copies": 233,
+      "status": "PRELIMINARY_STAGE_A2_INPUT_REQUIRES_REVALIDATION_ON_FRESH_REFS"
+    }
+  },
+  "branches_scanned": 19
 }
