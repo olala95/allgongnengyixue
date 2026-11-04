@@ -789,3 +789,23 @@ P1-F专项工程规格已形成候选版：
 6. M17新增场景仅为P1-F候选，必须经M17 Owner去重、注册和独立断言验证；继续只使用合成虚拟用户、合成报告和Judge隔离环境。
 
 **状态：** P1-F_SPEC_DRAFTED / OWNER_REVIEW_REQUIRED / CR_NOT_APPROVED / PG16_NOT_RUN / M17_P1F_SCENARIOS_NOT_REGISTERED / NOT_READY_FOR_CODEX。
+
+
+### 24.1 P1-F合同深核、合成场景与静态CI资产补齐（2026-11-04）
+
+本轮已完成只读Owner/Port深核，并将24个合成场景、22项P1-F候选断言和静态合同校验接入候选工程交付。配套文件：
+
+- [P1-F Owner与ReadPort只读盘点](P1F详细设计与验收/00_P1-F_现有Owner与ReadPort只读盘点及冲突裁决_V0.1.md)
+- [P1-F机器可读跨模块合同映射](P1F详细设计与验收/01_P1-F_跨模块接口与字段交叉映射_V0.1.json)
+- [P1-F 24个合成场景注册候选](P1F详细设计与验收/02_P1-F_合成场景注册候选_V0.1.json)
+- [P1-F Owner决议与CR提交包](P1F详细设计与验收/03_P1-F_Owner决议与CR提交包_V0.1.md)
+- [P1-F PG16/M17分层执行任务书](P1F详细设计与验收/04_P1-F_执行计划与PG16验收任务书_V0.1.md)
+
+深核复核纠正了三个关键边界：
+1. Ownership Registry将PersonProfileProjection登记为M02/FACT05候选，而M03又有M03PersonProfileProjection DTO和M03可重建只读投影表；两者的正式对象/Owner/Port边界需M02/M03/M00裁决。
+2. M02 FactVersion的missing_reason包含DECLINED/NOT_ASKED/NOT_APPLICABLE等，M03ProjectedField枚举未覆盖；禁止静默映射为UNKNOWN。
+3. M16RetrievalRequest使用knowledge_release_ref/graph_release_ref；M16PathQuery当前字段是release_ref，图发布映射待M16 Owner确认。
+
+新增静态校验器和unittest，并接入现有SingleSource Contract Crosswalk Validator工作流。CI当前只代表已配置待运行；未取得GitHub Actions成功Run前不得登记静态PASS。所有24个场景均保持SYNTHETIC_ONLY/CANDIDATE_NOT_REGISTERED/NOT_RUN，不修改既有25组M17 P0断言。
+
+**状态：** OWNER_PORT_AUDIT_DRAFTED / CROSSWALK_DRAFTED / 24_SYNTHETIC_SCENARIOS_DRAFTED / STATIC_VALIDATOR_ADDED_CI_PENDING / OWNER_SIGNOFF_PENDING / CR_NOT_APPROVED / PG16_NOT_RUN / M17_NOT_RUN / NOT_READY_FOR_CODEX。
