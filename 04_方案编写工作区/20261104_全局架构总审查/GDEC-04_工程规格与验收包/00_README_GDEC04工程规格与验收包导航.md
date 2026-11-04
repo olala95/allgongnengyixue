@@ -34,7 +34,7 @@ V1.1候选交付包｜2026-11-04
 - tests/gdec04_candidate_schema.sql：仅在临时PG16事务中创建的候选物理合同/RLS夹具，不是生产迁移。
 - tests/pg16_gdec04_regression.sql：PG16隔离数据库SQL回归。
 - tests/test-manifest.yaml：分层验收和阻断策略。
-- tests/execution-results/latest_successful_run.yaml：11项静态测试、16项既有PG16断言和31项GDEC-04候选PG16断言（历史运行；新增40项套件等待本轮CI）的执行回执。
+- tests/execution-results/latest_successful_run.yaml：记录最新Run #145的59项静态合同测试、40项合成参考模型测试、16项既有PG16断言和40项GDEC-04候选PG16断言；76项端到端矩阵仍NOT_RUN。
 - .github/workflows/gdec04-static-contracts.yml：PR/分支推送触发的Python标准库静态合同CI。
 - run_gdec04_pg16_acceptance.ps1：Windows Docker临时PG16执行器。
 
@@ -53,3 +53,14 @@ V1.1候选交付包｜2026-11-04
 - M02 FACT01—05 字段映射纠正：SourceEvidenceRef/FactVersionSource 属于 FACT01/F04；FACT03 暂未定义；F01—F08 是 FACT01 子规格。
 - M00 补充事件注册门禁、三层幂等、Outbox/Inbox 恢复矩阵。
 - 新增 40 项合成参考模型验收；76 项端到端矩阵仍独立 NOT_RUN。
+
+
+## 最新工程验收状态（2026-11-04 Run #145）
+
+- GitHub Actions：整体PASS；59/59静态合同测试、40/40合成参考模型测试、16项既有M02/M01 PG16断言、40个GDEC-04 PG16命名断言全部通过。
+- PostgreSQL：16.15；一次性 `fm_v14_synthetic_gdec04_ci` 数据库；tmpfs；仅合成数据；不连接生产库。
+- 机器可读字段映射：216行；145项有明确物理列/JSON路径/派生投影；71项明确标记为NOT_MAPPED并要求CR/Owner决议；通用source_owner占位符为0。
+- 证据：[Run #145](https://github.com/olala95/allgongnengyixue/actions/runs/41860109149)；[PG16执行证据](https://github.com/olala95/allgongnengyixue/actions/runs/41860109149/artifacts/13338364908)。
+- 40项合成测试属于参考模型/合同验证，不是产品服务E2E、临床有效性或真实用户试验。
+- 76项端到端场景仍全部NOT_RUN；M02-R/M10真实服务集成、M00领域事件Owner/CR注册、Publisher/Inbox/DLQ全链路、长周期仿真和Independent Judge仍未执行。
+- 71项物理映射缺口、FACT03 RESERVED、Owner/CR批准和专业安全审核均保持OPEN/HOLD；不得据此生成生产迁移或授权Codex正式编码。
