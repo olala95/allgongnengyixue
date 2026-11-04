@@ -1,0 +1,135 @@
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[3]
+SS=ROOT/"04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource"
+P0=ROOT/"04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收"
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def strip_sql_comments(source):
+    return "\n".join(line.split("--",1)[0] for line in source.splitlines())
+
+
+class ReleaseGateStaticTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.m04_sql=read(SS/"m04_runtime_extensions.sql")
+        cls.worker_sql=read(SS/"m00_dev05_worker_extensions.sql")
+        cls.m16_sql=read(SS/"m16_retrieval_extensions.sql")
+        cls.m16_legacy=read(SS/"retrieval_extensions.sql")
+        cls.consent_sql=read(P0/"p0a_legacy_consent_readonly_baseline.sql")
+        cls.consent=json.loads(read(SS/"consent_compatibility_decision.json"))
+        cls.m04=json.loads(read(SS/"m04_cr06_decision.json"))
+        cls.worker=json.loads(read(SS/"m00_dev05_worker_decision.json"))
+        cls.m16=json.loads(read(SS/"m16_retrieval_owner_decision.json"))
+        cls.legacy=json.loads(read(SS/"m16_legacy_object_lifecycle_decision.json"))
+        cls.events=json.loads(read(P0/"p0c_event_owner_consumer_signoff_register.json"))
+
+    def test_m04_worker_plpgsql_dollar_quotes_are_balanced(self):
+        for name,source in (("M04",self.m04_sql),("DEV05",self.worker_sql)):
+            with self.subTest(sql=name):
+                self.assertNotIn("AS $\n",source)
+                self.assertNotRegex(source,r"END\s+\$;")
+                self.assertEqual(len(re.findall(r"\$\$",source))%2,0)
+
+    def test_m04_candidate_sql_remains_behind_explicit_approval_gate(self):
+        for required in ("fm_v14.synthetic_ddl","fm_v14.m04_cr06_approved","fm_v14.m04_tasks","fm_v14.m04_tool_invocations"):
+            self.assertIn(required,self.m04_sql)
+        self.assertIn("PROPOSED_NOT_APPROVED",self.m04["status"])
+        self.assertFalse(self.m04["production_enabled"])
+        self.assertEqual(self.m04["owner_signatures"],[])
+
+    def test_dev05_candidate_sql_requires_all_platform_and_owner_gates(self):
+        for required in ("fm_v14.synthetic_ddl","fm_v14.dev03_pg16_verified","fm_v14.dev04_pg16_verified","fm_v14.m00_dec03_approved","fm_v14.m00_dec04_approved","fm_v14.m04_cr06_approved","fm_v14.m05_receipt_contract_approved"):
+            self.assertIn(required,self.worker_sql)
+        self.assertEqual(self.worker["status"],"PROPOSED_NOT_APPROVED")
+        self.assertFalse(self.worker["production_enabled"])
+        self.assertEqual(self.worker["owner_signatures"],[])
+
+    def test_m04_and_dev05_do_not_create_duplicate_authoritative_task_objects(self):
+        for forbidden in ("m00_task_checkpoints","m00_execution_attempts","m00_agent_tasks"):
+            self.assertNotIn(forbidden,self.m04_sql.lower())
+            self.assertNotIn(forbidden,self.worker_sql.lower())
+        self.assertIn("fm_v14.m04_execution_attempts",self.m04_sql)
+        self.assertIn("fm_v14.m00_worker_leases",self.worker_sql)
+        self.assertIn("checkpoint_ref",self.worker_sql)
+
+    def test_m16_canonical_sql_is_guarded_and_does_not_install_extensions(self):
+        self.assertFalse(self.m16["execution_allowed"])
+        self.assertEqual(self.m16["status"],"PROPOSED_NOT_APPROVED")
+        self.assertIn("fm_v14.synthetic_ddl",self.m16_sql)
+        self.assertIn("fm_v14.m16_vector_version",self.m16_sql)
+        self.assertIn("fm_v14.m16_pg_search_version",self.m16_sql)
+        self.assertIn("PDB_JIEBA_T2S_DEFAULT_SEARCH",self.m16_sql)
+        self.assertNotRegex(self.m16_sql,r"(?im)^\s*CREATE\s+EXTENSION\b")
+
+    def test_m16_legacy_entry_is_a_hard_stop(self):
+        self.assertIn("LEGACY_DISABLED",self.m16_legacy)
+        self.assertIn("RAISE EXCEPTION",self.m16_legacy)
+        self.assertNotRegex(self.m16_legacy,r"(?im)^\s*CREATE\s+(TABLE|INDEX|EXTENSION)\b")
+        self.assertEqual(self.m16["legacy_disposition"],"RETAIN_DISABLED_NO_EXECUTION")
+
+    def test_m16_legacy_object_lifecycle_is_not_auto_decided(self):
+        self.assertEqual(self.legacy["status"],"PROPOSED_NOT_APPROVED")
+        self.assertEqual(self.legacy["owner_signatures"],[])
+        for obj in self.legacy["legacy_objects"]:
+            self.assertEqual(obj["relationship_status"],"OWNER_DECISION")
+            self.assertEqual(obj["approval_status"],"PENDING_OWNER")
+
+    def test_consent_baseline_script_is_read_only_and_metadata_only(self):
+        sql=strip_sql_comments(self.consent_sql).upper()
+        self.assertIn("SET DEFAULT_TRANSACTION_READ_ONLY = ON",sql)
+        self.assertIn("BEGIN READ ONLY",sql)
+        self.assertNotRegex(sql,r"\b(INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|GRANT|REVOKE|TRUNCATE|DO|CALL)\b")
+        self.assertIn("INFORMATION_SCHEMA.COLUMNS",sql)
+        self.assertIn("PG_CONSTRAINT",sql)
+        self.assertIn("PG_POLICIES",sql)
+
+    def test_consent_remains_deny_all_until_legacy_baseline_and_approval(self):
+        self.assertEqual(self.consent["status"],"BLOCKED_BASELINE")
+        self.assertFalse(self.consent["executable_create_allowed"])
+        self.assertEqual(self.consent["security_behavior_until_approval"],"DENY_ALL_SENSITIVE_HEALTH_ACCESS")
+        self.assertIsNone(self.consent["compatibility_cr"]["cr_number"])
+        self.assertEqual(self.consent["owner_signatures"],[])
+
+    def test_consent_harness_does_not_create_legacy_consent_or_grant_tables(self):
+        harness=read(P0/"p0_release_gate_synthetic_harness.sql")
+        self.assertNotRegex(harness,r"(?im)^\s*CREATE\s+TABLE\s+fm_v14\.m01_(consents|subject_grants)\b")
+        self.assertIn("BLOCKED_BASELINE",harness)
+        self.assertIn("sensitive_access_allowed",harness)
+
+    def test_p0c_has_15_event_signoff_rows_but_no_fabricated_approval(self):
+        self.assertEqual(self.events["event_count"],15)
+        self.assertEqual(len(self.events["events"]),15)
+        self.assertEqual(self.events["global_approval"]["owner_signatures"],[])
+        self.assertEqual(self.events["global_approval"]["cr_approvals"],[])
+        self.assertFalse(self.events["global_approval"]["production_registration_allowed"])
+        for event in self.events["events"]:
+            with self.subTest(event=event["event_type"]):
+                self.assertEqual(event["source_owner_signoff"]["status"],"PENDING")
+                self.assertEqual(event["m00_dev04_signoff"]["status"],"PENDING")
+                self.assertEqual(event["registration_status"],"NOT_REGISTERED")
+                self.assertTrue(all(x["discovery_status"]=="UNVERIFIED_CANDIDATE" for x in event["candidate_consumer_domains"]))
+
+    def test_p0b_contract_decision_is_proposal_not_approval(self):
+        doc=read(P0/"21_P0-B_M05Receipt正式合同决议提案与Owner签核表_V1.0.md")
+        self.assertIn("TECHNICAL_DECISIONS_PROPOSED",doc)
+        self.assertIn("OWNER_SIGNATURES_PENDING",doc)
+        self.assertIn("CR_NOT_APPROVED",doc)
+        self.assertIn("Receipt Archive",doc)
+        self.assertIn("SHA-256当数字签名",doc)
+
+    def test_p1f_mock_runtime_does_not_change_official_manifest_execution_states(self):
+        manifest=json.loads(read(ROOT/"04_方案编写工作区/20261103_研究成果转化与全架构升级/P1F详细设计与验收/02_P1-F_合成场景注册候选_V0.1.json"))
+        self.assertTrue(all(x["execution_status"]=="NOT_RUN" for x in manifest["scenarios"]))
+        self.assertFalse(manifest["execution_summary"]["m17_official_registry_modified"])
+
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)
