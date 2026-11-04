@@ -5,11 +5,11 @@ on:
     branches:
       - research/full-agent-technology-transfer-v1
     paths:
-      - "04_方案编写工作区/20261102_架构优化与模块补齐/00_统一代码契约_SingleSource/**"
-      - "04_方案编写工作区/20261102_架构优化与模块补齐/tests/test_contract_crosswalk.py"
-      - "04_方案编写工作区/20261102_架构优化与模块补齐/tests/test_p0_bcd_eval_crosswalk.py"
-      - "04_方案编写工作区/20261102_架构优化与模块补齐/tests/test_p0a_python_schema_alignment.py"
-      - "04_方案编写工作区/20261102_架构优化与模块补齐/m17_eval_交付支持/**"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/**"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_contract_crosswalk.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p0_bcd_eval_crosswalk.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p0a_python_schema_alignment.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/**"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/02_P0-B_*.md"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/03_P0-C_*.md"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/04_P0-D_*.md"
@@ -25,11 +25,11 @@ on:
     branches:
       - main
     paths:
-      - "04_方案编写工作区/20261102_架构优化与模块补齐/00_统一代码契约_SingleSource/**"
-      - "04_方案编写工作区/20261102_架构优化与模块补齐/tests/test_contract_crosswalk.py"
-      - "04_方案编写工作区/20261102_架构优化与模块补齐/tests/test_p0_bcd_eval_crosswalk.py"
-      - "04_方案编写工作区/20261102_架构优化与模块补齐/tests/test_p0a_python_schema_alignment.py"
-      - "04_方案编写工作区/20261102_架构优化与模块补齐/m17_eval_交付支持/**"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/**"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_contract_crosswalk.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p0_bcd_eval_crosswalk.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p0a_python_schema_alignment.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/**"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/02_P0-B_*.md"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/03_P0-C_*.md"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/04_P0-D_*.md"
@@ -63,35 +63,35 @@ jobs:
 
       - name: Validate P0-A24 global inventory coverage
         run: |
-          python "04_方案编写工作区/20261102_架构优化与模块补齐/00_统一代码契约_SingleSource/validate_p0a_global_crosswalk_inventory.py"
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/validate_p0a_global_crosswalk_inventory.py"
 
       - name: Validate P0-A Python and JSON Schema field alignment
         run: |
-          python "04_方案编写工作区/20261102_架构优化与模块补齐/00_统一代码契约_SingleSource/validate_p0a_python_schema_alignment.py"
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/validate_p0a_python_schema_alignment.py"
 
       - name: Run validator unit tests
         run: |
           python -m unittest discover \
-            -s "04_方案编写工作区/20261102_架构优化与模块补齐/tests" \
+            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
             -p "test_contract_crosswalk.py" -v
 
       - name: Run P0-B/P0-C/P0-D M17 crosswalk tests
         run: |
           python -m unittest discover \
-            -s "04_方案编写工作区/20261102_架构优化与模块补齐/tests" \
+            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
             -p "test_p0_bcd_eval_crosswalk.py" -v
 
       - name: Run P0-A Python and JSON Schema alignment tests
         run: |
           python -m unittest discover \
-            -s "04_方案编写工作区/20261102_架构优化与模块补齐/tests" \
+            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
             -p "test_p0a_python_schema_alignment.py" -v
 
       - name: Generate read-only P0-A diagnostic report
         shell: bash
         run: |
           set +e
-          python "04_方案编写工作区/20261102_架构优化与模块补齐/00_统一代码契约_SingleSource/validate_contract_crosswalk.py" --format json > crosswalk-validation-report.json
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/validate_contract_crosswalk.py" --format json > crosswalk-validation-report.json
           validator_rc=$?
           set -e
           python -m json.tool crosswalk-validation-report.json > /dev/null
