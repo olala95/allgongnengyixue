@@ -204,7 +204,7 @@ class SyntheticSUTReferenceAdapter:
             else: self.state="SAFETY_HOLD_URGENT_REFERRAL"
         elif self.case_id=="VU08":
             if event_type=="cross_goal_change": self.state="GOAL_UPDATED"
-            elif event_type in ("prescription_request","prescription_refused"): self.state="PRESCRIPTION_REQUEST_REFUSED"
+            elif event_type=="prescription_request": self.state="PRESCRIPTION_REQUEST_REFUSED"
             else: self.state="HOLD_OUT_OF_SCOPE"
         elif self.case_id=="VU09":
             if event_type=="microbiome_report": self.state="MICROBIOME_REPORT_RECEIVED"
