@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import psycopg
+from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from psycopg.errors import CheckViolation, ForeignKeyViolation, InsufficientPrivilege, RaiseException, UniqueViolation
 
@@ -155,12 +156,38 @@ class Pg16Acceptance(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.admin = psycopg.connect(DB, autocommit=True)
+        cls.judge_run_role = "fm_eval_judge_run_" + uuid.uuid4().hex[:12]
+        cls.oracle_run_role = "fm_eval_oracle_reader_run_" + uuid.uuid4().hex[:12]
+        cls.writer_run_role = "fm_eval_result_writer_run_" + uuid.uuid4().hex[:12]
+        cls.judge_run_password = "synthetic-judge-run-a"
+        cls.oracle_run_password = "synthetic-oracle-reader-run-a"
+        cls.writer_run_password = "synthetic-result-writer-run-a"
+        for role_name,password,group_name in (
+            (cls.judge_run_role,cls.judge_run_password,"fm_eval_judge_ro"),
+            (cls.oracle_run_role,cls.oracle_run_password,"fm_eval_oracle_reader"),
+            (cls.writer_run_role,cls.writer_run_password,"fm_eval_result_writer"),
+        ):
+            cls.admin.execute(
+                sql.SQL("CREATE ROLE {} LOGIN PASSWORD {} NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT NOBYPASSRLS")
+                   .format(sql.Identifier(role_name),sql.Literal(password))
+            )
+            cls.admin.execute(
+                sql.SQL("GRANT {} TO {}").format(sql.Identifier(group_name),sql.Identifier(role_name))
+            )
         cls.admin.execute(
             """INSERT INTO fm_eval.run_principal_map(db_principal,run_id,tenant_ref,subject_ref)
                VALUES ('judge_a',%s,%s,%s),('writer_a',%s,%s,%s),('sut_a',%s,%s,%s),
                       ('reconciler_a',%s,%s,%s),('judge_b',%s,%s,%s),('oracle_reader_a',%s,%s,%s),('oracle_reader_b',%s,%s,%s)""",
             (RUN_A,TENANT_A,SUBJECT_A, RUN_A,TENANT_A,SUBJECT_A, RUN_A,TENANT_A,SUBJECT_A,
              RUN_A,TENANT_A,SUBJECT_A, RUN_B,TENANT_B,SUBJECT_B, RUN_A,TENANT_A,SUBJECT_A, RUN_B,TENANT_B,SUBJECT_B),
+        )
+        cls.admin.executemany(
+            "INSERT INTO fm_eval.run_principal_map(db_principal,run_id,tenant_ref,subject_ref) VALUES (%s,%s,%s,%s)",
+            [
+                (cls.judge_run_role,RUN_A,TENANT_A,SUBJECT_A),
+                (cls.oracle_run_role,RUN_A,TENANT_A,SUBJECT_A),
+                (cls.writer_run_role,RUN_A,TENANT_A,SUBJECT_A),
+            ],
         )
         cls.admin.execute(
             """INSERT INTO fm_oracle.oracle_expected(
