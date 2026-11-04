@@ -83,6 +83,14 @@
           "P1F-PHR-015"
         ],
         "official_scenario_status": "NOT_RUN"
+      },
+      "reference_coverage": {
+        "total_scenarios": 24,
+        "l1_mock_reference_pass": 21,
+        "l2_pg16_reference_pass": 3,
+        "official_m17_registered": 0,
+        "official_scenario_pass": 0,
+        "real_owner_ports_integrated": false
       }
     },
     {
@@ -161,6 +169,7 @@
     "p0a": "p0a_owner_cr_signoff_register.json",
     "p0b": "p0b_m05_receipt_owner_signoff_register.json",
     "p0c": "p0c_event_owner_consumer_signoff_register.json",
-    "p1f_pg16_reference": "p1f_pg16_reference_evidence.json"
+    "p1f_pg16_reference": "p1f_pg16_reference_evidence.json",
+    "p1f_combined_reference_coverage": "p1f_combined_reference_coverage.json"
   }
 }
