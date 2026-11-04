@@ -612,6 +612,7 @@ class Pg16Acceptance(unittest.TestCase):
         env = os.environ.copy()
         info = conninfo_to_dict(DB)
         env["JUDGE_DATABASE_URL"] = make_conninfo(**{**info,"user":self.judge_run_role,"password":self.judge_run_password})
+        env["ORACLE_READER_DATABASE_URL"] = make_conninfo(**{**info,"user":self.oracle_run_role,"password":self.oracle_run_password})
         env["RESULT_WRITER_DATABASE_URL"] = make_conninfo(**{**info,"user":self.writer_run_role,"password":self.writer_run_password})
         script = ROOT / "p0d_independent_judge.py"
         completed = subprocess.run(
