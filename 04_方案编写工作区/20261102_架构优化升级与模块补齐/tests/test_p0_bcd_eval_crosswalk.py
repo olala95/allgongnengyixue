@@ -1,0 +1,133 @@
+"""P0-B/P0-C/P0-D design crosswalk checks. No Agent, DB or real-user execution."""
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+MODULE_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = MODULE_DIR.parents[1]
+EVAL_DIR = MODULE_DIR / "m17_eval_交付支持"
+REGISTRY = json.loads((EVAL_DIR / "eval_design_registry.json").read_text(encoding="utf-8"))
+SIM_SOURCE = json.loads(
+    (
+        REPO_ROOT
+        / "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
+    ).read_text(encoding="utf-8")
+)
+P0BC_PATH = (
+    REPO_ROOT
+    / "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/"
+    "12_P0-B_P0-C到M17独立断言完整映射表_V1.0候选版.json"
+)
+P0BC = json.loads(P0BC_PATH.read_text(encoding="utf-8"))
+ASSERTION_IDS = {row["assertion_id"] for row in REGISTRY["assertions"]}
+
+
+class P0DM04SimCrosswalkTests(unittest.TestCase):
+    def test_original_68_source_mappings_are_preserved(self):
+        mappings = REGISTRY["source_mapping"]
+        self.assertEqual(
+            sum(row["source_family"] in {"F01", "M04", "VU"} for row in mappings),
+            68,
+        )
+        self.assertEqual(
+            {row["source_id"] for row in mappings if row["source_family"] == "F01"},
+            {f"T{i:03d}" for i in range(1, 43)},
+        )
+        self.assertEqual(
+            {row["source_id"] for row in mappings if row["source_family"] == "M04"},
+            {f"M04-UPG-{i:03d}" for i in range(1, 17)},
+        )
+        self.assertEqual(
+            {row["source_id"] for row in mappings if row["source_family"] == "VU"},
+            {f"VU{i:02d}" for i in range(1, 11)},
+        )
+
+    def test_all_36_source_backed_m04_sim_cases_are_mapped_once(self):
+        mappings = [
+            row for row in REGISTRY["source_mapping"]
+            if row["source_family"] == "M04-SIM"
+        ]
+        expected_ids = {f"M04-SIM-{i:03d}" for i in range(1, 37)}
+        self.assertEqual({row["source_id"] for row in mappings}, expected_ids)
+        self.assertEqual(len(mappings), 36)
+        self.assertEqual(len({row["source_id"] for row in mappings}), 36)
+
+    def test_m04_sim_mapping_preserves_source_assertions_and_synthetic_only(self):
+        mapped = {
+            row["source_id"]: row
+            for row in REGISTRY["source_mapping"]
+            if row["source_family"] == "M04-SIM"
+        }
+        source = {row["case_id"]: row for row in SIM_SOURCE["cases"]}
+        self.assertEqual(set(mapped), set(source))
+        for case_id, row in mapped.items():
+            original = source[case_id]
+            self.assertEqual(row["source_expected_actions"], original["expected_next_actions"])
+            self.assertEqual(row["source_forbidden_behaviors"], original["forbidden_behaviors"])
+            self.assertEqual(row["source_machine_assertions"], original["machine_assertions"])
+            self.assertEqual(row["requires_real_user"], False)
+            self.assertEqual(original["requires_real_user"], False)
+            self.assertEqual(original["dataset_provenance"], "SYNTHETIC_ONLY")
+            self.assertEqual(row["execution_status"], "NOT_RUN")
+            self.assertEqual(row["mapping_status"], "CANDIDATE_REQUIRES_OWNER_REVIEW")
+            self.assertTrue(set(row["target_assertion_ids"]) <= ASSERTION_IDS)
+
+    def test_all_source_mapping_ids_are_unique_by_family(self):
+        keys = [
+            (row["source_family"], row["source_id"])
+            for row in REGISTRY["source_mapping"]
+        ]
+        self.assertEqual(len(keys), len(set(keys)))
+
+    def test_candidate_counts_are_explicit_not_acceptance_claims(self):
+        counts = REGISTRY["counts"]
+        self.assertEqual(counts["m04_sim_cases"], 36)
+        self.assertEqual(counts["candidate_source_mapping_rows"], 104)
+        self.assertEqual(counts["candidate_source_mapping_rows"], len(REGISTRY["source_mapping"]))
+        self.assertEqual(REGISTRY["status"], "S1_NOT_APPROVED")
+        self.assertEqual(REGISTRY["runtime_status"], "NOT_IMPLEMENTED")
+
+    def test_all_21_p0b_p0c_variants_reference_real_m04_sim_cases(self):
+        variants = P0BC["scenario_variants"]
+        sim_ids = {row["case_id"] for row in SIM_SOURCE["cases"]}
+        self.assertEqual(len(variants), 21)
+        self.assertEqual(len({(row["source_id"], row["variant_id"]) for row in variants}), 21)
+        self.assertTrue(all(row["source_id"] in sim_ids for row in variants))
+        self.assertEqual(sum(row["source_spec"] == "P0-B" for row in variants), 8)
+        self.assertEqual(sum(row["source_spec"] == "P0-C" for row in variants), 13)
+        self.assertTrue(all(row["execution_status"] == "NOT_RUN" for row in variants))
+        self.assertTrue(all(row["real_user_required"] is False for row in variants))
+
+    def test_all_28_p0b_and_24_p0c_tests_map_to_existing_assertions(self):
+        rows = P0BC["p0b_p0c_tests"]
+        self.assertEqual(len(rows), 52)
+        self.assertEqual(sum(row["source_spec"] == "P0-B" for row in rows), 28)
+        self.assertEqual(sum(row["source_spec"] == "P0-C" for row in rows), 24)
+        self.assertEqual(
+            {row["source_test_id"] for row in rows if row["source_spec"] == "P0-B"},
+            {f"P0B-{i:02d}" for i in range(1, 29)},
+        )
+        self.assertEqual(
+            {row["source_test_id"] for row in rows if row["source_spec"] == "P0-C"},
+            {f"P0C-{i:02d}" for i in range(1, 25)},
+        )
+        for row in rows:
+            self.assertTrue(row["target_assertion_ids"])
+            self.assertTrue(set(row["target_assertion_ids"]) <= ASSERTION_IDS)
+            self.assertTrue(row["evidence_required"])
+            self.assertEqual(row["mapping_status"], "CANDIDATE_REQUIRES_OWNER_REVIEW")
+            self.assertEqual(row["execution_status"], "NOT_RUN")
+            self.assertIs(row["real_user_required"], False)
+
+    def test_no_owner_signatures_or_approval_are_fabricated(self):
+        self.assertEqual(P0BC["status"], "PROPOSED_NOT_APPROVED")
+        self.assertEqual(P0BC["approval"]["owner_signatures"], [])
+        self.assertEqual(P0BC["approval"]["status"], "PENDING_OWNER_AND_CR")
+        self.assertEqual(P0BC["runtime"]["execution_status"], "NOT_RUN")
+        self.assertEqual(P0BC["runtime"]["pg16_status"], "NOT_RUN")
+
+
+if __name__ == "__main__":
+    unittest.main()
