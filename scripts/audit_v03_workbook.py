@@ -333,7 +333,16 @@ def main():
     errors=[c for c in checks if c["severity"]=="ERROR" and c["status"]!="PASS"]
     warnings=[c for c in checks if c["severity"]=="WARNING" and c["status"] not in {"PASS","NOT_APPLICABLE"}]
     overall="BLOCKED" if blockers or errors else ("PASS_WITH_WARNINGS" if warnings else "PASS_STATIC")
-    summary={"kind":"summary","overall_status":overall,"source_file":xlsx.name,"source_sha256":digest,
+    owner_pending_count=sum(1 for r in range(6,49) if present(tw.cell(r,1).value) and tw.cell(r,th["OwnerDecisionStatus"]).value=="PENDING")
+    owner_confirmed_count=sum(1 for r in range(6,49) if present(tw.cell(r,1).value) and present(tw.cell(r,th["AccountableOwnerConfirmed"]).value))
+    evaluator_confirmed_count=sum(1 for r in range(6,49) if present(tw.cell(r,1).value) and present(tw.cell(r,th["IndependentEvaluatorConfirmed"]).value))
+    cr_pending_count=sum(1 for r in range(6,49) if present(tw.cell(r,1).value) and tw.cell(r,th["RequiredCR"]).value=="PENDING_OWNER_DECISION")
+    approval_not_approved_count=sum(1 for r in range(6,49) if present(tw.cell(r,1).value) and tw.cell(r,th["ApprovalStatus"]).value!="APPROVED")
+    release_gate_status="HOLD_OWNER_CR_APPROVAL_AND_EXCEL_REVIEW" if (owner_pending_count or evaluator_confirmed_count<43 or cr_pending_count or approval_not_approved_count or warnings) else "REVIEW_REQUIRED"
+    summary={"kind":"summary","overall_status":overall,"release_gate_status":release_gate_status,
+      "pending_owner_decisions":owner_pending_count,"confirmed_accountable_owners":owner_confirmed_count,
+      "confirmed_independent_evaluators":evaluator_confirmed_count,"pending_cr_decisions":cr_pending_count,
+      "not_approved_tasks":approval_not_approved_count,"source_file":xlsx.name,"source_sha256":digest,
       "source_size_bytes":size,"git_commit":commit,"counts":{"tasks":len(ids),"ev":len(evs),
       "cases":len(case_keys),"assertions":len(aids),"dod":len(dids),"raci_rows":len(raci),
       "checks":len(checks),"blockers":len(blockers),"errors":len(errors),"warnings_or_not_run":len(warnings)},
@@ -351,7 +360,10 @@ def main():
       f"- Source SHA256: {digest}",f"- Source size: {size} bytes",f"- Git commit: {commit}",
       "", "## Extracted counts","",f"- Tasks: {len(ids)}",f"- EV rows: {len(evs)}",
       f"- Cases: {len(case_keys)}",f"- Assertions: {len(aids)}",f"- DoD rows: {len(dids)}",
-      f"- RACI rows: {len(raci)}","","## Gate summary","",
+      f"- RACI rows: {len(raci)}",f"- Confirmed accountable owners: {owner_confirmed_count}/43",
+      f"- Pending owner decisions: {owner_pending_count}",f"- Confirmed independent evaluators: {evaluator_confirmed_count}/43",
+      f"- Pending CR decisions: {cr_pending_count}",f"- Not-approved tasks: {approval_not_approved_count}/43",
+      f"- Development release gate: {release_gate_status}","","## Gate summary","",
       f"- Blockers: {len(blockers)}",f"- Errors: {len(errors)}",f"- Warnings / NOT_RUN: {len(warnings)}",
       "","## Non-PASS findings",""]
     findings=[c for c in checks if c["status"] not in {"PASS","NOT_APPLICABLE"}]
