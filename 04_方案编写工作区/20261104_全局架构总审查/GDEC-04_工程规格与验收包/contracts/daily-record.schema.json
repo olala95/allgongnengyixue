@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fm:gdec04:daily-record:v1",
+  "title": "DailyRecordSubmission",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_ref",
+    "record_version",
+    "tenant_ref",
+    "subject_ref",
+    "record_type",
+    "payload_schema_ref",
+    "payload",
+    "asserted_by_actor_ref",
+    "recorded_by_actor_ref",
+    "source_origin",
+    "effective_time_precision",
+    "recorded_at",
+    "received_at",
+    "idempotency_key",
+    "request_hash",
+    "lifecycle_state"
+  ],
+  "properties": {
+    "record_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tenant_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "subject_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "record_type": {
+      "enum": [
+        "FOOD_INTAKE",
+        "HYDRATION",
+        "SYMPTOM",
+        "SLEEP",
+        "ACTIVITY",
+        "VITAL_MEASUREMENT",
+        "MEDICATION_STATEMENT",
+        "ALLERGY_STATEMENT",
+        "HEALTH_HISTORY_STATEMENT",
+        "PREFERENCE_STATEMENT",
+        "GOAL_INTENT",
+        "DEVICE_RAW_STREAM"
+      ]
+    },
+    "payload_schema_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "payload": {
+      "type": "object",
+      "maxProperties": 40
+    },
+    "asserted_by_actor_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "recorded_by_actor_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "source_origin": {
+      "enum": [
+        "USER_SELF_REPORT",
+        "DEVICE",
+        "CAREGIVER_STATEMENT",
+        "PROFESSIONAL_ENTRY",
+        "IMPORTED_RECORD"
+      ]
+    },
+    "source_device_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 160
+    },
+    "effective_time": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "effective_date": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "effective_period": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 16
+    },
+    "effective_time_precision": {
+      "enum": [
+        "SECOND",
+        "MINUTE",
+        "DATE",
+        "MONTH",
+        "YEAR",
+        "UNKNOWN"
+      ]
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "timezone_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "quality_state": {
+      "enum": [
+        "VALID",
+        "INCOMPLETE",
+        "INVALID",
+        "UNKNOWN",
+        "NOT_COMPARABLE"
+      ]
+    },
+    "missing_reason": {
+      "enum": [
+        "UNKNOWN",
+        "DECLINED",
+        "NOT_ASKED",
+        "NOT_APPLICABLE",
+        "NOT_PROVIDED"
+      ]
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 200
+    },
+    "request_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "supersedes_record_version_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 160
+    },
+    "lifecycle_state": {
+      "enum": [
+        "ACTIVE",
+        "SUPERSEDED",
+        "WITHDRAWN",
+        "RETRACTED",
+        "QUARANTINED"
+      ]
+    }
+  }
+}
