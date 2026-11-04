@@ -363,7 +363,20 @@ CREATE TABLE fm_v14.m02_hfg_batch_receipts (
 );
 CREATE TABLE fm_v14.m02_hfg_idempotency_keys (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, producer_module text NOT NULL, operation_code text NOT NULL,
- idempotency_key_hash text NOT NULL CHECK(idempotency_key_hash ~ '^[0-9a-f]{64}
+ idempotency_key_hash text NOT NULL CHECK(idempotency_key_hash ~ '^[0-9a-f]{64}$'),
+ request_hash text NOT NULL CHECK(request_hash ~ '^[0-9a-f]{64}$'),
+ processing_state text NOT NULL DEFAULT 'PROCESSING'
+  CHECK(processing_state IN ('RECEIVED','PROCESSING','WAIT_INPUT','WAIT_RULE','DECIDED','CANCELLED','EXPIRED')),
+ operation_ref text NOT NULL,
+ original_receipt_ref text,
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ completed_at timestamptz,
+ PRIMARY KEY(tenant_id,subject_person_id,producer_module,operation_code,idempotency_key_hash),
+ UNIQUE(tenant_id,subject_person_id,operation_ref),
+ FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id),
+ CHECK((processing_state='DECIDED' AND original_receipt_ref IS NOT NULL AND completed_at IS NOT NULL)
+    OR (processing_state<>'DECIDED' AND original_receipt_ref IS NULL AND completed_at IS NULL))
+);
 ALTER TABLE fm_v14.m02_hfg_proposal_batches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fm_v14.m02_hfg_proposal_batches FORCE ROW LEVEL SECURITY;
 ALTER TABLE fm_v14.m02_hfg_proposal_items ENABLE ROW LEVEL SECURITY;
@@ -405,7 +418,7 @@ CREATE TRIGGER gdec04_batch_receipt_append_only BEFORE UPDATE OR DELETE ON fm_v1
 
 CREATE OR REPLACE FUNCTION fm_v14.gdec04_reserve_idempotency(
  p_tenant uuid,p_subject uuid,p_producer text,p_operation text,p_key_hash text,p_request_hash text,p_operation_ref text
-) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,fm_v14 AS $
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,fm_v14 AS $$
 DECLARE old_hash text; old_state text; old_operation text; old_receipt text;
 BEGIN
  IF NOT fm_v14.has_scope(p_tenant,p_subject,'FACT_WRITE') THEN
@@ -427,13 +440,13 @@ BEGIN
  IF old_state='DECIDED' THEN RETURN 'REPLAY:'||old_receipt; END IF;
  IF old_state IN ('CANCELLED','EXPIRED') THEN RETURN 'TERMINAL:'||old_state; END IF;
  RETURN 'PROCESSING:'||old_operation;
-END $;
+END $$;
 REVOKE ALL ON FUNCTION fm_v14.gdec04_reserve_idempotency(uuid,uuid,text,text,text,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fm_v14.gdec04_reserve_idempotency(uuid,uuid,text,text,text,text,text) TO fm_v14_m02;
 
 CREATE OR REPLACE FUNCTION fm_v14.gdec04_complete_idempotency(
  p_tenant uuid,p_subject uuid,p_producer text,p_operation text,p_key_hash text,p_request_hash text,p_receipt_ref text
-) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,fm_v14 AS $
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,fm_v14 AS $$
 DECLARE old_hash text; old_state text; old_receipt text;
 BEGIN
  IF NOT fm_v14.has_scope(p_tenant,p_subject,'FACT_WRITE') THEN
@@ -455,7 +468,7 @@ BEGIN
  IF old_hash IS DISTINCT FROM p_request_hash THEN RETURN 'HASH_MISMATCH'; END IF;
  IF old_state='DECIDED' AND old_receipt=p_receipt_ref THEN RETURN 'ALREADY_COMPLETED'; END IF;
  RETURN 'INVALID_STATE:'||old_state;
-END $;
+END $$;
 REVOKE ALL ON FUNCTION fm_v14.gdec04_complete_idempotency(uuid,uuid,text,text,text,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fm_v14.gdec04_complete_idempotency(uuid,uuid,text,text,text,text,text) TO fm_v14_m02;
 
@@ -493,15 +506,3 @@ REVOKE ALL ON fm_v14.m02_fact_version_sources FROM PUBLIC;
 GRANT SELECT,INSERT ON fm_v14.m02_fact_version_sources TO fm_v14_m02;
 CREATE TRIGGER gdec04_fact_version_sources_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_fact_version_sources
  FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation();
-),
- request_hash text NOT NULL CHECK(request_hash ~ '^[0-9a-f]{64}
-ALTER TABLE fm_v14.m02_hfg_proposal_batches ENABLE ROW LEVEL SECURITY;
-ALTER TABLE fm_v14.m02_hfg_proposal_batches FORCE ROW LEVEL SECURITY;
-ALTER TABLE fm_v14.m02_hfg_proposal_items ENABLE ROW LEVEL SECURITY;
-ALTER TABLE fm_v14.m02_hfg_proposal_items FORCE ROW LEVEL SECURITY;
-ALTER TABLE fm_v14.m02_hfg_item_receipts ENABLE ROW LEVEL SECURITY;
-ALTER TABLE fm_v14.m02_hfg_item_receipts FORCE ROW LEVEL SECURITY;
-ALTER TABLE fm_v14.m02_hfg_batch_receipts ENABLE ROW LEVEL SECURITY;
-ALTER TABLE fm_v14.m02_hfg_batch_receipts FORCE ROW LEVEL SECURITY;
-ALTER TABLE fm_v14.m02_hfg_idempotency_keys ENABLE ROW LEVEL SECURITY;
-ALTER TABLE fm_v14.m02_hfg_idempotency_keys FORCE ROW LEVEL SECURITY;
