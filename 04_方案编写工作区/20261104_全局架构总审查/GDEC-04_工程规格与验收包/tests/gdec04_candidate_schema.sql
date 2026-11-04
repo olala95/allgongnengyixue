@@ -39,6 +39,7 @@ CREATE TABLE fm_v14.m02r_report_artifacts (
  source_actor_ref text NOT NULL, received_by_actor_ref text NOT NULL,
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(tenant_id,artifact_id),
+ UNIQUE(tenant_id,subject_person_id,artifact_id),
  FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id)
 );
 CREATE TABLE fm_v14.m02r_report_artifact_versions (
@@ -50,9 +51,10 @@ CREATE TABLE fm_v14.m02r_report_artifact_versions (
  purpose_ref text NOT NULL, consent_ref uuid NOT NULL, authorization_epoch bigint NOT NULL CHECK(authorization_epoch>0),
  received_at timestamptz NOT NULL,
  PRIMARY KEY(tenant_id,artifact_version_id),
+ UNIQUE(tenant_id,subject_person_id,artifact_version_id),
  UNIQUE(tenant_id,artifact_id,version_no),
  UNIQUE(tenant_id,subject_person_id,sha256),
- FOREIGN KEY(tenant_id,artifact_id) REFERENCES fm_v14.m02r_report_artifacts(tenant_id,artifact_id)
+ FOREIGN KEY(tenant_id,subject_person_id,artifact_id) REFERENCES fm_v14.m02r_report_artifacts(tenant_id,subject_person_id,artifact_id)
 );
 CREATE TABLE fm_v14.m02r_parse_runs (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, parse_run_id uuid NOT NULL,
@@ -63,8 +65,9 @@ CREATE TABLE fm_v14.m02r_parse_runs (
  output_hash text CHECK(output_hash IS NULL OR output_hash~'^[0-9a-f]{64}$'),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(tenant_id,parse_run_id),
+ UNIQUE(tenant_id,subject_person_id,parse_run_id),
  UNIQUE(tenant_id,artifact_version_id,run_no),
- FOREIGN KEY(tenant_id,artifact_version_id) REFERENCES fm_v14.m02r_report_artifact_versions(tenant_id,artifact_version_id)
+ FOREIGN KEY(tenant_id,subject_person_id,artifact_version_id) REFERENCES fm_v14.m02r_report_artifact_versions(tenant_id,subject_person_id,artifact_version_id)
 );
 CREATE TABLE fm_v14.m02r_parse_run_events (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, parse_event_id uuid NOT NULL,
@@ -85,8 +88,8 @@ CREATE TABLE fm_v14.m02r_extracted_fields (
  field_state text NOT NULL CHECK(field_state IN ('EXTRACTED','CONSENSUS_MATCH','DISAGREEMENT','UNIT_UNKNOWN','METRIC_UNMAPPED','TIME_UNCERTAIN','NEEDS_HUMAN_CONFIRMATION','VERIFIED_FOR_PROPOSAL','REJECTED')),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(tenant_id,extracted_field_id),
- FOREIGN KEY(tenant_id,artifact_version_id) REFERENCES fm_v14.m02r_report_artifact_versions(tenant_id,artifact_version_id),
- FOREIGN KEY(tenant_id,parse_run_id) REFERENCES fm_v14.m02r_parse_runs(tenant_id,parse_run_id)
+ FOREIGN KEY(tenant_id,subject_person_id,artifact_version_id) REFERENCES fm_v14.m02r_report_artifact_versions(tenant_id,subject_person_id,artifact_version_id),
+ FOREIGN KEY(tenant_id,subject_person_id,parse_run_id) REFERENCES fm_v14.m02r_parse_runs(tenant_id,subject_person_id,parse_run_id)
 );
 
 -- M10: immutable source record versions plus a mutable CAS head.
@@ -95,6 +98,7 @@ CREATE TABLE fm_v14.m10_daily_records (
  record_type text NOT NULL CHECK(record_type IN ('FOOD_INTAKE','HYDRATION','SYMPTOM','SLEEP','ACTIVITY','VITAL_MEASUREMENT','MEDICATION_STATEMENT','ALLERGY_STATEMENT','HEALTH_HISTORY_STATEMENT','PREFERENCE_STATEMENT','GOAL_INTENT','DEVICE_RAW_STREAM')),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(tenant_id,record_id),
+ UNIQUE(tenant_id,subject_person_id,record_id),
  FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id)
 );
 CREATE TABLE fm_v14.m10_daily_record_versions (
@@ -108,18 +112,19 @@ CREATE TABLE fm_v14.m10_daily_record_versions (
  supersedes_record_version_ref uuid, missing_reason text,
  payload jsonb NOT NULL CHECK(jsonb_typeof(payload)='object'),
  PRIMARY KEY(tenant_id,record_id,record_version_ref),
+ UNIQUE(tenant_id,subject_person_id,record_id,record_version_ref),
  UNIQUE(tenant_id,record_id,record_version),
  UNIQUE(tenant_id,subject_person_id,idempotency_key),
- FOREIGN KEY(tenant_id,record_id) REFERENCES fm_v14.m10_daily_records(tenant_id,record_id)
+ FOREIGN KEY(tenant_id,subject_person_id,record_id) REFERENCES fm_v14.m10_daily_records(tenant_id,subject_person_id,record_id)
 );
 CREATE TABLE fm_v14.m10_daily_record_heads (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, record_id uuid NOT NULL,
  current_version_ref uuid NOT NULL, current_version_no integer NOT NULL CHECK(current_version_no>0),
  updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(tenant_id,record_id),
- FOREIGN KEY(tenant_id,record_id) REFERENCES fm_v14.m10_daily_records(tenant_id,record_id),
- FOREIGN KEY(tenant_id,record_id,current_version_ref)
-  REFERENCES fm_v14.m10_daily_record_versions(tenant_id,record_id,record_version_ref)
+ FOREIGN KEY(tenant_id,subject_person_id,record_id) REFERENCES fm_v14.m10_daily_records(tenant_id,subject_person_id,record_id),
+ FOREIGN KEY(tenant_id,subject_person_id,record_id,current_version_ref)
+  REFERENCES fm_v14.m10_daily_record_versions(tenant_id,subject_person_id,record_id,record_version_ref)
 );
 CREATE TABLE fm_v14.m10_device_sync_batches (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, device_ref text NOT NULL,
@@ -168,15 +173,125 @@ CREATE TABLE fm_v14.m02_fact_snapshot_manifests (
  known_at timestamptz NOT NULL, manifest_hash text NOT NULL CHECK(manifest_hash~'^[0-9a-f]{64}$'),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(tenant_id,snapshot_id),
+ UNIQUE(tenant_id,snapshot_id,subject_person_id),
  UNIQUE(tenant_id,task_ref,manifest_hash),
  CHECK(effective_window_end IS NULL OR effective_window_start IS NULL OR effective_window_end>=effective_window_start),
  FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id)
 );
 CREATE TABLE fm_v14.m02_fact_snapshot_members (
- tenant_id uuid NOT NULL, snapshot_id uuid NOT NULL, fact_version_ref text NOT NULL,
- fact_hash text NOT NULL CHECK(fact_hash~'^[0-9a-f]{64}$'), source_evidence_ref text,
+ tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, snapshot_id uuid NOT NULL, fact_version_ref text NOT NULL,
+ fact_hash text NOT NULL CHECK(fact_hash~'^[0-9a-f]{64}
+CREATE TABLE fm_v14.m02_hfg_reconciliation_receipts (
+ tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, reconciliation_id uuid NOT NULL,
+ operation_ref text NOT NULL, idempotency_key_hash text NOT NULL CHECK(idempotency_key_hash~'^[0-9a-f]{64}$'),
+ request_hash text NOT NULL CHECK(request_hash~'^[0-9a-f]{64}$'),
+ resolution_code text NOT NULL CHECK(resolution_code IN ('MATCHED_COMMITTED','MATCHED_NOT_COMMITTED','STILL_PROCESSING','HASH_MISMATCH','MANUAL_REVIEW','NOT_FOUND_WITHIN_RETENTION')),
+ original_receipt_ref text, fact_version_ref text, event_ref text,
+ checked_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(tenant_id,reconciliation_id),
+ FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id)
+);
+
+-- FORCE RLS on every candidate physical table.
+DO $rls$
+DECLARE t text;
+BEGIN
+ FOREACH t IN ARRAY ARRAY[
+  'm02r_report_artifacts','m02r_report_artifact_versions','m02r_parse_runs','m02r_parse_run_events','m02r_extracted_fields',
+  'm10_daily_records','m10_daily_record_versions','m10_daily_record_heads','m10_device_sync_batches',
+  'm02_hfg_proposals','m02_fact_source_evidence','m02_fact_snapshot_manifests','m02_fact_snapshot_members','m02_hfg_reconciliation_receipts'
+ ] LOOP
+  EXECUTE format('ALTER TABLE fm_v14.%I ENABLE ROW LEVEL SECURITY',t);
+  EXECUTE format('ALTER TABLE fm_v14.%I FORCE ROW LEVEL SECURITY',t);
+ END LOOP;
+END
+$rls$;
+
+DO $policies$
+DECLARE t text;
+BEGIN
+ FOREACH t IN ARRAY ARRAY['m02r_report_artifacts','m02r_report_artifact_versions','m02r_parse_runs','m02r_parse_run_events','m02r_extracted_fields'] LOOP
+  EXECUTE format('CREATE POLICY gdec04_m02r_read ON fm_v14.%I FOR SELECT TO fm_v14_m02r,fm_v14_m02 USING(fm_v14.has_scope(tenant_id,subject_person_id,''HEALTH_READ''))',t);
+  EXECUTE format('CREATE POLICY gdec04_m02r_insert ON fm_v14.%I FOR INSERT TO fm_v14_m02r WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,''FACT_WRITE''))',t);
+ END LOOP;
+ FOREACH t IN ARRAY ARRAY['m10_daily_records','m10_daily_record_versions','m10_daily_record_heads','m10_device_sync_batches'] LOOP
+  EXECUTE format('CREATE POLICY gdec04_m10_read ON fm_v14.%I FOR SELECT TO fm_v14_m10,fm_v14_m02,fm_v14_m04 USING(fm_v14.has_scope(tenant_id,subject_person_id,''HEALTH_READ''))',t);
+ END LOOP;
+ FOREACH t IN ARRAY ARRAY['m10_daily_records','m10_daily_record_versions','m10_device_sync_batches'] LOOP
+  EXECUTE format('CREATE POLICY gdec04_m10_insert ON fm_v14.%I FOR INSERT TO fm_v14_m10 WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,''FACT_WRITE''))',t);
+ END LOOP;
+ CREATE POLICY gdec04_m10_head_insert ON fm_v14.m10_daily_record_heads FOR INSERT TO fm_v14_m10
+  WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+ CREATE POLICY gdec04_m10_head_update ON fm_v14.m10_daily_record_heads FOR UPDATE TO fm_v14_m10
+  USING(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'))
+  WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+ CREATE POLICY gdec04_hfg_read ON fm_v14.m02_hfg_proposals FOR SELECT TO fm_v14_m02
+  USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'));
+ CREATE POLICY gdec04_hfg_insert ON fm_v14.m02_hfg_proposals FOR INSERT TO fm_v14_m02
+  WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+ CREATE POLICY gdec04_evidence_read ON fm_v14.m02_fact_source_evidence FOR SELECT TO fm_v14_m02,fm_v14_m02r,fm_v14_m10
+  USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'));
+ CREATE POLICY gdec04_evidence_insert ON fm_v14.m02_fact_source_evidence FOR INSERT TO fm_v14_m02,fm_v14_m02r,fm_v14_m10
+  WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+ CREATE POLICY gdec04_snapshot_read ON fm_v14.m02_fact_snapshot_manifests FOR SELECT TO fm_v14_m02,fm_v14_m04
+  USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'));
+ CREATE POLICY gdec04_snapshot_insert ON fm_v14.m02_fact_snapshot_manifests FOR INSERT TO fm_v14_m02
+  WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+ CREATE POLICY gdec04_snapshot_member_read ON fm_v14.m02_fact_snapshot_members FOR SELECT TO fm_v14_m02,fm_v14_m04
+  USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'));
+ CREATE POLICY gdec04_snapshot_member_insert ON fm_v14.m02_fact_snapshot_members FOR INSERT TO fm_v14_m02
+  WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+ CREATE POLICY gdec04_recon_read ON fm_v14.m02_hfg_reconciliation_receipts FOR SELECT TO fm_v14_m02
+  USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'));
+ CREATE POLICY gdec04_recon_insert ON fm_v14.m02_hfg_reconciliation_receipts FOR INSERT TO fm_v14_m02
+  WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+END
+$policies$;
+
+CREATE FUNCTION fm_v14.gdec04_reject_immutable_mutation() RETURNS trigger
+LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
+BEGIN
+ RAISE EXCEPTION USING ERRCODE='55000', MESSAGE='GDEC04_APPEND_ONLY_OBJECT';
+END $$;
+DO $triggers$
+DECLARE t text;
+BEGIN
+ FOREACH t IN ARRAY ARRAY[
+  'm02r_report_artifacts','m02r_report_artifact_versions','m02r_parse_runs','m02r_parse_run_events','m02r_extracted_fields',
+  'm10_daily_records','m10_daily_record_versions','m10_device_sync_batches','m02_hfg_proposals',
+  'm02_fact_source_evidence','m02_fact_snapshot_manifests','m02_fact_snapshot_members','m02_hfg_reconciliation_receipts'
+ ] LOOP
+  EXECUTE format('CREATE TRIGGER gdec04_append_only BEFORE UPDATE OR DELETE ON fm_v14.%I FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation()',t);
+ END LOOP;
+END
+$triggers$;
+
+REVOKE ALL ON TABLE
+ fm_v14.m02r_report_artifacts,fm_v14.m02r_report_artifact_versions,fm_v14.m02r_parse_runs,
+ fm_v14.m02r_parse_run_events,fm_v14.m02r_extracted_fields,
+ fm_v14.m10_daily_records,fm_v14.m10_daily_record_versions,fm_v14.m10_daily_record_heads,fm_v14.m10_device_sync_batches,
+ fm_v14.m02_hfg_proposals,fm_v14.m02_fact_source_evidence,fm_v14.m02_fact_snapshot_manifests,
+ fm_v14.m02_fact_snapshot_members,fm_v14.m02_hfg_reconciliation_receipts FROM PUBLIC;
+
+GRANT SELECT,INSERT ON fm_v14.m02r_report_artifacts,fm_v14.m02r_report_artifact_versions,
+ fm_v14.m02r_parse_runs,fm_v14.m02r_parse_run_events,fm_v14.m02r_extracted_fields TO fm_v14_m02r;
+GRANT SELECT ON fm_v14.m02r_report_artifacts,fm_v14.m02r_report_artifact_versions,
+ fm_v14.m02r_parse_runs,fm_v14.m02r_parse_run_events,fm_v14.m02r_extracted_fields TO fm_v14_m02;
+
+GRANT SELECT,INSERT ON fm_v14.m10_daily_records,fm_v14.m10_daily_record_versions,
+ fm_v14.m10_daily_record_heads,fm_v14.m10_device_sync_batches TO fm_v14_m10;
+GRANT UPDATE(current_version_ref,current_version_no,updated_at) ON fm_v14.m10_daily_record_heads TO fm_v14_m10;
+GRANT SELECT ON fm_v14.m10_daily_records,fm_v14.m10_daily_record_versions,
+ fm_v14.m10_daily_record_heads,fm_v14.m10_device_sync_batches TO fm_v14_m02,fm_v14_m04;
+
+GRANT SELECT,INSERT ON fm_v14.m02_hfg_proposals TO fm_v14_m02;
+GRANT SELECT,INSERT ON fm_v14.m02_fact_source_evidence TO fm_v14_m02,fm_v14_m02r,fm_v14_m10;
+GRANT SELECT,INSERT ON fm_v14.m02_fact_snapshot_manifests,fm_v14.m02_fact_snapshot_members TO fm_v14_m02;
+GRANT SELECT ON fm_v14.m02_fact_snapshot_manifests,fm_v14.m02_fact_snapshot_members TO fm_v14_m04;
+GRANT SELECT,INSERT ON fm_v14.m02_hfg_reconciliation_receipts TO fm_v14_m02;
+), source_evidence_ref text,
  PRIMARY KEY(tenant_id,snapshot_id,fact_version_ref),
- FOREIGN KEY(tenant_id,snapshot_id) REFERENCES fm_v14.m02_fact_snapshot_manifests(tenant_id,snapshot_id)
+ FOREIGN KEY(tenant_id,snapshot_id,subject_person_id) REFERENCES fm_v14.m02_fact_snapshot_manifests(tenant_id,snapshot_id,subject_person_id)
 );
 CREATE TABLE fm_v14.m02_hfg_reconciliation_receipts (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, reconciliation_id uuid NOT NULL,
