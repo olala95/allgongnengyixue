@@ -25,6 +25,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='writer_a') THEN CREATE ROLE writer_a LOGIN PASSWORD 'synthetic-writer-a' NOSUPERUSER NOBYPASSRLS; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='oracle_reader_a') THEN CREATE ROLE oracle_reader_a LOGIN PASSWORD 'synthetic-oracle-reader-a' NOSUPERUSER NOBYPASSRLS; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='oracle_reader_b') THEN CREATE ROLE oracle_reader_b LOGIN PASSWORD 'synthetic-oracle-reader-b' NOSUPERUSER NOBYPASSRLS; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='judge_unmapped') THEN CREATE ROLE judge_unmapped LOGIN PASSWORD 'synthetic-judge-unmapped' NOSUPERUSER NOBYPASSRLS; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='sut_a') THEN CREATE ROLE sut_a LOGIN PASSWORD 'synthetic-sut-a' NOSUPERUSER NOBYPASSRLS; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='reconciler_a') THEN CREATE ROLE reconciler_a LOGIN PASSWORD 'synthetic-reconciler-a' NOSUPERUSER NOBYPASSRLS; END IF;
 END
@@ -32,6 +33,7 @@ $roles$;
 
 GRANT fm_eval_judge_ro TO judge_a, judge_b;
 GRANT fm_eval_oracle_reader TO oracle_reader_a, oracle_reader_b;
+GRANT fm_eval_judge_ro TO judge_unmapped;
 GRANT fm_eval_result_writer TO writer_a;
 GRANT fm_eval_sut TO sut_a;
 GRANT fm_eval_reconciler TO reconciler_a;
