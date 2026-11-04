@@ -11,6 +11,7 @@ from copy import copy
 from pathlib import Path
 from openpyxl import load_workbook
 from openpyxl.worksheet.table import TableColumn, AutoFilter
+from openpyxl.workbook.properties import CalcProperties
 
 TASK_RE = re.compile(r"^P\d{2}-\d{2}$")
 HEADERS = [
@@ -130,10 +131,7 @@ def main():
         ws.column_dimensions[chr(64+col)].width=width
 
     # Force a full formula recalculation when the workbook is opened in Excel.
-    if hasattr(wb,"calculation"):
-        wb.calculation.fullCalcOnLoad=True
-        wb.calculation.forceFullCalc=True
-        wb.calculation.calcMode="auto"
+    wb.calculation = CalcProperties(calcMode="auto", fullCalcOnLoad=True, forceFullCalc=True)
 
     # Save to a sibling temporary file, validate it, then atomically replace the candidate copy.
     with tempfile.NamedTemporaryFile(prefix="v03-raci-",suffix=".xlsx",dir=xlsx.parent,delete=False) as tmp:
