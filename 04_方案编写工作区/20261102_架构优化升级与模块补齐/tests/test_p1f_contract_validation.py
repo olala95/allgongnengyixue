@@ -90,9 +90,6 @@ class P1FContractValidationTests(unittest.TestCase):
         self.assertTrue(any("M17" in x for x in self.result["holds"]))
 
 
-if __class__ if False else False:
-    pass
-
 
 if __name__ == "__main__":
     unittest.main()
