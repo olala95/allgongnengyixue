@@ -14,7 +14,13 @@
     "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
     "sha256": "ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f",
     "bytes": 57928,
-    "extracted_chars": 16097
+    "extracted_chars": 16097,
+    "storage_class": "JUDGE_PRIVATE_SOURCE",
+    "migrated_to_repository": "olala95/allgongnengyixue-judge-private",
+    "migrated_to_path": "datasets/health-management-agent-10x30/v0.1/source_hidden_truth_design.docx",
+    "migration_status": "COPIED_AND_SHA256_VERIFIED",
+    "history_purge_status": "PENDING_ALL_REFS_REWRITE",
+    "access_control_status": "NOT_INDEPENDENTLY_VERIFIED"
   },
   {
     "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
@@ -37,7 +43,13 @@
         "name": "manifest.json",
         "bytes": 222
       }
-    ]
+    ],
+    "storage_class": "JUDGE_PRIVATE_SOURCE",
+    "migrated_to_repository": "olala95/allgongnengyixue-judge-private",
+    "migrated_to_path": "datasets/health-management-agent-10x30/v0.1/source_bundle_original.zip",
+    "migration_status": "COPIED_AND_SHA256_VERIFIED",
+    "history_purge_status": "PENDING_ALL_REFS_REWRITE",
+    "access_control_status": "NOT_INDEPENDENTLY_VERIFIED"
   },
   {
     "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理Agent_F01_V0.6静态审查结果与结构化验收用例.json",
