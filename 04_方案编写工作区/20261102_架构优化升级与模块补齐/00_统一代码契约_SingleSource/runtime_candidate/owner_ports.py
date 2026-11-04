@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 from datetime import datetime, timezone
 from typing import Any, Mapping, Protocol
 
@@ -174,7 +175,7 @@ class M03ReadPortAdapter:
             authorization=context,
         )
         try:
-            projection = M03PersonProfileProjection.model_validate(raw)
+            projection = M03PersonProfileProjection.model_validate_json(json.dumps(raw, ensure_ascii=False))
         except Exception as exc:
             raise PortContractViolation("M03 profile response violates its canonical contract") from exc
 
@@ -223,7 +224,7 @@ class M03ReadPortAdapter:
             authorization=context,
         )
         try:
-            summary = M03TrendSummary.model_validate(raw)
+            summary = M03TrendSummary.model_validate_json(json.dumps(raw, ensure_ascii=False))
         except Exception as exc:
             raise PortContractViolation("M03 trend response violates its canonical contract") from exc
         if (
@@ -282,7 +283,7 @@ class M07CalculationPortAdapter:
             authorization=context,
         )
         try:
-            receipt = M07CalculationReceipt.model_validate(raw)
+            receipt = M07CalculationReceipt.model_validate_json(json.dumps(raw, ensure_ascii=False))
         except Exception as exc:
             raise PortContractViolation("M07 response violates M07CalculationReceipt") from exc
 
