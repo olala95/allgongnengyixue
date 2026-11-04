@@ -29,6 +29,7 @@ V1.0候选交付包｜2026-11-04
 - tests/gdec04_candidate_schema.sql：仅在临时PG16事务中创建的候选物理合同/RLS夹具，不是生产迁移。
 - tests/pg16_gdec04_regression.sql：PG16隔离数据库SQL回归。
 - tests/test-manifest.yaml：分层验收和阻断策略。
+- tests/execution-results/2026-11-04_run-41845208431.yaml：11项静态测试、16项既有PG16断言和31项GDEC-04候选PG16断言的执行回执。
 - .github/workflows/gdec04-static-contracts.yml：PR/分支推送触发的Python标准库静态合同CI。
 - run_gdec04_pg16_acceptance.ps1：Windows Docker临时PG16执行器。
 
@@ -37,4 +38,4 @@ V1.0候选交付包｜2026-11-04
 - FACT03正式定义须由M02 Owner对照原始规格签核；本包不伪造既有名称。
 - M00领域事件须由Owner CR注册；现有候选目录只登记测试事件。
 - 本分支对core_contracts.sql做了一处确定性候选修正：删除误放入m00_outbox的M02事实列约束，等待真实PG16验证。
-- 所有测试仅使用合成数据。PG16未真实运行前，所有PG测试保持NOT_RUN。
+- 所有测试仅使用合成数据。2026-11-04 GitHub Actions已在一次性PG16.15/tmpfs数据库中通过候选DDL回归；76项端到端矩阵、真实服务集成和Independent Judge仍NOT_RUN。
