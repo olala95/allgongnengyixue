@@ -55,7 +55,15 @@
       "verified_consumers": 0,
       "source_owner_signatures": 0,
       "consumer_owner_signatures": 0,
-      "production_registered": false
+      "production_registered": false,
+      "dev04_catalog_scan": {
+        "status": "COMPLETE",
+        "domain_events_registered": 0,
+        "test_events_registered": 1,
+        "test_consumers_registered": 1,
+        "production_consumers_registered": 0,
+        "full_repository_port_handler_scan": "NOT_RUN"
+      }
     },
     {
       "id": "W5_P1F_RUNTIME",
