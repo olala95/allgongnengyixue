@@ -722,3 +722,11 @@ M04-SIM源文件36条用例已进入M17候选Registry；原F01 42、M04-UPG 16�
 
 未执行的部分仍包括M05正式CR、P0-C业务Event注册、PG16/Mock Server、四角色隔离、Judge端到端、10人30天和3 Seed 900节点。P0-B/C/D不能因映射检查PASS而转为运行PASS。
 
+### 21.8 P0A-24 Python↔JSON Schema字段结构审计（Run #194）
+
+新增只读AST审计器，逐模型解析core_schemas.py与deep_patch_models.py，递归合并继承字段，并与JSON Schema properties精确比较。实测94/94 Manifest模型对齐，1,111/1,111模型字段通过；EventEnvelope 13字段继续保持CR_REQUIRED。新增5项测试，覆盖删除Schema字段和伪造SQL EXACT的负向检测。
+
+[GitHub Actions Run #194](https://github.com/olala95/allgongnengyixue/actions/runs/41790439990)：原56项、P0-B/C/D 13项、P0-A字段对齐5项，共74/74 PASS。
+
+SQL列语义映射仍为OWNER_DECISION；Port/Event全量目录、Owner/CR、PG16及旧库基线仍未完成。因此该结果只关闭Python↔Schema结构字段对齐子项，不能将P0A-24或P0-A整体改为PASS。
+
