@@ -1,0 +1,87 @@
+# P0-B｜M05 ToolExecutionReceipt / ToolReconciliationReceipt 正式合同决议提案与Owner签核表
+
+**版本：V1.0-CANDIDATE｜日期：2026-11-04**  
+**状态：TECHNICAL_DECISIONS_PROPOSED / OWNER_SIGNATURES_PENDING / CR_NOT_APPROVED**  
+**适用范围：M05工具执行回执、M04唯一调用账本、M00审计/事件边界**
+
+> 本文件将技术决策收敛为可签核提案。它不是正式CR，不代替M04/M05/M01/M00/Security/Privacy Owner批准。候选JSON Schema和PG16测试通过不自动改变合同状态。
+
+## 1. 已取得的运行证据
+
+PG16 Run #137与Run #138均在一次性PostgreSQL 16.15合成数据库执行，P0-B相关数据库测试40项通过。覆盖成功/失败回执、UNKNOWN、追加式对账、幂等重放、异参冲突、并发重复调用、状态组合约束、身份要求、不可变性、对账attempt连续性、调用归属和越权写入拒绝。
+
+- Run #137：https://github.com/olala95/allgongnengyixue/actions/runs/41808875726
+- Run #138：https://github.com/olala95/allgongnengyixue/actions/runs/41815357032
+
+这证明当前合成DDL/测试夹具的不变量可执行，不证明正式生产合同获批。
+
+## 2. 建议Owner逐项批准的技术决议
+
+| 决议 | 建议定案 | 主责Owner | 会签 | 当前状态 |
+|---|---|---|---|---|
+| P0B-01 权威调用账本 | M04唯一拥有Invocation/调用账本；M05只签发Receipt并返回receipt_ref；M05不得写M04表 | M04、M05 | M00、QA | 待签 |
+| P0B-02 Receipt身份 | invocation_id由M04预分配且在租户范围内唯一；receipt_ref由M05生成；不得由LLM/客户端构造可信身份 | M04、M05 | M01 | 待签 |
+| P0B-03 执行者身份 | actor_ref代表已验证人类Actor；service_ref代表注册工作负载；两者可同时存在仅表示受信服务代表已验证Actor执行；仅服务执行时actor_ref为空；至少一个身份必须存在 | M01、M05 | M00、安全 | 待签 |
+| P0B-04 授权上下文 | 每次执行绑定authorization_ref、authorization_epoch、purpose、policy_ref、scope_fingerprint；PUBLIC调用也必须使用M01批准的显式公共授权上下文，不允许省略字段或伪造subject | M01 | M04、M05 | 待签 |
+| P0B-05 幂等键域 | 唯一域建议为authorization_ref + authorization_epoch + tool_binding_ref + scope_fingerprint + idempotency_key；同键同canonical_args_hash返回原Receipt；同键异hash必须冲突拒绝 | M05 | M01、M04、M00 | 待签 |
+| P0B-06 状态轴 | transport_status、protocol_status、tool_status、side_effect_status分别表达，不互相推导；SUCCEEDED必须满足传输、协议、清洗、Schema、副作用确认及结束时间约束 | M05 | M04、QA | 待签 |
+| P0B-07 UNKNOWN | 任何外部副作用结果未知时原Receipt不可变，reconciliation_status保持PENDING/UNRESOLVED；不得盲目重发不可逆副作用 | M05 | M04、M01、M00 | 待签 |
+| P0B-08 对账链 | 每次对账新增ReconciliationReceipt；original_receipt_ref与invocation_id必须匹配；attempt_no从1连续递增；supersedes只能指向同一原始Receipt的上一条有效记录；不更新原Receipt | M05 | M04、QA | 待签 |
+| P0B-09 重试语义 | retry_count仅统计同一M05 invocation内部的传输/协议重试；ReconciliationReceipt.attempt_no是对账轮次；M04 ExecutionAttempt重试必须新建attempt_ref；三者不可混用 | M04、M05 | M00 | 待签 |
+| P0B-10 Receipt内容 | Receipt只存结果hash、受控result_ref和最小控制元数据；不得存原始健康报告、完整参数、Prompt、Token或完整工具响应 | M05 | M02、M16、M01、安全隐私 | 待签 |
+| P0B-11 完整性与身份认证 | receipt_sha256按规范化字段顺序/UTF-8/时间格式计算，只证明内容摘要；生产签发身份必须另由工作负载身份、签名或受信写入通道证明，不能把SHA-256当数字签名 | M05、M00 | 安全 | 待签 |
+| P0B-12 存储与生命周期 | M05 Receipt Archive是Receipt正文唯一Owner；M04只存receipt_ref与状态引用；M00 Audit只记摘要/引用；加密、RLS、留存、删除、法律保留及灾备需独立批准 | M05、M00 | M01、Security/Privacy、法务/数据Owner | 待签 |
+
+## 3. 明确的状态映射提案
+
+| Receipt条件 | M04 Invocation投影 | 是否允许自动重试 |
+|---|---|---|
+| tool_status=SUCCEEDED且副作用已确认/不适用 | SUCCEEDED | 否 |
+| 明确未执行副作用、可安全重试且预算允许 | FAILED/RETRYABLE（由M04规则判定） | 仅经M04决策 |
+| side_effect_status=UNKNOWN | UNKNOWN / RECONCILIATION_REQUIRED | 不允许盲目重发 |
+| 对账RESOLVED_EXECUTED | 派生为已执行 | 否 |
+| 对账RESOLVED_NOT_EXECUTED | 派生为未执行，是否重试由M04重新决策 | 仅经M04决策 |
+| 对账UNRESOLVED / MISMATCH | HOLD / MANUAL_REVIEW | 否 |
+
+最终枚举与映射由M04/M05批准后进入SingleSource；本表不自动更改现有M04 external_state。
+
+## 4. 必须补齐的合同细节
+
+1. receipt_sha256规范化算法、字段排序、null表达、时区统一、Unicode规范化和版本升级规则。
+2. invocation_id唯一范围：全局唯一或tenant-scoped唯一；建议由M04主键生成并确保跨租户不可碰撞。
+3. authorization_ref在PUBLIC工具场景的受控表达，禁止空授权或默认授权。
+4. idempotency_key的生成者、熵、长度、敏感度、保留期及重复冲突处理。
+5. result_ref的目标Owner、对象授权、数据分类、版本、过期与撤权行为。
+6. Receipt Archive put_once失败、外部副作用已发生但Receipt未落盘时的补偿和人工核对流程。
+7. 对账来源可信度、供应商API版本、响应hash、重复/乱序响应与证据保留。
+8. 对账最终投影的唯一派生函数/Port及并发读取一致性。
+9. 多租户RLS、跨主体拒绝、租户迁移、备份恢复与删除例外。
+10. 40项现有PG16测试以外的故障注入：Receipt写入中断、进程崩溃、外部服务已执行后断网、对账API超时、重复回调、供应商状态反转。
+
+## 5. 已有测试与未覆盖项
+
+| 测试组 | 当前结果 | 说明 |
+|---|---|---|
+| 成功/失败/已确认副作用/UNKNOWN | PASS | PG16合成环境 |
+| 幂等同参重放/异参冲突 | PASS | 含并发竞争 |
+| 对账追加、连续attempt、原回执不可变 | PASS | PG16合成环境 |
+| 状态组合、身份约束、权限拒绝 | PASS | 候选表/角色 |
+| 进程崩溃与外部副作用后Receipt持久化失败 | NOT_RUN | 需要故障注入器 |
+| 真实供应商回调/查询一致性 | NOT_RUN | 需批准Mock契约与测试供应商 |
+| M04生产Invocation映射 | NOT_RUN | M04 Owner/CR前置 |
+| 留存/删除/法律保留/灾备 | NOT_RUN | Security/Privacy/数据Owner决议 |
+
+## 6. Owner签核记录
+
+| Owner | 签核范围 | 账号/签名 | 结果 | 证据/CR | 日期 | 状态 |
+|---|---|---|---|---|---|---|
+| M04 | P0B-01/02/05/09及M04状态映射 | 待填写 | 待决 | 待分配CR | — | PENDING |
+| M05 | P0B-01至12 Receipt/对账合同 | 待填写 | 待决 | 待分配CR | — | PENDING |
+| M01 | 身份/授权/PUBLIC调用/撤权 | 待填写 | 待决 | 待分配CR | — | PENDING |
+| M00 | Audit/Worker/事件/存储边界 | 待填写 | 待决 | 待分配CR | — | PENDING |
+| Security/Privacy | 敏感字段/加密/RLS/留存/删除 | 待填写 | 待决 | 待分配CR | — | PENDING |
+| QA/M17 | 断言与证据映射 | 待填写 | 待决 | 待分配CR | — | PENDING |
+
+## 7. 放行条件
+
+P0-B正式合同只有在上述Owner签核、正式CR批准、Schema进入SingleSource、M04映射通过、故障注入测试补齐、数据库与权限验收通过后才能标记APPROVED。当前状态仍为CANDIDATE / NOT_APPROVED；不得创建生产表、API或开放不可对账的副作用工具。
