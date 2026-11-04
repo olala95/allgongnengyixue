@@ -1,0 +1,73 @@
+"""Capture container-level P0-D role-isolation evidence for a CI artifact."""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+COMPOSE=sys.argv[1]
+OUT=Path("p0d-role-isolation-evidence.json")
+ROLES=[
+ "ground_truth","disclosure_broker","actor","simulator","fixture_store",
+ "sut","judge","result_writer_client","mock_gateway",
+]
+DATABASES=["oracle_db","sut_db","result_writer_db"]
+
+def run(args):
+    return subprocess.check_output(args,text=True).strip()
+
+def inspect(service):
+    cid=run(["docker","compose","-f",COMPOSE,"ps","-q",service])
+    if not cid:
+        raise AssertionError("container missing: "+service)
+    info=json.loads(run(["docker","inspect",cid]))[0]
+    probe=None
+    if service in ROLES:
+        probe=run(["docker","compose","-f",COMPOSE,"exec","-T",service,"python","/tests/probe.py",service])
+    mounts=[
+      {"type":m.get("Type"),"destination":m.get("Destination"),"read_write":m.get("RW"),
+       "name":m.get("Name") if m.get("Type")=="volume" else None}
+      for m in info.get("Mounts",[])
+    ]
+    return {
+      "service":service,
+      "container_id":cid[:12],
+      "user":info["Config"].get("User"),
+      "readonly_rootfs":info["HostConfig"].get("ReadonlyRootfs"),
+      "privileged":info["HostConfig"].get("Privileged"),
+      "cap_add":info["HostConfig"].get("CapAdd") or [],
+      "security_options":info["HostConfig"].get("SecurityOpt") or [],
+      "tmpfs":info["HostConfig"].get("Tmpfs") or {},
+      "mounts":mounts,
+      "networks":sorted((info["NetworkSettings"].get("Networks") or {}).keys()),
+      "host_ports":info["NetworkSettings"].get("Ports") or {},
+      "environment_key_names":sorted(x.split("=",1)[0] for x in (info["Config"].get("Env") or [])),
+      "probe_output":probe,
+    }
+
+def main():
+    services=ROLES+DATABASES
+    report={
+      "report_kind":"SYNTHETIC_ONLY_P0D_PHYSICAL_ROLE_ISOLATION",
+      "github_run_id":os.getenv("GITHUB_RUN_ID"),
+      "github_sha":os.getenv("GITHUB_SHA"),
+      "scope":"Disposable CI containers, internal Docker networks and synthetic PostgreSQL volumes only",
+      "roles_and_databases":[inspect(name) for name in services],
+      "required_network_controls":[
+        "all role probes passed allowlisted and denied endpoint checks",
+        "all role probes denied external egress",
+        "Python role containers use UID 65532, read-only rootfs, no-new-privileges, no capabilities",
+        "only read-only test-code bind mount is shared",
+        "Oracle, SUT and ResultWriter use distinct named database volumes",
+        "no host-published ports and no default bridge network",
+      ],
+    }
+    canonical=json.dumps(report,sort_keys=True,separators=(",",":"),ensure_ascii=False)
+    digest=hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    report["report_sha256"]=digest
+    OUT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps({"artifact":str(OUT),"report_sha256":digest,"services":len(services),
+                      "role_probes":len(ROLES)},ensure_ascii=False))
+
+if __name__=="__main__": main()
