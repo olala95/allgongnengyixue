@@ -62,7 +62,7 @@ CREATE INDEX m00_worker_lease_expiry_idx
  WHERE state='LEASED';
 
 CREATE FUNCTION fm_v14.m00_worker_lease_guard() RETURNS trigger
-LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $
+LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
 BEGIN
  IF TG_OP='INSERT' THEN
    IF NEW.state<>'QUEUED' OR NEW.state_version<>1 OR NEW.fencing_token<>0
