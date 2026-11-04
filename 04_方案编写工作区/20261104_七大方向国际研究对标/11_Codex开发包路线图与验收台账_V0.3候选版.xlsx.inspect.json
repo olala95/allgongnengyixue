@@ -5,7 +5,7 @@
     "source_file": "11_Codex开发包路线图与验收台账_V0.3候选版.xlsx",
     "source_sha256": "4772dd051a20c93eb4f2a9f1f1edaa3223bf32e7ba1951149b176934f04641c5",
     "source_size_bytes": 245901,
-    "git_commit": "d333a93d849f19168f24cf95a328f35b83be446c",
+    "git_commit": "b8ff60116cd167e44004148202a9084f64724ead",
     "counts": {
       "tasks": 43,
       "ev": 129,
@@ -13,8 +13,8 @@
       "assertions": 37,
       "dod": 14,
       "raci_rows": 43,
-      "checks": 36,
-      "blockers": 1,
+      "checks": 37,
+      "blockers": 2,
       "errors": 0,
       "warnings_or_not_run": 1
     },
@@ -144,7 +144,7 @@
       },
       "模块开发包": {
         "dimension": "A1:L48",
-        "logical_table_range": "A5:L48",
+        "logical_table_range": "A5:X48",
         "formula_count": 86,
         "max_row": 48,
         "max_column": 12
@@ -179,12 +179,14 @@
       }
     },
     "raci_owner_schema_missing_fields": [
-      "AccountableOwner",
+      "AccountableOwnerCandidate",
+      "AccountableOwnerConfirmed",
       "ApprovalReceiptRef",
       "ApprovalStatus",
       "CRStatus",
       "ContributingOwners",
-      "IndependentEvaluator",
+      "IndependentEvaluatorCandidate",
+      "IndependentEvaluatorConfirmed",
       "OwnerDecisionRef",
       "OwnerDecisionStatus",
       "RequiredCR",
@@ -573,9 +575,21 @@
       "sheet": "模块开发包",
       "excel_row": null,
       "cell": null,
-      "observed": "{'missing_fields': ['AccountableOwner', 'ApprovalReceiptRef', 'ApprovalStatus', 'CRStatus', 'ContributingOwners', 'IndependentEvaluator', 'OwnerDecisionRef', 'OwnerDecisionStatus', 'RequiredCR', 'Reviewers'], 'actual_headers': ['任务ID', 'Pack', '任务目标', '前置任务', 'Owner', '唯一输入ID', '拟新增或修改路径', '禁止边界', '通过层数', '独立放行', '批准回执引用', '任务结论']}",
-      "expected": "['AccountableOwner', 'ApprovalReceiptRef', 'ApprovalStatus', 'CRStatus', 'ContributingOwners', 'IndependentEvaluator', 'OwnerDecisionRef', 'OwnerDecisionStatus', 'RequiredCR', 'Reviewers']",
+      "observed": "{'missing_fields': ['AccountableOwnerCandidate', 'AccountableOwnerConfirmed', 'ApprovalReceiptRef', 'ApprovalStatus', 'CRStatus', 'ContributingOwners', 'IndependentEvaluatorCandidate', 'IndependentEvaluatorConfirmed', 'OwnerDecisionRef', 'OwnerDecisionStatus', 'RequiredCR', 'Reviewers'], 'actual_headers': ['任务ID', 'Pack', '任务目标', '前置任务', 'Owner', '唯一输入ID', '拟新增或修改路径', '禁止边界', '通过层数', '独立放行', '批准回执引用', '任务结论']}",
+      "expected": "['AccountableOwnerCandidate', 'AccountableOwnerConfirmed', 'ApprovalReceiptRef', 'ApprovalStatus', 'CRStatus', 'ContributingOwners', 'IndependentEvaluatorCandidate', 'IndependentEvaluatorConfirmed', 'OwnerDecisionRef', 'OwnerDecisionStatus', 'RequiredCR', 'Reviewers']",
       "message": "Workbook must separate RACI fields; Markdown candidate is not writeback"
+    },
+    {
+      "kind": "validation",
+      "check_id": "RACI_FIELD_CROSSWALK",
+      "severity": "BLOCKER",
+      "status": "FAIL",
+      "sheet": "模块开发包",
+      "excel_row": null,
+      "cell": null,
+      "observed": "[{'task': 'P00-01', 'field': 'AccountableOwnerCandidate', 'observed': 'MISSING_FIELD', 'expected': 'M00'}, {'task': 'P00-01', 'field': 'AccountableOwnerConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-01', 'field': 'ContributingOwners', 'observed': 'MISSING_FIELD', 'expected': '—'}, {'task': 'P00-01', 'field': 'Reviewers', 'observed': 'MISSING_FIELD', 'expected': '架构/DBA'}, {'task': 'P00-01', 'field': 'IndependentEvaluatorCandidate', 'observed': 'MISSING_FIELD', 'expected': '独立QA/DBA（待指定）'}, {'task': 'P00-01', 'field': 'IndependentEvaluatorConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-01', 'field': 'OwnerDecisionStatus', 'observed': 'MISSING_FIELD', 'expected': 'PENDING'}, {'task': 'P00-01', 'field': 'OwnerDecisionRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-01', 'field': 'RequiredCR', 'observed': 'MISSING_FIELD', 'expected': 'PENDING_OWNER_DECISION'}, {'task': 'P00-01', 'field': 'CRStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_ASSESSED'}, {'task': 'P00-01', 'field': 'ApprovalStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_APPROVED'}, {'task': 'P00-01', 'field': 'ApprovalReceiptRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-02', 'field': 'AccountableOwnerCandidate', 'observed': 'MISSING_FIELD', 'expected': 'M00'}, {'task': 'P00-02', 'field': 'AccountableOwnerConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-02', 'field': 'ContributingOwners', 'observed': 'MISSING_FIELD', 'expected': 'DBA/CI'}, {'task': 'P00-02', 'field': 'Reviewers', 'observed': 'MISSING_FIELD', 'expected': '安全、DBA'}, {'task': 'P00-02', 'field': 'IndependentEvaluatorCandidate', 'observed': 'MISSING_FIELD', 'expected': '独立DBA/QA（待指定）'}, {'task': 'P00-02', 'field': 'IndependentEvaluatorConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-02', 'field': 'OwnerDecisionStatus', 'observed': 'MISSING_FIELD', 'expected': 'PENDING'}, {'task': 'P00-02', 'field': 'OwnerDecisionRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-02', 'field': 'RequiredCR', 'observed': 'MISSING_FIELD', 'expected': 'PENDING_OWNER_DECISION'}, {'task': 'P00-02', 'field': 'CRStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_ASSESSED'}, {'task': 'P00-02', 'field': 'ApprovalStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_APPROVED'}, {'task': 'P00-02', 'field': 'ApprovalReceiptRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-03', 'field': 'AccountableOwnerCandidate', 'observed': 'MISSING_FIELD', 'expected': 'M00'}, {'task': 'P00-03', 'field': 'AccountableOwnerConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-03', 'field': 'ContributingOwners', 'observed': 'MISSING_FIELD', 'expected': 'CI维护角色'}, {'task': 'P00-03', 'field': 'Reviewers', 'observed': 'MISSING_FIELD', 'expected': '架构/安全'}, {'task': 'P00-03', 'field': 'IndependentEvaluatorCandidate', 'observed': 'MISSING_FIELD', 'expected': '独立QA（待指定）'}, {'task': 'P00-03', 'field': 'IndependentEvaluatorConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-03', 'field': 'OwnerDecisionStatus', 'observed': 'MISSING_FIELD', 'expected': 'PENDING'}, {'task': 'P00-03', 'field': 'OwnerDecisionRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-03', 'field': 'RequiredCR', 'observed': 'MISSING_FIELD', 'expected': 'PENDING_OWNER_DECISION'}, {'task': 'P00-03', 'field': 'CRStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_ASSESSED'}, {'task': 'P00-03', 'field': 'ApprovalStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_APPROVED'}, {'task': 'P00-03', 'field': 'ApprovalReceiptRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-04', 'field': 'AccountableOwnerCandidate', 'observed': 'MISSING_FIELD', 'expected': 'M05'}, {'task': 'P00-04', 'field': 'AccountableOwnerConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-04', 'field': 'ContributingOwners', 'observed': 'MISSING_FIELD', 'expected': 'M00、M04'}, {'task': 'P00-04', 'field': 'Reviewers', 'observed': 'MISSING_FIELD', 'expected': 'M01授权、架构'}, {'task': 'P00-04', 'field': 'IndependentEvaluatorCandidate', 'observed': 'MISSING_FIELD', 'expected': '独立QA/安全（待指定）'}, {'task': 'P00-04', 'field': 'IndependentEvaluatorConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-04', 'field': 'OwnerDecisionStatus', 'observed': 'MISSING_FIELD', 'expected': 'PENDING'}, {'task': 'P00-04', 'field': 'OwnerDecisionRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P00-04', 'field': 'RequiredCR', 'observed': 'MISSING_FIELD', 'expected': 'PENDING_OWNER_DECISION'}, {'task': 'P00-04', 'field': 'CRStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_ASSESSED'}, {'task': 'P00-04', 'field': 'ApprovalStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_APPROVED'}, {'task': 'P00-04', 'field': 'ApprovalReceiptRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P01-01', 'field': 'AccountableOwnerCandidate', 'observed': 'MISSING_FIELD', 'expected': 'M00'}, {'task': 'P01-01', 'field': 'AccountableOwnerConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P01-01', 'field': 'ContributingOwners', 'observed': 'MISSING_FIELD', 'expected': 'DBA/平台'}, {'task': 'P01-01', 'field': 'Reviewers', 'observed': 'MISSING_FIELD', 'expected': 'M01、架构'}, {'task': 'P01-01', 'field': 'IndependentEvaluatorCandidate', 'observed': 'MISSING_FIELD', 'expected': '独立DBA/QA（待指定）'}, {'task': 'P01-01', 'field': 'IndependentEvaluatorConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P01-01', 'field': 'OwnerDecisionStatus', 'observed': 'MISSING_FIELD', 'expected': 'PENDING'}, {'task': 'P01-01', 'field': 'OwnerDecisionRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P01-01', 'field': 'RequiredCR', 'observed': 'MISSING_FIELD', 'expected': 'PENDING_OWNER_DECISION'}, {'task': 'P01-01', 'field': 'CRStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_ASSESSED'}, {'task': 'P01-01', 'field': 'ApprovalStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_APPROVED'}, {'task': 'P01-01', 'field': 'ApprovalReceiptRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P01-02', 'field': 'AccountableOwnerCandidate', 'observed': 'MISSING_FIELD', 'expected': 'M00'}, {'task': 'P01-02', 'field': 'AccountableOwnerConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P01-02', 'field': 'ContributingOwners', 'observed': 'MISSING_FIELD', 'expected': '—'}, {'task': 'P01-02', 'field': 'Reviewers', 'observed': 'MISSING_FIELD', 'expected': 'M04、DBA'}, {'task': 'P01-02', 'field': 'IndependentEvaluatorCandidate', 'observed': 'MISSING_FIELD', 'expected': '独立QA（待指定）'}, {'task': 'P01-02', 'field': 'IndependentEvaluatorConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P01-02', 'field': 'OwnerDecisionStatus', 'observed': 'MISSING_FIELD', 'expected': 'PENDING'}, {'task': 'P01-02', 'field': 'OwnerDecisionRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P01-02', 'field': 'RequiredCR', 'observed': 'MISSING_FIELD', 'expected': 'PENDING_OWNER_DECISION'}, {'task': 'P01-02', 'field': 'CRStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_ASSESSED'}, {'task': 'P01-02', 'field': 'ApprovalStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_APPROVED'}, {'task': 'P01-02', 'field': 'ApprovalReceiptRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P01-03', 'field': 'AccountableOwnerCandidate', 'observed': 'MISSING_FIELD', 'expected': 'M00'}, {'task': 'P01-03', 'field': 'AccountableOwnerConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P01-03', 'field': 'ContributingOwners', 'observed': 'MISSING_FIELD', 'expected': '—'}, {'task': 'P01-03', 'field': 'Reviewers', 'observed': 'MISSING_FIELD', 'expected': 'M04、M17'}, {'task': 'P01-03', 'field': 'IndependentEvaluatorCandidate', 'observed': 'MISSING_FIELD', 'expected': '独立QA（待指定）'}, {'task': 'P01-03', 'field': 'IndependentEvaluatorConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P01-03', 'field': 'OwnerDecisionStatus', 'observed': 'MISSING_FIELD', 'expected': 'PENDING'}, {'task': 'P01-03', 'field': 'OwnerDecisionRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P01-03', 'field': 'RequiredCR', 'observed': 'MISSING_FIELD', 'expected': 'PENDING_OWNER_DECISION'}, {'task': 'P01-03', 'field': 'CRStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_ASSESSED'}, {'task': 'P01-03', 'field': 'ApprovalStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_APPROVED'}, {'task': 'P01-03', 'field': 'ApprovalReceiptRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P02-01', 'field': 'AccountableOwnerCandidate', 'observed': 'MISSING_FIELD', 'expected': 'M01'}, {'task': 'P02-01', 'field': 'AccountableOwnerConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P02-01', 'field': 'ContributingOwners', 'observed': 'MISSING_FIELD', 'expected': '—'}, {'task': 'P02-01', 'field': 'Reviewers', 'observed': 'MISSING_FIELD', 'expected': '安全/隐私、M17'}, {'task': 'P02-01', 'field': 'IndependentEvaluatorCandidate', 'observed': 'MISSING_FIELD', 'expected': '独立安全QA（待指定）'}, {'task': 'P02-01', 'field': 'IndependentEvaluatorConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P02-01', 'field': 'OwnerDecisionStatus', 'observed': 'MISSING_FIELD', 'expected': 'PENDING'}, {'task': 'P02-01', 'field': 'OwnerDecisionRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P02-01', 'field': 'RequiredCR', 'observed': 'MISSING_FIELD', 'expected': 'PENDING_OWNER_DECISION'}, {'task': 'P02-01', 'field': 'CRStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_ASSESSED'}, {'task': 'P02-01', 'field': 'ApprovalStatus', 'observed': 'MISSING_FIELD', 'expected': 'NOT_APPROVED'}, {'task': 'P02-01', 'field': 'ApprovalReceiptRef', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P02-02', 'field': 'AccountableOwnerCandidate', 'observed': 'MISSING_FIELD', 'expected': 'M01'}, {'task': 'P02-02', 'field': 'AccountableOwnerConfirmed', 'observed': 'MISSING_FIELD', 'expected': None}, {'task': 'P02-02', 'field': 'ContributingOwners', 'observed': 'MISSING_FIELD', 'expected': '—'}, {'task': 'P02-02', 'field': 'Reviewers', 'observed': 'MISSING_FIELD', 'expected': 'M05、隐私/安全'}]",
+      "expected": "all 43 rows match candidate RACI; confirmed fields blank",
+      "message": "Workbook candidate fields must match the RACI matrix and remain unconfirmed"
     },
     {
       "kind": "validation",
