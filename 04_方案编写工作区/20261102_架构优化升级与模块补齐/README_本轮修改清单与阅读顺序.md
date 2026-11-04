@@ -130,3 +130,10 @@ DEV03历史原版为7个PG用例，Slice0为9个；现场必须按实际仓库�
 ## B1补充：V0.3机器可读导出合同
 
 新增[09_V0.3逐行机器可读导出与一致性校验规格_V0.1](../20261104_七大方向国际研究对标/09_V0.3逐行机器可读导出与一致性校验规格_V0.1.md)，定义XLSX自动导出NDJSON、逐行检查、依赖图、RACI一致性、EV分层、公式范围和Excel实开验证。注意：目前仅规格完成，导出程序尚未实现/运行，B1该子项仍NOT_RUN。
+
+
+## B1最新执行结果（2026-11-04，覆盖本README中此前“机器导出待运行”的状态）
+
+V0.3真实XLSX已通过GitHub Actions自动解析，生成NDJSON/JSON/Markdown审计证据；43项任务、129条EV、79条用例、37条断言、14项DoD全部逐行导出并核验。候选RACI字段已写入工作簿，原Owner列保留为历史追溯字段，确认/审批字段保持空白或PENDING。
+
+当前自动静态审计为PASS_WITH_WARNINGS（38项检查、0 BLOCKER、0 ERROR、1项Excel桌面实开验证NOT_RUN）。开发放行状态为HOLD_OWNER_CR_APPROVAL_AND_EXCEL_REVIEW：43项真实Owner决议待确认，43项独立验收者尚未正式任命，43项CR判断待决议，43项任务均NOT_APPROVED。V0.3仍是候选工作簿，未合入main，不得交Codex正式开发。
