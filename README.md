@@ -51,3 +51,25 @@
 5. 所有候选、审批和运行状态以文件正文及对应台账为准；整理操作不得升级任何状态。
 
 2026-11-04清理范围、保留规则和逐项删除指纹见[全库整理记录](00_文件管理/05_全库整理与清理记录_20261104.md)。
+
+## 按任务快速定位
+
+| 当前要处理的事项 | 唯一入口 |
+| --- | --- |
+| P0 Judge真值隔离、历史refs和权限门禁 | [Issue #11](https://github.com/olala95/allgongnengyixue/issues/11) · [Judge隔离Runbook](00_文件管理/08_Judge真值隔离实施方案与迁移Runbook_20261104.md) · [逐项处置清单](00_文件管理/10_GitHub_Issues与PullRequests逐项处置清单_V1.0_20261105.md) |
+| 全局架构与GDEC-04工程规格 | [PR #9](https://github.com/olala95/allgongnengyixue/pull/9) |
+| 七大方向研究、R7去重与V0.3工作簿 | [PR #3](https://github.com/olala95/allgongnengyixue/pull/3) |
+| M03长期记忆与M04自主运行 | [PR #16](https://github.com/olala95/allgongnengyixue/pull/16) |
+| P1-A至P1-F开发前规格（当前仍不编码） | [Issue #12](https://github.com/olala95/allgongnengyixue/issues/12) |
+| Owner/CR与数据库准入 | [Issue #4](https://github.com/olala95/allgongnengyixue/issues/4) |
+| 医学安全与循证专业审查 | [Issue #5](https://github.com/olala95/allgongnengyixue/issues/5) |
+| M17正式评测注册 | [Issue #6](https://github.com/olala95/allgongnengyixue/issues/6) |
+
+## 仓库整理执行顺序
+
+1. P0 Judge历史/PR refs与真实身份权限验收；未完成前保持HOLD。
+2. GDEC-04候选规格收口，合同/DDL变更独立审查。
+3. M03/M04与GDEC-03、M00/M02/M08/M11/M17完成唯一Owner和任务映射。
+4. 七大方向研究与V0.3台账独立收口。
+5. 拆分大型PR #2，禁止整体合并。
+6. 将PR #15的导航价值吸收进本README后再退役重复PR。
