@@ -403,7 +403,7 @@ class Pg16Acceptance(unittest.TestCase):
                          reconciliation_ref,original_receipt_ref,invocation_id,attempt_no,observed_at,
                          observed_external_status,evidence_ref,response_hash,reconciler_service_ref,
                          source_version,reconciliation_status,audit_ref,issued_at)
-                       VALUES ('forbidden','none','none',1,now(),'UNKNOWN','e','%s','r','v','UNRESOLVED','a',now())""",
+                       VALUES ('forbidden','none','none',1,now(),'UNKNOWN','e',%s,'r','v','UNRESOLVED','a',now())""",
                     (H,),
                 )
 
@@ -465,6 +465,28 @@ class Pg16Acceptance(unittest.TestCase):
                        VALUES (%s,%s,%s,3,3,%s::jsonb,%s)""",
                     ("evt-gap-"+uuid.uuid4().hex,event_type,aggregate,json.dumps(payload),H),
                 )
+
+    def test_pg16_p0c_source_change_and_outbox_share_one_transaction(self):
+        event_type = self.admin.execute(
+            "SELECT event_type FROM fm_eval.synthetic_event_catalog ORDER BY event_type LIMIT 1"
+        ).fetchone()[0]
+        aggregate = "atomic-rollback-" + uuid.uuid4().hex
+        with self.assertRaises(RaiseException):
+            with self.admin.transaction():
+                self.admin.execute(
+                    "INSERT INTO fm_eval.synthetic_source_state(aggregate_ref,aggregate_version,state_payload) VALUES (%s,1,'{}')",
+                    (aggregate,),
+                )
+                self.admin.execute(
+                    """INSERT INTO fm_eval.synthetic_event_outbox(
+                         event_id,event_type,aggregate_ref,aggregate_version,event_seq,payload,payload_hash)
+                       VALUES (%s,%s,%s,1,2,'{}',%s)""",
+                    ("evt-atomic-"+uuid.uuid4().hex,event_type,aggregate,H),
+                )
+        self.assertIsNone(self.admin.execute(
+            "SELECT aggregate_ref FROM fm_eval.synthetic_source_state WHERE aggregate_ref=%s",
+            (aggregate,),
+        ).fetchone())
 
     def test_pg16_p0c_outbox_rejects_phi_shaped_payload_keys(self):
         event_type = self.admin.execute(
