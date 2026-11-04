@@ -515,5 +515,167 @@ class StatusTests(unittest.TestCase):
         self.assertEqual(validator.aggregate_status([{"status":"NOT_RUN"}]),"NOT_RUN")
 
 
+
+
+class ExtendedP0ATests(unittest.TestCase):
+    def test_duplicate_object_owner_fails(self):
+        registry = {"objects": [
+            registry_record(object_name="same_object", authoritative_write_owner="M00"),
+            registry_record(object_name="same_object", authoritative_write_owner="M02"),
+        ]}
+        findings = validator.check_registry_owner_integrity(registry)
+        self.assertEqual(findings[0]["status"], "FAIL")
+
+    def test_sql_column_change_breaks_declared_mapping(self):
+        sql = "CREATE TABLE sample_table (\\n id uuid NOT NULL,\\n expected_column text\\n);"
+        mapping = [{"table": "sample_table", "column": "expected_column"}]
+        self.assertEqual(validator.check_sql_field_mapping(sql, mapping)[0]["status"], "PASS")
+        changed_sql = sql.replace("expected_column", "renamed_column")
+        self.assertEqual(validator.check_sql_field_mapping(changed_sql, mapping)[0]["status"], "FAIL")
+
+    def test_partition_child_without_mapping_fails(self):
+        sql = """CREATE TABLE parent_table (tenant_id uuid) PARTITION BY RANGE (tenant_id);
+CREATE TABLE child_default PARTITION OF parent_table DEFAULT;
+DO $ DECLARE t record; BEGIN
+ FOR t IN SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+ WHERE n.nspname='fm_v14' AND c.relkind IN ('r','p') LOOP
+ EXECUTE format('ALTER TABLE fm_v14.%I ENABLE ROW LEVEL SECURITY',t.relname);
+ EXECUTE format('ALTER TABLE fm_v14.%I FORCE ROW LEVEL SECURITY',t.relname);
+ END LOOP; END $;
+DO $ DECLARE t text; BEGIN
+ FOREACH t IN ARRAY ARRAY['parent_table','child_default'] LOOP
+ EXECUTE format('CREATE POLICY metadata_tenant ON fm_v14.%I USING(tenant_id=fm_v14.ctx_tenant())',t);
+ END LOOP; END $;"""
+        registry = {"objects": [registry_record(object_name="parent_table")]}
+        decision = {"status": "PROPOSED_NOT_APPROVED", "partitions": [], "owner_signatures": []}
+        findings = validator.check_partition_inheritance(sql, registry, decision)
+        self.assertTrue(any(item["status"] == "FAIL" for item in findings))
+
+    def test_partition_mapping_requires_owner_approval(self):
+        sql = """CREATE TABLE parent_table (tenant_id uuid) PARTITION BY RANGE (tenant_id);
+CREATE TABLE child_default PARTITION OF parent_table DEFAULT;
+DO $ DECLARE t record; BEGIN
+ FOR t IN SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+ WHERE n.nspname='fm_v14' AND c.relkind IN ('r','p') LOOP
+ EXECUTE format('ALTER TABLE fm_v14.%I ENABLE ROW LEVEL SECURITY',t.relname);
+ EXECUTE format('ALTER TABLE fm_v14.%I FORCE ROW LEVEL SECURITY',t.relname);
+ END LOOP; END $;
+DO $ DECLARE t text; BEGIN
+ FOREACH t IN ARRAY ARRAY['parent_table','child_default'] LOOP
+ EXECUTE format('CREATE POLICY metadata_tenant ON fm_v14.%I USING(tenant_id=fm_v14.ctx_tenant())',t);
+ END LOOP; END $;"""
+        registry = {"objects": [registry_record(object_name="parent_table")]}
+        decision = {"status": "PROPOSED_NOT_APPROVED", "owner_signatures": [], "partitions": [{
+            "child": "child_default", "parent": "parent_table",
+            "inherits_parent_fields": ["module_owner", "formal_slice", "authoritative_write_owner",
+                "read_contract_owner", "migration_owner", "rls_policy", "retention_policy"],
+            "child_has_independent_owner": False, "required_rls_policy": "metadata_tenant",
+            "expected_parent_owner": "M00", "retention_policy_ref": None,
+            "approval_status": "PENDING_OWNER",
+        }]}
+        findings = validator.check_partition_inheritance(sql, registry, decision)
+        self.assertEqual(findings[0]["status"], "PASS")
+        self.assertTrue(any(item["status"] == "BLOCKED_OWNER" for item in findings))
+
+    def test_m16_legacy_missing_pair_fails(self):
+        registry = {"objects": [
+            registry_record(object_name="m16_knowledge_chunks", module_owner="M16", authoritative_write_owner="M16"),
+        ]}
+        decision = {"status": "PROPOSED_NOT_APPROVED", "owner_signatures": [], "legacy_objects": [{
+            "legacy_object": "m16_knowledge_chunks", "candidate_counterpart": "missing_canonical",
+            "relationship_status": "OWNER_DECISION", "write_policy": "OWNER_DECISION",
+            "read_policy": "OWNER_DECISION", "migration_disposition": "OWNER_DECISION",
+            "sunset_condition": None, "owner": "M16", "approval_status": "PENDING_OWNER",
+        }]}
+        findings = validator.check_m16_legacy_lifecycle(registry, decision)
+        self.assertEqual(findings[0]["status"], "FAIL")
+
+    def test_m16_legacy_lifecycle_requires_owner_decision(self):
+        registry = {"objects": [
+            registry_record(object_name="m16_knowledge_chunks", module_owner="M16", authoritative_write_owner="M16"),
+            registry_record(object_name="m16_kb_canonical_chunks", module_owner="M16", authoritative_write_owner="M16"),
+            registry_record(object_name="kg_nodes", module_owner="M16", authoritative_write_owner="M16"),
+            registry_record(object_name="m16_kg_nodes", module_owner="M16", authoritative_write_owner="M16"),
+            registry_record(object_name="kg_edges", module_owner="M16", authoritative_write_owner="M16"),
+            registry_record(object_name="m16_kg_edges", module_owner="M16", authoritative_write_owner="M16"),
+        ]}
+        pairs = [
+            ("m16_knowledge_chunks", "m16_kb_canonical_chunks"),
+            ("kg_nodes", "m16_kg_nodes"),
+            ("kg_edges", "m16_kg_edges"),
+        ]
+        decision = {"status": "PROPOSED_NOT_APPROVED", "owner_signatures": [], "legacy_objects": [
+            {"legacy_object": old, "candidate_counterpart": new, "relationship_status": "OWNER_DECISION",
+             "write_policy": "OWNER_DECISION", "read_policy": "OWNER_DECISION",
+             "migration_disposition": "OWNER_DECISION", "sunset_condition": None,
+             "owner": "M16", "approval_status": "PENDING_OWNER"} for old, new in pairs
+        ]}
+        findings = validator.check_m16_legacy_lifecycle(registry, decision)
+        self.assertEqual(findings[0]["status"], "PASS")
+        self.assertTrue(any(item["status"] == "BLOCKED_OWNER" for item in findings))
+
+    def test_event_catalog_only_test_event_blocks_business_mapping(self):
+        catalog = """events:
+  - event_type: "m00.test.echo"
+    schema_version: 1
+    producer: "fixture"
+    payload_schema: "test.schema.json"
+    subscribers:
+      - "test.consumer"
+    environment: "test-only"
+"""
+        findings = validator.check_event_dependency_mapping(catalog)
+        self.assertTrue(any(item["status"] == "PASS" for item in findings))
+        self.assertTrue(any(item["status"] == "BLOCKED_CR" for item in findings))
+
+    def test_unapproved_business_event_missing_owner_cr_fails(self):
+        catalog = """events:
+  - event_type: "m02.fact.accepted"
+    schema_version: 1
+    producer: "M02"
+    payload_schema: "fact-event.schema.json"
+    subscribers:
+      - "M04"
+    environment: "production"
+"""
+        findings = validator.check_event_dependency_mapping(catalog)
+        self.assertTrue(any(item["status"] == "FAIL" for item in findings))
+
+    def test_change_impact_map_covers_all_acceptance_ids(self):
+        covers = [f"P0A-{number:02d}" for number in range(1, 29)]
+        decision = {"status": "PROPOSED_NOT_APPROVED", "owner_signatures": [], "changes": [{
+            "change_id": "all-p0a", "covers_acceptance_ids": covers,
+            "affected_modules": ["M00", "M01"], "artifacts": ["contract_manifest.json"],
+            "test_ids": ["test_contract_crosswalk.py"], "required_cr_or_decision": "CR-032",
+            "approval_status": "PENDING_OWNER", "execution_allowed": False,
+        }]}
+        findings = validator.check_change_impact_map(decision)
+        self.assertEqual(findings[0]["status"], "PASS")
+        self.assertTrue(any(item["status"] == "BLOCKED_OWNER" for item in findings))
+
+    def test_unapproved_change_cannot_be_executable(self):
+        covers = [f"P0A-{number:02d}" for number in range(1, 29)]
+        decision = {"status": "PROPOSED_NOT_APPROVED", "owner_signatures": [], "changes": [{
+            "change_id": "unsafe", "covers_acceptance_ids": covers,
+            "affected_modules": ["M00"], "artifacts": ["core_contracts.sql"],
+            "test_ids": ["test_contract_crosswalk.py"], "required_cr_or_decision": "CR-032",
+            "approval_status": "PENDING_CR", "execution_allowed": True,
+        }]}
+        findings = validator.check_change_impact_map(decision)
+        self.assertEqual(findings[0]["status"], "FAIL")
+
+    def test_global_inventory_blocks_without_global_crosswalk(self):
+        inventory = {
+            "manifest_model_count": 94, "python_class_count": 94, "schema_definition_count": 94,
+            "model_missing_python": [], "model_missing_schema": [], "sql_create_table_count": 84,
+            "registry_object_count": 108, "unregistered_sql_tables": [],
+            "identity_crosswalk_rows": 32, "deep_patch_crosswalk_rows": 7,
+            "m03_projection_field_rows": 11, "global_field_crosswalk_file_exists": False,
+        }
+        findings = validator.check_global_contract_inventory(inventory)
+        self.assertTrue(any(item["status"] == "BLOCKED_OWNER" for item in findings))
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

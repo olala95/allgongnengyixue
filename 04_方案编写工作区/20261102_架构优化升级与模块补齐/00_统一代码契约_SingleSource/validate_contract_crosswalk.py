@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 
 
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED_OWNER", "BLOCKED_CR", "NOT_RUN"}
-VALIDATION_VERSION = "0.3.0"
+VALIDATION_VERSION = "0.4.0"
 
 CR033_XLSX = Path(
     "02_架构与跨模块契约/03_CR033_身份字段/"
@@ -1123,6 +1123,497 @@ def check_m16_retrieval_entry(
     )]
 
 
+
+
+def check_registry_owner_integrity(registry: dict[str, Any] | None) -> list[dict[str, Any]]:
+    if not isinstance(registry, dict) or not isinstance(registry.get("objects"), list):
+        return [make_finding(
+            "P0A-14-OWNER-UNIQUENESS", "NOT_RUN", "Registry Owner唯一性无法检查",
+            "Ownership Registry缺失或objects不是数组。",
+        )]
+    rows = registry["objects"]
+    names = [row.get("object_name") for row in rows if isinstance(row, dict)]
+    duplicates = sorted({name for name in names if name and names.count(name) > 1})
+    problems: list[str] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            problems.append("存在非对象Registry记录")
+            continue
+        kind = row.get("normative_status")
+        if kind == "OWNED_CANDIDATE":
+            for field in ("module_owner", "formal_slice", "authoritative_write_owner", "read_contract_owner"):
+                if not row.get(field):
+                    problems.append(f"{row.get('object_name')}: OWNED_CANDIDATE缺少{field}")
+        if kind in {"PROJECTION", "READ_PROJECTION_NO_SECOND_AUTHORITY"}:
+            if row.get("authoritative_write_owner") is not None:
+                problems.append(f"{row.get('object_name')}: 投影对象不得拥有源对象权威写入权")
+            if not row.get("projection_writer"):
+                problems.append(f"{row.get('object_name')}: 投影对象缺少projection_writer")
+    if duplicates:
+        problems.append("重复object_name=" + ",".join(duplicates))
+    if problems:
+        return [make_finding(
+            "P0A-14-OWNER-UNIQUENESS", "FAIL", "Registry存在Owner唯一性或对象分类冲突",
+            "权威对象必须唯一归属；投影不能获得源对象权威写入权。",
+            evidence=problems,
+        )]
+    return [make_finding(
+        "P0A-14-OWNER-UNIQUENESS", "PASS", "Registry对象名称与Owner结构唯一性通过",
+        f"{len(rows)}条对象记录无重复object_name；权威对象与投影对象遵循不同Owner字段规则。",
+        evidence=["此项只检查结构唯一性，不替代Owner签核。"],
+    )]
+
+
+def check_sql_field_mapping(sql_text: str, mappings: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Validate explicit table/column mappings; deliberately fails on a renamed or deleted SQL column."""
+    missing: list[str] = []
+    for row in mappings:
+        table = row.get("table", "")
+        column = row.get("column", "")
+        body = sql_table_body(sql_text, table) if table and column else None
+        if body is None or not re.search(r"(?m)^\\s*" + re.escape(column) + r"\\s+", body):
+            missing.append(f"{table}.{column}")
+    if missing:
+        return [make_finding(
+            "P0A-25-SQL-COLUMN-MAPPING", "FAIL", "显式SQL字段Crosswalk存在缺列或列名漂移",
+            "声明的字段映射未能在对应CREATE TABLE正文中找到。",
+            evidence=missing,
+        )]
+    return [make_finding(
+        "P0A-25-SQL-COLUMN-MAPPING", "PASS", "显式SQL字段Crosswalk通过",
+        f"{len(mappings)}条显式表/列映射均能定位。",
+    )]
+
+
+def check_partition_inheritance(
+    sql_text: str | None,
+    registry: dict[str, Any] | None,
+    decision: dict[str, Any] | None,
+) -> list[dict[str, Any]]:
+    if sql_text is None or not isinstance(registry, dict) or not isinstance(decision, dict):
+        return [make_finding(
+            "P0A-23-PARTITION-INHERITANCE", "NOT_RUN", "分区Owner继承无法检查",
+            "缺少SQL、Registry或partition_ownership_inheritance.json。",
+        )]
+    matches = list(re.finditer(
+        r"CREATE\\s+TABLE\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+PARTITION\\s+OF\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+DEFAULT",
+        sql_text, re.IGNORECASE,
+    ))
+    if not matches:
+        return [make_finding(
+            "P0A-23-PARTITION-INHERITANCE", "NOT_RUN", "未发现默认分区定义",
+            "当前SQL中没有可核验的DEFAULT分区。",
+        )]
+    rows = registry.get("objects", [])
+    registry_by_name = {row.get("object_name"): row for row in rows if isinstance(row, dict)}
+    entries = decision.get("partitions", [])
+    by_child = {row.get("child"): row for row in entries if isinstance(row, dict)}
+    registry_names = set(registry_by_name)
+    problems: list[str] = []
+    owner_pending: list[str] = []
+    rls_global = (
+        "ENABLE ROW LEVEL SECURITY" in sql_text
+        and "FORCE ROW LEVEL SECURITY" in sql_text
+        and "c.relkind IN ('r','p')" in sql_text.replace(" ", "")
+    )
+    # The global RLS loop intentionally covers all physical and partitioned relations.
+    if not rls_global:
+        problems.append("未发现覆盖普通表与分区表的ENABLE/FORCE RLS循环")
+    policy_start = sql_text.find("CREATE POLICY metadata_tenant")
+    policy_loop_start = sql_text.rfind("FOREACH t IN ARRAY ARRAY[", 0, policy_start) if policy_start >= 0 else -1
+    policy_loop_end = sql_text.find("END LOOP;", policy_start) if policy_start >= 0 else -1
+    policy_block = sql_text[policy_loop_start:policy_loop_end + len("END LOOP;")] if policy_loop_start >= 0 and policy_loop_end >= 0 else ""
+    for match in matches:
+        child, parent = match.group(1), match.group(2)
+        parent_row = registry_by_name.get(parent)
+        entry = by_child.get(child)
+        if parent_row is None:
+            problems.append(f"{child}:父表{parent}未登记")
+        if child in registry_names:
+            problems.append(f"{child}:分区子表被重复登记为独立Owner对象")
+        if entry is None:
+            problems.append(f"{child}:缺少父子继承决议")
+            continue
+        if entry.get("parent") != parent:
+            problems.append(f"{child}:决议父表与SQL不一致")
+        if entry.get("child_has_independent_owner") is not False:
+            problems.append(f"{child}:不得拥有独立业务Owner")
+        required = {
+            "module_owner", "formal_slice", "authoritative_write_owner",
+            "read_contract_owner", "migration_owner", "rls_policy", "retention_policy",
+        }
+        if not required.issubset(set(entry.get("inherits_parent_fields", []))):
+            problems.append(f"{child}:未声明完整继承字段")
+        if entry.get("required_rls_policy") != "metadata_tenant":
+            problems.append(f"{child}:缺少metadata_tenant策略要求")
+        if not rls_global or f"'{child}'" not in policy_block or f"'{parent}'" not in policy_block:
+            problems.append(f"{child}:SQL未证明父子表均受FORCE RLS及metadata_tenant策略覆盖")
+        if parent_row and entry.get("expected_parent_owner") != parent_row.get("authoritative_write_owner"):
+            problems.append(f"{child}:决议中的父表Owner与Registry不一致")
+        if not entry.get("retention_policy_ref"):
+            owner_pending.append(f"{child}:父表保留策略引用尚未明确")
+        if entry.get("approval_status") != "APPROVED":
+            owner_pending.append(f"{child}:分区继承规则尚未Owner批准")
+    if set(by_child) != {match.group(1) for match in matches}:
+        problems.append("分区决议包含多余或缺失的child映射")
+    findings = [make_finding(
+        "P0A-23-PARTITION-STRUCTURE",
+        "FAIL" if problems else "PASS",
+        "默认分区Owner/RLS继承结构检查",
+        "检查分区子表是否继承父表Owner、迁移Owner、RLS与保留策略，且不产生第二业务Owner。",
+        evidence=problems or [f"已核验{len(matches)}个DEFAULT分区；子表不单独登记Owner。"],
+    )]
+    if not problems and (decision.get("status") != "APPROVED" or not decision.get("owner_signatures") or owner_pending):
+        findings.append(make_finding(
+            "P0A-23-PARTITION-OWNER", "BLOCKED_OWNER", "分区继承结构正确，但Owner/保留策略签核未完成",
+            "结构检查通过不代表M00/数据库/安全Owner已批准分区继承和保留策略。",
+            evidence=owner_pending + (["决议状态=" + str(decision.get("status"))] if decision.get("status") != "APPROVED" else []),
+            action="由M00 DEV04、DEV06及数据库/安全Owner确认父子分区继承、保留周期、归档与下线策略。",
+        ))
+    return findings
+
+
+def check_m16_legacy_lifecycle(
+    registry: dict[str, Any] | None,
+    decision: dict[str, Any] | None,
+) -> list[dict[str, Any]]:
+    if not isinstance(registry, dict) or not isinstance(decision, dict):
+        return [make_finding(
+            "P0A-27-M16-LEGACY-LIFECYCLE", "NOT_RUN", "M16 Legacy对象生命周期无法检查",
+            "缺少Registry或m16_legacy_object_lifecycle_decision.json。",
+        )]
+    registry_by_name = {
+        row.get("object_name"): row for row in registry.get("objects", []) if isinstance(row, dict)
+    }
+    entries = decision.get("legacy_objects", [])
+    expected = {
+        "m16_knowledge_chunks": "m16_kb_canonical_chunks",
+        "kg_nodes": "m16_kg_nodes",
+        "kg_edges": "m16_kg_edges",
+    }
+    by_legacy = {row.get("legacy_object"): row for row in entries if isinstance(row, dict)}
+    problems: list[str] = []
+    pending: list[str] = []
+    for legacy, counterpart in expected.items():
+        entry = by_legacy.get(legacy)
+        if legacy not in registry_by_name:
+            problems.append(f"Registry缺少Legacy对象{legacy}")
+        if counterpart not in registry_by_name:
+            problems.append(f"Registry缺少候选Canonical对象{counterpart}")
+        if entry is None:
+            problems.append(f"缺少{legacy}生命周期决议")
+            continue
+        if entry.get("candidate_counterpart") != counterpart:
+            problems.append(f"{legacy}:候选对应对象与当前Canonical Registry不一致")
+        for field in ("relationship_status", "write_policy", "read_policy", "migration_disposition", "owner", "approval_status"):
+            if field not in entry:
+                problems.append(f"{legacy}:缺少{field}")
+        if entry.get("owner") != "M16":
+            problems.append(f"{legacy}:生命周期Owner必须由M16负责")
+        if any(entry.get(field) in {None, "", "OWNER_DECISION", "UNDECIDED"} for field in (
+            "relationship_status", "write_policy", "read_policy", "migration_disposition", "sunset_condition"
+        )):
+            pending.append(f"{legacy}:读写、迁移或下线策略仍待Owner决议")
+        if entry.get("approval_status") != "APPROVED":
+            pending.append(f"{legacy}:Owner尚未批准")
+    if set(by_legacy) != set(expected):
+        problems.append("Lifecycle决议包含重复、额外或缺失的Legacy对象")
+    if problems:
+        return [make_finding(
+            "P0A-27-M16-LEGACY-LIFECYCLE", "FAIL", "M16 Legacy/Canonical生命周期映射不完整",
+            "旧对象必须明确读写状态、迁移关系、Owner和下线条件。",
+            evidence=problems,
+        )]
+    findings = [make_finding(
+        "P0A-27-M16-LEGACY-STRUCTURE", "PASS", "M16 Legacy对象生命周期登记结构完整",
+        f"{len(expected)}个旧对象均已登记候选Canonical对应关系；未擅自判定旧对象已下线。",
+    )]
+    if decision.get("status") != "APPROVED" or not decision.get("owner_signatures") or pending:
+        findings.append(make_finding(
+            "P0A-27-M16-LEGACY-OWNER", "BLOCKED_OWNER", "M16 Legacy读写及迁移生命周期仍待Owner裁决",
+            "当前候选关系仅用于审查，不允许把旧知识库和新Canonical知识库同时默认为正式权威。",
+            evidence=pending + ["决议状态=" + str(decision.get("status"))],
+            action="由M16 Owner逐对象确认旧对象读写权限、迁移输入/兼容/归档状态、Canonical切换和下线条件。",
+        ))
+    return findings
+
+
+def check_change_impact_map(decision: dict[str, Any] | None) -> list[dict[str, Any]]:
+    if not isinstance(decision, dict):
+        return [make_finding(
+            "P0A-26-CHANGE-IMPACT", "NOT_RUN", "变更影响映射无法检查",
+            "缺少p0a_change_impact_map.json。",
+        )]
+    expected = {f"P0A-{number:02d}" for number in range(1, 29)}
+    entries = decision.get("changes", [])
+    seen: list[str] = []
+    problems: list[str] = []
+    pending: list[str] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            problems.append("存在非对象变更映射行")
+            continue
+        covers = entry.get("covers_acceptance_ids", [])
+        seen.extend(covers)
+        for field in ("change_id", "affected_modules", "artifacts", "test_ids", "required_cr_or_decision", "approval_status"):
+            if not entry.get(field):
+                problems.append(f"{entry.get('change_id', '<unknown>')}:缺少{field}")
+        if not entry.get("affected_modules") or not entry.get("artifacts") or not entry.get("test_ids"):
+            problems.append(f"{entry.get('change_id', '<unknown>')}:模块/文件/测试影响链为空")
+        if entry.get("execution_allowed") is True and entry.get("approval_status") != "APPROVED":
+            problems.append(f"{entry.get('change_id', '<unknown>')}:未批准变更不得允许执行")
+        if entry.get("approval_status") != "APPROVED":
+            pending.append(f"{entry.get('change_id', '<unknown>')}:Owner/CR批准未完成")
+    duplicates = sorted({item for item in seen if seen.count(item) > 1})
+    missing = sorted(expected - set(seen))
+    unexpected = sorted(set(seen) - expected)
+    if duplicates:
+        problems.append("重复覆盖验收ID=" + ",".join(duplicates))
+    if missing:
+        problems.append("未覆盖验收ID=" + ",".join(missing))
+    if unexpected:
+        problems.append("未知验收ID=" + ",".join(unexpected))
+    if problems:
+        return [make_finding(
+            "P0A-26-CHANGE-IMPACT-STRUCTURE", "FAIL", "变更影响映射存在缺项或不安全执行声明",
+            "P0A-01至P0A-28必须可追溯到受影响模块、文件、测试及CR/决议。",
+            evidence=problems,
+        )]
+    findings = [make_finding(
+        "P0A-26-CHANGE-IMPACT-STRUCTURE", "PASS", "P0-A 28项验收的变更影响映射结构完整",
+        f"{len(entries)}组变更映射覆盖P0A-01至P0A-28，均包含模块、文件、测试和CR/决议引用。",
+    )]
+    if decision.get("status") != "APPROVED" or not decision.get("owner_signatures") or pending:
+        findings.append(make_finding(
+            "P0A-26-CHANGE-IMPACT-OWNER", "BLOCKED_OWNER", "变更影响映射尚未获得Owner签核",
+            "映射完整仅表示候选影响链齐备，不能替代模块Owner确认依赖和测试责任。",
+            evidence=pending + ["决议状态=" + str(decision.get("status"))],
+            action="由M00/QA及各模块Owner逐项确认影响矩阵、测试归属、CR引用和变更发布门禁。",
+        ))
+    return findings
+
+
+def check_event_dependency_mapping(event_catalog_text: str | None) -> list[dict[str, Any]]:
+    if event_catalog_text is None:
+        return [make_finding(
+            "P0A-28-BUSINESS-EVENTS", "NOT_RUN", "M00业务事件目录无法读取",
+            "缺少DEV04 event-catalog候选文件。",
+        )]
+    matches = list(re.finditer(
+        r"(?m)^\\s*-\\s+event_type:\\s*[\\\"']?([^\\\"'\\s]+)",
+        event_catalog_text,
+    ))
+    if not matches:
+        return [make_finding(
+            "P0A-28-BUSINESS-EVENTS", "NOT_RUN", "事件目录没有可解析事件",
+            "没有找到event_type条目。",
+        )]
+    blocks: list[dict[str, str]] = []
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(event_catalog_text)
+        block = event_catalog_text[match.start():end]
+        item: dict[str, str] = {"event_type": match.group(1)}
+        for field in ("schema_version", "producer", "payload_schema", "environment", "source_owner", "cr_ref", "approval_status"):
+            found = re.search(
+                r"(?m)^\\s+" + field + r":\\s*(?:\\\"([^\\\"]*)\\\"|'([^']*)'|([^\\s#]+))",
+                block,
+            )
+            if found:
+                item[field] = next((value for value in found.groups() if value is not None), "")
+        subscribers = re.search(r"(?m)^\\s+subscribers:\\s*\\n((?:\\s+-[^\\n]+\\n?)*)", block)
+        item["subscribers"] = "present" if subscribers and subscribers.group(1).strip() else ""
+        blocks.append(item)
+    invalid_test: list[str] = []
+    business: list[dict[str, str]] = []
+    for item in blocks:
+        is_test = item["event_type"].startswith("m00.test.")
+        if is_test:
+            if item.get("environment") != "test-only" or not item.get("payload_schema") or not item.get("subscribers"):
+                invalid_test.append(item["event_type"] + ":测试事件必须明确test-only、payload schema及subscriber")
+        else:
+            business.append(item)
+    if invalid_test:
+        return [make_finding(
+            "P0A-28-EVENT-CATALOG-ISOLATION", "FAIL", "M00测试事件隔离声明不完整",
+            "测试事件不得被当作生产业务事件，且必须有测试环境和Schema/subscriber。",
+            evidence=invalid_test,
+        )]
+    findings = [make_finding(
+        "P0A-28-EVENT-CATALOG-ISOLATION", "PASS", "M00测试事件与生产业务事件边界明确",
+        f"已解析{len(blocks)}个事件，其中{len(blocks) - len(business)}个为test-only事件。",
+    )]
+    if not business:
+        findings.append(make_finding(
+            "P0A-28-BUSINESS-EVENTS", "BLOCKED_CR", "生产业务事件尚未进入批准目录",
+            "当前目录只有合成测试事件；consent.revoked、fact.accepted、task.created等业务事件仍未注册。",
+            evidence=["event-catalog明确声明当前无生产/领域事件。"],
+            action="由各源模块Owner与M00 DEV04通过正式CR登记事件Owner、Schema版本、Payload、消费者、幂等与依赖失效规则。",
+        ))
+    else:
+        missing_fields: list[str] = []
+        for item in business:
+            for field in ("schema_version", "producer", "payload_schema", "source_owner", "cr_ref", "approval_status", "subscribers"):
+                if not item.get(field):
+                    missing_fields.append(item["event_type"] + ":缺少" + field)
+        if missing_fields:
+            findings.append(make_finding(
+                "P0A-28-BUSINESS-EVENTS", "FAIL", "业务事件缺少源Owner/CR/消费者合同",
+                "任何生产事件必须可追溯到源模块Owner、批准CR、Payload Schema和消费者。",
+                evidence=missing_fields,
+            ))
+        elif any(item.get("approval_status") != "APPROVED" for item in business):
+            findings.append(make_finding(
+                "P0A-28-BUSINESS-EVENTS", "BLOCKED_CR", "业务事件已登记但批准状态未完成",
+                "候选事件登记不等于M00-DEC-04及源模块CR已批准。",
+                evidence=[item["event_type"] + ":" + item.get("approval_status", "MISSING") for item in business],
+            ))
+        else:
+            findings.append(make_finding(
+                "P0A-28-BUSINESS-EVENTS", "PASS", "业务事件源Owner与消费者映射通过",
+                f"{len(business)}个业务事件具备批准的源Owner、CR、Schema及消费者。",
+            ))
+    return findings
+
+
+def build_contract_inventory(
+    manifest: dict[str, Any] | None,
+    registry: dict[str, Any] | None,
+    schema: dict[str, Any] | None,
+    python_sources: list[str | None],
+    sql_text: str | None,
+    identity_crosswalk: dict[str, Any] | None,
+    deep_crosswalk: dict[str, Any] | None,
+    m03_field_map: dict[str, Any] | None,
+    partition_decision: dict[str, Any] | None,
+    global_crosswalk_file_exists: bool,
+) -> dict[str, Any]:
+    models = manifest.get("models", []) if isinstance(manifest, dict) else []
+    python_classes: set[str] = set()
+    for source in python_sources:
+        if source:
+            python_classes.update(re.findall(r"(?m)^class\\s+([A-Za-z_]\\w*)\\s*(?:\\(|:)", source))
+    schema_defs = (schema or {}).get("$defs", (schema or {}).get("definitions", {}))
+    schema_names = set(schema_defs) if isinstance(schema_defs, dict) else set()
+    registry_names = {
+        row.get("object_name") for row in (registry or {}).get("objects", [])
+        if isinstance(row, dict) and row.get("object_name")
+    }
+    sql_tables = sorted({
+        match.group(1).split(".")[-1]
+        for match in re.finditer(
+            r"CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?(?:[A-Za-z_]\\w*\\.)?([A-Za-z_]\\w*)",
+            sql_text or "", re.IGNORECASE,
+        )
+    })
+    partition_children = {
+        row.get("child") for row in (partition_decision or {}).get("partitions", [])
+        if isinstance(row, dict) and row.get("child")
+    }
+    model_missing_python = sorted(set(models) - python_classes)
+    model_missing_schema = sorted(set(models) - schema_names)
+    unregistered_sql_tables = sorted(set(sql_tables) - registry_names - partition_children)
+    return {
+        "manifest_model_count": len(models),
+        "python_class_count": len(python_classes),
+        "schema_definition_count": len(schema_names),
+        "model_missing_python": model_missing_python,
+        "model_missing_schema": model_missing_schema,
+        "sql_create_table_count": len(sql_tables),
+        "registry_object_count": len(registry_names),
+        "unregistered_sql_tables": unregistered_sql_tables,
+        "partition_children_accounted_for": sorted(partition_children),
+        "identity_crosswalk_rows": len((identity_crosswalk or {}).get("mappings", [])),
+        "deep_patch_crosswalk_rows": len((deep_crosswalk or {}).get("mappings", [])),
+        "m03_projection_field_rows": len((m03_field_map or {}).get("fields", [])),
+        "global_field_crosswalk_file_exists": global_crosswalk_file_exists,
+        "global_port_event_field_mapping": "NOT_ESTABLISHED",
+    }
+
+
+def check_global_contract_inventory(inventory: dict[str, Any]) -> list[dict[str, Any]]:
+    structural_problems: list[str] = []
+    if inventory.get("model_missing_python"):
+        structural_problems.append("Manifest模型缺少Python类=" + ",".join(inventory["model_missing_python"]))
+    if inventory.get("model_missing_schema"):
+        structural_problems.append("Manifest模型缺少JSON Schema定义=" + ",".join(inventory["model_missing_schema"]))
+    if inventory.get("unregistered_sql_tables"):
+        structural_problems.append("SQL表缺少Registry或分区继承映射=" + ",".join(inventory["unregistered_sql_tables"]))
+    evidence = [
+        f"Manifest模型={inventory.get('manifest_model_count')}",
+        f"Python类={inventory.get('python_class_count')}",
+        f"JSON Schema定义={inventory.get('schema_definition_count')}",
+        f"SQL CREATE TABLE={inventory.get('sql_create_table_count')}",
+        f"Registry对象={inventory.get('registry_object_count')}",
+        f"身份字段Crosswalk行={inventory.get('identity_crosswalk_rows')}",
+        f"深层补丁Crosswalk行={inventory.get('deep_patch_crosswalk_rows')}",
+        f"M03投影字段映射行={inventory.get('m03_projection_field_rows')}",
+        f"全局Field/Port/Event Crosswalk文件存在={inventory.get('global_field_crosswalk_file_exists')}",
+    ]
+    if structural_problems:
+        return [make_finding(
+            "P0A-24-GLOBAL-INVENTORY", "FAIL", "全局契约清点发现结构性缺项",
+            "Manifest、Python、JSON Schema、SQL表和Owner Registry之间存在可确定的结构缺失。",
+            evidence=structural_problems + evidence,
+        )]
+    findings = [make_finding(
+        "P0A-24-GLOBAL-INVENTORY", "PASS", "全局模型与SQL对象清点无未登记物理表",
+        "Manifest模型、Python类、JSON Schema定义和SQL物理表的基础清点已执行。",
+        evidence=evidence,
+    )]
+    if not inventory.get("global_field_crosswalk_file_exists"):
+        findings.append(make_finding(
+            "P0A-24-FIELD-PORT-EVENT-CROSSWALK", "BLOCKED_OWNER", "全局字段/Port/Event双向Crosswalk尚未完成",
+            "当前已有身份、深层补丁和M03局部字段映射，但没有覆盖全部公共模型、SQL列、API/Port及Event字段的统一双向映射。",
+            evidence=[
+                "模型类与JSON Schema定义数量已清点，但不代表模型字段已逐列映射。",
+                "SQL物理列、Port/API字段、Event Payload字段仍需各Owner逐项确认。",
+                "global_port_event_field_mapping=NOT_ESTABLISHED",
+            ],
+            action="由M00与各模块Owner完成Canonical Object/Field/Port/Event Crosswalk，明确INTENTIONAL_DIVERGENCE、OWNER_DECISION及CR_REQUIRED。",
+        ))
+    return findings
+
+
+def check_negative_test_coverage(test_source: str | None) -> list[dict[str, Any]]:
+    if test_source is None:
+        return [make_finding(
+            "P0A-25-NEGATIVE-TEST-COVERAGE", "NOT_RUN", "负向测试源码无法读取",
+            "缺少tests/test_contract_crosswalk.py。",
+        )]
+    required_tests = {
+        "test_missing_projection_writer_key_fails",
+        "test_unmapped_source_field_is_a_failure",
+        "test_person_state_snapshot_cannot_be_silently_promoted",
+        "test_required_roles_left_in_m11_is_a_failure",
+        "test_m04_missing_runtime_mapping_fails",
+        "test_consent_create_before_compatibility_cr_is_a_failure",
+        "test_m16_legacy_sql_that_still_targets_old_corpus_fails",
+        "test_duplicate_object_owner_fails",
+        "test_sql_column_change_breaks_declared_mapping",
+        "test_partition_child_without_mapping_fails",
+        "test_partition_mapping_requires_owner_approval",
+        "test_m16_legacy_missing_pair_fails",
+        "test_m16_legacy_lifecycle_requires_owner_decision",
+        "test_event_catalog_only_test_event_blocks_business_mapping",
+        "test_unapproved_business_event_missing_owner_cr_fails",
+        "test_change_impact_map_covers_all_acceptance_ids",
+        "test_unapproved_change_cannot_be_executable",
+        "test_global_inventory_blocks_without_global_crosswalk",
+    }
+    present = set(re.findall(r"(?m)^\\s*def\\s+(test_[A-Za-z0-9_]+)\\s*\\(", test_source))
+    missing = sorted(required_tests - present)
+    if missing:
+        return [make_finding(
+            "P0A-25-NEGATIVE-TEST-COVERAGE", "FAIL", "P0-A关键负向测试用例缺失",
+            "删除Owner、篡改SQL列、未批准执行、分区/Legacy/事件映射错误必须被负向测试捕获。",
+            evidence=missing,
+        )]
+    return [make_finding(
+        "P0A-25-NEGATIVE-TEST-COVERAGE", "PASS", "P0-A关键负向测试源码覆盖完整",
+        f"已检查{len(required_tests)}个关键负向测试名称；实际执行结果以GitHub Actions为准。",
+    )]
+
+
 class ContractCrosswalkValidator:
     def __init__(self, contract_dir: Path):
         self.contract_dir = contract_dir.resolve()
@@ -1149,6 +1640,12 @@ class ContractCrosswalkValidator:
         cr032_decision = load_json(self.contract_dir / "cr032_object_ownership_decision.json")
         capability_decision = load_json(self.contract_dir / "domain_capability_composition_decision.json")
         consent_decision = load_json(self.contract_dir / "consent_compatibility_decision.json")
+        partition_decision = load_json(self.contract_dir / "partition_ownership_inheritance.json")
+        legacy_lifecycle_decision = load_json(self.contract_dir / "m16_legacy_object_lifecycle_decision.json")
+        change_impact_map = load_json(self.contract_dir / "p0a_change_impact_map.json")
+        deep_crosswalk = load_json(self.contract_dir / "deep_patch_field_crosswalk.json")
+        m03_field_map = load_json(self.contract_dir / "m03_projection_field_map.json")
+
 
         python_source = read_text(self.contract_dir / "core_schemas.py")
         sql_text = read_text(self.contract_dir / "core_contracts.sql")
@@ -1157,6 +1654,13 @@ class ContractCrosswalkValidator:
         readme = read_text(self.contract_dir / "README_契约使用与隔离运行.md")
         old_retrieval = read_text(self.contract_dir / "retrieval_extensions.sql")
         new_retrieval = read_text(self.contract_dir / "m16_retrieval_extensions.sql")
+        deep_models_source = read_text(self.contract_dir / "deep_patch_models.py")
+        event_catalog = read_text(
+            self.repo_root
+            / "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-catalog.candidate.yaml"
+        )
+        crosswalk_test_source = read_text(self.module_dir / "tests/test_contract_crosswalk.py")
+
 
         m11_spec = read_text(
             self.module_dir / "08_M11正式健康计划版本与M17专业审核双侧闭环工程规格_V1.0候选版.md"
@@ -1266,6 +1770,27 @@ class ContractCrosswalkValidator:
                 )
             )
 
+        if isinstance(registry, dict):
+            self.findings.extend(check_registry_owner_integrity(registry))
+            self.findings.extend(check_partition_inheritance(sql_text, registry, partition_decision))
+            self.findings.extend(check_m16_legacy_lifecycle(registry, legacy_lifecycle_decision))
+        self.findings.extend(check_change_impact_map(change_impact_map))
+        self.findings.extend(check_event_dependency_mapping(event_catalog))
+        self.findings.extend(check_negative_test_coverage(crosswalk_test_source))
+        inventory = build_contract_inventory(
+            manifest if isinstance(manifest, dict) else None,
+            registry if isinstance(registry, dict) else None,
+            schema if isinstance(schema, dict) else None,
+            [python_source, deep_models_source],
+            sql_text,
+            crosswalk if isinstance(crosswalk, dict) else None,
+            deep_crosswalk if isinstance(deep_crosswalk, dict) else None,
+            m03_field_map if isinstance(m03_field_map, dict) else None,
+            partition_decision if isinstance(partition_decision, dict) else None,
+            (self.contract_dir / "p0a_global_contract_crosswalk.json").is_file(),
+        )
+        self.findings.extend(check_global_contract_inventory(inventory))
+
         self.findings.append(make_finding(
             "RUNTIME-PG16", "NOT_RUN", "PG16隔离运行验收未由静态校验器执行",
             "本工具只读解析文件，不连接数据库、不执行DDL、不验证RLS/权限/并发/迁移或回滚。",
@@ -1276,16 +1801,6 @@ class ContractCrosswalkValidator:
             "本工具不连接既有数据库；旧m01_consents/m01_subject_grants/Alembic heads仍需独立只读盘点。",
             action="由M00/M01 Owner在授权环境只读盘点真实Schema和migration heads，不执行迁移。",
         ))
-        self.findings.append(make_finding(
-            "P0A-STATIC-REMAINDER", "NOT_RUN", "P0-A其余全局Crosswalk验收尚未纳入V0.3",
-            "本版本覆盖A01-A09候选技术决议、A01逐对象Owner状态、A02组合根跨文档一致性、M04 Attempt事件流/Checkpoint租约引用和DEV05租约状态守卫；仍未完整检查所有Port/Event字段、分区Owner继承、迁移白名单、全量Schema/DDL双向映射及变更影响分析。",
-            evidence=[
-                "P0A-13至P0A-28仍需逐项实现或明确由其他验收任务覆盖。",
-                "本校验器PASS不能替代完整P0-A关闭条件；BLOCKED_OWNER/BLOCKED_CR/NOT_RUN不得被合并解释为PASS。",
-            ],
-            action="后续版本补齐Canonical Object/Port/Event Crosswalk、分区策略、迁移白名单和变更影响分析。",
-        ))
-
         summary = {
             status: sum(1 for item in self.findings if item["status"] == status)
             for status in sorted(VALID_STATUSES)
@@ -1304,16 +1819,18 @@ class ContractCrosswalkValidator:
                     "A01", "A02", "A03", "A04", "A05",
                     "M04-CR-06 candidate mapping", "DEV05 worker candidate mapping",
                     "AUTH03 Consent fail-closed compatibility gate", "M16 canonical/legacy entry gate",
+                    "P0A-13/14 Registry and Owner structure", "P0A-23 partition inheritance",
+                    "P0A-25 negative validation coverage", "P0A-26 change impact map",
+                    "P0A-27 M16 Legacy lifecycle", "P0A-28 event dependency gate",
                 ],
                 "not_implemented_or_not_run": [
-                    "P0A-13至P0A-28的完整全局验收",
-                    "全量Port/Event字段双向Crosswalk",
-                    "默认分区Owner/RLS继承",
-                    "正式迁移白名单与真实旧库Schema/Alembic heads兼容",
+                    "P0A-24完整字段级Object/SQL/Port/Event双向Crosswalk（当前仅生成基础清点）",
+                    "真实旧库Schema/Alembic heads兼容盘点",
                     "PG16权限、并发、恢复、迁移和回滚运行验收",
-                    "跨文件变更影响分析",
+                    "生产业务事件CR及消费者联调",
                 ],
             },
+            "inventory": inventory,
             "findings": self.findings,
             "safety": {
                 "writes_files": False,

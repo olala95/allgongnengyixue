@@ -119,3 +119,17 @@ V0.1已实现首轮P0-A01至P0-A09的静态检查入口，能够读取CR-033原�
 - 跨文件变更影响分析。
 
 校验报告会将这些未覆盖项标为NOT_RUN；不得把V0.1总体状态或局部PASS解释为P0-A关闭。
+
+
+## P0-A全局静态覆盖补充 V0.4（2026-11-04）
+
+只读校验器已扩展到P0A-13至P0A-28的可静态核验范围：
+- P0A-13/14：Manifest、Python类、JSON Schema、SQL表及Registry对象清点；Owner唯一性与投影分类。
+- P0A-23：新增partition_ownership_inheritance.json，检查m00_outbox_default和m00_audit_log_default是否继承父表Owner、迁移Owner、RLS和保留策略。父表保留策略与Owner签核仍未完成。
+- P0A-24：CI报告输出模型/Schema/SQL/Registry清点。全量字段、SQL列、Port/API及Event Payload双向Crosswalk仍为BLOCKED_OWNER，不得把基础清点当成全量映射。
+- P0A-25：新增负向测试覆盖检查，测试缺Owner、SQL列漂移、未批准执行、分区、Legacy和业务事件缺失。
+- P0A-26：新增p0a_change_impact_map.json，候选映射覆盖P0A-01至P0A-28；Owner签核未完成，execution_allowed均为false。
+- P0A-27：新增m16_legacy_object_lifecycle_decision.json，逐项登记旧知识块/图节点/图边与Canonical候选的关系；读写、迁移和下线条件仍待M16 Owner裁决。
+- P0A-28：核验DEV04事件目录。当前只有m00.test.echo测试事件，没有获批生产业务事件，继续BLOCKED_CR，不猜测或补造业务事件。
+
+V0.4仍不连接数据库、不执行DDL/migration。PG16隔离验收、真实旧库/Alembic只读基线和全量Field/Port/Event Crosswalk分别保留独立状态。

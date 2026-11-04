@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "decision_id": "P0A-23-PARTITION-INHERITANCE-01",
+  "status": "PROPOSED_NOT_APPROVED",
+  "rule": "Partition children inherit parent ownership, formal slice, migration owner, read contract, RLS policy and retention policy; they are not separate business aggregates and must not create a second Owner.",
+  "partitions": [
+    {
+      "child": "m00_outbox_default",
+      "parent": "m00_outbox",
+      "expected_parent_owner": "M00/DEV04",
+      "inherits_parent_fields": [
+        "module_owner",
+        "formal_slice",
+        "authoritative_write_owner",
+        "read_contract_owner",
+        "migration_owner",
+        "rls_policy",
+        "retention_policy"
+      ],
+      "child_has_independent_owner": false,
+      "required_rls_policy": "metadata_tenant",
+      "retention_policy_ref": null,
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "child": "m00_audit_log_default",
+      "parent": "m00_audit_log",
+      "expected_parent_owner": "M00/DEV06",
+      "inherits_parent_fields": [
+        "module_owner",
+        "formal_slice",
+        "authoritative_write_owner",
+        "read_contract_owner",
+        "migration_owner",
+        "rls_policy",
+        "retention_policy"
+      ],
+      "child_has_independent_owner": false,
+      "required_rls_policy": "metadata_tenant",
+      "retention_policy_ref": null,
+      "approval_status": "PENDING_OWNER"
+    }
+  ],
+  "owner_signatures": [],
+  "approval_gate": [
+    "M00 DEV04 Owner",
+    "M00 DEV06 Owner",
+    "M00 database/migration Owner",
+    "Security/QA Owner"
+  ],
+  "pending_decisions": [
+    "父表保留周期与归档策略引用尚未定义",
+    "分区创建/维护与默认分区拆分策略需由M00确认"
+  ]
+}

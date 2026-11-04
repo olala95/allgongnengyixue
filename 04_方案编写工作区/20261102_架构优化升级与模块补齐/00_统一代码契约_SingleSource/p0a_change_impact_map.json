@@ -1,0 +1,410 @@
+{
+  "schema_version": "1.0",
+  "decision_id": "P0A-26-CHANGE-IMPACT-MAP-01",
+  "status": "PROPOSED_NOT_APPROVED",
+  "coverage_ids": [
+    "P0A-01",
+    "P0A-02",
+    "P0A-03",
+    "P0A-04",
+    "P0A-05",
+    "P0A-06",
+    "P0A-07",
+    "P0A-08",
+    "P0A-09",
+    "P0A-10",
+    "P0A-11",
+    "P0A-12",
+    "P0A-13",
+    "P0A-14",
+    "P0A-15",
+    "P0A-16",
+    "P0A-17",
+    "P0A-18",
+    "P0A-19",
+    "P0A-20",
+    "P0A-21",
+    "P0A-22",
+    "P0A-23",
+    "P0A-24",
+    "P0A-25",
+    "P0A-26",
+    "P0A-27",
+    "P0A-28"
+  ],
+  "changes": [
+    {
+      "change_id": "REGISTRY-OWNER-CLASSIFICATION",
+      "covers_acceptance_ids": [
+        "P0A-01",
+        "P0A-02",
+        "P0A-03",
+        "P0A-04",
+        "P0A-13",
+        "P0A-14"
+      ],
+      "affected_modules": [
+        "M00",
+        "M02",
+        "M03",
+        "M07",
+        "M09",
+        "M11",
+        "M16",
+        "M17"
+      ],
+      "artifacts": [
+        "ownership_registry.json",
+        "projection_writer_decision.json"
+      ],
+      "test_ids": [
+        "RegistryTests",
+        "ExtendedP0ATests.test_duplicate_object_owner_fails"
+      ],
+      "required_cr_or_decision": "P0-A-01-DEC-01",
+      "approval_status": "PENDING_OWNER",
+      "execution_allowed": false
+    },
+    {
+      "change_id": "IDENTITY-CROSSWALK",
+      "covers_acceptance_ids": [
+        "P0A-05",
+        "P0A-15"
+      ],
+      "affected_modules": [
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M11",
+        "M16",
+        "M17",
+        "M00"
+      ],
+      "artifacts": [
+        "identity_field_crosswalk.json",
+        "cr033_reconciliation.json",
+        "core_schemas.py",
+        "core_contracts.schema.json"
+      ],
+      "test_ids": [
+        "IdentityCrosswalkTests"
+      ],
+      "required_cr_or_decision": "CR-M01-033",
+      "approval_status": "PENDING_CR",
+      "execution_allowed": false
+    },
+    {
+      "change_id": "FACT-SNAPSHOT-OWNERSHIP",
+      "covers_acceptance_ids": [
+        "P0A-06",
+        "P0A-16"
+      ],
+      "affected_modules": [
+        "M02/FACT05",
+        "M04",
+        "M11",
+        "M17",
+        "M00"
+      ],
+      "artifacts": [
+        "cr032_object_ownership_decision.json",
+        "ownership_registry.json",
+        "contract_manifest.json"
+      ],
+      "test_ids": [
+        "SnapshotBoundaryTests"
+      ],
+      "required_cr_or_decision": "CR-FACT01-032",
+      "approval_status": "PENDING_CR",
+      "execution_allowed": false
+    },
+    {
+      "change_id": "M04-DEV05-RUNTIME",
+      "covers_acceptance_ids": [
+        "P0A-07",
+        "P0A-19",
+        "P0A-20"
+      ],
+      "affected_modules": [
+        "M04",
+        "M00/DEV05",
+        "M05",
+        "M17"
+      ],
+      "artifacts": [
+        "m04_cr06_decision.json",
+        "m00_dev05_worker_decision.json",
+        "m04_runtime_extensions.sql",
+        "m00_dev05_worker_extensions.sql"
+      ],
+      "test_ids": [
+        "M04RuntimeTests",
+        "WorkerObjectTests"
+      ],
+      "required_cr_or_decision": "M04-CR-06 + M00 DEC-03/04",
+      "approval_status": "PENDING_CR",
+      "execution_allowed": false
+    },
+    {
+      "change_id": "M05-RECEIPT-BOUNDARY",
+      "covers_acceptance_ids": [
+        "P0A-08"
+      ],
+      "affected_modules": [
+        "M05",
+        "M04",
+        "M00",
+        "M01"
+      ],
+      "artifacts": [
+        "M05 ToolExecutionReceipt contract",
+        "m04_tool_invocations"
+      ],
+      "test_ids": [
+        "P0-B receipt/idempotency tests"
+      ],
+      "required_cr_or_decision": "M05 Receipt CR",
+      "approval_status": "PENDING_CR",
+      "execution_allowed": false
+    },
+    {
+      "change_id": "M11-ROLES-CAPABILITY",
+      "covers_acceptance_ids": [
+        "P0A-09",
+        "P0A-17",
+        "P0A-18"
+      ],
+      "affected_modules": [
+        "M08",
+        "M11",
+        "M17",
+        "M04/A02",
+        "DOM-MEDINFO",
+        "DOM-CARE"
+      ],
+      "artifacts": [
+        "08_M11正式健康计划版本与M17专业审核双侧闭环工程规格_V1.0候选版.md",
+        "domain_capability_contract.schema.json",
+        "domain_capability_composition_decision.json"
+      ],
+      "test_ids": [
+        "RequiredRolesTests",
+        "CapabilityTests"
+      ],
+      "required_cr_or_decision": "P0-A-04-DEC-01 + P0-A-05-DEC-01",
+      "approval_status": "PENDING_OWNER",
+      "execution_allowed": false
+    },
+    {
+      "change_id": "EVENT-DEPENDENCY",
+      "covers_acceptance_ids": [
+        "P0A-10",
+        "P0A-28"
+      ],
+      "affected_modules": [
+        "M00/DEV04",
+        "M01",
+        "M02",
+        "M04",
+        "M08",
+        "M11",
+        "M16",
+        "M17"
+      ],
+      "artifacts": [
+        "event-catalog.candidate.yaml",
+        "P0-C event dependency matrix"
+      ],
+      "test_ids": [
+        "ExtendedP0ATests.test_event_catalog_only_test_event_blocks_business_mapping"
+      ],
+      "required_cr_or_decision": "M00-DEC-04 + source-module event CRs",
+      "approval_status": "PENDING_CR",
+      "execution_allowed": false
+    },
+    {
+      "change_id": "GLOBAL-TRACEABILITY",
+      "covers_acceptance_ids": [
+        "P0A-11",
+        "P0A-24"
+      ],
+      "affected_modules": [
+        "M00",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17",
+        "QA"
+      ],
+      "artifacts": [
+        "contract_manifest.json",
+        "ownership_registry.json",
+        "global Object/Field/Port/Event Crosswalk"
+      ],
+      "test_ids": [
+        "P0A-24 global inventory and crosswalk tests"
+      ],
+      "required_cr_or_decision": "Cross-module Owner approval; CRs as needed",
+      "approval_status": "PENDING_OWNER",
+      "execution_allowed": false
+    },
+    {
+      "change_id": "NEGATIVE-PERMISSION-VALIDATION",
+      "covers_acceptance_ids": [
+        "P0A-12",
+        "P0A-25"
+      ],
+      "affected_modules": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17",
+        "QA"
+      ],
+      "artifacts": [
+        "validate_contract_crosswalk.py",
+        "tests/test_contract_crosswalk.py",
+        "GitHub Actions workflow"
+      ],
+      "test_ids": [
+        "ExtendedP0ATests negative cases"
+      ],
+      "required_cr_or_decision": "QA/security test approval",
+      "approval_status": "PENDING_OWNER",
+      "execution_allowed": false
+    },
+    {
+      "change_id": "CONSENT-COMPATIBILITY",
+      "covers_acceptance_ids": [
+        "P0A-21"
+      ],
+      "affected_modules": [
+        "M01/AUTH03",
+        "M01/AUTH04",
+        "M00",
+        "M02",
+        "M04",
+        "M05"
+      ],
+      "artifacts": [
+        "consent_compatibility_decision.json",
+        "core_contracts.sql",
+        "AUTH03 compatibility HOLD specification"
+      ],
+      "test_ids": [
+        "ConsentTests"
+      ],
+      "required_cr_or_decision": "M01-AUTH03-COMPAT-01 (CR number owner-assigned)",
+      "approval_status": "PENDING_CR",
+      "execution_allowed": false
+    },
+    {
+      "change_id": "M16-RETRIEVAL-LEGACY",
+      "covers_acceptance_ids": [
+        "P0A-22"
+      ],
+      "affected_modules": [
+        "M16",
+        "M00",
+        "M04",
+        "M08",
+        "M17"
+      ],
+      "artifacts": [
+        "m16_retrieval_owner_decision.json",
+        "m16_legacy_object_lifecycle_decision.json",
+        "m16_retrieval_extensions.sql",
+        "retrieval_extensions.sql"
+      ],
+      "test_ids": [
+        "M16RetrievalTests",
+        "ExtendedP0ATests.test_m16_legacy_lifecycle_requires_owner_decision"
+      ],
+      "required_cr_or_decision": "M16-RETRIEVAL-ADR-01",
+      "approval_status": "PENDING_OWNER",
+      "execution_allowed": false
+    },
+    {
+      "change_id": "PARTITION-INHERITANCE",
+      "covers_acceptance_ids": [
+        "P0A-23"
+      ],
+      "affected_modules": [
+        "M00/DEV04",
+        "M00/DEV06",
+        "M00 database/migration",
+        "Security/QA"
+      ],
+      "artifacts": [
+        "core_contracts.sql",
+        "partition_ownership_inheritance.json"
+      ],
+      "test_ids": [
+        "ExtendedP0ATests.test_partition_child_without_mapping_fails",
+        "ExtendedP0ATests.test_partition_mapping_requires_owner_approval"
+      ],
+      "required_cr_or_decision": "P0A-23-PARTITION-INHERITANCE-01",
+      "approval_status": "PENDING_OWNER",
+      "execution_allowed": false
+    },
+    {
+      "change_id": "CHANGE-IMPACT-ANALYSIS",
+      "covers_acceptance_ids": [
+        "P0A-26"
+      ],
+      "affected_modules": [
+        "M00",
+        "QA",
+        "all module Owners"
+      ],
+      "artifacts": [
+        "p0a_change_impact_map.json"
+      ],
+      "test_ids": [
+        "ExtendedP0ATests.test_change_impact_map_covers_all_acceptance_ids",
+        "ExtendedP0ATests.test_unapproved_change_cannot_be_executable"
+      ],
+      "required_cr_or_decision": "P0A-26 change-impact decision",
+      "approval_status": "PENDING_OWNER",
+      "execution_allowed": false
+    },
+    {
+      "change_id": "M16-LEGACY-LIFECYCLE",
+      "covers_acceptance_ids": [
+        "P0A-27"
+      ],
+      "affected_modules": [
+        "M16",
+        "M00 database/migration"
+      ],
+      "artifacts": [
+        "m16_legacy_object_lifecycle_decision.json"
+      ],
+      "test_ids": [
+        "ExtendedP0ATests.test_m16_legacy_missing_pair_fails",
+        "ExtendedP0ATests.test_m16_legacy_lifecycle_requires_owner_decision"
+      ],
+      "required_cr_or_decision": "M16 legacy lifecycle Owner decision",
+      "approval_status": "PENDING_OWNER",
+      "execution_allowed": false
+    }
+  ],
+  "owner_signatures": [],
+  "approval_gate": [
+    "M00 architecture/engineering Owner",
+    "QA Owner",
+    "all affected module Owners"
+  ],
+  "rule": "Any change to Owner, model, JSON Schema, SQL, Port, Event, Permission, migration or test must map to all affected modules, artifacts, tests and CR/ADR; no change is executable while approval_status is pending."
+}
