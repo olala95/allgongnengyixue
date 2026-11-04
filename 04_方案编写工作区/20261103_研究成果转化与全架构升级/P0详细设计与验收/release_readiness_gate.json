@@ -87,8 +87,8 @@
     }
   ],
   "pg16_run": {
-    "run_id": 41818582624,
-    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41818582624",
+    "run_id": 41819520712,
+    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819520712",
     "pg_version": "16.15",
     "total_tests": 97,
     "groups": {
@@ -104,8 +104,8 @@
     "judge_verdict": "PASS",
     "judge_reason_code": "INDEPENDENT_900_NODE_ORACLE_MATCH",
     "evidence_digest": "98bb42daad1e8a45542ec900ab755d77181201bbd924c9c26ba8b9f263761b5f",
-    "report_sha256": "1d9fb974f49b9bddd4550f81c30ecc7ff99da11613df4e63dd3f9f022883a777",
-    "artifact_id": 13316235763
+    "report_sha256": "979a954c4e4567e66cdb0c67026954cd3a26536350cebedd31f75e7a7fa069fc",
+    "artifact_id": 13317090005
   },
   "singlesource_run": {
     "run_id": 41819398214,
