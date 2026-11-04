@@ -668,7 +668,7 @@ DEV05、DEV06的候选规格已有明确Owner边界：M04拥有TaskCheckpoint/�
 
 ### 21.2 当前状态
 
-P0-A/B/C/D规格已写入本研究分支。最新P0-A只读静态校验器V0.4已在GitHub Actions Run #114执行：45/45单元测试通过，39项静态诊断为22 PASS、7 BLOCKED_CR、8 BLOCKED_OWNER、2 NOT_RUN，整体仍为BLOCKED_CR；PG16和真实旧库基线仍未执行。P0-B Mock/集成、P0-C事件联动/E2E、P0-D 900节点多Seed评测仍未执行。未执行数据库迁移、真实Worker、生产MCP或真实用户试验，未完成临床专业审批。11号V0.2工作簿和main分支保持不变；待Owner决议后再形成V0.3候选台账。所有未完成事项统一见[《V1.0总设计未完成事项总台账》](./03_V1.0总设计未完成事项总台账_V1.0.md)。
+P0-A/B/C/D规格已写入本研究分支。P0-A只读静态校验器已升级至V0.5.0，GitHub Actions Run #120：52/52单元测试通过；39项静态诊断为22 PASS、7 BLOCKED_CR、8 BLOCKED_OWNER、2 NOT_RUN、0 FAIL，整体仍为BLOCKED_CR。V0.5新增P0A-24全局Crosswalk内容门禁，文件存在或占位文件不再被视为完成；当前完整Crosswalk尚未建立，仍BLOCKED_OWNER。PG16和真实旧库基线仍未执行。P0-B Mock/集成、P0-C事件联动/E2E、P0-D 900节点多Seed评测仍未执行。未执行数据库迁移、真实Worker、生产MCP或真实用户试验，未完成临床专业审批。11号V0.2工作簿和main分支保持不变；待Owner决议后再形成V0.3候选台账。所有未完成事项统一见[《V1.0总设计未完成事项总台账》](./03_V1.0总设计未完成事项总台账_V1.0.md)。
 
 
 ### 21.3 P0-A main分支第一轮深度审查
@@ -683,3 +683,10 @@ P0-A/B/C/D规格已写入本研究分支。最新P0-A只读静态校验器V0.4�
 ### 21.4 V1.0总设计未完成事项总台账
 
 已新增[《V1.0总设计未完成事项总台账 V1.0》](./03_V1.0总设计未完成事项总台账_V1.0.md)，作为本轮研究成果转化阶段的统一未完成事项登记入口。台账集中追踪P0-A/B/C/D、P1/P2、DEC-01至DEC-13、功能医学专业验证、现有研发任务映射、六个里程碑和Codex开发准入条件。台账只记录状态与证据要求，不替代模块Owner、CR或SingleSource正式决议。
+
+
+### 21.5 P0-A校验器V0.5.0与P0A-24内容门禁
+
+P0-A只读校验器已升级至V0.5.0，补充全局Object/Field/Port/Event Crosswalk的内容、源清单覆盖计数、逐项处置、CR状态及Owner签核检查。单纯创建文件、空数组或占位内容不能解除P0A-24阻断。
+
+GitHub Actions [Run #120](https://github.com/olala95/allgongnengyixue/actions/runs/41753761158)：52/52单元测试通过；静态诊断39项，22 PASS、7 BLOCKED_CR、8 BLOCKED_OWNER、2 NOT_RUN、0 FAIL；总体仍为BLOCKED_CR。当前尚未建立完整的全局Crosswalk，P0A-24继续BLOCKED_OWNER。该改进只强化静态验收，不代表字段、Port、Event映射已完成或获Owner批准。
