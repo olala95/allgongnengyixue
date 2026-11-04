@@ -200,14 +200,14 @@ def main():
         sorted(ids-old_tasks),sorted(NEW_TASKS),sheet="模块开发包")
 
     # EV records and layer coverage.
-    ew=wb["验收台账"]; evs={}; by_task=defaultdict(list); ev_errors=[]
+    ew=wb["验收台账"]; ew_cached=wb_cached["验收台账"]; evs={}; by_task=defaultdict(list); ev_errors=[]
     for r in range(6,135):
         eid=ew.cell(r,1).value
         if isinstance(eid,str) and EV_RE.fullmatch(eid):
             e={"row":r,"task":ew.cell(r,2).value,"layer":ew.cell(r,3).value,
               "input":ew.cell(r,4).value,"run_ref":ew.cell(r,5).value,"sha":ew.cell(r,6).value,
               "exit":ew.cell(r,7).value,"independent":ew.cell(r,8).value,
-              "effective":ew.cell(r,9).value,"criteria":ew.cell(r,10).value}
+              "effective":ew_cached.cell(r,9).value,"criteria":ew.cell(r,10).value}
             evs[eid]=e; by_task[str(e["task"])].append(e)
     expected_evs={f"EV-{i:03d}" for i in range(1,130)}
     add(checks,"EV_ID_CONTIGUOUS",set(evs)==expected_evs and len(evs)==129,
