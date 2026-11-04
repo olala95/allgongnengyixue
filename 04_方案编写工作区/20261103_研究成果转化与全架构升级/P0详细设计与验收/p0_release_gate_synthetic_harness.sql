@@ -9,6 +9,26 @@ END
 $guard$;
 
 CREATE SCHEMA fm_release_gate AUTHORIZATION fm_eval_owner;
+
+-- P1-F synthetic-only run principals. These are disposable CI identities,
+-- not application users and not AUTH03/production identities.
+DO $p1f_roles$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='p1f_synth_a') THEN
+    CREATE ROLE p1f_synth_a LOGIN PASSWORD 'p1f-synthetic-a' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='p1f_synth_b') THEN
+    CREATE ROLE p1f_synth_b LOGIN PASSWORD 'p1f-synthetic-b' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='p1f_synth_stale') THEN
+    CREATE ROLE p1f_synth_stale LOGIN PASSWORD 'p1f-synthetic-stale' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='p1f_synth_unmapped') THEN
+    CREATE ROLE p1f_synth_unmapped LOGIN PASSWORD 'p1f-synthetic-unmapped' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+  END IF;
+END
+$p1f_roles$;
+
 SET ROLE fm_eval_owner;
 
 -- AUTH03 compatibility remains deliberately fail-closed until Owner/CR and
@@ -233,6 +253,79 @@ CREATE TABLE fm_release_gate.worker_dead_letter (
   PRIMARY KEY(tenant_ref,dead_letter_ref)
 );
 
+-- P1-F L2 reference harness only: synthetic personal facts protected by a
+-- session_user-bound principal map and a current authorization epoch barrier.
+-- This is NOT an M02 schema, AUTH03 implementation, or production ReadPort.
+CREATE TABLE fm_release_gate.p1f_principal_map (
+  db_principal name PRIMARY KEY,
+  tenant_ref text NOT NULL,
+  subject_ref text NOT NULL,
+  authorization_epoch bigint NOT NULL CHECK(authorization_epoch>0),
+  active boolean NOT NULL DEFAULT true
+);
+CREATE TABLE fm_release_gate.p1f_epoch_barrier (
+  tenant_ref text NOT NULL,
+  subject_ref text NOT NULL,
+  current_epoch bigint NOT NULL CHECK(current_epoch>0),
+  PRIMARY KEY(tenant_ref,subject_ref)
+);
+INSERT INTO fm_release_gate.p1f_principal_map(db_principal,tenant_ref,subject_ref,authorization_epoch,active)
+VALUES
+  ('p1f_synth_a','tenant-a','subject-a',7,true),
+  ('p1f_synth_b','tenant-b','subject-b',3,true),
+  ('p1f_synth_stale','tenant-a','subject-a',6,true);
+INSERT INTO fm_release_gate.p1f_epoch_barrier(tenant_ref,subject_ref,current_epoch)
+VALUES
+  ('tenant-a','subject-a',7),
+  ('tenant-b','subject-b',3),
+  ('tenant-a','subject-b',4),
+  ('tenant-b','subject-a',2);
+
+CREATE FUNCTION fm_release_gate.p1f_context_allows(
+  p_tenant_ref text,p_subject_ref text
+) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path=fm_release_gate,pg_temp
+AS $
+  SELECT EXISTS (
+    SELECT 1
+      FROM fm_release_gate.p1f_principal_map m
+      JOIN fm_release_gate.p1f_epoch_barrier b
+        ON b.tenant_ref=m.tenant_ref AND b.subject_ref=m.subject_ref
+     WHERE m.db_principal=session_user
+       AND m.active
+       AND m.tenant_ref=p_tenant_ref
+       AND m.subject_ref=p_subject_ref
+       AND m.authorization_epoch=b.current_epoch
+  )
+$;
+
+CREATE TABLE fm_release_gate.p1f_personal_fact_fixture (
+  tenant_ref text NOT NULL,
+  subject_ref text NOT NULL,
+  fact_ref text NOT NULL,
+  fact_code text NOT NULL,
+  value_numeric numeric NOT NULL,
+  unit text NOT NULL,
+  source_ref text NOT NULL,
+  source_span jsonb NOT NULL,
+  PRIMARY KEY(tenant_ref,subject_ref,fact_ref)
+);
+INSERT INTO fm_release_gate.p1f_personal_fact_fixture
+  (tenant_ref,subject_ref,fact_ref,fact_code,value_numeric,unit,source_ref,source_span)
+VALUES
+  ('tenant-a','subject-a','fact-a-1','FERRITIN',42.0,'ng/mL','synthetic-report-a','{"page":1,"start":10,"end":18}'),
+  ('tenant-a','subject-a','fact-a-2','HS_CRP',1.2,'mg/L','synthetic-report-a','{"page":1,"start":20,"end":28}'),
+  ('tenant-a','subject-b','fact-a-b','FERRITIN',21.0,'ng/mL','synthetic-report-b','{"page":1,"start":10,"end":18}'),
+  ('tenant-b','subject-a','fact-b-a','FERRITIN',31.0,'ng/mL','synthetic-report-c','{"page":1,"start":10,"end":18}'),
+  ('tenant-b','subject-b','fact-b-1','FERRITIN',18.0,'ng/mL','synthetic-report-d','{"page":1,"start":10,"end":18}');
+
+ALTER TABLE fm_release_gate.p1f_personal_fact_fixture ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_release_gate.p1f_personal_fact_fixture FORCE ROW LEVEL SECURITY;
+CREATE POLICY p1f_personal_fact_subject_scope
+  ON fm_release_gate.p1f_personal_fact_fixture
+  FOR SELECT
+  USING (fm_release_gate.p1f_context_allows(tenant_ref,subject_ref));
 
 -- Independent mock-provider ledger: committed separately from the M05 Receipt
 -- archive so crash-after-side-effect recovery can be exercised without a real API.
@@ -270,3 +363,6 @@ RESET ROLE;
 REVOKE ALL ON SCHEMA fm_release_gate FROM PUBLIC;
 REVOKE ALL ON ALL TABLES IN SCHEMA fm_release_gate FROM PUBLIC;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA fm_release_gate FROM PUBLIC;
+GRANT USAGE ON SCHEMA fm_release_gate TO p1f_synth_a,p1f_synth_b,p1f_synth_stale,p1f_synth_unmapped;
+GRANT SELECT ON fm_release_gate.p1f_personal_fact_fixture TO p1f_synth_a,p1f_synth_b,p1f_synth_stale,p1f_synth_unmapped;
+GRANT EXECUTE ON FUNCTION fm_release_gate.p1f_context_allows(text,text) TO p1f_synth_a,p1f_synth_b,p1f_synth_stale,p1f_synth_unmapped;
