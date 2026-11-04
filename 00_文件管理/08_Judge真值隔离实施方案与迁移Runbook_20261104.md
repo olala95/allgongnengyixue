@@ -163,27 +163,33 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 - 通知所有本地开发者：历史改写后必须废弃旧clone、Codex工作区缓存和CI缓存，重新克隆；不能只执行普通`git pull`。
 - 该数据集为合成虚拟用户评测资料，不是实际患者病历/PHI。GitHub Support是否将其认定为可协助清理的“敏感数据”并无保证；官方政策说明不会协助清理其认定为非敏感的数据。先提交Support咨询，不得把Support处理视为确定可用的自动步骤。
 
-### 6.2 镜像仓库历史改写命令（只在上述条件全部满足后执行）
+### 6.2 镜像仓库历史改写命令（分为本地预演和远端推送两阶段）
 
-GitHub官方流程要求使用 `git-filter-repo` 2.47或更新版本，并使用 `--sensitive-data-removal`。以下命令只供Owner在本地Windows终端执行；ChatGPT不会替你执行force-push。
+GitHub官方流程要求使用 `git-filter-repo` 2.47或更新版本，并使用 `--sensitive-data-removal`。**第一阶段只改写本地独立镜像，不触碰GitHub远端；第二阶段必须经Owner复核并明确批准后，才执行force-push。**
+
+#### 阶段A：本地镜像、改写和结果审阅（不推送）
 
 ```powershell
 # 1. 安装并确认版本（需要2.47或更新版本）
 py -m pip install --user --upgrade git-filter-repo
 git filter-repo --version
 
-# 2. 创建独立镜像备份；不要在日常开发clone上直接操作
+# 2. 创建原始备份镜像和独立工作镜像
 $RepoUrl = 'https://github.com/olala95/allgongnengyixue.git'
 $Work = Join-Path $env:USERPROFILE 'judge-history-purge'
-$Mirror = Join-Path $Work 'allgongnengyixue.git'
+$Mirror = Join-Path $Work 'allgongnengyixue-filtered.git'
+$Backup = Join-Path $Work 'allgongnengyixue-original-backup.git'
 New-Item -ItemType Directory -Force $Work | Out-Null
+git clone --mirror $RepoUrl $Backup
 git clone --mirror $RepoUrl $Mirror
 Set-Location $Mirror
 
-# 3. 记录实际抓取到的refs；与Owner事先保存的14个分支/标签清单核对
+# 3. 记录实际抓取到的refs；与Owner事先保存的14个分支/标签/PR refs清单核对
 git for-each-ref --format='%(refname)' refs/heads refs/tags refs/pull
 
-# 4. 仅在Owner批准关闭/重建开放PR、确认备份和维护窗口后执行
+# 4. 记录完整输出；只在这个隔离镜像中执行历史改写
+$Transcript = Join-Path $Work 'git-filter-repo-transcript.txt'
+Start-Transcript -Path $Transcript -Force
 git filter-repo --sensitive-data-removal --force --invert-paths `
   --path '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip' `
   --path '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx' `
@@ -192,19 +198,39 @@ git filter-repo --sensitive-data-removal --force --invert-paths `
   --path '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt' `
   --path '99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt' `
   --path '99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt'
+Stop-Transcript
 
-# 5. 在推送前检查First Changed Commit(s)、LFS orphan提示和changed-refs
+# 5. 审阅First Changed Commit(s)、LFS orphan提示和所有changed-refs
+Get-Content $Transcript
 Get-Content .git/filter-repo/changed-refs
 Select-String -Path .git/filter-repo/changed-refs -Pattern '^refs/pull/\d+/head$'
 
-# 6. git-filter-repo通常会移除origin；显式恢复
-if (-not (git remote | Where-Object { $_ -eq 'origin' })) { git remote add origin $RepoUrl }
+# 6. 对7个路径逐项检查；预期git log均无结果，rev-list不应匹配任何路径
+$RestrictedPaths = @(
+  '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip',
+  '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx',
+  '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_oracle_private.json.txt',
+  '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_agent_visible.json.txt',
+  '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt',
+  '99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt',
+  '99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt'
+)
+foreach ($Path in $RestrictedPaths) { git log --all --full-history -- $Path }
+git rev-list --objects --all | Select-String -SimpleMatch -Pattern $RestrictedPaths
+```
 
-# 7. 推送改写后的所有refs；GitHub的refs/pull/*为只读，相关推送失败属预期
+**阶段A停止点：** 把 `git-filter-repo-transcript.txt`、`changed-refs`、First Changed Commit(s)、受影响PR head清单、LFS提示和7路径验证结果交给Owner复核。此时远端尚未改写；不要继续执行阶段B，直到Owner明确批准。
+
+#### 阶段B：Owner批准后的远端推送
+
+```powershell
+# 仅在阶段A结果复核通过、开放PR关闭/重建策略确定、维护窗口批准后执行
+$RepoUrl = 'https://github.com/olala95/allgongnengyixue.git'
+if (-not (git remote | Where-Object { $_ -eq 'origin' })) { git remote add origin $RepoUrl }
 git push --force --mirror origin
 ```
 
-**执行纪律：** `git push --force --mirror` 是不可逆的远端历史替换操作。执行前必须保存原始分支/标签/refs清单、镜像备份和当前main SHA；只允许在Owner批准的维护窗口执行。GitHub官方流程预期 `refs/pull/*` 推送失败；除这些GitHub管理的只读引用外，其他refs推送失败都必须先排查，不能直接忽略。不要把本地备份镜像推送到其他仓库。
+**执行纪律：** `git push --force --mirror` 是不可逆的远端历史替换操作。执行前必须保存原始分支/标签/refs清单、原始镜像备份和当前main SHA；只允许在Owner批准的维护窗口执行。GitHub官方流程预期 `refs/pull/*` 推送失败；除这些GitHub管理的只读引用外，其他refs推送失败都必须先排查，不能直接忽略。不要把本地备份镜像推送到其他仓库。
 
 GitHub官方说明：历史改写会改变提交SHA，可能破坏已关闭PR的diff视图、影响开放PR评论，并要求所有旧clone重新克隆或按指引清理；完成分支/标签推送后，还需按 `changed-refs` 统计受影响PR，再向GitHub Support申请清理缓存和PR引用。Support只会处理其认定为敏感的数据；本项目使用合成数据，是否符合其处理标准需由Support确认。
 
