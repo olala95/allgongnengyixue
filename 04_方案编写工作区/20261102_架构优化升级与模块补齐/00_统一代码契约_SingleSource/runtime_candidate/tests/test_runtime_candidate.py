@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 from core_schemas import (
+    SubjectRef,
     M03PersonProfileProjection, M03TrendRequest, M03TrendSummary,
     M07CalculationReceipt, M07CalculationRequest, M07FactOperand,
 )
@@ -51,8 +52,8 @@ def sample_graph() -> PlanGraphSnapshot:
 def sample_plan() -> M04PlanVersion:
     graph = sample_graph().to_payload()
     return M04PlanVersion(
-        tenant_id=TENANT,
-        subject_person_id=SUBJECT_ID,
+        tenant_id=UUID(TENANT),
+        subject_person_id=UUID(SUBJECT_ID),
         task_id=TASK_ID,
         task_plan_version_ref=str(uuid4()),
         version_no=1,
@@ -198,7 +199,8 @@ class DependencyManagerTests(unittest.TestCase):
 
     def test_snapshot_round_trip_preserves_dependency_refs(self) -> None:
         self.assertEqual(
-            PlanGraphSnapshot.from_payload(self.graph.to_payload()), self.graph
+            PlanGraphSnapshot.from_payload(self.graph.to_payload()).to_payload(),
+            self.graph.to_payload(),
         )
 
 
@@ -318,8 +320,8 @@ def approved_binding(owner: str, response_ref: str, release_ref: str) -> PortBin
 
 def auth_context() -> AuthorizationContext:
     return AuthorizationContext(
-        tenant_id=TENANT,
-        subject_person_id=SUBJECT_ID,
+        tenant_id=UUID(TENANT),
+        subject_person_id=UUID(SUBJECT_ID),
         subject_ref="subject-synthetic-001",
         purpose="health-analysis",
         authorization_epoch=7,
@@ -342,8 +344,8 @@ class OwnerPortAdapterTests(unittest.IsolatedAsyncioTestCase):
         as_of = datetime.now(timezone.utc)
         projection = M03PersonProfileProjection(
             projection_ref="projection-001",
-            tenant_id=TENANT,
-            subject_ref=context.subject_ref,
+            tenant_id=UUID(TENANT),
+            subject_ref=SubjectRef(value=context.subject_ref),
             purpose=context.purpose,
             authorization_epoch=7,
             guard_receipt_ref="guard-1",
@@ -382,7 +384,7 @@ class OwnerPortAdapterTests(unittest.IsolatedAsyncioTestCase):
         as_of = datetime.now(timezone.utc)
         projection = M03PersonProfileProjection(
             projection_ref="projection-002",
-            tenant_id=TENANT,
+            tenant_id=UUID(TENANT),
             subject_ref="another-subject",
             purpose=context.purpose,
             authorization_epoch=7,
@@ -418,7 +420,7 @@ class OwnerPortAdapterTests(unittest.IsolatedAsyncioTestCase):
         context = auth_context()
         as_of = datetime.now(timezone.utc)
         request = M03TrendRequest(
-            subject_ref=context.subject_ref,
+            subject_ref=SubjectRef(value=context.subject_ref),
             purpose=context.purpose,
             metric_code="WEIGHT",
             effective_from=as_of - timedelta(days=30),
@@ -430,7 +432,7 @@ class OwnerPortAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         summary = M03TrendSummary(
             summary_ref="trend-001",
-            subject_ref=context.subject_ref,
+            subject_ref=SubjectRef(value=context.subject_ref),
             purpose=context.purpose,
             m02_read_receipt_ref="m02-read-001",
             authorization_epoch=7,
@@ -458,8 +460,8 @@ class OwnerPortAdapterTests(unittest.IsolatedAsyncioTestCase):
         as_of = datetime.now(timezone.utc)
         projection = M03PersonProfileProjection(
             projection_ref="projection-003",
-            tenant_id=TENANT,
-            subject_ref=context.subject_ref,
+            tenant_id=UUID(TENANT),
+            subject_ref=SubjectRef(value=context.subject_ref),
             purpose=context.purpose,
             authorization_epoch=7,
             guard_receipt_ref="guard-1",
@@ -505,8 +507,8 @@ class OwnerPortAdapterTests(unittest.IsolatedAsyncioTestCase):
         context = auth_context()
         fact_ref = uuid4()
         request = M07CalculationRequest(
-            tenant_id=TENANT,
-            subject_person_id=SUBJECT_ID,
+            tenant_id=UUID(TENANT),
+            subject_person_id=UUID(SUBJECT_ID),
             operator_code="BMI",
             operator_release_ref="BMI-2026.1",
             fact_version_refs=(fact_ref,),
@@ -523,8 +525,8 @@ class OwnerPortAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         receipt = M07CalculationReceipt(
             receipt_ref=uuid4(),
-            tenant_id=TENANT,
-            subject_person_id=SUBJECT_ID,
+            tenant_id=UUID(TENANT),
+            subject_person_id=UUID(SUBJECT_ID),
             operator_code="BMI",
             operator_release_ref="BMI-2026.1",
             input_sha256="b" * 64,
@@ -548,8 +550,8 @@ class OwnerPortAdapterTests(unittest.IsolatedAsyncioTestCase):
         context = auth_context()
         fact_ref = uuid4()
         request = M07CalculationRequest(
-            tenant_id=TENANT,
-            subject_person_id=SUBJECT_ID,
+            tenant_id=UUID(TENANT),
+            subject_person_id=UUID(SUBJECT_ID),
             operator_code="BMI",
             operator_release_ref="BMI-2026.1",
             fact_version_refs=(fact_ref,),
@@ -566,8 +568,8 @@ class OwnerPortAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         receipt = M07CalculationReceipt(
             receipt_ref=uuid4(),
-            tenant_id=TENANT,
-            subject_person_id=SUBJECT_ID,
+            tenant_id=UUID(TENANT),
+            subject_person_id=UUID(SUBJECT_ID),
             operator_code="BMI",
             operator_release_ref="BMI-2025.1",
             input_sha256="d" * 64,
@@ -589,8 +591,8 @@ class OwnerPortAdapterTests(unittest.IsolatedAsyncioTestCase):
         context = auth_context()
         fact_ref = uuid4()
         request = M07CalculationRequest(
-            tenant_id=TENANT,
-            subject_person_id=SUBJECT_ID,
+            tenant_id=UUID(TENANT),
+            subject_person_id=UUID(SUBJECT_ID),
             operator_code="BMI",
             operator_release_ref="BMI-2026.1",
             fact_version_refs=(fact_ref,),
@@ -607,8 +609,8 @@ class OwnerPortAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         receipt = M07CalculationReceipt(
             receipt_ref=uuid4(),
-            tenant_id=TENANT,
-            subject_person_id=SUBJECT_ID,
+            tenant_id=UUID(TENANT),
+            subject_person_id=UUID(SUBJECT_ID),
             operator_code="BMI",
             operator_release_ref="BMI-2026.1",
             input_sha256="f" * 64,
