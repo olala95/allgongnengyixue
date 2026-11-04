@@ -161,6 +161,27 @@ class P0DM04SimCrosswalkTests(unittest.TestCase):
         self.assertIsNone(repo_inventory["frontend_root"])
         self.assertEqual(repo_inventory["database_current_revision"], "NOT_RUN")
 
+    def test_f01_legacy_state_mapping_is_registered_but_not_production_approved(self):
+        mapping = json.loads(
+            (
+                REPO_ROOT
+                / "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/"
+                "f01_v14_state_mapping.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(
+            mapping["status"],
+            "REGISTERED_MAPPING_REQUIRES_EXECUTABLE_ADAPTER_AND_REVIEW",
+        )
+        self.assertEqual(mapping["environment_scope"], "SYNTHETIC_DEV_SANDBOX_ONLY")
+        self.assertIs(mapping["production_usable"], False)
+        self.assertEqual(len(mapping["mappings"]), 6)
+        payment = next(row for row in mapping["mappings"] if row["mapping_id"] == "F01-MAP-04")
+        self.assertIs(payment["target"]["payment_grants_health_data_access"], False)
+        self.assertIs(payment["target"]["payment_replaces_professional_review"], False)
+        self.assertEqual(payment["sandbox_positive_control_state"], "ACTIVE_SYNTHETIC_ONLY")
+        self.assertEqual(mapping["default_when_context_insufficient"], "UNRESOLVED_MAPPING_HOLD")
+
 
 
 
