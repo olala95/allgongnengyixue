@@ -846,9 +846,9 @@
         "M16",
         "M17"
       ],
-      "decision": "逐项确认P0-C 15类候选事件的Source Owner、payload schema、消费者、ACK、幂等/顺序/重放合同，并裁决M07/M11/M05/M03事件源缺口",
-      "status": "P0C_CANDIDATE_NOT_REGISTERED_CONSUMER_INVENTORY_NOT_SCANNED",
-      "blocked_behavior": "不得假设消费者已订阅；缺事件时必须Owner回源核验，无法核验则HOLD/WAIT"
+      "decision": "逐项确认P0-C 15类候选事件的Source Owner、payload Schema、聚合/sequence语义、消费者Owner、ReadPort、ACK、幂等/重试/DLQ/backfill合同，并裁决M07/M11/M05/M03事件源缺口",
+      "status": "P0C_CANDIDATE_NOT_REGISTERED_CONSUMER_SCAN_PARTIAL_FULL_REPOSITORY_SCAN_NOT_RUN",
+      "blocked_behavior": "不得假设消费者已订阅；当前只完成DEV04目录扫描，完整仓库Port/Handler/部署扫描NOT_RUN；缺事件时必须Owner回源核验，无法核验则HOLD/WAIT"
     },
     {
       "id": "P1C-OD-02",
