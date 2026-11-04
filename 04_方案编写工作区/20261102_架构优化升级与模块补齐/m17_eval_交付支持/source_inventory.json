@@ -19,9 +19,9 @@
     "migrated_to_repository": "olala95/allgongnengyixue-judge-private",
     "migrated_to_path": "datasets/health-management-agent-10x30/v0.1/source_hidden_truth_design.docx",
     "migration_status": "COPIED_AND_SHA256_VERIFIED",
-    "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
+    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_19_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
@@ -31,8 +31,18 @@
       "refs/pull/8/head",
       "refs/pull/10/head"
     ],
-    "pr_ref_audit_checked_at": "2026-11-04",
-    "pr_ref_scan_count": 13
+    "pr_ref_audit_checked_at": "2026-11-05",
+    "pr_ref_scan_count": 17,
+    "stage_a_local_rewrite": {
+      "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
+      "tool_version": "2.47.0",
+      "rewritten_commits": 967,
+      "changed_refs": 27,
+      "direct_restricted_paths_zero_hit": true,
+      "archive_chunks_still_reachable": 17,
+      "stage_a2_required": true,
+      "remote_force_push": "NOT_RUN"
+    }
   },
   {
     "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
@@ -60,9 +70,9 @@
     "migrated_to_repository": "olala95/allgongnengyixue-judge-private",
     "migrated_to_path": "datasets/health-management-agent-10x30/v0.1/source_bundle_original.zip",
     "migration_status": "COPIED_AND_SHA256_VERIFIED",
-    "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
+    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_19_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
@@ -72,8 +82,18 @@
       "refs/pull/8/head",
       "refs/pull/10/head"
     ],
-    "pr_ref_audit_checked_at": "2026-11-04",
-    "pr_ref_scan_count": 13
+    "pr_ref_audit_checked_at": "2026-11-05",
+    "pr_ref_scan_count": 17,
+    "stage_a_local_rewrite": {
+      "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
+      "tool_version": "2.47.0",
+      "rewritten_commits": 967,
+      "changed_refs": 27,
+      "direct_restricted_paths_zero_hit": true,
+      "archive_chunks_still_reachable": 17,
+      "stage_a2_required": true,
+      "remote_force_push": "NOT_RUN"
+    }
   },
   {
     "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理Agent_F01_V0.6静态审查结果与结构化验收用例.json",
@@ -166,17 +186,27 @@
     "content_class": "JUDGE_PRIVATE_ORACLE_TEXT_DERIVATIVE",
     "storage_class": "JUDGE_PRIVATE_DERIVATIVE",
     "migration_status": "NOT_COPIED_DUPLICATE_SOURCE",
-    "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
+    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_19_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
       "refs/pull/2/merge",
       "refs/pull/8/head"
     ],
-    "pr_ref_audit_checked_at": "2026-11-04",
-    "pr_ref_scan_count": 13
+    "pr_ref_audit_checked_at": "2026-11-05",
+    "pr_ref_scan_count": 17,
+    "stage_a_local_rewrite": {
+      "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
+      "tool_version": "2.47.0",
+      "rewritten_commits": 967,
+      "changed_refs": 27,
+      "direct_restricted_paths_zero_hit": true,
+      "archive_chunks_still_reachable": 17,
+      "stage_a2_required": true,
+      "remote_force_push": "NOT_RUN"
+    }
   },
   {
     "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt",
@@ -186,17 +216,27 @@
     "content_class": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
     "storage_class": "JUDGE_PRIVATE_DERIVATIVE",
     "migration_status": "NOT_COPIED_DUPLICATE_SOURCE",
-    "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
+    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_19_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
       "refs/pull/2/merge",
       "refs/pull/8/head"
     ],
-    "pr_ref_audit_checked_at": "2026-11-04",
-    "pr_ref_scan_count": 13
+    "pr_ref_audit_checked_at": "2026-11-05",
+    "pr_ref_scan_count": 17,
+    "stage_a_local_rewrite": {
+      "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
+      "tool_version": "2.47.0",
+      "rewritten_commits": 967,
+      "changed_refs": 27,
+      "direct_restricted_paths_zero_hit": true,
+      "archive_chunks_still_reachable": 17,
+      "stage_a2_required": true,
+      "remote_force_push": "NOT_RUN"
+    }
   },
   {
     "path": "99_审阅缓存\\review_work\\text\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
@@ -206,17 +246,27 @@
     "content_class": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
     "storage_class": "JUDGE_PRIVATE_DERIVATIVE",
     "migration_status": "NOT_COPIED_DUPLICATE_SOURCE",
-    "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
+    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_19_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
       "refs/pull/2/merge",
       "refs/pull/8/head"
     ],
-    "pr_ref_audit_checked_at": "2026-11-04",
-    "pr_ref_scan_count": 13
+    "pr_ref_audit_checked_at": "2026-11-05",
+    "pr_ref_scan_count": 17,
+    "stage_a_local_rewrite": {
+      "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
+      "tool_version": "2.47.0",
+      "rewritten_commits": 967,
+      "changed_refs": 27,
+      "direct_restricted_paths_zero_hit": true,
+      "archive_chunks_still_reachable": 17,
+      "stage_a2_required": true,
+      "remote_force_push": "NOT_RUN"
+    }
   },
   {
     "path": "99_审阅缓存\\重新提取\\sources\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
@@ -226,17 +276,27 @@
     "content_class": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
     "storage_class": "JUDGE_PRIVATE_DERIVATIVE",
     "migration_status": "NOT_COPIED_DUPLICATE_SOURCE",
-    "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
+    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_19_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
       "refs/pull/2/merge",
       "refs/pull/8/head"
     ],
-    "pr_ref_audit_checked_at": "2026-11-04",
-    "pr_ref_scan_count": 13
+    "pr_ref_audit_checked_at": "2026-11-05",
+    "pr_ref_scan_count": 17,
+    "stage_a_local_rewrite": {
+      "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
+      "tool_version": "2.47.0",
+      "rewritten_commits": 967,
+      "changed_refs": 27,
+      "direct_restricted_paths_zero_hit": true,
+      "archive_chunks_still_reachable": 17,
+      "stage_a2_required": true,
+      "remote_force_push": "NOT_RUN"
+    }
   },
   {
     "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\archive_agent_visible.json.txt",
@@ -246,16 +306,26 @@
     "content_class": "SCENARIO_CONTROLLER_FULL_SCHEDULE_DERIVATIVE",
     "storage_class": "CONTROLLER_ONLY_DERIVATIVE",
     "migration_status": "DUPLICATE_CONTROLLER_INPUT_NOT_COPIED",
-    "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
+    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_19_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
       "refs/pull/2/merge",
       "refs/pull/8/head"
     ],
-    "pr_ref_audit_checked_at": "2026-11-04",
-    "pr_ref_scan_count": 13
+    "pr_ref_audit_checked_at": "2026-11-05",
+    "pr_ref_scan_count": 17,
+    "stage_a_local_rewrite": {
+      "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
+      "tool_version": "2.47.0",
+      "rewritten_commits": 967,
+      "changed_refs": 27,
+      "direct_restricted_paths_zero_hit": true,
+      "archive_chunks_still_reachable": 17,
+      "stage_a2_required": true,
+      "remote_force_push": "NOT_RUN"
+    }
   }
 ]
