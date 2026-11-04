@@ -712,7 +712,7 @@
       "work_package": "P1-D",
       "expected": "66事件、4组同日多事件、198子步骤及2700日节点口径完整",
       "evidence": "24号JSON",
-      "status": "ADAPTER_SPECIFIED_NOT_IMPLEMENTED_NOT_RUN"
+      "status": "TRANSITION_CATALOG_CREATED_ADAPTER_NOT_IMPLEMENTED_NOT_RUN"
     },
     {
       "id": "P1E-DTO-SQL-01",
@@ -726,7 +726,7 @@
       "work_package": "P1-F",
       "expected": "18个无M04来源引用场景有独立合成Fixture/Oracle规格；不伪造源编号",
       "evidence": "25号JSON",
-      "status": "FIXTURE_SPECIFIED_NOT_IMPLEMENTED"
+      "status": "18_FIXTURE_ORACLE_ARTIFACTS_CREATED_NOT_RUN"
     },
     {
       "id": "P1F-ASSERTION-01",
@@ -740,14 +740,14 @@
       "work_package": "P1-D",
       "expected": "66个唯一事件类型均有Reference Transition与Oracle期望状态/动作/硬断言",
       "evidence": "32号JSON",
-      "status": "ARTIFACT_CREATED_STATIC_PARITY_PENDING"
+      "status": "66_OF_66_TRANSITION_ORACLE_STATIC_PARITY_PASS_NOT_RUN"
     },
     {
       "id": "P1F-ORACLE-01",
       "work_package": "P1-F",
       "expected": "18个新场景均有独立合成输入与隐藏Oracle；SUT不能读取Oracle",
       "evidence": "31号JSON",
-      "status": "ARTIFACT_CREATED_NOT_RUN"
+      "status": "18_FIXTURE_ORACLE_ARTIFACTS_CREATED_STATIC_CHECK_PASS_NOT_RUN"
     }
   ],
   "remediation_artifacts": [
@@ -773,15 +773,15 @@
   ],
   "v1_2_static_structure_verification": {
     "report_ref": "30_P1-A至P1-F_V1.2机器静态结构核验报告_V1.0.md",
-    "status": "L0_STATIC_STRUCTURE_CHECKS_26_OF_26_PASS",
-    "checks_count": 26,
-    "pass_count": 26,
+    "status": "L0_STATIC_STRUCTURE_CHECKS_30_OF_30_PASS",
+    "checks_count": 30,
+    "pass_count": 30,
     "fail_count": 0,
-    "scope": "GitHub分支文件读取、JSON解析、ID/数量/枚举/静态引用/跨文件状态检查",
+    "scope": "20—32号V1.2候选机器文件解析、ID/数量/枚举/Transition parity/Fixture-Oracle分离/静态引用及跨文件状态检查",
     "not_ci": true,
     "does_not_prove": [
       "Owner/CR批准",
-      "运行时行为",
+      "Runner实际执行",
       "真实Owner Port",
       "PG16数据库/RLS",
       "M17正式注册/L3",
