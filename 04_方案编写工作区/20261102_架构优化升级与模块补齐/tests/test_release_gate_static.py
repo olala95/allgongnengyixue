@@ -53,9 +53,11 @@ class ReleaseGateStaticTests(unittest.TestCase):
         self.assertEqual(self.worker["owner_signatures"],[])
 
     def test_m04_and_dev05_do_not_create_duplicate_authoritative_task_objects(self):
+        m04_code=strip_sql_comments(self.m04_sql).lower()
+        worker_code=strip_sql_comments(self.worker_sql).lower()
         for forbidden in ("m00_task_checkpoints","m00_execution_attempts","m00_agent_tasks"):
-            self.assertNotIn(forbidden,self.m04_sql.lower())
-            self.assertNotIn(forbidden,self.worker_sql.lower())
+            self.assertNotIn(forbidden,m04_code)
+            self.assertNotIn(forbidden,worker_code)
         self.assertIn("fm_v14.m04_execution_attempts",self.m04_sql)
         self.assertIn("fm_v14.m00_worker_leases",self.worker_sql)
         self.assertIn("checkpoint_ref",self.worker_sql)
