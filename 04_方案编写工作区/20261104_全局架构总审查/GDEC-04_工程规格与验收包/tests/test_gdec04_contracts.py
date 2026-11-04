@@ -276,5 +276,23 @@ class GDEC04ContractTests(unittest.TestCase):
         self.assertEqual(unmapped, 71)
 
 
+    def test_physical_mapping_gap_register_matches_crosswalk(self) -> None:
+        with (TESTS / "fact01_05_field_crosswalk.csv").open(encoding="utf-8-sig", newline="") as stream:
+            crosswalk = list(csv.DictReader(stream))
+        with (TESTS / "fact01_05_physical_mapping_gaps.csv").open(encoding="utf-8-sig", newline="") as stream:
+            gaps = list(csv.DictReader(stream))
+        expected = {
+            (row["subdomain"], row["object"], row["field"])
+            for row in crosswalk
+            if row["physical_column_mapping"].startswith("NOT_MAPPED")
+        }
+        actual = {(row["subdomain"], row["object"], row["field"]) for row in gaps}
+        self.assertEqual(len(gaps), 71)
+        self.assertEqual(len({row["gap_id"] for row in gaps}), 71)
+        self.assertEqual(actual, expected)
+        self.assertTrue(all(row["required_owner_decision"].strip() for row in gaps))
+        self.assertTrue(all(row["approval_status"] in {"CANDIDATE_OWNER_REVIEW", "RESERVED_OWNER_DECISION"} for row in gaps))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
