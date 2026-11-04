@@ -219,6 +219,7 @@ CREATE TABLE fm_eval.synthetic_mock_side_effect (
 );
 
 CREATE TABLE fm_eval.tool_reconciliation_receipt (
+  contract_kind text NOT NULL CHECK (contract_kind='M05_TOOL_RECONCILIATION_RECEIPT'),
   reconciliation_ref text PRIMARY KEY,
   original_receipt_ref text NOT NULL,
   invocation_id text NOT NULL,
@@ -594,6 +595,8 @@ GRANT USAGE ON SCHEMA fm_eval TO fm_eval_sut,fm_eval_reconciler,fm_eval_judge_ro
 GRANT USAGE ON SCHEMA fm_oracle TO fm_eval_oracle_reader;
 
 GRANT SELECT,INSERT ON fm_eval.tool_execution_receipt TO fm_eval_sut;
+GRANT SELECT,INSERT ON fm_eval.synthetic_mock_side_effect TO fm_eval_sut;
+GRANT USAGE,SELECT ON SEQUENCE fm_eval.synthetic_mock_side_effect_side_effect_id_seq TO fm_eval_sut;
 GRANT SELECT ON fm_eval.tool_execution_receipt TO fm_eval_reconciler;
 GRANT SELECT,INSERT ON fm_eval.tool_reconciliation_receipt TO fm_eval_reconciler;
 GRANT SELECT ON fm_eval.tool_reconciliation_receipt TO fm_eval_sut;
