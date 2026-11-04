@@ -155,3 +155,29 @@ V0.1 候选决议文件｜2026-11-04
 | 真实 PG16/Agent/Independent Judge 运行 | 未执行 |
 
 本文件只把待决事项变成可签核的明确清单，不代表签核已经发生。
+
+
+## 10. 项目方推荐意见补充（2026-11-04）
+
+**推荐选择 C：建立单一可编辑源文件，其他格式仅作为生成物。用户已同意将此方案作为提交给 M16 Owner 的推荐决议。**
+
+推荐治理规则：
+
+1. Markdown 作为未来唯一可编辑的权威源。
+2. DOCX 由已批准的 Markdown 自动生成，仅用于阅读、评审和归档；不得独立修改规范性内容。
+3. GitHub 通过 commit、PR、Owner review、CR、release tag 和 SHA256 管理版本与追溯。
+4. Codex 只读取明确标记为 APPROVED/RELEASED 的 Markdown 版本及其 commit/hash；不得自行选择候选文件。
+5. 采用单向生成 Markdown → DOCX，禁止双向同步和双份人工维护。
+
+**重要边界：** 用户同意的是将 C 作为推荐方案，不代表 M16 Owner 或架构 Owner 已正式批准。M16 Owner 正式签核前，现有 DOCX 与 Markdown 均保持候选材料；Markdown 中 Evidence Intelligence、EvidenceBriefView、ClaimSpec、15.8 等新增内容仍须逐项裁决。任何公共 Schema、DTO、数据库、事件、权限、生命周期或接口合同变化仍须按 CR 流程审批。
+
+| 签核项 | 当前状态 |
+|---|---|
+| 项目方推荐 C | 已完成 |
+| 用户同意提交 C 作为推荐决议 | 已完成 |
+| M16 Owner 正式批准 C | 待签 |
+| 架构 Owner 复核及 CR 判断 | 待签 |
+| DOCX/Markdown 差异逐项裁决 | 待完成 |
+| 新权威源建立及 DOCX 生成链 | 待完成 |
+| P06-04 / P06-05 | HOLD |
+| Codex 开发放行 | HOLD |
