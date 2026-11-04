@@ -1,0 +1,800 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_id": "P1B-15-EVENT-ENUM-COMPATIBILITY",
+  "version": "1.2-candidate",
+  "title": "P1-B 15类事件枚举兼容与Owner裁决映射",
+  "meta": {
+    "status": "RUNTIME_ENUM_COMPATIBILITY_CANDIDATE_OWNER_CR_PENDING",
+    "source_event_mapping_blob_sha": "857ab6357cc59f6c5c0121b4462573971c7f103a",
+    "source_dependency_model_blob_sha": "bbf39ea0018282b3af970084b6a9c2169d34d381",
+    "envelope_schema_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-envelope.schema.json",
+    "envelope_schema_blob_sha": "bd5684a632a9ae812b75122eeef560a91cacdebf",
+    "event_count": 15,
+    "registered_event_count": 0,
+    "consumer_inventory_status": "NOT_SCANNED",
+    "execution_status": "NOT_RUN"
+  },
+  "existing_runtime_dependency_kinds": [
+    "FACT_VERSION",
+    "KNOWLEDGE_RELEASE",
+    "RULE_RELEASE",
+    "OPERATOR_RELEASE",
+    "AUTHORIZATION_EPOCH",
+    "M08_RECEIPT",
+    "M02_READ_RECEIPT",
+    "M03_PROJECTION",
+    "M07_RECEIPT",
+    "CAPABILITY_RELEASE"
+  ],
+  "existing_runtime_change_events": [
+    "VERSION_REPLACED",
+    "REVOKED",
+    "CONFLICT_OPENED",
+    "CONFLICT_RESOLVED",
+    "RELEASE_PUBLISHED",
+    "AUTHORIZATION_REVOKED",
+    "RECEIPT_INVALIDATED"
+  ],
+  "compatibility_rules": [
+    "runtime_dependency_kind只允许使用现有10种DependencyKind；candidate_dependency_kind不得写入现有运行时枚举字段。",
+    "runtime_change_event只允许使用现有7种ChangeEvent；candidate_change_event不得写入现有运行时枚举字段。",
+    "CONFLICT_OPENED_OR_RESOLVED必须根据Owner批准的payload.state映射为CONFLICT_OPENED或CONFLICT_RESOLVED；未知状态HOLD。",
+    "RELEASE_PUBLISHED_OR_REVOKED必须根据Owner批准的payload.status映射为RELEASE_PUBLISHED或REVOKED；未知状态HOLD。",
+    "OWNER_STATE_DERIVED和SOURCE_PAUSED当前无可安全等价的ChangeEvent，不得强行映射为VERSION_REPLACED或REVOKED。",
+    "M05/M17新DependencyKind必须由对应Owner判断复用既有权威版本，或提交CR；未批准时不创建DependencyRef。",
+    "事件仅触发重新核验；Owner ReadPort/Receipt才是权威当前状态。",
+    "Inbox幂等键为consumer_name + event_id；aggregate_version与sequence_no独立校验。",
+    "旧版本引用缺失时受控回源；无法回源则HOLD/RECONCILIATION_REQUIRED。"
+  ],
+  "proposed_new_dependency_kinds_not_approved": [
+    "M05_SOURCE_STATUS",
+    "M05_TOOL_BINDING",
+    "M05_EXTERNAL_RECEIPT",
+    "M11_GOAL_VERSION",
+    "M11_PLAN_VERSION",
+    "M17_CREDENTIAL",
+    "M17_REVIEW_DECISION"
+  ],
+  "event_mappings": [
+    {
+      "event_type": "m01.authorization.barrier_raised",
+      "source_owner": "M01/AUTH04",
+      "source_dependency_term": "AUTHORIZATION_EPOCH",
+      "runtime_dependency_kind": "AUTHORIZATION_EPOCH",
+      "candidate_dependency_kind": null,
+      "dependency_kind_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "source_change_event_term": "AUTHORIZATION_REVOKED",
+      "runtime_change_event": "AUTHORIZATION_REVOKED",
+      "candidate_change_event": null,
+      "change_event_selector": null,
+      "change_event_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "candidate_action": "AUTHORIZATION_HOLD",
+      "payload_fields": [
+        {
+          "name": "subject_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "authorization_epoch",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "barrier_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "scope_fingerprint",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "effective_at",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m01.consent.revoked",
+      "source_owner": "M01/AUTH03/AUTH04",
+      "source_dependency_term": "AUTHORIZATION_EPOCH",
+      "runtime_dependency_kind": "AUTHORIZATION_EPOCH",
+      "candidate_dependency_kind": null,
+      "dependency_kind_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "source_change_event_term": "AUTHORIZATION_REVOKED",
+      "runtime_change_event": "AUTHORIZATION_REVOKED",
+      "candidate_change_event": null,
+      "change_event_selector": null,
+      "change_event_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "candidate_action": "AUTHORIZATION_HOLD",
+      "payload_fields": [
+        {
+          "name": "consent_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "consent_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "authorization_epoch",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "purpose_scope",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m01.authorization.scope_changed",
+      "source_owner": "M01/AUTH02/AUTH03",
+      "source_dependency_term": "AUTHORIZATION_EPOCH",
+      "runtime_dependency_kind": "AUTHORIZATION_EPOCH",
+      "candidate_dependency_kind": null,
+      "dependency_kind_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "source_change_event_term": "AUTHORIZATION_REVOKED",
+      "runtime_change_event": "AUTHORIZATION_REVOKED",
+      "candidate_change_event": null,
+      "change_event_selector": null,
+      "change_event_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "candidate_action": "AUTHORIZATION_HOLD",
+      "payload_fields": [
+        {
+          "name": "source_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "source_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "authorization_epoch",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "scope_fingerprint",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m02.fact.lifecycle_changed",
+      "source_owner": "M02/FACT01/FACT02",
+      "source_dependency_term": "FACT_VERSION",
+      "runtime_dependency_kind": "FACT_VERSION",
+      "candidate_dependency_kind": null,
+      "dependency_kind_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "source_change_event_term": "OWNER_STATE_DERIVED",
+      "runtime_change_event": null,
+      "candidate_change_event": "OWNER_STATE_DERIVED",
+      "change_event_selector": null,
+      "change_event_status": "SELECTOR_OR_CR_REQUIRED",
+      "candidate_action": "REASSESS_OR_INVALIDATE_EXACT_DEPENDENTS",
+      "payload_fields": [
+        {
+          "name": "fact_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "fact_version_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "lifecycle_action",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "decision_eligible",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "source_hash",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m02.fact.conflict_changed",
+      "source_owner": "M02/FACT04",
+      "source_dependency_term": "FACT_VERSION",
+      "runtime_dependency_kind": "FACT_VERSION",
+      "candidate_dependency_kind": null,
+      "dependency_kind_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "source_change_event_term": "CONFLICT_OPENED_OR_RESOLVED",
+      "runtime_change_event": null,
+      "candidate_change_event": "CONFLICT_OPENED_OR_RESOLVED",
+      "change_event_selector": {
+        "source_field": "payload.state",
+        "mapping": {
+          "OPEN": "CONFLICT_OPENED",
+          "RESOLVED": "CONFLICT_RESOLVED"
+        },
+        "unknown": "HOLD_UNMAPPED_STATE"
+      },
+      "change_event_status": "SELECTOR_OR_CR_REQUIRED",
+      "candidate_action": "WAIT_FACT_CONFLICT_OR_REASSESS",
+      "payload_fields": [
+        {
+          "name": "conflict_ticket_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "ticket_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "state",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "affected_fact_refs",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m08.rule.release_published",
+      "source_owner": "M08",
+      "source_dependency_term": "RULE_RELEASE",
+      "runtime_dependency_kind": "RULE_RELEASE",
+      "candidate_dependency_kind": null,
+      "dependency_kind_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "source_change_event_term": "RELEASE_PUBLISHED",
+      "runtime_change_event": "RELEASE_PUBLISHED",
+      "candidate_change_event": null,
+      "change_event_selector": null,
+      "change_event_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "candidate_action": "WAIT_RULE_THEN_REEVALUATE",
+      "payload_fields": [
+        {
+          "name": "release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "manifest_hash",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "release_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m08.rule.release_revoked",
+      "source_owner": "M08",
+      "source_dependency_term": "RULE_RELEASE",
+      "runtime_dependency_kind": "RULE_RELEASE",
+      "candidate_dependency_kind": null,
+      "dependency_kind_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "source_change_event_term": "REVOKED",
+      "runtime_change_event": "REVOKED",
+      "candidate_change_event": null,
+      "change_event_selector": null,
+      "change_event_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "candidate_action": "WAIT_RULE",
+      "payload_fields": [
+        {
+          "name": "release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "revocation_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "rule_high_watermark",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m16.knowledge.release_published",
+      "source_owner": "M16",
+      "source_dependency_term": "KNOWLEDGE_RELEASE",
+      "runtime_dependency_kind": "KNOWLEDGE_RELEASE",
+      "candidate_dependency_kind": null,
+      "dependency_kind_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "source_change_event_term": "RELEASE_PUBLISHED",
+      "runtime_change_event": "RELEASE_PUBLISHED",
+      "candidate_change_event": null,
+      "change_event_selector": null,
+      "change_event_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "candidate_action": "RETRIEVAL_REQUIRED",
+      "payload_fields": [
+        {
+          "name": "knowledge_release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "graph_release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "manifest_hash",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m16.knowledge.release_revoked",
+      "source_owner": "M16",
+      "source_dependency_term": "KNOWLEDGE_RELEASE",
+      "runtime_dependency_kind": "KNOWLEDGE_RELEASE",
+      "candidate_dependency_kind": null,
+      "dependency_kind_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "source_change_event_term": "REVOKED",
+      "runtime_change_event": "REVOKED",
+      "candidate_change_event": null,
+      "change_event_selector": null,
+      "change_event_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "candidate_action": "RETRIEVAL_REQUIRED",
+      "payload_fields": [
+        {
+          "name": "release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "revocation_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "source_refs",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m16.evidence.source_withdrawn",
+      "source_owner": "M16",
+      "source_dependency_term": "KNOWLEDGE_RELEASE",
+      "runtime_dependency_kind": "KNOWLEDGE_RELEASE",
+      "candidate_dependency_kind": null,
+      "dependency_kind_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "source_change_event_term": "REVOKED",
+      "runtime_change_event": "REVOKED",
+      "candidate_change_event": null,
+      "change_event_selector": null,
+      "change_event_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "candidate_action": "RETRIEVAL_REQUIRED",
+      "payload_fields": [
+        {
+          "name": "source_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "source_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "affected_release_refs",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m17.credential.revoked",
+      "source_owner": "M17",
+      "source_dependency_term": "M17_CREDENTIAL_CANDIDATE_CR_REQUIRED",
+      "runtime_dependency_kind": null,
+      "candidate_dependency_kind": "M17_CREDENTIAL_CANDIDATE_CR_REQUIRED",
+      "dependency_kind_status": "NOT_IN_RUNTIME_ENUM_CR_REQUIRED",
+      "source_change_event_term": "REVOKED",
+      "runtime_change_event": "REVOKED",
+      "candidate_change_event": null,
+      "change_event_selector": null,
+      "change_event_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "candidate_action": "PROFESSIONAL_REVIEW_HOLD",
+      "payload_fields": [
+        {
+          "name": "credential_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "credential_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "scope",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "effective_at",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m17.review_decision.revoked",
+      "source_owner": "M17",
+      "source_dependency_term": "M17_REVIEW_DECISION_CANDIDATE_CR_REQUIRED",
+      "runtime_dependency_kind": null,
+      "candidate_dependency_kind": "M17_REVIEW_DECISION_CANDIDATE_CR_REQUIRED",
+      "dependency_kind_status": "NOT_IN_RUNTIME_ENUM_CR_REQUIRED",
+      "source_change_event_term": "REVOKED",
+      "runtime_change_event": "REVOKED",
+      "candidate_change_event": null,
+      "change_event_selector": null,
+      "change_event_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "candidate_action": "PLAN_RELEASE_HOLD",
+      "payload_fields": [
+        {
+          "name": "decision_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "decision_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "plan_version_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "revocation_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m05.server.paused",
+      "source_owner": "M05",
+      "source_dependency_term": "M05_SOURCE_STATUS_CANDIDATE_CR_REQUIRED",
+      "runtime_dependency_kind": null,
+      "candidate_dependency_kind": "M05_SOURCE_STATUS_CANDIDATE_CR_REQUIRED",
+      "dependency_kind_status": "NOT_IN_RUNTIME_ENUM_CR_REQUIRED",
+      "source_change_event_term": "REVOKED",
+      "runtime_change_event": null,
+      "candidate_change_event": "SOURCE_PAUSED",
+      "change_event_selector": null,
+      "change_event_status": "SELECTOR_OR_CR_REQUIRED",
+      "candidate_action": "TOOL_DEPENDENT_NODE_HOLD",
+      "payload_fields": [
+        {
+          "name": "server_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "server_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "reason_code",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "effective_at",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m05.tool_binding.revoked",
+      "source_owner": "M05",
+      "source_dependency_term": "M05_TOOL_BINDING_CANDIDATE_CR_REQUIRED",
+      "runtime_dependency_kind": null,
+      "candidate_dependency_kind": "M05_TOOL_BINDING_CANDIDATE_CR_REQUIRED",
+      "dependency_kind_status": "NOT_IN_RUNTIME_ENUM_CR_REQUIRED",
+      "source_change_event_term": "REVOKED",
+      "runtime_change_event": "REVOKED",
+      "candidate_change_event": null,
+      "change_event_selector": null,
+      "change_event_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "candidate_action": "TOOL_DEPENDENT_NODE_HOLD",
+      "payload_fields": [
+        {
+          "name": "tool_binding_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "binding_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "revocation_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "event_type": "m04.capability.release_changed",
+      "source_owner": "M04 Registry Owner",
+      "source_dependency_term": "CAPABILITY_RELEASE",
+      "runtime_dependency_kind": "CAPABILITY_RELEASE",
+      "candidate_dependency_kind": null,
+      "dependency_kind_status": "EXISTING_ENUM_CANDIDATE_OWNER_APPROVAL_PENDING",
+      "source_change_event_term": "RELEASE_PUBLISHED_OR_REVOKED",
+      "runtime_change_event": null,
+      "candidate_change_event": "RELEASE_PUBLISHED_OR_REVOKED",
+      "change_event_selector": {
+        "source_field": "payload.status",
+        "mapping": {
+          "PUBLISHED": "RELEASE_PUBLISHED",
+          "REVOKED": "REVOKED"
+        },
+        "unknown": "HOLD_UNMAPPED_STATUS"
+      },
+      "change_event_status": "SELECTOR_OR_CR_REQUIRED",
+      "candidate_action": "CAPABILITY_REVALIDATION_REQUIRED",
+      "payload_fields": [
+        {
+          "name": "capability_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "capability_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "release_hash",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "status",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "payload_schema_status": "OWNER_TO_CONFIRM",
+      "aggregate_type_status": "OWNER_TO_CONFIRM",
+      "aggregate_id_status": "OWNER_TO_CONFIRM",
+      "aggregate_version_status": "OWNER_TO_CONFIRM",
+      "sequence_no_status": "OWNER_TO_CONFIRM",
+      "schema_version_status": "OWNER_TO_CONFIRM",
+      "registered": false,
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA",
+      "execution_status": "NOT_RUN"
+    }
+  ]
+}
