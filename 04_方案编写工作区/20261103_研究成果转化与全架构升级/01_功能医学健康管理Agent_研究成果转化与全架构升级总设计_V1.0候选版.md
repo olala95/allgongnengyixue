@@ -809,3 +809,15 @@ P1-F专项工程规格已形成候选版：
 新增静态校验器和unittest，并接入现有SingleSource Contract Crosswalk Validator工作流。CI当前只代表已配置待运行；未取得GitHub Actions成功Run前不得登记静态PASS。所有24个场景均保持SYNTHETIC_ONLY/CANDIDATE_NOT_REGISTERED/NOT_RUN，不修改既有25组M17 P0断言。
 
 **状态：** OWNER_PORT_AUDIT_DRAFTED / CROSSWALK_DRAFTED / 24_SYNTHETIC_SCENARIOS_DRAFTED / STATIC_VALIDATOR_ADDED_CI_PENDING / OWNER_SIGNOFF_PENDING / CR_NOT_APPROVED / PG16_NOT_RUN / M17_NOT_RUN / NOT_READY_FOR_CODEX。
+
+
+### 24.2 F01入口事件并未解决个人叙述来源Owner（2026-11-04）
+
+补充核对F01 V0.5/V0.6和M00 DEV04后，明确：
+- F01 V0.5存在候选InboundEvent.text、ChatMessageAccepted、FactWriteProposal.source_event_id/source_span，但整体CANDIDATE_NOT_APPROVED/NOT_RUN，相关原子动作NOT_IMPLEMENTED。
+- F01 V0.6仍有F01-A07/A08/A11/A13/A21/A22 OPEN，特别是匿名会话TTL、敏感日志最小化和删除/撤权联动未决。
+- M00 DEV04事件payload只允许最小对象引用和版本，不允许健康明文、报告原文和完整对话；M00 event-catalog仍CANDIDATE ONLY。
+- 因此F01入口输入和来源指针不是已批准的个人叙述存储/ReadPort。P1-F新增P1F-INGRESS-01，并将其挂接PHR-004；个人叙述仍失败关闭。
+- P1-F V1不建设个人叙述向量索引；先明确内容Owner/ReadPort/保留/删除，再决定是否需要全文/关键词/向量检索。
+
+P1-F候选断言从22项扩充为23项，仍全部为P1_HARD且不改变M17原有25组全局P0断言。
