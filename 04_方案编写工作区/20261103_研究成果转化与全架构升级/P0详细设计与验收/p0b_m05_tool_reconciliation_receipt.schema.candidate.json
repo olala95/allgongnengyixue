@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:functional-medicine-agent:p0b:m05-tool-reconciliation-receipt:candidate:v0.1",
+  "title": "M05ToolReconciliationReceipt Candidate V0.1",
+  "$comment": "CANDIDATE ONLY. Append-only evidence for reconciling an immutable original Receipt. Not SingleSource, not CR-approved, not a production contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_kind",
+    "reconciliation_ref",
+    "original_receipt_ref",
+    "invocation_id",
+    "attempt_no",
+    "observed_at",
+    "observed_external_status",
+    "evidence_ref",
+    "response_hash",
+    "reconciler_service_ref",
+    "source_version",
+    "reconciliation_status",
+    "audit_ref",
+    "issued_at"
+  ],
+  "properties": {
+    "contract_kind": {
+      "const": "M05_TOOL_RECONCILIATION_RECEIPT"
+    },
+    "reconciliation_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "original_receipt_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Must reference an existing immutable M05ToolExecutionReceipt."
+    },
+    "invocation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "attempt_no": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "external_operation_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "observed_external_status": {
+      "enum": [
+        "EXECUTED",
+        "NOT_EXECUTED",
+        "PROCESSING",
+        "UNKNOWN",
+        "MISMATCH",
+        "ERROR"
+      ]
+    },
+    "evidence_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "response_hash": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "reconciler_service_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "source_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "supersedes_reconciliation_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "reconciliation_status": {
+      "enum": [
+        "RESOLVED_EXECUTED",
+        "RESOLVED_NOT_EXECUTED",
+        "PENDING",
+        "UNRESOLVED",
+        "REJECTED_INTEGRITY_FAILURE"
+      ]
+    },
+    "audit_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "observed_external_status": {
+            "const": "EXECUTED"
+          }
+        },
+        "required": [
+          "observed_external_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reconciliation_status": {
+            "const": "RESOLVED_EXECUTED"
+          },
+          "external_operation_ref": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "observed_external_status": {
+            "const": "NOT_EXECUTED"
+          }
+        },
+        "required": [
+          "observed_external_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reconciliation_status": {
+            "const": "RESOLVED_NOT_EXECUTED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "observed_external_status": {
+            "const": "PROCESSING"
+          }
+        },
+        "required": [
+          "observed_external_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reconciliation_status": {
+            "const": "PENDING"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "observed_external_status": {
+            "const": "MISMATCH"
+          }
+        },
+        "required": [
+          "observed_external_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reconciliation_status": {
+            "const": "REJECTED_INTEGRITY_FAILURE"
+          }
+        }
+      }
+    }
+  ]
+}
