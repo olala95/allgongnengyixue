@@ -1,0 +1,85 @@
+run:
+  run_id: "41846248925"
+  workflow: "GDEC-04 Static and PG16 Candidate Tests"
+  workflow_url: "https://github.com/olala95/allgongnengyixue/actions/runs/41846248925"
+  git_commit: "b75997d7ef52f1fd7744e43a95ea995ddcdb4810"
+  branch: "audit/20261104-global-architecture-v1-rebased"
+  event: "push"
+  overall_workflow_conclusion: "success"
+  executed_at_utc: "2026-11-04T14:18Z"
+  environment:
+    provider: "GitHub Actions"
+    database: "fm_v14_synthetic_gdec04_ci"
+    postgres_version: "16.15"
+    service_image: "postgres:16"
+    database_storage: "tmpfs"
+    host_binding: "127.0.0.1:5432"
+    production_database_used: false
+    real_user_data_used: false
+  results:
+    static_contracts:
+      status: "PASS"
+      python_unittest_count: 11
+      failures: 0
+      skipped: 0
+      coverage:
+        - "6 JSON Schema files parse as closed objects"
+        - "synthetic fixtures match all 6 JSON contracts"
+        - "76-case acceptance matrix has unique IDs and remains NOT_RUN"
+        - "11 event candidates remain PROPOSED and payload allowlist is checked"
+        - "M00 outbox contains no M02-only fact columns"
+        - "M02 health fact table retains fact-only constraints"
+        - "candidate schema guard/RLS/owner boundaries are statically checked"
+        - "CI PG16 service is tmpfs-backed and disposable"
+    existing_m02_m01_pg16_regression:
+      status: "PASS"
+      assertions_reported: 16
+    gdec04_candidate_pg16_regression:
+      status: "PASS"
+      named_assertions: 31
+      covered:
+        - "M02-R artifact version, parse run, extracted field and evidence reference inserts"
+        - "M02-R cannot write FACT01 or HFG proposal tables"
+        - "M02-R cross-tenant/subject RLS isolation"
+        - "M10 immutable record versions, correction version and CAS head advance"
+        - "M10 cannot write FACT01 or HFG proposal tables"
+        - "FACT02 proposal persistence"
+        - "FACT03 source evidence reference persistence"
+        - "FACT05 snapshot manifest and member references"
+        - "ReconciliationReceipt persistence"
+        - "append-only enforcement for source objects and record versions"
+        - "FACT01 version/head and existing M00 accepted-event Outbox insertion"
+        - "fact/head/audit/Outbox rollback behavior"
+        - "Outbox payload does not contain raw/normalized health values or OCR/symptom text"
+        - "unapproved freshness policy does not create decision eligibility"
+    artifact:
+      name: "gdec04-pg16-evidence"
+      artifact_id: "13331776505"
+      url: "https://github.com/olala95/allgongnengyixue/actions/runs/41845804842/artifacts/13331056749"
+  not_executed:
+    - "76 end-to-end scenario matrix: all remain NOT_RUN"
+    - "M02-R/M10 application service and API integration"
+    - "M00 approved domain event catalog registration"
+    - "M00 runtime rejection of unregistered event/schema"
+    - "full Publisher/Inbox/sequence-gap/DLQ runtime integration"
+    - "M04/M07/M08/M11 dependency invalidation across live services"
+    - "longitudinal multi-seed virtual-agent simulation"
+    - "Independent Judge execution"
+    - "professional reviewer workflow"
+    - "production-like load, resilience and disaster recovery"
+  approvals:
+    m02_owner: "PENDING"
+    m02r_owner: "NOT_ASSIGNED"
+    m10_owner: "NOT_ASSIGNED"
+    m00_owner: "PENDING"
+    m01_owner: "PENDING"
+    m08_professional_safety_owner: "PENDING"
+    m17_qa_owner: "PENDING"
+    required_change_requests: "NOT_APPROVED"
+  release_decision: "HOLD"
+  interpretation: >
+    The static suite and isolated PostgreSQL 16 candidate DDL/regression completed successfully.
+    This validates the candidate table constraints, role boundaries, RLS policies, append-only rules,
+    and selected existing M02/M00 transaction behavior in a disposable synthetic database only.
+    It does not establish application/API integration, event catalog approval, full 76-scenario
+    completion, clinical rule approval, professional review, or production readiness.
