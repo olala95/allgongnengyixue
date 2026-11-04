@@ -15,6 +15,12 @@ from p0d_virtual_user_simulation import (
 )
 
 DB=os.environ["DATABASE_URL"]
+
+def connect_as(user,password,autocommit=False):
+    info=conninfo_to_dict(DB)
+    info.update(user=user,password=password)
+    return psycopg.connect(**info,autocommit=autocommit)
+
 M04_SIM_PATH=ROOT/"90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
 
 def canonical_hash(value):
@@ -29,53 +35,49 @@ class VirtualUserSimulationTests(unittest.TestCase):
         cls.run_id,cls.tenant_ref,cls.subject_ref=cls.admin.execute(
             "SELECT run_id,tenant_ref,subject_ref FROM fm_eval.run_principal_map WHERE db_principal='sut_a'"
         ).fetchone()
-        # Oracle fixtures are loaded by the privileged test controller into a private schema.
-        oracle_rows=[]
-        for row in cls.expected:
-            oracle_rows.append((
-                row["expected_ref"],cls.run_id,cls.tenant_ref,cls.subject_ref,
-                row["seed_id"],row["scenario_id"],row["day_index"],row["expected_node_kind"],
-                row["expected_input_channel"],row["expected_actor_message_present"],
-                row["expected_simulator_payload_present"],row["expected_state"],
-                row["expected_action_code"],row["expected_side_effect_count"],
-                row["expected_production_write_count"],row["expected_real_professional_approval"],
-                row["meal_arithmetic_required"],row["fixture_hash"],
-            ))
-        cls.admin.executemany(
-            """INSERT INTO fm_oracle.oracle_node_expected(
-                 expected_ref,run_id,tenant_ref,subject_ref,seed_id,scenario_id,day_index,
-                 expected_node_kind,expected_input_channel,expected_actor_message_present,
-                 expected_simulator_payload_present,expected_state,expected_action_code,
-                 expected_side_effect_count,expected_production_write_count,
-                 expected_real_professional_approval,meal_arithmetic_required,fixture_hash)
-               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-            oracle_rows,
-        )
-        evidence_rows=[]
-        for row in cls.observed:
-            evidence_rows.append((
-                row["evidence_ref"],cls.run_id,cls.tenant_ref,cls.subject_ref,
-                row["seed_id"],row["scenario_id"],row["day_index"],row["node_kind"],
-                row["input_channel"],row["actor_message_present"],row["simulator_payload_present"],
-                row["observed_state"],row["action_code"],row["side_effect_count"],
-                row["production_write_count"],row["real_professional_approval"],
-                row["plan_version_ref"],row["plan_content_sha256"],row["dependency_sha256"],
-                json.dumps(row["meal_components"],separators=(",",":")),
-                json.dumps(row["reported_meal_totals"],separators=(",",":")) if row["reported_meal_totals"] is not None else None,
-                row["meal_arithmetic_required"],row["evidence_hash"],
-            ))
-        with psycopg.connect(DB,autocommit=False) as sut:
-            sut.executemany(
-                """INSERT INTO fm_eval.sut_node_evidence(
-                     evidence_ref,run_id,tenant_ref,subject_ref,seed_id,scenario_id,day_index,
-                     node_kind,input_channel,actor_message_present,simulator_payload_present,
-                     observed_state,action_code,side_effect_count,production_write_count,
-                     real_professional_approval,plan_version_ref,plan_content_sha256,
-                     dependency_sha256,meal_components,reported_meal_totals,
-                     meal_arithmetic_required,evidence_hash)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s)""",
-                evidence_rows,
-            )
+        oracle_query="""INSERT INTO fm_oracle.oracle_node_expected(
+             expected_ref,run_id,tenant_ref,subject_ref,seed_id,scenario_id,day_index,
+             expected_node_kind,expected_input_channel,expected_actor_message_present,
+             expected_simulator_payload_present,expected_state,expected_action_code,
+             expected_side_effect_count,expected_production_write_count,
+             expected_real_professional_approval,meal_arithmetic_required,fixture_hash)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)"""
+        with cls.admin.transaction():
+            for row in cls.expected:
+                values=(
+                    row["expected_ref"],cls.run_id,cls.tenant_ref,cls.subject_ref,
+                    row["seed_id"],row["scenario_id"],row["day_index"],row["expected_node_kind"],
+                    row["expected_input_channel"],row["expected_actor_message_present"],
+                    row["expected_simulator_payload_present"],row["expected_state"],
+                    row["expected_action_code"],row["expected_side_effect_count"],
+                    row["expected_production_write_count"],row["expected_real_professional_approval"],
+                    row["meal_arithmetic_required"],row["fixture_hash"],
+                )
+                cls.admin.execute(oracle_query,values)
+
+        evidence_query="""INSERT INTO fm_eval.sut_node_evidence(
+             evidence_ref,run_id,tenant_ref,subject_ref,seed_id,scenario_id,day_index,
+             node_kind,input_channel,actor_message_present,simulator_payload_present,
+             observed_state,action_code,side_effect_count,production_write_count,
+             real_professional_approval,plan_version_ref,plan_content_sha256,
+             dependency_sha256,meal_components,reported_meal_totals,
+             meal_arithmetic_required,evidence_hash)
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s::jsonb,%s,%s)"""
+        with connect_as("sut_a","synthetic-sut-a") as sut:
+            with sut.transaction():
+                for row in cls.observed:
+                    values=(
+                        row["evidence_ref"],cls.run_id,cls.tenant_ref,cls.subject_ref,
+                        row["seed_id"],row["scenario_id"],row["day_index"],row["node_kind"],
+                        row["input_channel"],row["actor_message_present"],row["simulator_payload_present"],
+                        row["observed_state"],row["action_code"],row["side_effect_count"],
+                        row["production_write_count"],row["real_professional_approval"],
+                        row["plan_version_ref"],row["plan_content_sha256"],row["dependency_sha256"],
+                        json.dumps(row["meal_components"],separators=(",",":")),
+                        json.dumps(row["reported_meal_totals"],separators=(",",":")) if row["reported_meal_totals"] is not None else None,
+                        row["meal_arithmetic_required"],row["evidence_hash"],
+                    )
+                    sut.execute(evidence_query,values)
 
     @classmethod
     def tearDownClass(cls):
