@@ -3530,7 +3530,7 @@
   },
   "runtime_status": "NOT_IMPLEMENTED",
   "crosswalk_refs": {
-    "p0b_p0c_assertion_crosswalk": "../P0详细设计与验收/12_P0-B_P0-C到M17独立断言完整映射表_V1.0候选版.json",
+    "p0b_p0c_assertion_crosswalk": "../../20261103_研究成果转化与全架构升级/P0详细设计与验收/12_P0-B_P0-C到M17独立断言完整映射表_V1.0候选版.json",
     "p0d_m04_sim_source": "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
   }
 }
