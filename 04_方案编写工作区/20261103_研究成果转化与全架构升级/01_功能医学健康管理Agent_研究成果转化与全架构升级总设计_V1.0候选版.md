@@ -741,3 +741,18 @@ G-EVAL-01根据Pack00证据在“指定DEV03归档范围”内解除；G-EVAL-02
 
 [Run #227](https://github.com/olala95/allgongnengyixue/actions/runs/41791982666)：56+18+5共79/79测试通过，94模型/1,111字段Python↔Schema结构对齐通过。PG16、Judge RLS、四角色容器、VU01、900节点仿真仍NOT_RUN。
 
+
+
+## 22. Nature Portfolio个人健康Agent研究补充（2026-11-04）
+
+本节为V1.0总设计的专项研究补充，不另起架构。详细论文机制、原始代码核验、现有模块逐项差距和合成验收建议见：
+[04_Nature个人健康Agent研究成果与功能医学Agent架构差距补充审查_V1.0.md](04_Nature个人健康Agent研究成果与功能医学Agent架构差距补充审查_V1.0.md)。
+
+本轮新增的关键判断：
+1. Nature《The anatomy of a personal health agent》支持“数据分析、领域解释、健康教练”三类职责动态协作，但不要求本项目新增三个常驻Agent；继续映射到M03/M07、A02/M16/M08、A01/M04/M11，由M04唯一编排。
+2. Nature Health纵向框架的Coherence、Continuity、Adaptation、Agency应作为现有M02/M03/M04/M11/M17的跨模块验收维度，不新建统一Memory Store。
+3. Nature Communications的PHIA研究暴露出通用健康数据统计分析合同的候选缺口：M03当前是描述性趋势，M07是确定性营养计算，A02分析能力主要对应M16通路；建议在既有P1中增加P1-E覆盖审查，不直接复制任意Python代码执行。
+4. Patient Journey和HealthGuide@Home的跟进、偏好、反馈和旅程审计机制，应加入既有M17 Scenario Crosswalk及M11版本化计划闭环。
+5. 所有本项目验证继续使用合成虚拟用户、虚构档案、合成报告、模拟设备、Mock工具和Independent Judge；不招募真实用户、不导入真实或去标识化患者资料。
+
+**状态不变：** 本补充不改变P0-A/B/C/D、PG16、Owner/CR、专业审批或Codex准入状态；所有新增内容为候选研究/验收建议。
