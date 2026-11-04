@@ -153,5 +153,25 @@ class ReleaseGateStaticTests(unittest.TestCase):
         self.assertIn('consumer_name: "m00.test.audit-consumer"',subscriptions)
         self.assertIn("Production subscriptions",subscriptions)
 
+    def test_p0b_machine_signoff_register_has_12_pending_decisions_and_no_fake_approval(self):
+        register=json.loads(read(P0/"p0b_m05_receipt_owner_signoff_register.json"))
+        self.assertEqual(register["decision_count"],12)
+        self.assertFalse(register["formal_cr_approved"])
+        self.assertFalse(register["production_contract_enabled"])
+        self.assertTrue(all(x["approval_status"]=="PENDING" and x["owner_account"] is None and x["cr_number"] is None for x in register["decisions"]))
+        self.assertTrue(all(x["status"]=="PENDING" and x["account"] is None for x in register["global_signoffs"]))
+
+    def test_p1f_pg16_reference_pass_does_not_change_official_m17_scenario_status(self):
+        evidence=json.loads(read(P0/"p1f_pg16_reference_evidence.json"))
+        self.assertEqual(evidence["status"],"REFERENCE_PASS_NOT_OFFICIAL_M17_ACCEPTANCE")
+        self.assertEqual(evidence["tests_passed"],6)
+        self.assertFalse(evidence["official_m17_registry_modified"])
+        self.assertFalse(evidence["official_scenario_status_changed"])
+        self.assertEqual(len(evidence["scenario_crosswalk"]),3)
+        manifest=json.loads(read(ROOT/"04_方案编写工作区/20261103_研究成果转化与全架构升级/P1F详细设计与验收/02_P1-F_合成场景注册候选_V0.1.json"))
+        for sid in ("P1F-PHR-013","P1F-PHR-014","P1F-PHR-015"):
+            row=next(x for x in manifest["scenarios"] if x["scenario_id"]==sid)
+            self.assertEqual(row["execution_status"],"NOT_RUN")
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
