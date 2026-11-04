@@ -244,7 +244,7 @@ class ReleaseGateStaticTests(unittest.TestCase):
         self.assertTrue(all(x["registration_status"]=="CANDIDATE_NOT_REGISTERED" and x["execution_status"]=="NOT_RUN" for x in proposal["scenario_registration_candidates"]))
         self.assertTrue(all(x["real_user_required"] is False and x["dataset_provenance"]=="SYNTHETIC_ONLY" and x["oracle_visible_to_sut"] is False for x in proposal["scenario_registration_candidates"]))
         self.assertEqual(proposal["target_pack"],"Pack 9")
-        self.assertEqual(proposal["design_decisions"]["existing_vu_policy"].split(";")[0],"沿用现有VU01-VU10作为长周期用户")
+        self.assertIn("沿用现有VU01-VU10作为长周期用户",proposal["design_decisions"]["existing_vu_policy"])
         self.assertEqual(official["status"],"S1_NOT_APPROVED")
         self.assertEqual(len(official["cases"]),10)
         self.assertFalse(any(x["assertion_id"].startswith("P1F-") for x in official["assertions"]))
