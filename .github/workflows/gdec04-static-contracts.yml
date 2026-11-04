@@ -30,7 +30,7 @@ jobs:
         run: |
           python -m unittest discover \
             -s "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests" \
-            -p "test_gdec04_contracts.py" -v
+            -p "test_*.py" -v
 
   pg16-candidate-regression:
     name: Run disposable PostgreSQL 16 candidate regression

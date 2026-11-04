@@ -191,5 +191,41 @@ class GDEC04ContractTests(unittest.TestCase):
         self.assertNotIn("docker system prune", script.lower())
 
 
+    def test_40_synthetic_reference_suite_is_exactly_40_cases(self) -> None:
+        suite = (TESTS / "test_gdec04_40_synthetic.py").read_text(encoding="utf-8")
+        methods = re.findall(r"^    def test_SYN_\\d{3}_", suite, flags=re.MULTILINE)
+        self.assertEqual(len(methods), 40)
+        with (TESTS / "40_synthetic_acceptance_matrix.csv").open(encoding="utf-8-sig", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 40)
+        self.assertEqual(len({row["synthetic_test_id"] for row in rows}), 40)
+
+    def test_fact03_is_reserved_and_source_evidence_is_fact01_f04(self) -> None:
+        mapping = (ROOT / "04_M02_FACT01-05对象字段与读写权威映射矩阵_V1.0候选版.md").read_text(encoding="utf-8")
+        self.assertIn("FACT03 保持RESERVED", mapping)
+        self.assertIn("SourceEvidenceRef", mapping)
+        self.assertIn("FACT01/F04", mapping)
+        self.assertNotIn("FACT03的描述是补齐来源证据链", mapping)
+
+    def test_candidate_schema_enforces_fact01_source_evidence_owner(self) -> None:
+        ddl = (TESTS / "gdec04_candidate_schema.sql").read_text(encoding="utf-8")
+        self.assertIn("m02_fact_version_sources", ddl)
+        self.assertIn("gdec04_evidence_insert ON fm_v14.m02_fact_source_evidence FOR INSERT TO fm_v14_m02", ddl)
+        self.assertNotIn("gdec04_evidence_insert ON fm_v14.m02_fact_source_evidence FOR INSERT TO fm_v14_m02,fm_v14_m02r", ddl)
+
+    def test_m10_daily_record_excludes_high_frequency_raw_stream(self) -> None:
+        ddl = (TESTS / "gdec04_candidate_schema.sql").read_text(encoding="utf-8")
+        start = ddl.index("CREATE TABLE fm_v14.m10_daily_records")
+        end = ddl.index("CREATE TABLE fm_v14.m10_daily_record_versions", start)
+        block = ddl[start:end]
+        self.assertIn("DIARY_ENTRY", block)
+        self.assertNotIn("DEVICE_RAW_STREAM", block)
+
+    def test_pg16_regression_names_40_candidate_assertions(self) -> None:
+        sql = (TESTS / "pg16_gdec04_regression.sql").read_text(encoding="utf-8")
+        ids = set(re.findall(r"G04-PG-(\\d{3})", sql))
+        self.assertEqual(ids, {f"{i:03d}" for i in range(1, 41)})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

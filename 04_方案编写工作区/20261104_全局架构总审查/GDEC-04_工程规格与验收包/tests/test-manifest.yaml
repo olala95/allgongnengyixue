@@ -1,8 +1,11 @@
 suite:
   id: GDEC-04
-  version: "1.0-candidate"
+  version: "1.1-candidate"
   data_policy: synthetic_only
   expected_test_cases: 76
+  synthetic_reference_suite_cases: 40
+  synthetic_reference_suite_status: NOT_RUN
+  synthetic_reference_suite_result_label: PASS_REFERENCE_MODEL
   initial_status: NOT_RUN
   skip_policy: "Any P0 SKIP or NOT_RUN keeps the acceptance package HOLD."
   layers:
@@ -21,6 +24,8 @@ suite:
     - contracts/gdec04-event-map.candidate.yaml
     - tests/gdec04_acceptance_matrix.csv
     - tests/gdec04_synthetic_fixtures.json
+    - tests/40_synthetic_acceptance_matrix.csv
+    - tests/test_gdec04_40_synthetic.py
     - tests/gdec04_candidate_schema.sql
     - tests/pg16_gdec04_regression.sql
   invariants:
@@ -63,7 +68,8 @@ suite:
     latest_workflow_run: "41846935129"
     static_tests: PASS_11_TESTS
     existing_m02_m01_pg16_regression: PASS_16_ASSERTIONS
-    gdec04_candidate_pg16_regression: PASS_31_NAMED_ASSERTIONS
+    gdec04_candidate_pg16_regression: PASS_31_NAMED_ASSERTIONS (previous run; next run must include 40 assertions)
+    synthetic_reference_suite: NOT_RUN
     full_76_scenario_matrix: NOT_RUN
     cross_module_tests: NOT_RUN
     longitudinal_simulation: NOT_RUN
