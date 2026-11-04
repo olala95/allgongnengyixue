@@ -69,6 +69,7 @@ def insert_receipt(conn,**overrides):
 def insert_reconciliation(conn,original,**overrides):
     now=datetime.now(timezone.utc)
     values={
+      "contract_kind":"M05_TOOL_RECONCILIATION_RECEIPT",
       "reconciliation_ref":"recon-"+uuid.uuid4().hex,
       "original_receipt_ref":original["receipt_ref"],
       "invocation_id":original["invocation_id"],"attempt_no":1,
@@ -255,9 +256,8 @@ class Pg16Acceptance(unittest.TestCase):
               "SELECT count(*) FROM fm_eval.tool_reconciliation_receipt WHERE original_receipt_ref=%s",
               (original["receipt_ref"],),
             ).fetchone()[0],2)
-            with self.assertRaises(RaiseException):
-                with reconciler.transaction():
-                    reconciler.execute(
+            with self.assertRaises(InsufficientPrivilege):
+                reconciler.execute(
                       "DELETE FROM fm_eval.tool_reconciliation_receipt WHERE reconciliation_ref=%s",
                       (first["reconciliation_ref"],),
                     )
@@ -386,6 +386,28 @@ class Pg16Acceptance(unittest.TestCase):
         with self.assertRaises(RaiseException):
             with self.admin.transaction():
                 self.admin.execute("DELETE FROM fm_eval.tool_execution_receipt WHERE receipt_ref=%s",(row["receipt_ref"],))
+
+    def test_pg16_m05_reconciliation_is_immutable_even_for_database_owner(self):
+        with connect_as("sut_a","synthetic-sut-a") as sut:
+            original=insert_receipt(
+              sut,tool_status="UNKNOWN",transport_status="UNKNOWN",protocol_status="UNKNOWN",
+              ended_at=None,result_hash=None,result_ref=None,sanitization_status="NOT_RUN",
+              schema_validation_status="NOT_RUN",side_effect_status="UNKNOWN",reconciliation_status="PENDING",
+            )
+        with connect_as("reconciler_a","synthetic-reconciler-a") as reconciler:
+            recon=insert_reconciliation(reconciler,original)
+        with self.assertRaises(RaiseException):
+            with self.admin.transaction():
+                self.admin.execute(
+                  "UPDATE fm_eval.tool_reconciliation_receipt SET reconciliation_status='UNRESOLVED' WHERE reconciliation_ref=%s",
+                  (recon["reconciliation_ref"],),
+                )
+        with self.assertRaises(RaiseException):
+            with self.admin.transaction():
+                self.admin.execute(
+                  "DELETE FROM fm_eval.tool_reconciliation_receipt WHERE reconciliation_ref=%s",
+                  (recon["reconciliation_ref"],),
+                )
 
     def test_pg16_m05_reconciliation_status_pair_must_match(self):
         with connect_as("sut_a","synthetic-sut-a") as sut:
