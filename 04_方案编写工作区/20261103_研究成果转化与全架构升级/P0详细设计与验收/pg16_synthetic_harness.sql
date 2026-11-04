@@ -304,6 +304,13 @@ CREATE TABLE fm_eval.synthetic_event_catalog (
   synthetic_only boolean NOT NULL DEFAULT true CHECK (synthetic_only=true)
 );
 
+CREATE TABLE fm_eval.synthetic_source_state (
+  aggregate_ref text PRIMARY KEY,
+  aggregate_version bigint NOT NULL CHECK (aggregate_version > 0),
+  state_payload jsonb NOT NULL CHECK (jsonb_typeof(state_payload)='object'),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE fm_eval.synthetic_event_aggregate_cursor (
   aggregate_ref text PRIMARY KEY,
   last_event_seq bigint NOT NULL DEFAULT 0 CHECK (last_event_seq >= 0)
