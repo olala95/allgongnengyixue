@@ -296,13 +296,14 @@
             "action_authorization=false"
           ],
           "flow": [
-            "M01 Guard生成可信上下文",
-            "M04在TrustedContext下调用M02权威ReadPort，取得精确fact_version集合和M02ReadReceipt",
-            "M04提交M03TrendRequest并绑定m02_read_receipt_ref",
-            "M03校验Receipt与subject/purpose/authorization_epoch/窗口一致后，生成只读投影或趋势",
-            "M03响应回传精确source_fact_version_refs、source_version_vector与状态"
+            "M04提交读取意图；M01 Guard生成当前TrustedContext",
+            "M04在该服务端可信上下文下调用M02权威ReadPort，取得精确fact_version集合及经Owner批准的M02ReadReceipt",
+            "M04提交现有M03TrendRequest并绑定m02_read_receipt_ref；TrustedContext通过M01批准的服务端内部调用上下文传递，不由客户端填充",
+            "M03 Adapter验证TrustedContext与请求subject_ref/purpose一致，并从可信上下文取得authorization_epoch/guard_receipt_ref；校验Receipt范围、窗口、mode和版本",
+            "M03按Owner批准机制向M02回取精确值或验证M04传递的受控数据Envelope",
+            "M03响应回传精确source_fact_version_refs、source_version_vector、Receipt引用、当前Epoch与状态"
           ],
-          "owner_decision_required": "M02/M03 Owner需确认M02ReadReceipt的范围、有效期、重用策略和M03回源方式；不得绕过M02权威ReadPort",
+          "owner_decision_required": "P1E-OD-03与P1E-OD-04必须由M01/M02/M03/M04 Owner裁决；未批准前不得声称存在可用M02ReadReceipt或真实M03 ReadPort",
           "audit_status": "CONTRACT_GAP_DISCOVERED",
           "gaps": [
             "M03TrendRequest requires m02_read_receipt_ref but no complete M02ReadReceipt model was found in audited core_schemas.py/deep_patch_models.py and no receipt table was found in audited core_contracts.sql",
@@ -331,7 +332,8 @@
             "DTO result_decimal string is not explicitly mapped to SQL result_value NUMERIC(38,12); precision, rounding and overflow are undecided",
             "M07PathwayRatioReceipt and LongitudinalChangeReceipt exist as specialized types while generic operator_code includes METABOLITE_RATIO and CHANGE_RATE; response mapping is undecided",
             "TrustedContext Epoch and Guard are not embedded in M07 request/receipt DTO and require approved server-side transport"
-          ]
+          ],
+          "transport": "M01-issued TrustedContext is carried out-of-band through an approved server-to-server Port context; M07 must compare tenant_id/subject_person_id/purpose with it and reject mismatch. Request DTO is not an authorization credential."
         }
       },
       "owner_decisions": [
@@ -684,9 +686,9 @@
         "M03",
         "M04"
       ],
-      "decision": "确认M03TrendRequest所需M02ReadReceipt的生成方、读取范围、有效期、重用规则及M04到M03的两阶段调用顺序",
-      "status": "DESIGN_REQUIRED",
-      "blocked_behavior": "未确认前不允许M03消费调用方自拼装的个人事实值；请求必须绑定M02权威读取回执"
+      "decision": "在当前SingleSource未找到完整M02ReadReceipt模型及对应持久化表的情况下，确认M02ReadReceipt签发者、精确读取范围/版本/用途/时间、授权Epoch/Guard绑定、M03回取方式、验证/过期/撤权/重用语义及是否持久化",
+      "status": "BLOCKED_OWNER_AND_SCHEMA_DECISION",
+      "blocked_behavior": "不得由M04/LLM构造Receipt；不得把HFG回执、事实版本ID或SQL资格视图冒充读取回执；未批准前M03真实Trend Port BLOCKED"
     },
     {
       "id": "P1B-OD-02",
