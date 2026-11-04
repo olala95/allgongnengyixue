@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference='Stop'
 $runId='gdec04_'+[DateTime]::UtcNow.ToString('yyyyMMdd_HHmmss')+'_'+[Guid]::NewGuid().ToString('N').Substring(0,8)
 $containerName='gdec04-pg16-'+$runId
-$dbName='fm_v14_synthetic_gdec04_'+[DateTime]::UtcNow.ToString('yyyyMMddhhmmss')
+$dbName='fm_v14_synthetic_gdec04_'+[DateTime]::UtcNow.ToString('yyyyMMddHHmmss')+'_'+[Guid]::NewGuid().ToString('N').Substring(0,6)
 $password=[Guid]::NewGuid().ToString('N')+[Guid]::NewGuid().ToString('N')
 $containerId=$null
 $exitCode=2
