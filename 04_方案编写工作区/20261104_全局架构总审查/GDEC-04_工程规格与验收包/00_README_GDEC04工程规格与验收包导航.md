@@ -42,7 +42,7 @@ V1.1候选交付包｜2026-11-04
 - 本包不是正式批准的生产Schema、数据库迁移或API，不授权Codex直接编码。
 - FACT03正式定义须由M02 Owner对照原始规格签核；本包不伪造既有名称。
 - M00领域事件须由Owner CR注册；现有候选目录只登记测试事件。
-- 本分支对core_contracts.sql做了一处确定性候选修正：删除误放入m00_outbox的M02事实列约束，等待真实PG16验证。
+- 本分支对core_contracts.sql做了一处确定性候选修正：删除误放入m00_outbox的M02事实列约束；已在一次性PG16.15/tmpfs候选回归中通过，仍不构成生产DDL批准。
 - 所有测试仅使用合成数据。2026-11-04 GitHub Actions已在一次性PG16.15/tmpfs数据库中通过候选DDL回归；76项端到端矩阵、真实服务集成和Independent Judge仍NOT_RUN。
 
 
