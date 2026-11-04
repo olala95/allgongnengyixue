@@ -173,5 +173,15 @@ class ReleaseGateStaticTests(unittest.TestCase):
             row=next(x for x in manifest["scenarios"] if x["scenario_id"]==sid)
             self.assertEqual(row["execution_status"],"NOT_RUN")
 
+    def test_p0a_owner_cr_register_keeps_all_real_signatures_pending(self):
+        register=json.loads(read(P0/"p0a_owner_cr_signoff_register.json"))
+        self.assertEqual(register["status"],"BLOCKED_OWNER_CR")
+        self.assertEqual(len(register["blockers"]),14)
+        self.assertEqual(register["owner_signatures"],[])
+        self.assertEqual(register["formal_cr_approvals"],[])
+        self.assertTrue(all(x["status"]=="PENDING" and x["decision"] is None and x["cr_number"] is None for x in register["blockers"]))
+        self.assertEqual(register["runtime_evidence"]["pg16"]["status"],"PASS_EXTERNAL_RUN")
+        self.assertEqual(register["runtime_evidence"]["legacy_database"]["status"],"NOT_RUN")
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
