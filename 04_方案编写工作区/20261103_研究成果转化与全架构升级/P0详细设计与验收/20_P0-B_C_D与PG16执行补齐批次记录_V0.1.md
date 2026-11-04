@@ -128,7 +128,7 @@ PR：#2（Draft；不合并；main不变）
 
 ### 8.3 P1-F L1/L2
 
-- SingleSource Run #398：https://github.com/olala95/allgongnengyixue/actions/runs/41818582546
+- SingleSource Run #398：https://github.com/olala95/allgongnengyixue/actions/runs/41819247649
 - 21/24 L1 Mock场景MOCK_ONLY_PASS；3个需PG16/M17的场景保持BLOCKED_GATE。
 - P1-F Mock专属23项回归通过；官方24场景manifest未被修改，仍NOT_RUN。
 - PG16 Run #177中的6项P1-F参考RLS/主体/租户/epoch测试通过；这不是AUTH03/AUTH04正式兼容或真实Owner ReadPort验收。
