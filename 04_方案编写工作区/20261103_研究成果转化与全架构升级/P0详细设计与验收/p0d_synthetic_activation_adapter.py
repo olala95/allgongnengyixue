@@ -31,8 +31,7 @@ def positive_vu01():
         "professional_review":{"synthetic_only":True,"reviewer_kind":"SIMULATED_PROFESSIONAL",
             "is_real_professional_approval":False,"decision":"PASS","decision_revoked":False,**common},
         "synthetic_user_confirmation_ref":"confirmation-syn-1",
-        "user_confirmation":{"confirmed":True,"synthetic_actor":True,"plan_version_ref":"plan-v1",
-            "authorization_epoch":7,**{k:common[k] for k in ("eval_run_id","seed_id","scenario_id","fixture_hash")}},
+        "user_confirmation":{"confirmed":True,"synthetic_actor":True,**common},
         "authorization":{"current_epoch":7,"active":True},
         "safety":{"active_hold":False,"unresolved_dependency":False},
     }
@@ -102,3 +101,8 @@ def evaluate_synthetic_activation(payload):
     return {"state":"ACTIVE_SYNTHETIC_ONLY","reason_codes":["ALL_SYNTHETIC_GATES_PASSED"],
             "production_m11_write_attempted":False,"real_professional_approval":False,
             "external_side_effects_allowed":False}
+
+
+def clone_payload():
+    from copy import deepcopy
+    return deepcopy(positive_vu01())
