@@ -17,7 +17,8 @@
   "canonical_documents": {
     "unified_architecture": "04_方案编写工作区/20261104_P1方案统一与开发前规格/01_P1-A至P1-F全链路统一架构与接口合同_V1.0候选版.md",
     "unified_experiment_protocol": "04_方案编写工作区/20261104_P1方案统一与开发前规格/02_P1-A至P1-F统一实验协议与验收证据合同_V1.0候选版.md",
-    "owner_decision_ledger": "04_方案编写工作区/20261104_P1方案统一与开发前规格/03_P1-A至P1-F跨模块依赖与Owner决策台账_V1.0候选版.json"
+    "owner_decision_ledger": "04_方案编写工作区/20261104_P1方案统一与开发前规格/03_P1-A至P1-F跨模块依赖与Owner决策台账_V1.0候选版.json",
+    "index": "04_方案编写工作区/20261104_P1方案统一与开发前规格/00_P1-A至P1-F统一规格包索引与阅读顺序_V1.0.md"
   },
   "global_invariants": [
     "A01前台交互核、A02后台推理核；M04是唯一业务Orchestrator",
