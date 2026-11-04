@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fm:gdec04:reconciliation-receipt:v1",
+  "title": "ReconciliationReceipt Candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reconciliation_ref",
+    "operation_ref",
+    "idempotency_key_hash",
+    "request_hash",
+    "resolution_code",
+    "checked_at",
+    "evidence_refs",
+    "actor_ref"
+  ],
+  "properties": {
+    "reconciliation_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "operation_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "idempotency_key_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "request_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "resolution_code": {
+      "enum": [
+        "MATCHED_COMMITTED",
+        "MATCHED_NOT_COMMITTED",
+        "STILL_PROCESSING",
+        "HASH_MISMATCH",
+        "MANUAL_REVIEW",
+        "NOT_FOUND_WITHIN_RETENTION"
+      ]
+    },
+    "original_receipt_ref": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "fact_version_ref": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "event_ref": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "uniqueItems": true
+    },
+    "actor_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    }
+  }
+}
