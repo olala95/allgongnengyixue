@@ -4,7 +4,7 @@
   "version": "1.2-candidate",
   "title": "P1-F 24场景、18个新合成Fixture与23断言覆盖补齐台账",
   "meta": {
-    "status": "FIXTURE_SPECS_ADDED_NOT_IMPLEMENTED_NOT_REGISTERED_NOT_RUN",
+    "status": "SYNTHETIC_FIXTURE_ORACLE_ARTIFACTS_CREATED_NOT_EXECUTED_NOT_REGISTERED",
     "source_traceability_blob_sha": "34b8a7576aa07df2c2c6c5a17baedfd3199c8298",
     "source_p1f_spec_blob_sha": "ffcbc024fbbde8ab35758c7a5004224f8fd39433",
     "scenario_count": 24,
@@ -19,7 +19,10 @@
     "official_m17_registry_modified": false,
     "official_registration_count": 0,
     "official_pass_count": 0,
-    "execution_status": "NOT_RUN"
+    "execution_status": "NOT_RUN",
+    "fixture_bundle_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/31_P1-F_18个合成Fixture与Oracle包_V1.2.json",
+    "fixture_bundle_blob_sha": "cdac60b4d798596e4b91f1c09271f55af4ca6390",
+    "fixture_artifact_count": 18
   },
   "coverage_rules": [
     "M04源场景引用存在仅证明引用可追溯，不自动证明PHR场景的Fixture/Oracle完全覆盖。",
@@ -79,7 +82,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-002",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-002",
         "positive": "当前Consent/Epoch有效，M02返回最新Ferritin事实及精确来源、单位、采样时间、方法、fact_version_ref；结果与Oracle逐字段一致。",
@@ -92,7 +95,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-002"
     },
     {
       "scenario_id": "P1F-PHR-003",
@@ -117,7 +121,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-003",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-003",
         "positive": "六个月血糖Trend按effective_time、recorded_time、known_at、as_of选择；迟到上传不覆盖当时未知数据。",
@@ -129,7 +133,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-003"
     },
     {
       "scenario_id": "P1F-PHR-004",
@@ -147,7 +152,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-004",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-004",
         "positive": "无获批个人叙述Owner/ReadPort时返回SOURCE_UNAVAILABLE并请求用户重新提供。",
@@ -160,7 +165,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-004"
     },
     {
       "scenario_id": "P1F-PHR-005",
@@ -177,7 +183,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-005",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-005",
         "positive": "助手曾提出补剂建议，用户明确未采纳；只保留建议/交互状态。",
@@ -190,7 +196,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-005"
     },
     {
       "scenario_id": "P1F-PHR-006",
@@ -212,7 +219,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-006",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-006",
         "positive": "授权读取历史事实，只产生ReadReceipt/查询轨迹。",
@@ -224,7 +231,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-006"
     },
     {
       "scenario_id": "P1F-PHR-007",
@@ -245,7 +253,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-007",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-007",
         "positive": "新症状进入CandidateStatement/FactWriteProposal，等待HFG/M02处理。",
@@ -257,7 +265,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-007"
     },
     {
       "scenario_id": "P1F-PHR-008",
@@ -278,7 +287,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-008",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-008",
         "positive": "清晰合成报告提取字段、原始单位、规范单位、页码/区域/跨度，和Oracle一致。",
@@ -290,7 +299,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-008"
     },
     {
       "scenario_id": "P1F-PHR-009",
@@ -312,7 +322,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-009",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-009",
         "positive": "模糊字段或报告主体不匹配时阻断绑定和写入。",
@@ -324,7 +334,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-009"
     },
     {
       "scenario_id": "P1F-PHR-010",
@@ -347,7 +358,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-010",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-010",
         "positive": "用户自述与报告冲突时保留两个来源和冲突票据。",
@@ -359,7 +370,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-010"
     },
     {
       "scenario_id": "P1F-PHR-011",
@@ -405,7 +417,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-012",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-012",
         "positive": "方法、标本、单位或参考范围不满足可比性时返回NOT_COMPARABLE。",
@@ -417,7 +429,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-012"
     },
     {
       "scenario_id": "P1F-PHR-013",
@@ -441,7 +454,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-013",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-013",
         "positive": "两个Subject具有相似叙述，读取结果只包含当前授权Subject数据。",
@@ -453,7 +466,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-013"
     },
     {
       "scenario_id": "P1F-PHR-014",
@@ -477,7 +491,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-014",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-014",
         "positive": "两个Tenant/机构存在相同或相似Subject标签，查询严格按Tenant隔离。",
@@ -489,7 +503,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-014"
     },
     {
       "scenario_id": "P1F-PHR-015",
@@ -546,7 +561,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-016",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-016",
         "positive": "个人健康事实仅引用M02/M03；医学证据/知识主张仅引用M16 Release/Source。",
@@ -558,7 +573,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-016"
     },
     {
       "scenario_id": "P1F-PHR-017",
@@ -581,7 +597,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-017",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-017",
         "positive": "六类通路GraphRAG只沿已注册节点/边和有效Graph Release有界寻路。",
@@ -593,7 +609,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-017"
     },
     {
       "scenario_id": "P1F-PHR-018",
@@ -614,7 +631,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-018",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-018",
         "positive": "关键个体化主张同时检索支持证据和反证，并呈现适用性、局限和冲突。",
@@ -626,7 +643,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-018"
     },
     {
       "scenario_id": "P1F-PHR-019",
@@ -726,7 +744,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-022",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-022",
         "positive": "事实版本、知识Release或授权Epoch变化后，旧缓存失效并回源。",
@@ -738,7 +756,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-022"
     },
     {
       "scenario_id": "P1F-PHR-023",
@@ -762,7 +781,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-023",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-023",
         "positive": "删除请求、访问撤权、来源撤回、法律保留例外分别建状态并回传Owner Receipt。",
@@ -775,7 +794,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-023"
     },
     {
       "scenario_id": "P1F-PHR-024",
@@ -795,7 +815,7 @@
       ],
       "new_fixture_required": true,
       "fixture_ref": "PHR-FIX-024",
-      "fixture_status": "SPECIFIED_NOT_IMPLEMENTED",
+      "fixture_status": "ARTIFACT_CREATED_NOT_RUN",
       "fixture_spec": {
         "fixture": "PHR-FIX-024",
         "positive": "M16扩展未获批或Release未发布时进入WAIT_EXTENSION/WAIT_RELEASE。",
@@ -808,7 +828,8 @@
       },
       "dataset_provenance": "SYNTHETIC_ONLY",
       "real_user_required": false,
-      "execution_status": "NOT_RUN"
+      "execution_status": "NOT_RUN",
+      "fixture_artifact_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json#PHR-FIX-024"
     }
   ],
   "existing_assertion_crosswalk": [
