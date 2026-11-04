@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "decision_id": "P0A-24-GLOBAL-CROSSWALK-CANDIDATE-01",
   "status": "PROPOSED_NOT_APPROVED",
-  "generated_by": "manual inventory snapshot; generator pending",
+  "generated_by": "P0A-24-source-inventory-snapshot@2026-11-04",
   "scope": "Candidate inventory only. No Owner, CR, SQL, Port, Event, migration or production approval is granted.",
   "inventory_summary": {
     "manifest_models": 94,
