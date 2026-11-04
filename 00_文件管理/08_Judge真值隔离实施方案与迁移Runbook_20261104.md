@@ -31,16 +31,17 @@ DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期
 
 ### 1.2 复核所有旧分支后发现的派生真值缓存
 
-只扫描原始ZIP/DOCX还不够。对全部12个分支的当前树复核后，另发现4份历史提取副本：
+只扫描原始ZIP/DOCX还不够。对全部12个分支的当前树复核后，另发现5份历史提取副本：
 
 | 派生文件 | Git路径 | Git Blob SHA | 大小 | 内容风险 |
 |---|---|---|---:|---|
 | Oracle JSON提取文本 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_oracle_private.json.txt` | `bcc479de92dfafc770381e434319d78ef94f7bac` | 168,121 B | 含完整隐藏真值JSON正文 |
 | DOCX提取源文本 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt` | `2a5f4a9601fe5a04d4003b55a69836ba693a5388` | 34,554 B | 含10案例推演正文及预期状态/行动 |
+| 完整Scenario Controller场景缓存 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_agent_visible.json.txt` | `9c7bf864d816c00f60ad6d2d8c4c0400c0141d07` | 57,760 B | 非Oracle，但含完整未来300日场景；仅允许Scenario Controller读取，旧审阅缓存副本也需清理 |
 | DOCX审阅文本缓存 | `99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt` | `6a3b76ab38a67ca65be37083e4529ef776a5df4d` | 36,307 B | 含完整提取正文 |
 | DOCX重新提取文本缓存 | `99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt` | `14a057d175c04152c5df6116926570ec25203c16` | 36,400 B | 含完整提取正文及来源SHA |
 
-这4份副本目前出现在多个旧分支的当前树中；本次P0分支树没有这些路径，但其历史对象仍可从旧分支/提交访问。历史改写必须连同原始ZIP/DOCX一起删除全部6个路径。不得把这些文本副本继续留在审阅缓存或RAG输入中。
+这5份派生副本目前出现在多个旧分支的当前树中；本次P0分支树没有这些路径，但其历史对象仍可从旧分支/提交访问。历史改写必须连同原始ZIP/DOCX一起删除全部7个路径。不得把这些文本副本继续留在审阅缓存或RAG输入中。
 
 ## 2. 目标存储布局
 
@@ -173,6 +174,7 @@ git filter-repo --force --invert-paths `
   --path '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip' `
   --path '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx' `
   --path '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_oracle_private.json.txt' `
+  --path '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_agent_visible.json.txt' `
   --path '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt' `
   --path '99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt' `
   --path '99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt'
@@ -187,7 +189,7 @@ git push --force --tags origin
 
 ### 6.3 历史改写后的验证
 
-- 对上述6个敏感路径逐一执行 `git log --all --full-history -- <路径>`，全部无结果。
+- 对上述7个敏感/受限路径逐一执行 `git log --all --full-history -- <路径>`，全部无结果。
 - `git rev-list --objects --all` 不再列出原始ZIP、DOCX、Oracle提取文本或DOCX提取文本的任何副本。
 - `git rev-list --objects --all` 不再列出这两个路径。
 - 所有分支和标签均已改写；PR #2/#3/#9的head/base重新核对，必要时重建PR。
