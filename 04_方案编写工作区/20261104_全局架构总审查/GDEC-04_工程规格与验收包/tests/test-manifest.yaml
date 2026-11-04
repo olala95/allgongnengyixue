@@ -27,6 +27,8 @@ suite:
     - tests/gdec04_acceptance_matrix.csv
     - tests/gdec04_synthetic_fixtures.json
     - tests/40_synthetic_acceptance_matrix.csv
+    - tests/fact01_05_field_crosswalk.csv
+    - tests/fact01_05_physical_mapping_gaps.csv
     - tests/test_gdec04_40_synthetic.py
     - tests/gdec04_candidate_schema.sql
     - tests/pg16_gdec04_regression.sql
