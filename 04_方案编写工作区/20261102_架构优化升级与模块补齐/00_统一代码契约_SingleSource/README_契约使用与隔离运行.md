@@ -137,4 +137,4 @@ V0.4仍不连接数据库、不执行DDL/migration。PG16隔离验收、真实�
 
 ### V0.4 CI实测
 
-GitHub Actions run #105（commit `3be07869c08dc431bbc3c8b66b2cac2cee16e323`）执行45/45单元测试通过；静态诊断39项：22 PASS、7 BLOCKED_CR、8 BLOCKED_OWNER、2 NOT_RUN、0 FAIL。整体仍BLOCKED_CR。P0A-26测试映射明确区分MAPPED/PARTIAL/NOT_IMPLEMENTED，未实现测试不会伪装为已覆盖。
+GitHub Actions run #107（commit `4b84bea56ba7b936dc9962b2f68d222796e09246`）执行45/45单元测试通过；静态诊断39项：22 PASS、7 BLOCKED_CR、8 BLOCKED_OWNER、2 NOT_RUN、0 FAIL。整体仍BLOCKED_CR。P0A-26测试映射明确区分MAPPED/PARTIAL/NOT_IMPLEMENTED，未实现测试不会伪装为已覆盖。
