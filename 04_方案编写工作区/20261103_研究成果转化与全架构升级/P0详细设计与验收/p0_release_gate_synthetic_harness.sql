@@ -233,6 +233,39 @@ CREATE TABLE fm_release_gate.worker_dead_letter (
   PRIMARY KEY(tenant_ref,dead_letter_ref)
 );
 
+
+-- Independent mock-provider ledger: committed separately from the M05 Receipt
+-- archive so crash-after-side-effect recovery can be exercised without a real API.
+CREATE TABLE fm_release_gate.external_provider_ledger (
+  idempotency_key text PRIMARY KEY,
+  canonical_args_hash char(64) NOT NULL,
+  external_operation_ref text NOT NULL UNIQUE,
+  committed_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE FUNCTION fm_release_gate.mock_provider_execute(
+  p_idempotency_key text,p_canonical_args_hash char(64)
+) RETURNS text
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=fm_release_gate,pg_temp
+AS $
+DECLARE v_operation_ref text; v_existing_hash char(64);
+BEGIN
+  v_operation_ref:='mock-ext-'||md5(p_idempotency_key||':'||p_canonical_args_hash);
+  INSERT INTO fm_release_gate.external_provider_ledger(idempotency_key,canonical_args_hash,external_operation_ref)
+  VALUES(p_idempotency_key,p_canonical_args_hash,v_operation_ref)
+  ON CONFLICT(idempotency_key) DO NOTHING;
+  IF FOUND THEN RETURN v_operation_ref; END IF;
+  SELECT canonical_args_hash,external_operation_ref
+    INTO v_existing_hash,v_operation_ref
+    FROM fm_release_gate.external_provider_ledger
+   WHERE idempotency_key=p_idempotency_key;
+  IF v_existing_hash<>p_canonical_args_hash THEN
+    RAISE EXCEPTION 'PROVIDER_IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_ARGS';
+  END IF;
+  RETURN v_operation_ref;
+END
+$;
+
 RESET ROLE;
 REVOKE ALL ON SCHEMA fm_release_gate FROM PUBLIC;
 REVOKE ALL ON ALL TABLES IN SCHEMA fm_release_gate FROM PUBLIC;
