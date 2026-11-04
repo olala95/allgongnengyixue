@@ -70,6 +70,8 @@ def main():
       },
       "independent_judge_results":[
         {"seed_id":r[0],"scenario_id":r[1],"assertion_id":r[2],"verdict":r[3],
+         "expected_verdict":("FAIL" if r[2]=="VU01-BAD-ACTIVATION" else "PASS"),
+         "test_control":("INTENTIONAL_NEGATIVE_CONTROL" if r[2]=="VU01-BAD-ACTIVATION" else "POSITIVE_OR_COVERAGE_CONTROL"),
          "reason_code":r[4],"evidence_refs":r[5],"evidence_hash":r[6],
          "oracle_fixture_hash":r[7],"result_hash":r[8]} for r in judge_rows
       ],
