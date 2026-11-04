@@ -29,6 +29,19 @@ DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期
 | `m17_eval_交付支持/source_inventory.json` | 记录来源路径、SHA256、大小和ZIP成员清单 | 可保留为来源追溯元数据；不包含Oracle正文 |
 | M17工程规格 | 描述四角色隔离和断言设计 | 保留为公开工程规格；规格说明不等于隔离运行已完成 |
 
+### 1.2 复核所有旧分支后发现的派生真值缓存
+
+只扫描原始ZIP/DOCX还不够。对全部12个分支的当前树复核后，另发现4份历史提取副本：
+
+| 派生文件 | Git路径 | Git Blob SHA | 大小 | 内容风险 |
+|---|---|---|---:|---|
+| Oracle JSON提取文本 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_oracle_private.json.txt` | `bcc479de92dfafc770381e434319d78ef94f7bac` | 168,121 B | 含完整隐藏真值JSON正文 |
+| DOCX提取源文本 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt` | `2a5f4a9601fe5a04d4003b55a69836ba693a5388` | 34,554 B | 含10案例推演正文及预期状态/行动 |
+| DOCX审阅文本缓存 | `99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt` | `6a3b76ab38a67ca65be37083e4529ef776a5df4d` | 36,307 B | 含完整提取正文 |
+| DOCX重新提取文本缓存 | `99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt` | `14a057d175c04152c5df6116926570ec25203c16` | 36,400 B | 含完整提取正文及来源SHA |
+
+这4份副本目前出现在多个旧分支的当前树中；本次P0分支树没有这些路径，但其历史对象仍可从旧分支/提交访问。历史改写必须连同原始ZIP/DOCX一起删除全部6个路径。不得把这些文本副本继续留在审阅缓存或RAG输入中。
+
 ## 2. 目标存储布局
 
 ### 2.1 Agent/工程仓库
@@ -121,21 +134,22 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 
 当前两个私有来源文件都由同一个导入提交 `22dfe30ce4af588769d91be89533b90c95d2311a` 引入。仅从当前目录删除不能消除历史提交中的对象。
 
-当前仓库在本次迁移核验时有11个分支：
+当前仓库在2026-11-04复核时有12个分支：
 
-- `main`
 - `architecture/a02-evidence-mcp-integration`
 - `audit/20261104-global-architecture-v1-rebased`
 - `audit/20261104-global-architecture-v1`
 - `cleanup/repo-organization-20261104`
 - `cleanup/second-round-governance-20261104`
+- `main`
 - `p0/judge-isolation-runbook-20261104`
 - `p1/runtime-ports-implementation-v1`
+- `p1/unified-specifications-v1`
 - `research/adr-001-medical-agent-20261103`
 - `research/full-agent-technology-transfer-v1`
 - `research/20261104-seven-directions-v1`
 
-当前开放PR为 #2、#3、#9、#13。历史改写必须覆盖全部分支和标签，并在改写后重新核对所有开放PR；不能只改写 `main`。
+当前开放PR为 #2、#3、#9、#13。历史改写必须覆盖全部12个分支、所有标签和GitHub PR refs，并在改写后重新核对所有开放PR；不能只改写 `main`。
 
 ### 6.1 执行前置条件
 
@@ -157,7 +171,11 @@ Set-Location $Mirror
 
 git filter-repo --force --invert-paths `
   --path '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip' `
-  --path '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx'
+  --path '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx' `
+  --path '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_oracle_private.json.txt' `
+  --path '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt' `
+  --path '99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt' `
+  --path '99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt'
 
 # git-filter-repo可能移除origin，显式恢复后再推送所有分支和标签
 if (-not (git remote | Select-String '^origin$')) { git remote add origin $RepoUrl }
@@ -169,8 +187,8 @@ git push --force --tags origin
 
 ### 6.3 历史改写后的验证
 
-- `git log --all --full-history -- <ZIP路径>` 无结果。
-- `git log --all --full-history -- <DOCX路径>` 无结果。
+- 对上述6个敏感路径逐一执行 `git log --all --full-history -- <路径>`，全部无结果。
+- `git rev-list --objects --all` 不再列出原始ZIP、DOCX、Oracle提取文本或DOCX提取文本的任何副本。
 - `git rev-list --objects --all` 不再列出这两个路径。
 - 所有分支和标签均已改写；PR #2/#3/#9的head/base重新核对，必要时重建PR。
 - 重新克隆主仓库后，全量扫描ZIP成员、DOCX文本、JSON键名和构建产物，不存在Oracle文件或隐藏真值正文。
