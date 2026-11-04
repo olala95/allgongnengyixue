@@ -87,8 +87,8 @@
     }
   ],
   "pg16_run": {
-    "run_id": 41819520712,
-    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819520712",
+    "run_id": 41819684377,
+    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819684377",
     "pg_version": "16.15",
     "total_tests": 97,
     "groups": {
@@ -104,20 +104,20 @@
     "judge_verdict": "PASS",
     "judge_reason_code": "INDEPENDENT_900_NODE_ORACLE_MATCH",
     "evidence_digest": "98bb42daad1e8a45542ec900ab755d77181201bbd924c9c26ba8b9f263761b5f",
-    "report_sha256": "979a954c4e4567e66cdb0c67026954cd3a26536350cebedd31f75e7a7fa069fc",
-    "artifact_id": 13317090005
+    "report_sha256": "9219d3781fad7f5e04d5170327c7ea0bd7e8a1d665ee0714b394c608b66f3984",
+    "artifact_id": 13316491598
   },
   "singlesource_run": {
-    "run_id": 41819398214,
-    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819398214",
+    "run_id": 41819684373,
+    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819684373",
     "tests": 134,
     "p1f_l1_mock_pass": 21,
     "p1f_l1_blocked": 3,
     "p1f_mock_regression_tests": 23,
     "release_gate_static_tests": 14,
     "p0a_diagnostic_status": "BLOCKED_CR",
-    "p1f_mock_artifact_id": 13315789311,
-    "diagnostic_artifact_id": 13315609882
+    "p1f_mock_artifact_id": 13316476087,
+    "diagnostic_artifact_id": 13316700600
   },
   "blockers": [
     "P0-A Owner signatures and formal CR approvals",
