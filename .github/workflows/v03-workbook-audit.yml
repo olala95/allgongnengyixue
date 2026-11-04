@@ -1,0 +1,73 @@
+name: V0.3 workbook read-only audit
+
+on:
+  push:
+    branches:
+      - research/20261104-seven-directions-v1
+    paths:
+      - "04_方案编写工作区/20261104_七大方向国际研究对标/11_Codex开发包路线图与验收台账_V0.3候选版.xlsx"
+      - "04_方案编写工作区/20261104_七大方向国际研究对标/11_Codex开发包路线图与验收台账_V0.3候选版.xlsx.sha256"
+      - "04_方案编写工作区/20261104_七大方向国际研究对标/08_V0.3唯一Owner候选RACI映射与签核表_V0.1.md"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/11_Codex开发包路线图与验收台账_V0.2候选版.xlsx.inspect.ndjson"
+      - "scripts/audit_v03_workbook.py"
+      - ".github/workflows/v03-workbook-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v03-workbook-audit-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout candidate branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install audit dependency
+        run: python -m pip install --disable-pip-version-check openpyxl==3.1.5
+
+      - name: Generate read-only workbook audit
+        run: |
+          python scripts/audit_v03_workbook.py \
+            --workbook "04_方案编写工作区/20261104_七大方向国际研究对标/11_Codex开发包路线图与验收台账_V0.3候选版.xlsx" \
+            --raci "04_方案编写工作区/20261104_七大方向国际研究对标/08_V0.3唯一Owner候选RACI映射与签核表_V0.1.md" \
+            --baseline-inspect "04_方案编写工作区/20261102_架构优化升级与模块补齐/11_Codex开发包路线图与验收台账_V0.2候选版.xlsx.inspect.ndjson" \
+            --output-dir "04_方案编写工作区/20261104_七大方向国际研究对标"
+
+      - name: Publish generated audit evidence to this candidate branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            "04_方案编写工作区/20261104_七大方向国际研究对标/11_Codex开发包路线图与验收台账_V0.3候选版.xlsx.inspect.ndjson" \
+            "04_方案编写工作区/20261104_七大方向国际研究对标/11_Codex开发包路线图与验收台账_V0.3候选版.xlsx.inspect.json" \
+            "04_方案编写工作区/20261104_七大方向国际研究对标/11_Codex开发包路线图与验收台账_V0.3候选版.xlsx.audit-report.md" \
+            "04_方案编写工作区/20261104_七大方向国际研究对标/11_Codex开发包路线图与验收台账_V0.3候选版.xlsx.inspect.sha256"
+          if git diff --cached --quiet; then
+            echo "Audit artifacts unchanged; no commit required."
+          else
+            git commit -m "ci: publish V0.3 workbook audit evidence"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
+
+      - name: Summarize audit gate (generation success is not approval)
+        if: always()
+        run: |
+          echo "Audit generation completion does not equal workbook approval."
+          if [ -f "04_方案编写工作区/20261104_七大方向国际研究对标/11_Codex开发包路线图与验收台账_V0.3候选版.xlsx.audit-report.md" ]; then
+            sed -n '1,90p' "04_方案编写工作区/20261104_七大方向国际研究对标/11_Codex开发包路线图与验收台账_V0.3候选版.xlsx.audit-report.md"
+          fi
