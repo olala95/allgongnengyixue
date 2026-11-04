@@ -637,6 +637,18 @@
       ],
       "decision": "外部Embedding/网页检索是否可处理个人健康原文及供应商数据边界",
       "status": "OWNER_DECISION_REQUIRED"
+    },
+    {
+      "id": "P1E-OD-03",
+      "owner": [
+        "M01",
+        "M02",
+        "M03",
+        "M04"
+      ],
+      "decision": "确认M03TrendRequest所需M02ReadReceipt的生成方、读取范围、有效期、重用规则及M04到M03的两阶段调用顺序",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "未确认前不允许M03消费调用方自拼装的个人事实值；请求必须绑定M02权威读取回执"
     }
   ],
   "cross_cutting_gates": [
