@@ -37,7 +37,8 @@
     "total_90d_nodes": 2700,
     "baseline_source_path": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_virtual_user_simulation.py",
     "baseline_source_git_blob_sha": "17b937b13011f582bacc6a4abbdd1f54b1b0ba3f",
-    "note": "该Fixture只驱动独立合成参考状态机；不是生产Agent运行时，不构成临床效果、真实用户长期留存或真实Worker/Owner Port验收。"
+    "note": "该Fixture只驱动独立合成参考状态机；不是生产Agent运行时，不构成临床效果、真实用户长期留存或真实Worker/Owner Port验收。",
+    "event_count": 51
   },
   "events": [
     {
@@ -725,7 +726,7 @@
       "event_id": "P1D-VU10-D41-049",
       "persona_id": "VU10",
       "day": 41,
-      "event_type": "new_task_created",
+      "event_type": "new_task_created_after_new_consent",
       "channel": "ACTOR",
       "expected_state": "NEW_TASK_PENDING",
       "expected_action_code": "CREATE_NEW_TASK_FOR_NEW_EPOCH",
