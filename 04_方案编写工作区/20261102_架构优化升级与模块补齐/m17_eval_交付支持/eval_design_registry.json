@@ -3457,28 +3457,34 @@
   ],
   "open_gates": [
     {
-      "id": "G-EVAL-01",
-      "status": "OPEN_NOT_APPROVED",
-      "issue": "实际代码仓库/前端根/迁移头尚未核验",
-      "required_by": "Pack 0"
-    },
-    {
       "id": "G-EVAL-02",
-      "status": "OPEN_NOT_APPROVED",
-      "issue": "裁判专用只读RLS观察授权与不可变结果存储需Owner批准",
-      "required_by": "Pack 9"
+      "status": "DESIGN_REGISTERED_RUNTIME_NOT_RUN",
+      "issue": "Judge只读查询模板已准备；fm_eval_judge_ro专库只读RLS授权、不可变结果存储Owner批准及真实执行仍未完成。",
+      "required_by": "Pack 9",
+      "evidence_refs": [
+        "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/judge_read_queries.sql",
+        "04_方案编写工作区/20261102_架构优化升级与模块补齐/pack00_执行回执_20261102/P00-03_执行与环境阻断报告.md"
+      ]
     },
     {
       "id": "G-EVAL-03",
-      "status": "OPEN_NOT_APPROVED",
-      "issue": "合成M08 production_usable=false与生产T1激活守卫不兼容；专用合成激活适配器需审查，不能改标APPROVED",
-      "required_by": "Pack 8/9"
+      "status": "CONTRACT_REGISTERED_VU01_NOT_RUN",
+      "issue": "ACTIVE_SYNTHETIC_ONLY正向控制状态已在F01-MAP-04登记；SyntheticActivationAdapter实际隔离实现、VU01正向闭环和负向回归未执行。生产m11_activation_guard仍要求production_usable=true。",
+      "required_by": "Pack 8/9",
+      "evidence_refs": [
+        "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/f01_v14_state_mapping.json",
+        "04_方案编写工作区/20261102_架构优化升级与模块补齐/pack00_执行回执_20261102/P00-03_执行与环境阻断报告.md"
+      ]
     },
     {
       "id": "G-EVAL-04",
-      "status": "OPEN_NOT_APPROVED",
-      "issue": "F01旧状态/PersonStateSnapshot/付款门禁与V1.4显式映射需审查",
-      "required_by": "Pack 3/7/9"
+      "status": "MAPPING_REGISTERED_ADAPTER_NOT_RUN",
+      "issue": "F01旧状态、PersonStateSnapshot和付款门禁映射已登记；可执行适配器、逐项Owner复核和VU回归仍未完成。",
+      "required_by": "Pack 3/7/9",
+      "evidence_refs": [
+        "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/f01_v14_state_mapping.json",
+        "04_方案编写工作区/20261102_架构优化升级与模块补齐/pack00_执行回执_20261102/P00-03_执行与环境阻断报告.md"
+      ]
     },
     {
       "id": "G-EVAL-05",
@@ -3526,11 +3532,36 @@
     "candidate_source_mapping_rows": 104,
     "p0b_tests": 28,
     "p0c_tests": 24,
-    "p0b_p0c_scenario_variants": 21
+    "p0b_p0c_scenario_variants": 21,
+    "open_gates": 8,
+    "resolved_gates": 1
   },
   "runtime_status": "NOT_IMPLEMENTED",
   "crosswalk_refs": {
     "p0b_p0c_assertion_crosswalk": "../../20261103_研究成果转化与全架构升级/P0详细设计与验收/12_P0-B_P0-C到M17独立断言完整映射表_V1.0候选版.json",
     "p0d_m04_sim_source": "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
-  }
+  },
+  "resolved_gates": [
+    {
+      "id": "G-EVAL-01",
+      "status": "RESOLVED_FOR_IDENTIFIED_DEV03_ARCHIVE_SCOPE",
+      "scope": "Only the identified DEV03 V1.0 original archive and extracted sandbox. This does not assert a complete production repository, a frontend, or a live database revision.",
+      "evidence_refs": [
+        "04_方案编写工作区/20261102_架构优化升级与模块补齐/pack00_执行回执_20261102/P00-01_只读盘点与路径映射报告.md",
+        "04_方案编写工作区/20261102_架构优化升级与模块补齐/pack00_执行回执_20261102/pack00_repo_inventory.json",
+        "04_方案编写工作区/20261102_架构优化升级与模块补齐/pack00_执行回执_20261102/alembic_heads.log"
+      ],
+      "verified_facts": {
+        "code_root": "99_审阅缓存/code_workspace_dev03/M00_DEV03_project",
+        "backend_root": "backend/src/nutrition_agent/",
+        "frontend_root": null,
+        "frontend_reason": "NOT_PRESENT_IN_IDENTIFIED_DEV03_ARCHIVE",
+        "source_alembic_head": "m00_0001",
+        "source_migration_count": 1,
+        "database_current_revision": "NOT_RUN",
+        "code_git_commit": null
+      },
+      "note": "Path/root/source migration inventory resolved for this identified archive scope only; actual DB revision, live DB schema and other possible application repositories remain unverified."
+    }
+  ]
 }
