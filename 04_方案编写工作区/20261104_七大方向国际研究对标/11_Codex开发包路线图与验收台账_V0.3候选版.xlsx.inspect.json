@@ -5,7 +5,7 @@
     "source_file": "11_Codex开发包路线图与验收台账_V0.3候选版.xlsx",
     "source_sha256": "4772dd051a20c93eb4f2a9f1f1edaa3223bf32e7ba1951149b176934f04641c5",
     "source_size_bytes": 245901,
-    "git_commit": "1fcf191e35884a0140cf64e7bed14a1a47811502",
+    "git_commit": "d333a93d849f19168f24cf95a328f35b83be446c",
     "counts": {
       "tasks": 43,
       "ev": 129,
@@ -14,7 +14,7 @@
       "dod": 14,
       "raci_rows": 43,
       "checks": 36,
-      "blockers": 2,
+      "blockers": 1,
       "errors": 0,
       "warnings_or_not_run": 1
     },
@@ -485,11 +485,11 @@
       "kind": "validation",
       "check_id": "EV_EVIDENCE_GATES",
       "severity": "BLOCKER",
-      "status": "FAIL",
+      "status": "PASS",
       "sheet": "验收台账",
       "excel_row": null,
       "cell": null,
-      "observed": "['EV-097: new EV must remain NOT_RUN', 'EV-098: new EV must remain NOT_RUN', 'EV-099: new EV must remain NOT_RUN', 'EV-100: new EV must remain NOT_RUN', 'EV-101: new EV must remain NOT_RUN', 'EV-102: new EV must remain NOT_RUN', 'EV-103: new EV must remain NOT_RUN', 'EV-104: new EV must remain NOT_RUN', 'EV-105: new EV must remain NOT_RUN', 'EV-106: new EV must remain NOT_RUN', 'EV-107: new EV must remain NOT_RUN', 'EV-108: new EV must remain NOT_RUN', 'EV-109: new EV must remain NOT_RUN', 'EV-110: new EV must remain NOT_RUN', 'EV-111: new EV must remain NOT_RUN', 'EV-112: new EV must remain NOT_RUN', 'EV-113: new EV must remain NOT_RUN', 'EV-114: new EV must remain NOT_RUN', 'EV-115: new EV must remain NOT_RUN', 'EV-116: new EV must remain NOT_RUN', 'EV-117: new EV must remain NOT_RUN', 'EV-118: new EV must remain NOT_RUN', 'EV-119: new EV must remain NOT_RUN', 'EV-120: new EV must remain NOT_RUN', 'EV-121: new EV must remain NOT_RUN', 'EV-122: new EV must remain NOT_RUN', 'EV-123: new EV must remain NOT_RUN', 'EV-124: new EV must remain NOT_RUN', 'EV-125: new EV must remain NOT_RUN', 'EV-126: new EV must remain NOT_RUN', 'EV-127: new EV must remain NOT_RUN', 'EV-128: new EV must remain NOT_RUN', 'EV-129: new EV must remain NOT_RUN']",
+      "observed": "[]",
       "expected": "no invalid EV rows",
       "message": "EV linkage/evidence/status integrity"
     },
