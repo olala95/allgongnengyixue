@@ -138,3 +138,23 @@ V0.4仍不连接数据库、不执行DDL/migration。PG16隔离验收、真实�
 ### V0.4 CI实测
 
 GitHub Actions run #107（commit `4b84bea56ba7b936dc9962b2f68d222796e09246`）执行45/45单元测试通过；静态诊断39项：22 PASS、7 BLOCKED_CR、8 BLOCKED_OWNER、2 NOT_RUN、0 FAIL。整体仍BLOCKED_CR。P0A-26测试映射明确区分MAPPED/PARTIAL/NOT_IMPLEMENTED，未实现测试不会伪装为已覆盖。
+
+## P0A-24字段/Port/Event Crosswalk内容门禁 V0.5（2026-11-04）
+
+只读校验器V0.5.0新增`check_global_field_port_event_crosswalk`，不再把全局Crosswalk文件“存在”视为验收完成。
+
+候选Crosswalk必须同时具备：
+- `objects`、`fields`、`ports`、`events`四类映射分区；
+- 每类源清单完整性、源项数、映射项数、未映射项数；计数必须一致；
+- 每条映射有source_ref、target_ref、disposition、owner、approval_status和evidence_ref；字段、Port、Event还必须具备各自标识；
+- 显式区分EXACT、TRANSFORMED、DERIVED、INTENTIONAL_DIVERGENCE、OUT_OF_SCOPE、OWNER_DECISION、CR_REQUIRED；
+- 所有必需Owner签核及其签核人、时间、决议引用。
+
+**门禁行为：**
+- 文件缺失、仅有占位文件、缺分区、源清单未证明完整、存在未映射项或Owner未签核：BLOCKED_OWNER；
+- 存在未批准CR：BLOCKED_CR；
+- 映射结构、字段或计数自相矛盾：FAIL；
+- 只有四类映射覆盖完整、所有映射处置获批、所有必需Owner签核齐备，才允许PASS。
+
+当前尚未创建完整的`p0a_global_contract_crosswalk.json`；V0.5只修复“文件存在即可解除阻断”的潜在误判路径，不会自动生成或批准任何字段、Port、Event映射。P0A-24仍须由M00与各模块Owner完成逐项Crosswalk。
+
