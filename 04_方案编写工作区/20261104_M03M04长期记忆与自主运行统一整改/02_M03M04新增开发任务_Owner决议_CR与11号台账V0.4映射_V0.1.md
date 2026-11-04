@@ -121,7 +121,7 @@ V0.2的32个原子任务和96条验收记录是当前工作簿内容，不是已
 
 | 项目 | 规格 |
 |---|---|
-| Pack | 7 |
+| Pack | 8 |
 | 主Owner | M04 |
 | 协作Owner | M01、M02、M03、M05、M08、M11、M16、M17 |
 | 前置任务 | P07-01、P07-03、P07-04、P07-06、P08-01、P08-05、P03-03、P04-03、P06-04、P02-03 |
@@ -229,7 +229,7 @@ V0.2的32个原子任务和96条验收记录是当前工作簿内容，不是已
 
 **事件注册硬门禁：**
 
-当前DEV04 event-catalog.candidate.yaml只有m00.test.echo测试事件，subscription-registry.example.yaml也只有测试订阅。consent.revoked、fact.accepted、task.created、WorkAvailable等业务事件均未由当前main证明已注册。P08-06只能先形成候选事件Schema/订阅/消费者映射；M00 DEC-04和各源Owner CR批准前不得注册生产事件。
+当前DEV04 event-catalog.candidate.yaml只有m00.test.echo测试事件，subscription-registry.example.yaml也只有测试订阅。consent.revoked、fact.accepted、task.created、WorkAvailable等业务事件均未由当前main证明已注册。P08-07只能先形成候选事件Schema/订阅/消费者映射；M00 DEC-04和各源Owner CR批准前不得注册生产事件。
 
 ### 2.4 P09-06：90天合成用户长期记忆与自主运行回归
 
@@ -603,10 +603,11 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 1. 先完成Owner决议草案和CR主题审查；
 2. 先生成并独立核验11号V0.4工作簿，不修改V0.2原件；
 3. P00-04、P06-04及13号新增任务按原依赖推进；
-4. 完成P07-04/05/06后，再完成P08-06；
-5. P08-01现有投影任务完成后执行P08-05；
-6. P07-02/03、P07-06、P08-05完成后执行P08-06；完成P08-06后执行P08-07；
-7. P09-04 30天回归和P09-05跨模块验收通过后执行P09-06；
+4. 完成P07-04/05/06及P08-01现有投影任务；
+5. 在P08-01、P03-03、P02-03、P06-04和P07-01前置条件满足后执行P08-05；
+6. 在P08-05及P07-01/03/04/06等依赖通过后执行P08-06 DecisionContext；
+7. 在P01-03、P07-02/03/06、P08-05/06通过后执行P08-07 TaskWakeup；
+8. P09-04 30天回归和P09-05跨模块验收通过后执行P09-06；
 8. P10 MCP可选扩展不阻塞P07/P08核心运行时，但其自身安全门禁未过不得连接生产MCP Server。
 
 ---
