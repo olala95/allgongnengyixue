@@ -668,7 +668,7 @@ DEV05、DEV06的候选规格已有明确Owner边界：M04拥有TaskCheckpoint/�
 
 ### 21.2 当前状态
 
-P0-A/B/C/D规格已写入本研究分支；全部验收用例仍为NOT_RUN。未执行数据库迁移、真实Worker、生产MCP、真实用户试验或临床专业审批。11号V0.2工作簿和main分支保持不变；待Owner决议后再形成V0.3候选台账。
+P0-A/B/C/D规格已写入本研究分支。最新P0-A只读静态校验器V0.4已在GitHub Actions Run #111执行：45/45单元测试通过，39项静态诊断为22 PASS、7 BLOCKED_CR、8 BLOCKED_OWNER、2 NOT_RUN，整体仍为BLOCKED_CR；PG16和真实旧库基线仍未执行。P0-B Mock/集成、P0-C事件联动/E2E、P0-D 900节点多Seed评测仍未执行。未执行数据库迁移、真实Worker、生产MCP或真实用户试验，未完成临床专业审批。11号V0.2工作簿和main分支保持不变；待Owner决议后再形成V0.3候选台账。所有未完成事项统一见[《V1.0总设计未完成事项总台账》](./03_V1.0总设计未完成事项总台账_V1.0.md)。
 
 
 ### 21.3 P0-A main分支第一轮深度审查
@@ -678,3 +678,8 @@ P0-A/B/C/D规格已写入本研究分支；全部验收用例仍为NOT_RUN。未
 审查确认当前主要阻断点不是Agent模块数量，而是候选契约一致性：31条Owner Registry记录缺少projection_writer键；CR-033字段Crosswalk只有8/22项精确重合；FactSnapshot状态跨文件不一致；M11DomainSection存在required_roles模型/SQL映射缺口和Capability引用基数问题；M04/DEV05持久化对象未完成映射；AUTH03 Consent兼容门禁与候选DDL冲突；M16新旧检索扩展入口需要唯一化。
 
 审查报告新增P0A-13至P0A-28验收项。当前P0-A状态为HOLD / CR_REQUIRED / PG16_NOT_RUN。不得在Owner签核和CR批准前修改SingleSource正式字段、DDL或执行迁移。
+
+
+### 21.4 V1.0总设计未完成事项总台账
+
+已新增[《V1.0总设计未完成事项总台账 V1.0》](./03_V1.0总设计未完成事项总台账_V1.0.md)，作为本轮研究成果转化阶段的统一未完成事项登记入口。台账集中追踪P0-A/B/C/D、P1/P2、DEC-01至DEC-13、功能医学专业验证、现有研发任务映射、六个里程碑和Codex开发准入条件。台账只记录状态与证据要求，不替代模块Owner、CR或SingleSource正式决议。
