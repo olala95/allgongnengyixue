@@ -206,5 +206,7 @@ def compare_with_candidate_gold(results: list[dict[str, Any]], scenarios: list[d
 if __name__ == "__main__":
     results = run_golden_suite()
     report = compare_with_candidate_gold(results)
-    print(json.dumps({"report": report, "results": results}, ensure_ascii=False, indent=2))
+    output = {"report": report, "results": results}
+    Path("p1e-analysis-reference-report.json").write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(output, ensure_ascii=False, indent=2))
     raise SystemExit(0 if report["verdict"] == "PASS_REFERENCE_ONLY" else 1)
