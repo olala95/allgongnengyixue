@@ -11,15 +11,16 @@
   "workstreams": [
     {
       "id": "W1_P0D_ISOLATION",
-      "status": "PASS_LATEST_HEAD_RUN_126",
-      "latest_rerun": "RUN_126_SUCCESS",
+      "status": "PASS_RUN_129",
+      "latest_rerun": "RUN_129_SUCCESS",
       "evidence": {
-        "run_id": 41819684612,
-        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819684612",
-        "artifact_id": 13316686857,
-        "sha256": "0e6b49e9853313b9d5a1b4b01609a467a74dbc7124ea3acce5ca7cf914e5beb9",
+        "run_id": 41819995128,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819995128",
+        "artifact_id": 13317116116,
+        "artifact_sha256": "f8475cdabbeb6a77a8a58685dc9dd19071a567f4d18bce4ef7c3b6a2c2b3d49e",
         "role_probes": 7,
-        "services": 12
+        "services": 12,
+        "head_sha": "de30022f09b88d3b0e62ee8c19a9c19e07adba5c"
       }
     },
     {
@@ -91,6 +92,18 @@
         "official_m17_registered": 0,
         "official_scenario_pass": 0,
         "real_owner_ports_integrated": false
+      },
+      "latest_l1_run": {
+        "run_id": 41821482229,
+        "run_number": 478,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41821482229",
+        "head_sha": "e068cf263808125d77fbc39843a8683d804893c4",
+        "l0_static_tests": 18,
+        "l1_mock_pass": 21,
+        "l1_blocked": 3,
+        "l1_mock_tests": 23,
+        "mock_artifact_id": 13317425663,
+        "mock_artifact_sha256": "2e44869d96b72df69e1100a6a0ed46392bd85fe1768e9be725b1a73aaeb46b13"
       }
     },
     {
@@ -113,8 +126,10 @@
     }
   ],
   "pg16_run": {
-    "run_id": 41819684377,
-    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819684377",
+    "run_id": 41819995117,
+    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819995117",
+    "run_number": 198,
+    "head_sha": "de30022f09b88d3b0e62ee8c19a9c19e07adba5c",
     "pg_version": "16.15",
     "total_tests": 97,
     "groups": {
@@ -130,30 +145,34 @@
     "judge_verdict": "PASS",
     "judge_reason_code": "INDEPENDENT_900_NODE_ORACLE_MATCH",
     "evidence_digest": "98bb42daad1e8a45542ec900ab755d77181201bbd924c9c26ba8b9f263761b5f",
-    "report_sha256": "9219d3781fad7f5e04d5170327c7ea0bd7e8a1d665ee0714b394c608b66f3984",
-    "artifact_id": 13316491598
+    "artifact_id": 13316317616,
+    "artifact_sha256": "142ba6a5d4dbdb1ad0b22b01abed2a1273eb70a0c9246eda0676c2a29d7b4a80"
   },
   "singlesource_run": {
-    "run_id": 41821212945,
-    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41821212945",
-    "tests": 139,
+    "run_id": 41821482229,
+    "run_number": 478,
+    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41821482229",
+    "head_sha": "e068cf263808125d77fbc39843a8683d804893c4",
+    "p1f_static_tests": 18,
     "p1f_l1_mock_pass": 21,
     "p1f_l1_blocked": 3,
     "p1f_mock_regression_tests": 23,
-    "release_gate_static_tests": 19,
-    "p0a_diagnostic_status": "BLOCKED_CR",
-    "p1f_mock_artifact_id": 13316463653,
-    "diagnostic_artifact_id": 13316697964
+    "p1f_mock_artifact_id": 13317425663,
+    "p1f_mock_artifact_sha256": "2e44869d96b72df69e1100a6a0ed46392bd85fe1768e9be725b1a73aaeb46b13",
+    "diagnostic_artifact_id": 13317530391,
+    "diagnostic_artifact_sha256": "6d9e99131f1af32270185ce07ff5b5d4e06dd7e88fbb7f332124f716f3216242",
+    "p0a_diagnostic_status": "BLOCKED_CR"
   },
   "blockers": [
     "P0-A Owner signatures and formal CR approvals",
     "P0-B formal Receipt contract approval",
     "P0-C source Owner and real consumer Owner signoffs plus DEV04 registration",
-    "P1-F three PG16/M17-gated scenarios and official M17 registration",
+    "P1-F three PG16/M17-gated scenarios: synthetic PG16 reference PASS exists, but official Owner-Port/AUTH03/AUTH04/M17 acceptance remains blocked",
     "AUTH03 legacy database read-only Schema/Alembic baseline",
     "M16 real extension/tokenizer/embedding/RLS/retrieval benchmark approval and execution",
     "M04/DEV05 formal Owner/CR approval and approved candidate DDL migration/rollback test",
-    "Security/Privacy/QA final approval and production release review"
+    "P1-A through P1-E synthetic reference evaluation and Owner review",
+    "Functional-medicine professional evidence/safety review and Security/Privacy/QA final approval"
   ],
   "safety_boundary": {
     "consent_sensitive_access": "DENY_ALL_UNTIL_APPROVED",
