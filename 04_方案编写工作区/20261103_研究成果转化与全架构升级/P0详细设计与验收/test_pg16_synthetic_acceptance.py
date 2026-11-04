@@ -391,7 +391,7 @@ class Pg16Acceptance(unittest.TestCase):
                 reconciliation_status="PENDING",
             )
         with connect_as("reconciler_a", "synthetic-reconciler-a") as reconciler:
-            with self.assertRaises(ForeignKeyViolation):
+            with self.assertRaises(RaiseException):
                 with reconciler.transaction():
                     insert_reconciliation(reconciler, original, invocation_id="wrong-invocation")
 
