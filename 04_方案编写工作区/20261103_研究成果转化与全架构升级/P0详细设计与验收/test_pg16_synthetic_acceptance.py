@@ -370,6 +370,64 @@ class Pg16Acceptance(unittest.TestCase):
                 1,
             )
 
+    def test_pg16_m05_database_columns_cover_candidate_json_schema(self):
+        root=Path(__file__).resolve().parent
+        schemas=(
+            ("tool_execution_receipt",root/"p0b_m05_tool_execution_receipt.schema.candidate.json"),
+            ("tool_reconciliation_receipt",root/"p0b_m05_tool_reconciliation_receipt.schema.candidate.json"),
+        )
+        for table,path in schemas:
+            schema=json.loads(path.read_text(encoding="utf-8"))
+            columns=self.admin.execute(
+                """SELECT column_name,is_nullable FROM information_schema.columns
+                    WHERE table_schema='fm_eval' AND table_name=%s""",
+                (table,),
+            ).fetchall()
+            column_map={name:nullable for name,nullable in columns}
+            self.assertTrue(set(schema["properties"]).issubset(set(column_map)),table)
+            self.assertTrue(set(schema["required"]).issubset(set(column_map)),table)
+            for name in schema["required"]:
+                self.assertEqual(column_map[name],"NO",f"{table}.{name} must be NOT NULL")
+            self.assertFalse(schema.get("additionalProperties",True),table)
+
+    def test_pg16_m05_duplicate_invocation_id_is_rejected(self):
+        invocation="same-invocation-"+uuid.uuid4().hex
+        with connect_as("sut_a","synthetic-sut-a") as sut:
+            insert_receipt(sut,invocation_id=invocation)
+            with self.assertRaises(UniqueViolation):
+                with sut.transaction():
+                    insert_receipt(sut,invocation_id=invocation)
+
+    def test_pg16_m05_reconciliation_not_executed_is_a_valid_terminal_result(self):
+        with connect_as("sut_a","synthetic-sut-a") as sut:
+            original=insert_receipt(
+                sut,tool_status="UNKNOWN",transport_status="UNKNOWN",protocol_status="UNKNOWN",
+                ended_at=None,result_hash=None,result_ref=None,sanitization_status="NOT_RUN",
+                schema_validation_status="NOT_RUN",side_effect_status="UNKNOWN",
+                reconciliation_status="PENDING",
+            )
+        with connect_as("reconciler_a","synthetic-reconciler-a") as reconciler:
+            receipt=insert_reconciliation(
+                reconciler,original,observed_external_status="NOT_EXECUTED",
+                reconciliation_status="RESOLVED_NOT_EXECUTED",
+            )
+            self.assertEqual(receipt["reconciliation_status"],"RESOLVED_NOT_EXECUTED")
+
+    def test_pg16_m05_reconciliation_mismatch_is_quarantined(self):
+        with connect_as("sut_a","synthetic-sut-a") as sut:
+            original=insert_receipt(
+                sut,tool_status="UNKNOWN",transport_status="UNKNOWN",protocol_status="UNKNOWN",
+                ended_at=None,result_hash=None,result_ref=None,sanitization_status="NOT_RUN",
+                schema_validation_status="NOT_RUN",side_effect_status="UNKNOWN",
+                reconciliation_status="UNRESOLVED",
+            )
+        with connect_as("reconciler_a","synthetic-reconciler-a") as reconciler:
+            receipt=insert_reconciliation(
+                reconciler,original,observed_external_status="MISMATCH",
+                reconciliation_status="REJECTED_INTEGRITY_FAILURE",
+            )
+            self.assertEqual(receipt["reconciliation_status"],"REJECTED_INTEGRITY_FAILURE")
+
     def test_pg16_m05_negative_success_cannot_have_timeout_transport(self):
         with connect_as("sut_a", "synthetic-sut-a") as sut:
             with self.assertRaises(CheckViolation):
