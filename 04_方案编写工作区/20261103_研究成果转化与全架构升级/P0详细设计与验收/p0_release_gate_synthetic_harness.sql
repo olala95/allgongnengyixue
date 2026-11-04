@@ -286,7 +286,7 @@ CREATE FUNCTION fm_release_gate.p1f_context_allows(
 ) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path=fm_release_gate,pg_temp
-AS $
+AS $$
   SELECT EXISTS (
     SELECT 1
       FROM fm_release_gate.p1f_principal_map m
@@ -298,7 +298,7 @@ AS $
        AND m.subject_ref=p_subject_ref
        AND m.authorization_epoch=b.current_epoch
   )
-$;
+$$;
 
 CREATE TABLE fm_release_gate.p1f_personal_fact_fixture (
   tenant_ref text NOT NULL,
@@ -340,7 +340,7 @@ CREATE FUNCTION fm_release_gate.mock_provider_execute(
 ) RETURNS text
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=fm_release_gate,pg_temp
-AS $
+AS $$
 DECLARE v_operation_ref text; v_existing_hash char(64);
 BEGIN
   v_operation_ref:='mock-ext-'||md5(p_idempotency_key||':'||p_canonical_args_hash);
@@ -357,7 +357,7 @@ BEGIN
   END IF;
   RETURN v_operation_ref;
 END
-$;
+$$;
 
 RESET ROLE;
 REVOKE ALL ON SCHEMA fm_release_gate FROM PUBLIC;
