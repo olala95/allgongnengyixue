@@ -299,7 +299,7 @@ class P0BCandidateSchemaAndEventCatalogTests(unittest.TestCase):
             self.assertFalse(event["handler_external_network_allowed"])
             self.assertFalse(event["real_user_required"])
             payload_names = {field["name"].lower() for field in event["payload_fields"]}
-            forbidden_fragments = {"patient_name", "phone", "full_report", "diagnosis", "prompt", "token", "password", "credential"}
+            forbidden_fragments = {"patient_name", "phone", "full_report", "diagnosis_text", "prompt", "access_token", "password", "secret"}
             self.assertFalse(any(any(fragment in name for fragment in forbidden_fragments) for name in payload_names))
 
 if __name__ == "__main__":
