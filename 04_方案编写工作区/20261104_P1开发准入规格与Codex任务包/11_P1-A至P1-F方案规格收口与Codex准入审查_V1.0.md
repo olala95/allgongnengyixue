@@ -1,7 +1,7 @@
 # P1-A至P1-F｜方案规格收口与Codex开发准入审查 V1.0
 
 **审查范围：** P1-A、P1-B、P1-C、P1-D、P1-E、P1-F及统一实验、Owner决议、Codex任务、验收、发布回滚文件。  
-**审查结论：** REVIEW_REMEDIATION_V1.1_ADDED；OWNER_GATES_OPEN；DEV_GATE_BLOCKED；PRODUCT_CODE_WRITING_NOT_AUTHORIZED。  
+**审查结论：** REVIEW_REMEDIATION_V1.2_ADDED；OWNER_GATES_OPEN；DEV_GATE_BLOCKED；PRODUCT_CODE_WRITING_NOT_AUTHORIZED。  
 **审查方式：** GitHub仓库现有文档、Schema/候选合同、候选运行时代码、历史CI证据交叉核对；本报告不宣称重新运行历史CI。
 
 ## 1. 最终结论
@@ -15,7 +15,7 @@ P1-A至P1-F的开发前规格已形成一套互相引用的候选交付包，足
 | 文件 | 解决的问题 |
 |---|---|
 | 01 P1-A开发准入规格 | B0-B4实验、47动作/12执行器映射、B0源缺口、统计和回退 |
-| 02 P1-B开发准入规格 | DependencyEdge、事件源、失效算法、Hypothesis/Plan追加、并发恢复 |
+| 02 P1-B开发准入规格 | DependencyRef/PlanEdge、事件源、失效算法、Hypothesis/Plan追加、并发恢复 |
 | 03 P1-C开发准入规格 | 八个能力合同、ScopeGrant、C0-C4、冲突、停止和实验 |
 | 04 P1-D开发准入规格 | 90天SUT、Persona/Seed/节点分母、Journey统计和累计预算 |
 | 05 P1-E开发准入规格 | M03/M07字段、Receipt、DTO/SQL、幂等、数值精度和错误合同 |
@@ -40,7 +40,7 @@ P1-A至P1-F的开发前规格已形成一套互相引用的候选交付包，足
 ## 4. 已经明确的关键设计决定
 
 1. P1-A的B0必须是原EVOI/PEV基线；如重建，必须标记并经M04 Owner确认，不能弱化基线。
-2. P1-B的DependencyEdge首期属于M04不可变PlanGraphSnapshot，不新建第二Dependency表；假设和计划版本必须追加，不覆盖历史。
+2. P1-B首期由PlanGraphSnapshot.nodes[].dependency_refs保存DependencyRef；PlanGraphSnapshot.edges保存PlanEdge；不存在独立DependencyEdge对象或第二Dependency表；假设和计划版本必须追加，不覆盖历史。
 3. P1-C的八个DomainCapability ID不扩张；ANALYTICAL_CAPABILITY不是第九个干预领域；Scope采用INTERSECTION_ONLY。
 4. P1-C和P1-D主实验固定B0，避免NBA与架构消融两个变量混淆。
 5. P1-D统计单位是Persona×Seed Journey，不是每日节点；五组90天全量为13,500个架构节点观测。
@@ -58,7 +58,7 @@ P1-A至P1-F的开发前规格已形成一套互相引用的候选交付包，足
 - 原始EVOI/PEV执行基线定位或规格重建批准。
 
 ### P1-B
-- M04-CR-06：DependencyEdge、PlanGraphSnapshot、Hypothesis/Plan版本事务。
+- M04-CR-06：PlanGraphSnapshot、PlanNode.dependency_refs/DependencyRef、PlanEdge、Hypothesis/Plan版本追加与原子事务边界。
 - M00 DEV04：事件Envelope、消费者、幂等、顺序、ACK、重放与DLQ。
 - M00 DEV05：Worker Lease、Fencing、Checkpoint指针和恢复。
 - M07/M11/M05/M03事件源缺口：事件或权威回源策略。
@@ -132,3 +132,54 @@ P1-A至P1-F的开发前规格已形成一套互相引用的候选交付包，足
 第一轮审查发现4项S1、9项S2和4项S3问题。整改报告及13—19号机器映射已加入本目录，详见12号文件。本轮已修订P1-B依赖对象与M00 Envelope映射、P1-C C0-C4实验差异、P1-E M03/M07字段映射、P1-A原始动作无损保留、P1-D多事件Fixture和P1-F Staging Adapter。
 
 **审查结论更新：** 规格候选层的主要结构冲突已被显式修订或转为Owner/CR待决项；不能据此关闭Owner门禁或进入产品编码。独立静态验证、P1-D Runner适配、Owner签核、CR/ADR、真实Port、PG16和M17 L3仍未完成。当前分支为p1/review-remediation-20261104；产品代码授权、真实用户测试、生产数据库访问和生产DDL授权均为false。
+
+
+## 11. V1.2第二轮独立审查与整改增量
+
+**状态：V1.2_REMEDIATION_ADDED / OWNER_GATES_OPEN / DEV_GATE_BLOCKED。**
+
+### 11.1 已补充的机器规格
+
+| 文件 | 补充内容 | 当前边界 |
+|---|---|---|
+| 20号 | 47条F01动作与Owner/Executor候选映射 | 6条候选执行器匹配，仍待Owner批准；其余不强行映射 |
+| 21号 | 15类事件与现有M04枚举兼容 | 新DependencyKind/ChangeEvent不进入运行时枚举 |
+| 22号 | C0/C1逐场景静态路由 | 20条路由均为候选，不可调用 |
+| 23号 | Capability批准、撤销、Hash、ScopeGrant门禁 | 失败关闭规则候选，未获Owner批准 |
+| 24号 | P1-D多事件Runner Adapter | 66事件Fixture适配合同，尚未实现/运行 |
+| 25号 | P1-F 24场景与断言补齐 | 18个新合成Fixture规格；17条PARTIAL补充；2条GAP |
+| 26号 | M03/M07 DTO/SQL差异 | 8组模型字段核对不等于SQL/Port通过 |
+| 27号 | 跨文件一致性和Owner决议增补 | 仅候选决议，正式CR编号由Owner分配 |
+
+### 11.2 第二轮复核结论
+
+- P1-A：47条源动作完整保留；6条候选执行器匹配；41条没有安全、明确的执行器匹配，必须由Owner确认对应Port或保持UNMAPPED。
+- P1-B：现有10种DependencyKind和7种ChangeEvent作为唯一运行时枚举；候选新增值仅进入候选字段。15类业务事件仍0注册、0订阅、NOT_RUN。
+- P1-C：10个场景已形成C0/C1共20条静态路由候选；所有能力仍OWNER_REVIEW_REQUIRED，Release/ScopeGrant/Owner引用尚未批准。
+- P1-D：V1.0的51条事件均保留原字段，V1.1追加15条，总计66条；同日多事件共4组。Runner仍不兼容，NOT_RUN。
+- P1-E：8组模型字段已核对；M07幂等键、telemetry输出和Decimal(38,12)仍待Owner裁决。
+- P1-F：24个场景中6个有M04来源引用、18个需独立合成Fixture/Oracle；23条断言为4 DIRECT、17 PARTIAL、2 GAP。官方Registry仍0/24注册、0/24 PASS。
+
+### 11.3 跨文件合同修正
+
+当前权威对象边界统一为：
+- 外部Owner依赖：PlanNode.dependency_refs[]中的DependencyRef。
+- DAG节点关系：PlanGraphSnapshot.edges[]中的PlanEdge。
+- 不存在独立DependencyEdge运行时对象或第二Dependency表。
+
+本文件已修正原有活动条款中的旧DependencyEdge表述。历史审查报告中对旧问题的描述保留，不改写历史证据。
+
+### 11.4 最终开发准入裁决
+
+**P1-A至P1-F仍全部BLOCKED。**
+
+本轮新增内容只完成候选规格补齐，不代表：
+- Owner或CR已批准；
+- 产品代码开发获批；
+- 真实Owner Port已集成；
+- PG16真实隔离测试已执行；
+- P1-D Runner已运行；
+- M17官方Registry已修改；
+- 真实用户测试或生产数据库访问获批。
+
+继续保持PRODUCT_CODE_WRITING_NOT_AUTHORIZED、SYNTHETIC_ONLY、PRODUCTION_DATABASE_ACCESS=false、PRODUCTION_DDL=false。
