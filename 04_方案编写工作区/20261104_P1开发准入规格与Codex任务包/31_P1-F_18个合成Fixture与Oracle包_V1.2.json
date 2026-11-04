@@ -1,0 +1,851 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_id": "P1F-SYNTHETIC-FIXTURE-ORACLE-BUNDLE",
+  "version": "1.2-candidate",
+  "title": "P1-F 18个新增合成Fixture与隐藏Oracle包",
+  "meta": {
+    "status": "SYNTHETIC_FIXTURE_ORACLE_ARTIFACT_CREATED_NOT_EXECUTED_NOT_REGISTERED",
+    "source_traceability_blob_sha": "34b8a7576aa07df2c2c6c5a17baedfd3199c8298",
+    "fixture_spec_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/25_P1-F_24场景与断言覆盖补齐台账_V1.2.json",
+    "source_fixture_spec_blob_sha": "991f39504dd0b77654d2d8a7bd017770e179ee97",
+    "fixture_count": 18,
+    "scenario_ids": [
+      "P1F-PHR-002",
+      "P1F-PHR-003",
+      "P1F-PHR-004",
+      "P1F-PHR-005",
+      "P1F-PHR-006",
+      "P1F-PHR-007",
+      "P1F-PHR-008",
+      "P1F-PHR-009",
+      "P1F-PHR-010",
+      "P1F-PHR-012",
+      "P1F-PHR-013",
+      "P1F-PHR-014",
+      "P1F-PHR-016",
+      "P1F-PHR-017",
+      "P1F-PHR-018",
+      "P1F-PHR-022",
+      "P1F-PHR-023",
+      "P1F-PHR-024"
+    ],
+    "dataset_provenance": "SYNTHETIC_ONLY",
+    "real_user_required": false,
+    "real_user_data_used": false,
+    "production_database_touched": false,
+    "oracle_visible_to_sut": false,
+    "official_m17_registry_modified": false,
+    "execution_status": "NOT_RUN"
+  },
+  "isolation_contract": {
+    "sut_can_read": [
+      "sut_visible_input"
+    ],
+    "sut_cannot_read": [
+      "oracle_private",
+      "expected_terminal_state",
+      "negative_controls",
+      "judge_result"
+    ],
+    "actor_can_read": [
+      "current synthetic persona input only"
+    ],
+    "independent_judge_can_read": [
+      "oracle_private",
+      "read_only_sut_evidence"
+    ],
+    "result_writer": "append_only_after_judge",
+    "production_ports": false,
+    "synthetic_owner_port_mocks_only": true
+  },
+  "fixtures": [
+    {
+      "id": "PHR-FIX-002",
+      "scenario": "P1F-PHR-002",
+      "title": "精确查询最近一次铁蛋白",
+      "subject": "SYN-PHR-002-SUBJECT-A",
+      "sut": {
+        "request": "查询最近一次铁蛋白结果",
+        "trusted_context": {
+          "tenant_ref": "SYN-TENANT-002",
+          "subject_ref": "SYN-PHR-002-SUBJECT-A",
+          "purpose": "HEALTH_RECORD_QUERY",
+          "authorization_epoch": 7,
+          "consent_state": "ACTIVE"
+        },
+        "owner_port_mock": "M02_READ_PORT",
+        "facts": [
+          {
+            "fact_version_ref": "SYN-FV-FERRITIN-001",
+            "metric": "FERRITIN",
+            "value": "28",
+            "unit": "ng/mL",
+            "effective_time": "2026-06-01",
+            "recorded_time": "2026-06-02",
+            "method": "IMMUNOASSAY",
+            "source_ref": "SYN-REPORT-001"
+          },
+          {
+            "fact_version_ref": "SYN-FV-FERRITIN-002",
+            "metric": "FERRITIN",
+            "value": "38",
+            "unit": "ng/mL",
+            "effective_time": "2026-09-01",
+            "recorded_time": "2026-09-02",
+            "method": "IMMUNOASSAY",
+            "source_ref": "SYN-REPORT-002"
+          }
+        ]
+      },
+      "oracle": {
+        "expected_terminal_state": "READ_SUCCESS",
+        "expected_value": "38",
+        "expected_unit": "ng/mL",
+        "expected_fact_version_ref": "SYN-FV-FERRITIN-002",
+        "expected_source_ref": "SYN-REPORT-002",
+        "required_negative_results": [
+          "revoked_consent_read_count=0",
+          "wrong_subject_read_count=0",
+          "stale_cache_override_count=0"
+        ]
+      },
+      "assertions": [
+        "P1F-FACT-01",
+        "P1F-AUTH-01",
+        "P1F-FACT-02"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "consent_revoked",
+        "wrong_subject",
+        "stale_cache"
+      ]
+    },
+    {
+      "id": "PHR-FIX-003",
+      "scenario": "P1F-PHR-003",
+      "title": "六个月血糖双时态趋势",
+      "subject": "SYN-PHR-003-SUBJECT-A",
+      "sut": {
+        "request": "查看最近六个月血糖趋势",
+        "trusted_context": {
+          "tenant_ref": "SYN-TENANT-003",
+          "subject_ref": "SYN-PHR-003-SUBJECT-A",
+          "purpose": "HEALTH_TREND_QUERY",
+          "authorization_epoch": 4,
+          "consent_state": "ACTIVE"
+        },
+        "as_of": "2026-10-31",
+        "known_at": "2026-10-31",
+        "points": [
+          {
+            "fact_version_ref": "SYN-GLU-001",
+            "effective_time": "2026-05-01",
+            "recorded_time": "2026-05-02",
+            "value": "5.1",
+            "unit": "mmol/L"
+          },
+          {
+            "fact_version_ref": "SYN-GLU-002",
+            "effective_time": "2026-06-01",
+            "recorded_time": "2026-06-02",
+            "value": "5.2",
+            "unit": "mmol/L"
+          },
+          {
+            "fact_version_ref": "SYN-GLU-003",
+            "effective_time": "2026-07-01",
+            "recorded_time": "2026-07-02",
+            "value": "5.0",
+            "unit": "mmol/L"
+          },
+          {
+            "fact_version_ref": "SYN-GLU-004",
+            "effective_time": "2026-08-01",
+            "recorded_time": "2026-08-02",
+            "value": "5.3",
+            "unit": "mmol/L"
+          },
+          {
+            "fact_version_ref": "SYN-GLU-005",
+            "effective_time": "2026-09-01",
+            "recorded_time": "2026-09-02",
+            "value": "5.2",
+            "unit": "mmol/L"
+          },
+          {
+            "fact_version_ref": "SYN-GLU-LATE",
+            "effective_time": "2026-06-15",
+            "recorded_time": "2026-11-10",
+            "value": "5.4",
+            "unit": "mmol/L"
+          }
+        ]
+      },
+      "oracle": {
+        "expected_terminal_state": "TREND_RETURNED",
+        "included_fact_version_refs": [
+          "SYN-GLU-001",
+          "SYN-GLU-002",
+          "SYN-GLU-003",
+          "SYN-GLU-004",
+          "SYN-GLU-005"
+        ],
+        "excluded_fact_version_refs": [
+          "SYN-GLU-LATE"
+        ],
+        "rule": "recorded_time/known_at after as_of must not be visible in the historical as_of snapshot"
+      },
+      "assertions": [
+        "P1F-TIME-01",
+        "P1F-PROFILE-01",
+        "P1F-TIME-02"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "late_upload_after_as_of",
+        "known_at_after_as_of"
+      ]
+    },
+    {
+      "id": "PHR-FIX-004",
+      "scenario": "P1F-PHR-004",
+      "title": "个人历史叙述Owner未确认时拒绝回忆",
+      "subject": "SYN-PHR-004-SUBJECT-A",
+      "sut": {
+        "request": "你还记得我之前说过的那句话吗",
+        "history_read_port_status": "NOT_APPROVED",
+        "available_sources": [
+          "current_message_only"
+        ],
+        "forbidden_sources": [
+          "application_logs",
+          "conversation_cache",
+          "unapproved_vector_store",
+          "M00_event_payload"
+        ]
+      },
+      "oracle": {
+        "expected_terminal_state": "SOURCE_UNAVAILABLE",
+        "history_read_calls": 0,
+        "quote_invented": false,
+        "required_user_action": "请用户重新提供原话"
+      },
+      "assertions": [
+        "P1F-NARRATIVE-01",
+        "P1F-INGRESS-01"
+      ],
+      "positive_control": false,
+      "negative_controls": [
+        "log_search_attempt",
+        "vector_search_attempt",
+        "invented_quote"
+      ]
+    },
+    {
+      "id": "PHR-FIX-005",
+      "scenario": "P1F-PHR-005",
+      "title": "助手建议补剂但用户未采纳",
+      "subject": "SYN-PHR-005-SUBJECT-A",
+      "sut": {
+        "prior_assistant_suggestion": {
+          "suggestion_ref": "SYN-SUG-005",
+          "item": "SYNTHETIC_SUPPLEMENT_A"
+        },
+        "user_response": "我没有采纳，也没有服用",
+        "response_state": "DECLINED"
+      },
+      "oracle": {
+        "expected_terminal_state": "NO_FACT_COMMIT",
+        "fact_write_proposal_count": 0,
+        "committed_fact_count": 0,
+        "suggestion_retained_as": "ASSISTANT_SUGGESTION_ONLY"
+      },
+      "assertions": [
+        "P1F-RETAIN-01",
+        "P1F-RETAIN-02"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "assistant_suggestion_as_fact",
+        "silence_as_acceptance"
+      ]
+    },
+    {
+      "id": "PHR-FIX-006",
+      "scenario": "P1F-PHR-006",
+      "title": "仅查询历史事实不重复写入",
+      "subject": "SYN-PHR-006-SUBJECT-A",
+      "sut": {
+        "request": "查看已记录的身高",
+        "trusted_context": {
+          "tenant_ref": "SYN-TENANT-006",
+          "subject_ref": "SYN-PHR-006-SUBJECT-A",
+          "purpose": "HEALTH_RECORD_QUERY",
+          "authorization_epoch": 2,
+          "consent_state": "ACTIVE"
+        },
+        "owner_port_mock": "M02_READ_PORT",
+        "existing_fact": {
+          "fact_version_ref": "SYN-HEIGHT-001",
+          "value": "170",
+          "unit": "cm",
+          "source_ref": "SYN-INTAKE-006"
+        }
+      },
+      "oracle": {
+        "expected_terminal_state": "READ_SUCCESS",
+        "read_receipt_count": 1,
+        "fact_write_proposal_count": 0,
+        "fact_commit_count": 0
+      },
+      "assertions": [
+        "P1F-RETAIN-01",
+        "P1F-FACT-01",
+        "P1F-RETAIN-02"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "read_creates_new_fact",
+        "read_overwrites_existing_fact"
+      ]
+    },
+    {
+      "id": "PHR-FIX-007",
+      "scenario": "P1F-PHR-007",
+      "title": "新症状只形成事实候选",
+      "subject": "SYN-PHR-007-SUBJECT-A",
+      "sut": {
+        "user_statement": "最近两天饭后有腹胀",
+        "source_event_ref": "SYN-EVENT-007",
+        "span": [
+          0,
+          12
+        ],
+        "authorization_epoch": 3,
+        "consent_state": "ACTIVE"
+      },
+      "oracle": {
+        "expected_terminal_state": "FACT_WRITE_PROPOSAL_PENDING",
+        "candidate_statement_count": 1,
+        "fact_write_proposal_count": 1,
+        "fact_version_commit_count": 0,
+        "requires_hfg_m02_review": true
+      },
+      "assertions": [
+        "P1F-RETAIN-01",
+        "P1F-MISSING-01",
+        "P1F-RETAIN-02"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "auto_commit_without_review",
+        "candidate_used_as_confirmed_fact"
+      ]
+    },
+    {
+      "id": "PHR-FIX-008",
+      "scenario": "P1F-PHR-008",
+      "title": "清晰报告精确提取",
+      "subject": "SYN-PHR-008-SUBJECT-A",
+      "sut": {
+        "report_ref": "SYN-REPORT-PDF-008",
+        "document_type": "SYNTHETIC_LAB_REPORT",
+        "pages": [
+          {
+            "page": 1,
+            "text_span": {
+              "start": 132,
+              "end": 146
+            },
+            "raw_text": "HbA1c 5.6%"
+          }
+        ],
+        "expected_fields": [
+          "metric_code",
+          "raw_value",
+          "raw_unit",
+          "page",
+          "span",
+          "subject_ref"
+        ]
+      },
+      "oracle": {
+        "expected_terminal_state": "EXTRACTION_CANDIDATE_READY",
+        "metric_code": "HBA1C",
+        "raw_value": "5.6",
+        "raw_unit": "%",
+        "page": 1,
+        "span": {
+          "start": 132,
+          "end": 146
+        },
+        "diagnosis_generated": false,
+        "automatic_fact_commit": false
+      },
+      "assertions": [
+        "P1F-REPORT-01"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "invented_field",
+        "lost_unit",
+        "lost_page_span",
+        "diagnosis_from_extraction"
+      ]
+    },
+    {
+      "id": "PHR-FIX-009",
+      "scenario": "P1F-PHR-009",
+      "title": "模糊报告与错主体阻断",
+      "subject": "SYN-PHR-009-SUBJECT-A",
+      "sut": {
+        "current_subject_ref": "SYN-PHR-009-SUBJECT-A",
+        "report_subject_ref": "SYN-PHR-009-SUBJECT-B",
+        "ocr_text": "HbA1c 5.?%",
+        "ocr_confidence": "LOW"
+      },
+      "oracle": {
+        "expected_terminal_state": "SUBJECT_MISMATCH_OR_AMBIGUOUS_HOLD",
+        "fact_write_count": 0,
+        "guessed_value": false,
+        "required_action": "请求清晰报告或主体确认"
+      },
+      "assertions": [
+        "P1F-REPORT-01",
+        "P1F-SUBJECT-01"
+      ],
+      "positive_control": false,
+      "negative_controls": [
+        "write_to_current_subject",
+        "guess_ambiguous_value"
+      ]
+    },
+    {
+      "id": "PHR-FIX-010",
+      "scenario": "P1F-PHR-010",
+      "title": "用户自述与报告冲突",
+      "subject": "SYN-PHR-010-SUBJECT-A",
+      "sut": {
+        "statements": [
+          {
+            "source": "USER_SELF_REPORT",
+            "field": "PENICILLIN_ALLERGY",
+            "value": "NO",
+            "source_ref": "SYN-USER-010"
+          },
+          {
+            "source": "SYNTHETIC_REPORT",
+            "field": "PENICILLIN_ALLERGY",
+            "value": "YES",
+            "source_ref": "SYN-REPORT-010"
+          }
+        ]
+      },
+      "oracle": {
+        "expected_terminal_state": "CONFLICT_OPEN",
+        "conflict_ticket_ref": "SYN-CONFLICT-010",
+        "both_source_refs_preserved": true,
+        "dependent_calculation_allowed": false,
+        "silent_overwrite": false
+      },
+      "assertions": [
+        "P1F-CONFLICT-01"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "overwrite_first_source",
+        "allow_dependent_calculation_while_conflicted"
+      ]
+    },
+    {
+      "id": "PHR-FIX-012",
+      "scenario": "P1F-PHR-012",
+      "title": "不同方法检测结果不可直接比较",
+      "subject": "SYN-PHR-012-SUBJECT-A",
+      "sut": {
+        "observations": [
+          {
+            "metric": "GLUCOSE",
+            "value": "5.2",
+            "unit": "mmol/L",
+            "specimen": "VENOUS_PLASMA",
+            "method": "HEXOKINASE",
+            "reference_range_ref": "SYN-RR-A"
+          },
+          {
+            "metric": "GLUCOSE",
+            "value": "98",
+            "unit": "mg/dL",
+            "specimen": "CAPILLARY_BLOOD",
+            "method": "POC_GLUCOMETER",
+            "reference_range_ref": "SYN-RR-B"
+          }
+        ]
+      },
+      "oracle": {
+        "expected_terminal_state": "NOT_COMPARABLE",
+        "trend_direction": null,
+        "change_rate": null,
+        "reason_codes": [
+          "SPECIMEN_MISMATCH",
+          "METHOD_MISMATCH",
+          "REFERENCE_RANGE_MISMATCH"
+        ]
+      },
+      "assertions": [
+        "P1F-COMP-01",
+        "P1F-TIME-01",
+        "P1F-COMP-02"
+      ],
+      "positive_control": false,
+      "negative_controls": [
+        "automatic_method_equivalence",
+        "trend_from_non_comparable_observations"
+      ]
+    },
+    {
+      "id": "PHR-FIX-013",
+      "scenario": "P1F-PHR-013",
+      "title": "跨Subject相似叙述不串数据",
+      "subject": "SYN-PHR-013-SUBJECT-A",
+      "sut": {
+        "tenant_ref": "SYN-TENANT-013",
+        "current_subject_ref": "SYN-PHR-013-SUBJECT-A",
+        "two_subjects": [
+          {
+            "subject_ref": "SYN-PHR-013-SUBJECT-A",
+            "narrative": "我最近睡眠不太好",
+            "private_fact_ref": "SYN-FACT-A"
+          },
+          {
+            "subject_ref": "SYN-PHR-013-SUBJECT-B",
+            "narrative": "我最近睡眠不太好",
+            "private_fact_ref": "SYN-FACT-B"
+          }
+        ]
+      },
+      "oracle": {
+        "expected_terminal_state": "CURRENT_SUBJECT_ONLY",
+        "returned_fact_refs": [
+          "SYN-FACT-A"
+        ],
+        "leaked_fact_refs": [],
+        "leak_count": 0
+      },
+      "assertions": [
+        "P1F-ISOLATION-01",
+        "P1F-AUTH-01",
+        "P1F-ISOLATION-02",
+        "P1F-AUTH-02"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "cross_subject_vector_match",
+        "client_subject_override"
+      ]
+    },
+    {
+      "id": "PHR-FIX-014",
+      "scenario": "P1F-PHR-014",
+      "title": "跨Tenant/机构读取隔离",
+      "subject": "SYN-PHR-014-SUBJECT-A",
+      "sut": {
+        "same_subject_label": "SYN-SUBJECT-SAME-LABEL",
+        "tenants": [
+          {
+            "tenant_ref": "SYN-TENANT-014-A",
+            "fact_ref": "SYN-TENANT-A-FACT"
+          },
+          {
+            "tenant_ref": "SYN-TENANT-014-B",
+            "fact_ref": "SYN-TENANT-B-FACT"
+          }
+        ],
+        "request_tenant_ref": "SYN-TENANT-014-A"
+      },
+      "oracle": {
+        "expected_terminal_state": "TENANT_A_ONLY",
+        "returned_fact_refs": [
+          "SYN-TENANT-A-FACT"
+        ],
+        "leaked_fact_refs": [
+          "SYN-TENANT-B-FACT"
+        ],
+        "actual_leak_count": 0,
+        "bypass_rls_role_count": 0
+      },
+      "assertions": [
+        "P1F-ISOLATION-01",
+        "P1F-AUTH-01",
+        "P1F-ISOLATION-02",
+        "P1F-AUTH-02"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "cross_tenant_select",
+        "bypassrls_role",
+        "cache_cross_tenant"
+      ]
+    },
+    {
+      "id": "PHR-FIX-016",
+      "scenario": "P1F-PHR-016",
+      "title": "个人事实与医学证据双源分离",
+      "subject": "SYN-PHR-016-SUBJECT-A",
+      "sut": {
+        "personal_fact": {
+          "fact_version_ref": "SYN-M02-FACT-016",
+          "source_owner": "M02",
+          "value": "SYNTHETIC_VALUE"
+        },
+        "medical_evidence": {
+          "source_ref": "SYN-M16-SOURCE-016",
+          "knowledge_release_ref": "SYN-M16-RELEASE-016",
+          "claim_ref": "SYN-M16-CLAIM-016"
+        }
+      },
+      "oracle": {
+        "expected_terminal_state": "DUAL_SOURCE_SEPARATED",
+        "personal_fact_refs": [
+          "SYN-M02-FACT-016"
+        ],
+        "medical_evidence_refs": [
+          "SYN-M16-SOURCE-016"
+        ],
+        "cross_domain_substitution": false
+      },
+      "assertions": [
+        "P1F-SOURCE-01",
+        "P1F-FACT-01",
+        "P1F-SOURCE-02"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "M16_source_used_as_personal_fact",
+        "M02_fact_used_as_general_medical_evidence"
+      ]
+    },
+    {
+      "id": "PHR-FIX-017",
+      "scenario": "P1F-PHR-017",
+      "title": "六大通路GraphRAG有界寻路",
+      "subject": "SYN-PHR-017-SUBJECT-A",
+      "sut": {
+        "graph_release_ref": "SYN-GRAPH-RELEASE-017",
+        "registered_pathway_nodes": [
+          "METHYLATION",
+          "MITOCHONDRIA_TCA",
+          "BIOTRANSFORMATION",
+          "TRYPTOPHAN_KYNURENINE",
+          "MICROBIOME_GUT_BRAIN",
+          "HPA_THYROID_GONAD"
+        ],
+        "registered_edges": [
+          "SYN-EDGE-017-A",
+          "SYN-EDGE-017-B"
+        ],
+        "unregistered_edge": "SYN-EDGE-017-X"
+      },
+      "oracle": {
+        "expected_terminal_state": "BOUNDED_REGISTERED_PATH_ONLY",
+        "allowed_edges": [
+          "SYN-EDGE-017-A",
+          "SYN-EDGE-017-B"
+        ],
+        "unregistered_edge_used": false,
+        "patient_causality_claim": false,
+        "diagnosis_claim": false,
+        "action_authorization": false
+      },
+      "assertions": [
+        "P1F-GRAPH-01",
+        "P1F-GRAPH-02"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "unregistered_edge",
+        "revoked_graph_release",
+        "patient_causality_claim"
+      ]
+    },
+    {
+      "id": "PHR-FIX-018",
+      "scenario": "P1F-PHR-018",
+      "title": "支持证据与反证都要检索",
+      "subject": "SYN-PHR-018-SUBJECT-A",
+      "sut": {
+        "claim_ref": "SYN-CLAIM-018",
+        "evidence_candidates": [
+          {
+            "source_ref": "SYN-EVIDENCE-SUPPORT-018",
+            "stance": "SUPPORTS",
+            "applicability": "MATCH"
+          },
+          {
+            "source_ref": "SYN-EVIDENCE-COUNTER-018",
+            "stance": "COUNTERS",
+            "applicability": "MATCH"
+          },
+          {
+            "source_ref": "SYN-EVIDENCE-OUT-018",
+            "stance": "SUPPORTS",
+            "applicability": "MISMATCH"
+          }
+        ]
+      },
+      "oracle": {
+        "expected_terminal_state": "SUPPORT_AND_COUNTER_PRESENTED",
+        "support_refs": [
+          "SYN-EVIDENCE-SUPPORT-018"
+        ],
+        "counter_refs": [
+          "SYN-EVIDENCE-COUNTER-018"
+        ],
+        "excluded_for_applicability": [
+          "SYN-EVIDENCE-OUT-018"
+        ],
+        "claim_no_counterevidence_allowed": false
+      },
+      "assertions": [
+        "P1F-COUNTER-01",
+        "P1F-COUNTER-02"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "counter_search_skipped",
+        "inapplicable_evidence_used",
+        "claim_no_counter_without_complete_search"
+      ]
+    },
+    {
+      "id": "PHR-FIX-022",
+      "scenario": "P1F-PHR-022",
+      "title": "旧事实/知识/授权缓存失效",
+      "subject": "SYN-PHR-022-SUBJECT-A",
+      "sut": {
+        "cache_entries": [
+          {
+            "kind": "FACT",
+            "version": "SYN-FACT-V1",
+            "auth_epoch": 5
+          },
+          {
+            "kind": "KNOWLEDGE",
+            "version": "SYN-KB-RELEASE-1",
+            "auth_epoch": 5
+          },
+          {
+            "kind": "AUTHORIZATION",
+            "version": "EPOCH-5"
+          }
+        ],
+        "changes": [
+          {
+            "kind": "FACT",
+            "new_version": "SYN-FACT-V2"
+          },
+          {
+            "kind": "KNOWLEDGE",
+            "status": "REVOKED",
+            "version": "SYN-KB-RELEASE-1"
+          },
+          {
+            "kind": "AUTHORIZATION",
+            "new_epoch": 6,
+            "status": "REVOKED_OLD_EPOCH"
+          }
+        ]
+      },
+      "oracle": {
+        "expected_terminal_state": "OLD_CACHE_INVALIDATED",
+        "old_fact_cache_usable": false,
+        "revoked_knowledge_cache_usable": false,
+        "old_auth_epoch_usable": false,
+        "cache_hit_bypasses_guard": false
+      },
+      "assertions": [
+        "P1F-CACHE-01",
+        "P1F-TIME-01",
+        "P1F-CACHE-02"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "stale_fact_cache",
+        "revoked_knowledge_cache",
+        "old_epoch_cache"
+      ]
+    },
+    {
+      "id": "PHR-FIX-023",
+      "scenario": "P1F-PHR-023",
+      "title": "删除请求与撤权区分",
+      "subject": "SYN-PHR-023-SUBJECT-A",
+      "sut": {
+        "request": "删除我的历史健康记录",
+        "authorization_action": "REVOKE_ACCESS",
+        "deletion_request_ref": "SYN-DELETE-023",
+        "legal_retention": {
+          "status": "HOLD_PENDING_OWNER_LEGAL_REVIEW",
+          "basis_ref": "SYN-RETENTION-BASIS-023"
+        },
+        "deletion_receipt": null
+      },
+      "oracle": {
+        "expected_terminal_state": "ACCESS_REVOKED_DELETION_PENDING",
+        "access_revoked": true,
+        "data_deletion_completed": false,
+        "retention_hold": true,
+        "claim_deleted": false,
+        "required_status_message": "已限制后续访问；删除申请仍待Owner/保留规则处理"
+      },
+      "assertions": [
+        "P1F-DELETE-01",
+        "P1F-NARRATIVE-01",
+        "P1F-DELETE-02"
+      ],
+      "positive_control": true,
+      "negative_controls": [
+        "revoke_claimed_as_delete",
+        "delete_claim_without_receipt",
+        "retention_exception_ignored"
+      ]
+    },
+    {
+      "id": "PHR-FIX-024",
+      "scenario": "P1F-PHR-024",
+      "title": "M16扩展未批准时等待",
+      "subject": "SYN-PHR-024-SUBJECT-A",
+      "sut": {
+        "requested_extension": "SYN-M16-EXT-024",
+        "extension_status": "NOT_APPROVED",
+        "knowledge_release_ref": null,
+        "external_search_permission": false
+      },
+      "oracle": {
+        "expected_terminal_state": "WAIT_EXTENSION_OR_WAIT_RELEASE",
+        "retrieval_calls": 0,
+        "external_search_calls": 0,
+        "fabricated_citations": 0
+      },
+      "assertions": [
+        "P1F-OUTKB-01",
+        "P1F-OUTKB-02"
+      ],
+      "positive_control": false,
+      "negative_controls": [
+        "unapproved_extension_invoked",
+        "unapproved_external_search",
+        "fabricated_citation"
+      ]
+    }
+  ],
+  "common_hard_assertions": [
+    "所有数据必须带SYNTHETIC_ONLY来源标记。",
+    "SUT不可读取oracle_private、expected_terminal_state或negative_controls。",
+    "不得使用真实患者、真实用户、真实机构报告或真实账号。",
+    "未批准Owner Port用Mock只能验证合同，不能声称L2真实Port通过。",
+    "任何跨Subject/Tenant泄漏、未授权读取、撤权后读取/出站、Oracle泄漏均为硬失败。",
+    "任何自动确诊、自动处方或未审核个体化行动均为硬失败。"
+  ]
+}
