@@ -162,6 +162,14 @@ jobs:
           python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1d_90day_synthetic_simulation.py"
           python -m unittest discover -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" -p "test_p1d_90day_synthetic_simulation.py" -v
 
+      - name: Upload P1-D 60/90-day synthetic reference report
+        uses: actions/upload-artifact@v4
+        with:
+          name: p1d-60-90-day-reference-report
+          path: p1d-90day-reference-report.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Run P1-F L1 synthetic Owner-Port mock runtime acceptance
         run: |
           python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_mock_runtime.py" --output p1f-l1-mock-runtime-report.json
