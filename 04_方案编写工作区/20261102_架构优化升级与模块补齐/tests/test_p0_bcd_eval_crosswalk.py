@@ -400,6 +400,13 @@ class P0BCandidateSchemaAndEventCatalogTests(unittest.TestCase):
         self.assertIn(("SYSTEM_UNDER_TEST", "INDEPENDENT_ASSERTION_JUDGE"), denied)
         self.assertIn(("SYSTEM_UNDER_TEST", "RESULT_WRITER"), denied)
         self.assertIn(("VIRTUAL_PATIENT_ACTOR", "ORACLE_PRIVATE"), denied)
+        self.assertEqual(contract["default_network_policy"], "DENY_ALL_UNLESS_EXPLICITLY_ALLOWLISTED")
+        self.assertFalse(contract["internet_egress"])
+        self.assertFalse(contract["production_network_routes"])
+        self.assertIn(
+            ("SYSTEM_UNDER_TEST", "MOCK_TOOL_GATEWAY"),
+            {(edge["from"], edge["to"]) for edge in contract["network_edges"] if edge["allowed"]},
+        )
         self.assertTrue(contract["isolation_controls"])
         self.assertFalse(contract["real_user_required"])
         self.assertEqual(contract["approval"]["owner_signatures"], [])
