@@ -265,6 +265,7 @@ BEGIN
  END LOOP;
 END
 $triggers$;
+REVOKE ALL ON FUNCTION fm_v14.gdec04_reject_immutable_mutation() FROM PUBLIC;
 
 REVOKE ALL ON TABLE
  fm_v14.m02r_report_artifacts,fm_v14.m02r_report_artifact_versions,fm_v14.m02r_parse_runs,
