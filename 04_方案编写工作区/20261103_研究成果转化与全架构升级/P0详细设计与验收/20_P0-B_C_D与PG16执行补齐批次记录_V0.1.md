@@ -106,3 +106,40 @@ PR：#2（Draft；不合并；main不变）
 - P0-D：合成激活适配器、900节点独立Judge和当前CI物理角色隔离测试通过；不构成生产安全或临床认证。
 - P0-A：继续 BLOCKED_CR，不得关闭。
 - PR #2：继续保持 Draft / NOT_READY_TO_MERGE；main不变。
+
+
+## 8. 2026-11-04 七项收口批次的最新综合证据
+
+### 8.1 PG16与P0-B/C/D/M16/Consent/M04/DEV05
+
+- 最新完整PG16综合Run #170：https://github.com/olala95/allgongnengyixue/actions/runs/41817976497
+- PostgreSQL 16.15；97/97测试通过。
+- 分组：核心PG16 40项、附加Release Gate 18项、P1-F参考RLS 6项、P0-C事件机制15项、SyntheticActivationAdapter 11项、虚拟用户/Independent Judge 7项。
+- 18项附加测试包含Consent fail-closed 2项、M16参考门禁6项、M04/DEV05 CAS/Fencing/Checkpoint/Attempt 8项、M05外部副作用恢复/供应商幂等2项。
+- 900节点Independent Judge：PASS；Evidence digest 98bb42daad1e8a45542ec900ab755d77181201bbd924c9c26ba8b9f263761b5f。
+- 报告SHA-256 1867980212bea0e7bed4cefcd046ab4426bcdfd1015e2eef7bf6b31f607e7b23；Artifact ID 13316165223。
+
+### 8.2 P0-D物理隔离
+
+- Run #74：https://github.com/olala95/allgongnengyixue/actions/runs/41815357045
+- 七个核心角色探测、容器/卷/挂载检查、外部Egress DENY和证据归档通过。
+- 报告SHA-256 8b648ff0f08441f7b15de9da27b2ba4de7b626523d4b76eecf5236bf84e6eb73；Artifact ID 13314577108。
+- Run #99针对后续PR HEAD重跑；以该Run最终结论作为下一次交付记录的最新物理隔离证据。
+
+### 8.3 P1-F L1/L2
+
+- SingleSource Run #398：https://github.com/olala95/allgongnengyixue/actions/runs/41817976086
+- 21/24 L1 Mock场景MOCK_ONLY_PASS；3个需PG16/M17的场景保持BLOCKED_GATE。
+- P1-F Mock专属23项回归通过；官方24场景manifest未被修改，仍NOT_RUN。
+- PG16 Run #170中的6项P1-F参考RLS/主体/租户/epoch测试通过；这不是AUTH03/AUTH04正式兼容或真实Owner ReadPort验收。
+
+### 8.4 P0-A当前状态
+
+SingleSource只读诊断仍为39项：22 PASS、8 BLOCKED_CR、7 BLOCKED_OWNER、2 NOT_RUN、0 FAIL。静态诊断器的RUNTIME-PG16=NOT_RUN表示该诊断器本身不导入独立PG16工作流结果；PG16真实合成运行证据以Run #170及其Artifact为准。RUNTIME-LEGACY-DB仍未执行。
+
+### 8.5 人工签核追踪
+
+P0-A、P0-B、P0-C、P1-F的Owner/CR签核与既有数据库只读基线已集中建立Issue #4：
+https://github.com/olala95/allgongnengyixue/issues/4
+
+**最终裁决：** P0-B/C/D和M16/Consent/M04/DEV05的合成技术参考测试已有显著运行证据；正式Owner/CR批准、真实旧库只读基线、M16真实扩展性能、M04/DEV05批准后候选DDL验收仍未完成。不得关闭P0-A，不得合并PR，不得生产放行。
