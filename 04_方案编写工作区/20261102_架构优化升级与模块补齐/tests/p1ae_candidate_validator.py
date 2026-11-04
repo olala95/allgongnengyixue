@@ -110,11 +110,48 @@ def validate(scenarios: dict[str, Any] | None = None,
     if len(a.get("action_families", [])) != 9:
         errors.append("P1-A must retain nine candidate action families.")
 
+    p1a_ids = {x["scenario_id"] for x in s.get("p1a", {}).get("scenarios", [])}
+    if action_meta.get("scenario_mapping_status") != "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED":
+        errors.append("P1-A scenario mapping must remain candidate and Owner-review-required.")
+    if action_meta.get("scenario_mapping_count") != 12 or action_meta.get("source_actions_with_scenario_refs") != 47:
+        errors.append("P1-A must declare 12 scenario mappings and all 47 source actions referenced.")
+    if action_meta.get("action_execution_contract_mapping_status") != "OWNER_REVIEW_REQUIRED_UNMAPPED":
+        errors.append("Do not fabricate ActionExecutionContract-to-F01 executor mappings.")
+    for action in action_rows:
+        refs = action.get("scenario_refs", [])
+        if not refs:
+            errors.append(f"{action.get('action_id')}: missing P1-A scenario coverage.")
+        if any(ref not in p1a_ids for ref in refs):
+            errors.append(f"{action.get('action_id')}: scenario_refs contain unknown P1-A scenario.")
+        if action.get("scenario_mapping_status") != "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED":
+            errors.append(f"{action.get('action_id')}: mapping must remain candidate pending Owner review.")
+        if action.get("action_execution_contract_code_refs"):
+            errors.append(f"{action.get('action_id')}: unapproved executor code mapping must not be fabricated.")
+    coverage = a.get("scenario_coverage", [])
+    coverage_ids = {x.get("scenario_id") for x in coverage}
+    if len(coverage) != 12 or coverage_ids != p1a_ids:
+        errors.append("P1-A scenario_coverage must cover all 12 P1-A scenarios exactly once.")
+    reverse = {sid: sorted(x["action_id"] for x in action_rows if sid in x.get("scenario_refs", [])) for sid in p1a_ids}
+    for row in coverage:
+        sid = row.get("scenario_id")
+        if sorted(row.get("source_action_ids", [])) != reverse.get(sid, []):
+            errors.append(f"{sid}: reverse source_action_ids do not match F01 action scenario_refs.")
+        if row.get("owner_review_required") is not True:
+            errors.append(f"{sid}: Owner review must remain required.")
+        if sid == "P1A-007":
+            if row.get("source_action_ids") != [] or row.get("coverage_scope") != "CROSS_MODULE_M07_EXECUTION_CONTRACT":
+                errors.append("P1A-007 must be explicitly cross-module, not falsely mapped to F01.")
+            if set(row.get("related_action_execution_contract_codes", [])) != {"NUTRIENT_ARITHMETIC", "MEAL_SOLVER"}:
+                errors.append("P1A-007 must identify M07 arithmetic/meal-solver contract references.")
+        elif not row.get("source_action_ids"):
+            errors.append(f"{sid}: F01-backed P1-A scenario has no source action coverage.")
+
     if not errors:
         checks.extend([
             "48 synthetic P1-A..P1-E candidate scenarios are unique and NOT_RUN",
             "P1-D 10x90x3=2700 node plan and 30d/60d checkpoints are consistent",
-            "47 F01 atomic actions and 12 execution codes remain candidate-only",
+            "47 F01 atomic actions map to 12 candidate scenarios; M07-only P1A-007 is explicitly cross-module",
+            "12 ActionExecutionContract codes remain unmapped pending Owner review",
             "global M17 P0, production DB and real-user data remain untouched",
         ])
     return {"status": "STATIC_ASSETS_VALID_OWNER_AND_RUNTIME_GATES_OPEN" if not errors else "FAIL",
