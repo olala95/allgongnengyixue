@@ -36,6 +36,11 @@ services:
     volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
     environment:
       ORACLE_READONLY_DSN: "postgresql://oracle_reader:synthetic-readonly@oracle_db:5432/oracle_synthetic"
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
     command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
     networks: [oracle_groundtruth,broker_actor]
 
@@ -47,6 +52,11 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
     command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
     networks: [broker_actor,actor_sut]
 
@@ -69,6 +79,11 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
     command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
     networks: [simulator_fixture]
 
@@ -83,6 +98,11 @@ services:
     environment:
       SUT_DATABASE_DSN: "postgresql://sut_app:synthetic-sut-only@sut_db:5432/sut_synthetic"
       MOCK_TOOL_GATEWAY_URL: "http://mock_gateway:9000"
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
     command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
     networks: [actor_sut,simulator_sut,sut_database,sut_mock]
 
@@ -150,6 +170,11 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
     command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
     networks: [sut_mock]
 
