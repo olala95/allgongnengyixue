@@ -199,7 +199,7 @@ class GDEC04ContractTests(unittest.TestCase):
 
     def test_40_synthetic_reference_suite_is_exactly_40_cases(self) -> None:
         suite = (TESTS / "test_gdec04_40_synthetic.py").read_text(encoding="utf-8")
-        methods = re.findall(r"^    def test_SYN_\d{3}_", suite, flags=re.MULTILINE)
+        methods = re.findall(r"^    def test_SYN_\\d{3}_", suite, flags=re.MULTILINE)
         self.assertEqual(len(methods), 40)
         with (TESTS / "40_synthetic_acceptance_matrix.csv").open(encoding="utf-8-sig", newline="") as stream:
             rows = list(csv.DictReader(stream))
@@ -229,7 +229,7 @@ class GDEC04ContractTests(unittest.TestCase):
 
     def test_pg16_regression_names_40_candidate_assertions(self) -> None:
         sql = (TESTS / "pg16_gdec04_regression.sql").read_text(encoding="utf-8")
-        ids = set(re.findall(r"G04-PG-(\d{3})", sql))
+        ids = set(re.findall(r"G04-PG-(\\d{3})", sql))
         self.assertEqual(ids, {f"{i:03d}" for i in range(1, 41)})
 
 
