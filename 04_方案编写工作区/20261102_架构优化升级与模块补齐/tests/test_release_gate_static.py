@@ -148,7 +148,7 @@ class ReleaseGateStaticTests(unittest.TestCase):
         catalog=read(ROOT/"03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-catalog.candidate.yaml")
         subscriptions=read(ROOT/"03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/subscription-registry.example.yaml")
         self.assertIn('event_type: "m00.test.echo"',catalog)
-        self.assertNotRegex(catalog,r"(?m)^\\s+- event_type: \\"(?!m00\\.test\\.echo)")
+        self.assertNotRegex(catalog,r'(?m)^\s+- event_type: "(?!m00\.test\.echo)')
         self.assertIn("Domain events",catalog)
         self.assertIn('consumer_name: "m00.test.audit-consumer"',subscriptions)
         self.assertIn("Production subscriptions",subscriptions)
