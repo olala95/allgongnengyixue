@@ -295,22 +295,7 @@ BEGIN
 END
 $hfg_assert$;
 
--- G04-PG-034: FACT01/F04 stores an append-only N:N source-to-version association.
-INSERT INTO fm_v14.m02_fact_version_sources(tenant_id,subject_person_id,fact_version_ref,evidence_id,source_role,linked_by_actor_ref,reason_code)
-VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000056',
- '00000000-0000-4000-8000-000000000086','PRIMARY','gdec04-m02-service','INITIAL_ACCEPTANCE');
-DO $fact_source_link$
-BEGIN
- IF (SELECT count(*) FROM fm_v14.m02_fact_version_sources WHERE fact_version_ref='00000000-0000-4000-8000-000000000056')<>1 THEN
-  RAISE EXCEPTION 'G04-PG-034 FactVersionSource missing';
- END IF;
- BEGIN
-  UPDATE fm_v14.m02_fact_version_sources SET reason_code='MUTATED';
-  RAISE EXCEPTION 'G04-PG-034 FactVersionSource mutation unexpectedly allowed';
- EXCEPTION WHEN SQLSTATE '55000' THEN NULL;
- END;
-END
-$fact_source_link$;
+
 
 -- G04-PG-035: HFG batch receipt preserves item-level partial success.
 INSERT INTO fm_v14.m02_hfg_proposal_batches(tenant_id,subject_person_id,batch_id,batch_version,producer_module,operation_code,
@@ -323,12 +308,12 @@ VALUES
 (fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000111','00000000-0000-4000-8000-000000000112',1,'proposal-syn-1',1,'M02-R','report-field-1','report-version-1','LAB_RESULT','SYNTHETIC_A','schema-v1','{"synthetic":true}'::jsonb,0,repeat('7',64)),
 (fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000111','00000000-0000-4000-8000-000000000113',2,'proposal-syn-2',1,'M02-R','report-field-2','report-version-1','LAB_RESULT','SYNTHETIC_B','schema-v1','{"synthetic":true}'::jsonb,0,repeat('8',64));
 INSERT INTO fm_v14.m02_hfg_item_receipts(tenant_id,subject_person_id,receipt_id,batch_id,item_id,decision_code,reason_codes,
- fact_version_ref,audit_ref,receipt_hash)
+ fact_version_ref,verification_task_ref,audit_ref,receipt_hash)
 VALUES
 (fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000114','00000000-0000-4000-8000-000000000111',
- '00000000-0000-4000-8000-000000000112','ACCEPTED','[]'::jsonb,'00000000-0000-4000-8000-000000000056','audit-syn-1',repeat('9',64)),
+ '00000000-0000-4000-8000-000000000112','ACCEPTED','[]'::jsonb,'00000000-0000-4000-8000-000000000056',NULL,'audit-syn-1',repeat('9',64)),
 (fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000115','00000000-0000-4000-8000-000000000111',
- '00000000-0000-4000-8000-000000000113','NEEDS_VERIFICATION','["EVIDENCE_INCOMPLETE"]'::jsonb,NULL,'verify-syn-1',repeat('a',64));
+ '00000000-0000-4000-8000-000000000113','NEEDS_VERIFICATION','["EVIDENCE_INCOMPLETE"]'::jsonb,NULL,'verify-syn-1','audit-syn-2',repeat('a',64));
 INSERT INTO fm_v14.m02_hfg_batch_receipts(tenant_id,subject_person_id,batch_receipt_id,batch_id,batch_outcome,item_count,
  accepted_count,verification_count,conflict_count,rejected_count,item_receipt_refs,receipt_hash)
 VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000116',
@@ -425,6 +410,23 @@ VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-0000000
  'USER_SELF_REPORT','FORM_SUBMISSION','USER_ASSERTED','gdec04-synthetic-actor','gdec04-synthetic-recorder',
  'gdec04-hfg-service',clock_timestamp(),'SECOND','120.5','synthetic-unit',120.5,'synthetic-unit',
  'synthetic-unit-dict-v1','00000000-0000-4000-8000-000000000044','synthetic-vital-schema');
+
+-- G04-PG-034: FACT01/F04 stores an append-only N:N source-to-version association.
+INSERT INTO fm_v14.m02_fact_version_sources(tenant_id,subject_person_id,fact_version_ref,evidence_id,source_role,linked_by_actor_ref,reason_code)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000056',
+ '00000000-0000-4000-8000-000000000086','PRIMARY','gdec04-m02-service','INITIAL_ACCEPTANCE');
+DO $fact_source_link$
+BEGIN
+ IF (SELECT count(*) FROM fm_v14.m02_fact_version_sources WHERE fact_version_ref='00000000-0000-4000-8000-000000000056')<>1 THEN
+  RAISE EXCEPTION 'G04-PG-034 FactVersionSource missing';
+ END IF;
+ BEGIN
+  UPDATE fm_v14.m02_fact_version_sources SET reason_code='MUTATED';
+  RAISE EXCEPTION 'G04-PG-034 FactVersionSource mutation unexpectedly allowed';
+ EXCEPTION WHEN SQLSTATE '55000' THEN NULL;
+ END;
+END
+$fact_source_link$;
 DO $fact_assert$
 BEGIN
  IF (SELECT current_version_no FROM fm_v14.m02_fact_heads WHERE fact_id='00000000-0000-4000-8000-000000000055')<>1 THEN

@@ -212,6 +212,7 @@ CREATE TABLE fm_v14.m02_fact_version_sources (
  linked_by_actor_ref text NOT NULL, reason_code text NOT NULL,
  PRIMARY KEY(tenant_id,fact_version_ref,evidence_id),
  FOREIGN KEY(tenant_id,evidence_id) REFERENCES fm_v14.m02_fact_source_evidence(tenant_id,evidence_id),
+ FOREIGN KEY(tenant_id,fact_version_ref,subject_person_id) REFERENCES fm_v14.m02_health_facts(tenant_id,fact_version_id,subject_person_id),
  FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id)
 );
 
@@ -658,7 +659,8 @@ GRANT SELECT,INSERT ON fm_v14.m02_hfg_reconciliation_receipts TO fm_v14_m02;
   OR (decision_code='CONFLICT' AND fact_version_ref IS NULL AND verification_task_ref IS NULL AND conflict_ticket_ref IS NOT NULL)
   OR (decision_code='REJECTED' AND fact_version_ref IS NULL AND verification_task_ref IS NULL AND conflict_ticket_ref IS NULL)
  ),
- FOREIGN KEY(tenant_id,subject_person_id,batch_id,item_id) REFERENCES fm_v14.m02_hfg_proposal_items(tenant_id,subject_person_id,batch_id,item_id)
+ FOREIGN KEY(tenant_id,batch_id,item_id) REFERENCES fm_v14.m02_hfg_proposal_items(tenant_id,batch_id,item_id),
+ FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id)
 );
 CREATE TABLE fm_v14.m02_hfg_batch_receipts (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, batch_receipt_id uuid NOT NULL,
