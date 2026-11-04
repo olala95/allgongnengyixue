@@ -167,6 +167,9 @@ class SyntheticSUTReferenceAdapter:
         self.case_id=case_id
         self.state="NOT_STARTED"
 
+    def set_day(self,day):
+        self._current_day=day
+
     def process(self,event_type,actor_message,simulator_payload):
         if event_type is None:
             return self.state,"NO_OP_SILENT_DAY"
