@@ -120,8 +120,9 @@ def evaluate_case(case_id: str) -> dict[str, Any]:
 def run_suite() -> list[dict[str, Any]]:
     return [evaluate_case(x["scenario_id"]) for x in load_scenarios()]
 
-def compare_with_candidate_gold(results: list[dict[str, Any]]) -> dict[str, Any]:
-    gold = {x["scenario_id"]: x["expected_terminal_state"] for x in load_scenarios()}
+def compare_with_candidate_gold(results: list[dict[str, Any]], scenarios: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    gold_rows = scenarios if scenarios is not None else load_scenarios()
+    gold = {x["scenario_id"]: x["expected_terminal_state"] for x in gold_rows}
     mismatches = []
     for row in results:
         expected = gold.get(row["scenario_id"])
