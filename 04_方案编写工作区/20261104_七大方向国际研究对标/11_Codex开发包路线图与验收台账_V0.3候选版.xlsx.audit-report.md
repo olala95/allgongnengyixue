@@ -28,8 +28,8 @@
 
 ## Non-PASS findings
 
-- **WARNING / NOT_RUN / EXCEL_DESKTOP_OPEN_SAVE** — Desktop Excel validation is NOT_RUN until scripts/verify_v03_excel_desktop.ps1 is executed on Windows with Excel installed; observed="NOT_RUN"
+- **WARNING / NOT_RUN / WPS_DESKTOP_OPEN_SAVE** — Desktop Excel validation is NOT_RUN until scripts/verify_v03_excel_desktop.ps1 is executed on Windows with WPS Office installed; observed="NOT_RUN"
 
 ## Interpretation
 
-A successful workflow means the audit ran and evidence files were generated. It does not mean the workbook is approved or Codex-ready. BLOCKED is a valid audit result. Desktop Excel open/save remains NOT_RUN in hosted Linux CI; run scripts/verify_v03_excel_desktop.ps1 on Windows with Excel installed.
+A successful workflow means the audit ran and evidence files were generated. It does not mean the workbook is approved or Codex-ready. BLOCKED is a valid audit result. WPS desktop open/recalculate/save/re-open remains NOT_RUN in hosted Linux CI; run scripts/verify_v03_wps_desktop.ps1 on Windows with WPS Office installed.
