@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/gdec04/batch-receipt.schema.json",
+  "title": "GDEC-04 BatchReceipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "batch_receipt_ref",
+    "batch_ref",
+    "batch_outcome",
+    "item_count",
+    "accepted_count",
+    "verification_count",
+    "conflict_count",
+    "rejected_count",
+    "item_receipt_refs",
+    "receipt_hash"
+  ],
+  "properties": {
+    "batch_receipt_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "batch_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "batch_outcome": {
+      "type": "string",
+      "enum": [
+        "ACCEPTED",
+        "PARTIAL_ACCEPTED",
+        "NO_ACCEPTED_ITEMS",
+        "ABORTED",
+        "UNKNOWN"
+      ]
+    },
+    "item_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "accepted_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "verification_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "conflict_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rejected_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "item_receipt_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "receipt_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,118 @@
+name: GDEC-04 Static and PG16 Candidate Tests
+
+on:
+  pull_request:
+    paths:
+      - "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/**"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/02_M02健康事实双时态与假设分表_DDL.sql"
+      - ".github/workflows/gdec04-static-contracts.yml"
+  push:
+    branches:
+      - "audit/20261104-global-architecture-v1-rebased"
+
+permissions:
+  contents: read
+
+jobs:
+  static-contracts:
+    name: Validate GDEC-04 schemas, fixtures, matrix and ownership guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run standard-library contract tests
+        run: |
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests" \
+            -p "test_*.py" -v
+      - name: Run and report the dedicated 40-case synthetic acceptance suite
+        run: |
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests" \
+            -p "test_gdec04_40_synthetic.py" -v
+
+  pg16-candidate-regression:
+    name: Run disposable PostgreSQL 16 candidate regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: gdec04_ci_ephemeral_only
+          POSTGRES_DB: fm_v14_synthetic_gdec04_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fm_v14_synthetic_gdec04_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+          --tmpfs /var/lib/postgresql/data:rw,nosuid,noexec,size=512m
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: gdec04_ci_ephemeral_only
+      PGDATABASE: fm_v14_synthetic_gdec04_ci
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare evidence directory
+        run: mkdir -p gdec04-pg16-evidence
+      - name: Install PostgreSQL client if missing
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+          psql --version | tee gdec04-pg16-evidence/psql-version.txt
+          sha256sum \
+            "04_方案编写工作区/20261102_架构优化升级与模块补齐/02_M02健康事实双时态与假设分表_DDL.sql" \
+            "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql" \
+            "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_contract_regression.sql" \
+            "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests/gdec04_candidate_schema.sql" \
+            "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests/pg16_gdec04_regression.sql" \
+            > gdec04-pg16-evidence/sql-sha256.txt
+      - name: Verify disposable PostgreSQL 16 service
+        run: |
+          psql -v ON_ERROR_STOP=1 -Atc "SELECT current_database(), current_setting('server_version_num')" \
+            | tee gdec04-pg16-evidence/server-version.txt
+          python - <<'PY'
+          import os
+          db = os.environ["PGDATABASE"]
+          assert db.startswith("fm_v14_synthetic_gdec04_"), db
+          PY
+      - name: Apply candidate M02 DDL
+        run: |
+          set -o pipefail
+          psql -v ON_ERROR_STOP=1 \
+            -f "04_方案编写工作区/20261102_架构优化升级与模块补齐/02_M02健康事实双时态与假设分表_DDL.sql" \
+            2>&1 | tee gdec04-pg16-evidence/01-m02-candidate-ddl.log
+      - name: Run existing M02 and M01 PG16 regression
+        run: |
+          set -o pipefail
+          psql -v ON_ERROR_STOP=1 \
+            -f "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_contract_regression.sql" \
+            2>&1 | tee gdec04-pg16-evidence/02-existing-pg16-regression.log
+      - name: Run GDEC-04 PG16 regression
+        run: |
+          set -o pipefail
+          psql -v ON_ERROR_STOP=1 \
+            -f "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests/pg16_gdec04_regression.sql" \
+            2>&1 | tee gdec04-pg16-evidence/03-gdec04-pg16-regression.log
+      - name: Upload PG16 execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdec04-pg16-evidence
+          path: gdec04-pg16-evidence/
+          if-no-files-found: warn
+          retention-days: 14

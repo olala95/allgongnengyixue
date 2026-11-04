@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/gdec04/proposal-batch.schema.json",
+  "title": "GDEC-04 ProposalBatch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "batch_ref",
+    "batch_version",
+    "tenant_ref",
+    "subject_ref",
+    "producer_module",
+    "operation_code",
+    "purpose_ref",
+    "consent_ref",
+    "authorization_epoch",
+    "atomicity_mode",
+    "item_count",
+    "idempotency_key_hash",
+    "request_hash",
+    "processing_state",
+    "created_at"
+  ],
+  "properties": {
+    "batch_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "batch_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tenant_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "producer_module": {
+      "type": "string",
+      "enum": [
+        "M02-R",
+        "M10",
+        "M07",
+        "PROFESSIONAL_ENTRY",
+        "DEVICE_ADAPTER"
+      ]
+    },
+    "operation_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "purpose_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "consent_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authorization_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "atomicity_mode": {
+      "type": "string",
+      "enum": [
+        "INDEPENDENT_ITEMS",
+        "ALL_OR_NOTHING"
+      ]
+    },
+    "item_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "idempotency_key_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "request_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "processing_state": {
+      "type": "string",
+      "enum": [
+        "RECEIVED",
+        "PROCESSING",
+        "DECIDED",
+        "UNKNOWN",
+        "CANCELLED"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
