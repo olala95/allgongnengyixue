@@ -146,18 +146,33 @@ class PlanNode:
 class PlanEdge:
     from_node_ref: str
     to_node_ref: str
+    attributes: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        _assert_safe_metadata(self.attributes)
         if not self.from_node_ref or not self.to_node_ref:
             raise RuntimeContractError("edge endpoints are required")
         if self.from_node_ref == self.to_node_ref:
             raise RuntimeContractError("self dependency is not allowed")
 
-    def to_dict(self) -> dict[str, str]:
-        return {
+    @classmethod
+    def from_dict(cls, value: dict[str, Any]) -> "PlanEdge":
+        return cls(
+            from_node_ref=str(value["from_node_ref"]),
+            to_node_ref=str(value["to_node_ref"]),
+            attributes={
+                k: v for k, v in value.items()
+                if k not in {"from_node_ref", "to_node_ref"}
+            },
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        result = {
             "from_node_ref": self.from_node_ref,
             "to_node_ref": self.to_node_ref,
         }
+        result.update(self.attributes)
+        return result
 
 
 @dataclass(frozen=True)
@@ -186,10 +201,7 @@ class PlanGraphSnapshot:
             raise RuntimeContractError("unsupported or missing PlanGraphSnapshot schema_version")
         return cls(
             nodes=tuple(PlanNode.from_dict(x) for x in payload.get("nodes", [])),
-            edges=tuple(
-                PlanEdge(str(x["from_node_ref"]), str(x["to_node_ref"]))
-                for x in payload.get("edges", [])
-            ),
+            edges=tuple(PlanEdge.from_dict(x) for x in payload.get("edges", [])),
             schema_version=str(payload["schema_version"]),
             attributes={
                 k: v for k, v in payload.items()
