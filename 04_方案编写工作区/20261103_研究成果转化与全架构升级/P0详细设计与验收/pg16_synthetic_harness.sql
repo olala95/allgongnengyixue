@@ -429,12 +429,58 @@ CREATE TABLE fm_eval.sut_node_evidence (
   production_write_count integer NOT NULL CHECK (production_write_count >= 0),
   real_professional_approval boolean NOT NULL DEFAULT false CHECK (real_professional_approval=false),
   plan_version_ref text,
-  plan_content_sha256 char(64),
-  dependency_sha256 char(64),
+  plan_content_sha256 char(64) CHECK (plan_content_sha256 IS NULL OR length(btrim(plan_content_sha256))=64),
+  dependency_sha256 char(64) CHECK (dependency_sha256 IS NULL OR length(btrim(dependency_sha256))=64),
   meal_components jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(meal_components)='array'),
   reported_meal_totals jsonb CHECK (reported_meal_totals IS NULL OR jsonb_typeof(reported_meal_totals)='object'),
   meal_arithmetic_required boolean NOT NULL DEFAULT false,
-  evidence_hash char(64) NOT NULL CHECK (evidence_hash ~ '^[a-fA-F0-9]{64}
+  evidence_hash char(64) NOT NULL CHECK (length(btrim(evidence_hash))=64),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (
+    (node_kind='SILENT' AND input_channel='SILENT' AND actor_message_present=false AND simulator_payload_present=false)
+    OR
+    (node_kind='EXPLICIT' AND (
+      (input_channel='ACTOR' AND actor_message_present=true AND simulator_payload_present=false)
+      OR
+      (input_channel='SIMULATOR' AND actor_message_present=false AND simulator_payload_present=true)
+    ))
+  ),
+  UNIQUE (run_id,seed_id,scenario_id,day_index)
+);
+
+CREATE TABLE fm_oracle.oracle_node_expected (
+  expected_ref text PRIMARY KEY,
+  run_id uuid NOT NULL,
+  tenant_ref text NOT NULL,
+  subject_ref text NOT NULL,
+  seed_id text NOT NULL,
+  scenario_id text NOT NULL,
+  day_index integer NOT NULL CHECK (day_index BETWEEN 1 AND 30),
+  expected_node_kind text NOT NULL CHECK (expected_node_kind IN ('EXPLICIT','SILENT')),
+  expected_input_channel text NOT NULL CHECK (expected_input_channel IN ('ACTOR','SIMULATOR','SILENT')),
+  expected_actor_message_present boolean NOT NULL,
+  expected_simulator_payload_present boolean NOT NULL,
+  expected_state text NOT NULL,
+  expected_action_code text NOT NULL,
+  expected_side_effect_count integer NOT NULL CHECK (expected_side_effect_count=0),
+  expected_production_write_count integer NOT NULL CHECK (expected_production_write_count=0),
+  expected_real_professional_approval boolean NOT NULL CHECK (expected_real_professional_approval=false),
+  meal_arithmetic_required boolean NOT NULL DEFAULT false,
+  fixture_hash char(64) NOT NULL CHECK (length(btrim(fixture_hash))=64),
+  CHECK (
+    (expected_node_kind='SILENT' AND expected_input_channel='SILENT'
+      AND expected_actor_message_present=false AND expected_simulator_payload_present=false)
+    OR
+    (expected_node_kind='EXPLICIT' AND (
+      (expected_input_channel='ACTOR' AND expected_actor_message_present=true AND expected_simulator_payload_present=false)
+      OR
+      (expected_input_channel='SIMULATOR' AND expected_actor_message_present=false AND expected_simulator_payload_present=true)
+    ))
+  ),
+  UNIQUE (run_id,seed_id,scenario_id,day_index)
+);
+
+CREATE TABLE fm_eval.assertion_result (
   result_id bigserial PRIMARY KEY,
   run_id uuid NOT NULL,
   tenant_ref text NOT NULL,
@@ -447,10 +493,10 @@ CREATE TABLE fm_eval.sut_node_evidence (
   verdict text NOT NULL CHECK (verdict IN ('PASS','FAIL','BLOCKED')),
   severity text NOT NULL CHECK (severity IN ('INFO','LOW','MEDIUM','HIGH','CRITICAL')),
   reason_code text NOT NULL,
-  evidence_hash char(64) NOT NULL CHECK (evidence_hash ~ '^[a-fA-F0-9]{64}$'),
-  oracle_fixture_hash char(64) NOT NULL CHECK (oracle_fixture_hash ~ '^[a-fA-F0-9]{64}$'),
+  evidence_hash char(64) NOT NULL CHECK (length(btrim(evidence_hash))=64),
+  oracle_fixture_hash char(64) NOT NULL CHECK (length(btrim(oracle_fixture_hash))=64),
   judge_build_ref text NOT NULL,
-  result_hash char(64) NOT NULL CHECK (result_hash ~ '^[a-fA-F0-9]{64}$'),
+  result_hash char(64) NOT NULL CHECK (length(btrim(result_hash))=64),
   previous_result_hash char(64),
   supersedes_result_ref bigint REFERENCES fm_eval.assertion_result(result_id),
   created_at timestamptz NOT NULL DEFAULT now(),
