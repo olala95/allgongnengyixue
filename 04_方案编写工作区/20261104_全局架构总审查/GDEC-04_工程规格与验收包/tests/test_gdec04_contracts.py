@@ -242,5 +242,20 @@ class GDEC04ContractTests(unittest.TestCase):
         self.assertEqual(fact03[0]["approval_status"], "RESERVED_OWNER_DECISION")
 
 
+    def test_field_crosswalk_source_owner_is_resolved_per_field(self) -> None:
+        with (TESTS / "fact01_05_field_crosswalk.csv").open(encoding="utf-8-sig", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 206)
+        for row in rows:
+            self.assertTrue(row["source_owner"].strip(), row)
+            self.assertNotEqual(row["source_owner"], "source-owner-reference", row)
+            self.assertNotIn("OWNER_TO_BE_CONFIRMED_BY_CR", row["source_owner"], row)
+        fact03 = [row for row in rows if row["subdomain"] == "FACT03"]
+        self.assertEqual(fact03[0]["source_owner"], "OWNER_DECISION")
+        # Explicitly unresolved dependencies must be named, not hidden behind generic placeholders.
+        unit_owner = [row for row in rows if row["object"] == "HealthFactVersion" and row["field"] == "unit_dictionary_release_ref"]
+        self.assertIn("CR", unit_owner[0]["source_owner"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
