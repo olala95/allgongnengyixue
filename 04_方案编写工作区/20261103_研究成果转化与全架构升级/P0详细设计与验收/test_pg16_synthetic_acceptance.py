@@ -611,8 +611,8 @@ class Pg16Acceptance(unittest.TestCase):
     def test_pg16_independent_judge_reads_sut_and_oracle_then_appends_result(self):
         env = os.environ.copy()
         info = conninfo_to_dict(DB)
-        env["JUDGE_DATABASE_URL"] = make_conninfo(**{**info,"user":"judge_a","password":"synthetic-judge-a"})
-        env["RESULT_WRITER_DATABASE_URL"] = make_conninfo(**{**info,"user":"writer_a","password":"synthetic-writer-a"})
+        env["JUDGE_DATABASE_URL"] = make_conninfo(**{**info,"user":self.judge_run_role,"password":self.judge_run_password})
+        env["RESULT_WRITER_DATABASE_URL"] = make_conninfo(**{**info,"user":self.writer_run_role,"password":self.writer_run_password})
         script = ROOT / "p0d_independent_judge.py"
         completed = subprocess.run(
             [sys.executable,str(script),"--seed-id","seed-01","--scenario-id","VU01","--assertion-id","VU01-ACTIVATION"],
