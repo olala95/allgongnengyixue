@@ -6,12 +6,20 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/pg16_synthetic_harness.sql"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_pg16_synthetic_acceptance.py"
       - ".github/workflows/p0-synthetic-pg16.yml"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_independent_judge.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_synthetic_activation_adapter.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0c_candidate_event_runtime.py"
   pull_request:
     branches: [main]
     paths:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/pg16_synthetic_harness.sql"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_pg16_synthetic_acceptance.py"
       - ".github/workflows/p0-synthetic-pg16.yml"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_independent_judge.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_synthetic_activation_adapter.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0c_candidate_event_runtime.py"
 permissions:
   contents: read
 jobs:
@@ -41,5 +49,9 @@ jobs:
         run: python -c "import os,psycopg; c=psycopg.connect(os.environ['DATABASE_URL']); v=c.execute('show server_version_num').fetchone()[0]; print(v); assert 160000 <= int(v) < 170000"
       - name: Create isolated synthetic schema and roles
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/pg16_synthetic_harness.sql"
-      - name: Execute PG16 receipt, UNKNOWN, idempotency and Judge RLS tests
+      - name: Execute PG16 M05 Receipt, P0-C Outbox/Inbox and Judge RLS integration tests
         run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_pg16_synthetic_acceptance.py"
+      - name: Execute VU01 SyntheticActivationAdapter positive and negative tests
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_synthetic_activation_adapter.py"
+      - name: Execute P0-C 15-event synthetic contract and delivery tests
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0c_candidate_event_runtime.py"
