@@ -233,7 +233,7 @@ CREATE TABLE fm_eval.tool_reconciliation_receipt (
 );
 
 CREATE OR REPLACE FUNCTION fm_eval.guard_reconciliation_attempt() RETURNS trigger
-LANGUAGE plpgsql
+LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = fm_eval, pg_temp
 AS $$
 DECLARE
@@ -326,7 +326,7 @@ CREATE TABLE fm_eval.synthetic_event_outbox (
 );
 
 CREATE OR REPLACE FUNCTION fm_eval.guard_synthetic_event_sequence() RETURNS trigger
-LANGUAGE plpgsql
+LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = fm_eval, pg_temp
 AS $$
 DECLARE
