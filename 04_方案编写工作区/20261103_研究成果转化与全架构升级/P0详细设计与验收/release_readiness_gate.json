@@ -212,6 +212,33 @@
         "Real Worker/Owner-Port/database integration not run",
         "Official M17 Owner registration and approval remain pending"
       ]
+    },
+    {
+      "id": "W10_P1F_M17_OFFICIAL_REGISTRATION",
+      "status": "CANDIDATE_PROPOSAL_READY_M17_OWNER_REVIEW_REQUIRED",
+      "proposal": "../P1F详细设计与验收/03_P1-F_M17正式评测注册提案与23条断言交叉映射_V1.0.json",
+      "tracking_issue": 6,
+      "candidate_scenarios": 24,
+      "proposed_assertions": 23,
+      "existing_assertion_coverage": {
+        "direct": 5,
+        "partial": 16,
+        "gap": 2
+      },
+      "official_registered_scenarios": 0,
+      "official_passed_scenarios": 0,
+      "execution_status": "NOT_RUN",
+      "real_user_data_used": false,
+      "m17_owner_approved": false,
+      "formal_cr_approved": false,
+      "official_registry_modified": false,
+      "blocking_dependencies": [
+        "M17 Owner written decision and CR",
+        "M02/M03 Owner ReadPort and positive-control gold fixture",
+        "AUTH03/AUTH04 formal approval",
+        "M16 approved retrieval/release profile",
+        "M17 Judge RLS and immutable result store"
+      ]
     }
   ],
   "pg16_run": {
@@ -300,6 +327,7 @@
     "p1f_official_m17_registration": "0_OF_24",
     "p1f_real_owner_ports_integrated": false,
     "m16_real_extension_pg16_acceptance": "NOT_RUN",
-    "medical_professional_signoff": "NOT_APPROVED"
+    "medical_professional_signoff": "NOT_APPROVED",
+    "p1f_m17_registration_proposal": "CANDIDATE_READY_ISSUE_6_OPEN"
   }
 }
