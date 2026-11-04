@@ -1,0 +1,1884 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "P0C-15-EVENT-OWNER-CONSUMER-SIGNOFF-REGISTER",
+  "title": "P0-C 15 Business Event Owner and Consumer Signoff Register",
+  "status": "CANDIDATE_SIGNOFF_REGISTER_ONLY",
+  "source_catalog_path": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0c_business_event_candidates.json",
+  "source_catalog_event_count": 15,
+  "event_count": 15,
+  "events": [
+    {
+      "event_type": "m01.authorization.barrier_raised",
+      "source_owner": "M01/AUTH04",
+      "authority_source": "m01_authorization_barriers; cancellation_signals",
+      "candidate_consumer_domains": [
+        {
+          "module": "M02/M03 ReadPorts",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M04 Task Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M05 Last-Sink Guard",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M17 Review Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M01/AUTH04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M02/M03 ReadPorts",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M04 Task Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M05 Last-Sink Guard",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M17 Review Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M01-AUTH-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 1
+    },
+    {
+      "event_type": "m01.consent.revoked",
+      "source_owner": "M01/AUTH03/AUTH04",
+      "authority_source": "m01_consents; revocation propagation",
+      "candidate_consumer_domains": [
+        {
+          "module": "M02/M03 ReadPorts",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M04 Task Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M05 Tool Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M17 Review Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M01/AUTH03/AUTH04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M02/M03 ReadPorts",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M04 Task Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M05 Tool Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M17 Review Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M01-AUTH-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 2
+    },
+    {
+      "event_type": "m01.authorization.scope_changed",
+      "source_owner": "M01/AUTH02/AUTH03",
+      "authority_source": "relationship; eligibility; policy; scope changes",
+      "candidate_consumer_domains": [
+        {
+          "module": "M02/M03 ReadPorts",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M04 Task Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M05 Last-Sink Guard",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M17 Review Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M01/AUTH02/AUTH03",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M02/M03 ReadPorts",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M04 Task Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M05 Last-Sink Guard",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M17 Review Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M01-AUTH-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 3
+    },
+    {
+      "event_type": "m02.fact.lifecycle_changed",
+      "source_owner": "M02/FACT01/FACT02",
+      "authority_source": "m02_fact_lifecycle_events; fact_heads",
+      "candidate_consumer_domains": [
+        {
+          "module": "M03 Projection/Trend",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M04 Dependency Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M17 Review Evidence",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M02/FACT01/FACT02",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M03 Projection/Trend",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M04 Dependency Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M17 Review Evidence",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M02-FACT-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 4
+    },
+    {
+      "event_type": "m02.fact.conflict_changed",
+      "source_owner": "M02/FACT04",
+      "authority_source": "conflict_tickets; conflict_members; conflict_decisions",
+      "candidate_consumer_domains": [
+        {
+          "module": "M03 Projection/Trend",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M04 Dependency Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M17 Review Evidence",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M02/FACT04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M03 Projection/Trend",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M04 Dependency Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M17 Review Evidence",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M02-FACT-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 5
+    },
+    {
+      "event_type": "m08.rule.release_published",
+      "source_owner": "M08",
+      "authority_source": "m08_rule_releases; seals",
+      "candidate_consumer_domains": [
+        {
+          "module": "M04 Rule Router",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M17 Review Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M08",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M04 Rule Router",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M17 Review Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M08-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 6
+    },
+    {
+      "event_type": "m08.rule.release_revoked",
+      "source_owner": "M08",
+      "authority_source": "m08_release_revocations",
+      "candidate_consumer_domains": [
+        {
+          "module": "M04 In-flight Task Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M17 Review Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M08",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M04 In-flight Task Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M17 Review Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M08-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 7
+    },
+    {
+      "event_type": "m16.knowledge.release_published",
+      "source_owner": "M16",
+      "authority_source": "m16_knowledge_releases; release_seals",
+      "candidate_consumer_domains": [
+        {
+          "module": "M04 Evidence Retrieval",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M17 Review Evidence",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M16",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M04 Evidence Retrieval",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M11 Plan Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M17 Review Evidence",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M16-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 8
+    },
+    {
+      "event_type": "m16.knowledge.release_revoked",
+      "source_owner": "M16",
+      "authority_source": "m16_release_revocations",
+      "candidate_consumer_domains": [
+        {
+          "module": "M04 Retrieval Cache/Task Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M11 Plan Evidence",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M17 Review Evidence",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M16",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M04 Retrieval Cache/Task Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M11 Plan Evidence",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M17 Review Evidence",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M16-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 9
+    },
+    {
+      "event_type": "m16.evidence.source_withdrawn",
+      "source_owner": "M16",
+      "authority_source": "evidence_sources; curation; revocation",
+      "candidate_consumer_domains": [
+        {
+          "module": "M04 Evidence Retrieval",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M11 Plan Evidence",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M17 Review Evidence",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M16",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M04 Evidence Retrieval",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M11 Plan Evidence",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M17 Review Evidence",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M16-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 10
+    },
+    {
+      "event_type": "m17.credential.revoked",
+      "source_owner": "M17",
+      "authority_source": "m17_credential_revocations",
+      "candidate_consumer_domains": [
+        {
+          "module": "M11 Professional Review",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M04 Task Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M05 Professional Tool Guard",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M17",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M11 Professional Review",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M04 Task Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M05 Professional Tool Guard",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M17-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 11
+    },
+    {
+      "event_type": "m17.review_decision.revoked",
+      "source_owner": "M17",
+      "authority_source": "m17_decision_revocations",
+      "candidate_consumer_domains": [
+        {
+          "module": "M11 Plan Release/Execution",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M04 Dependent Task Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "User-facing Status Projection",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M17",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M11 Plan Release/Execution",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M04 Dependent Task Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "User-facing Status Projection",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M17-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 12
+    },
+    {
+      "event_type": "m05.server.paused",
+      "source_owner": "M05",
+      "authority_source": "Server Registry manifest",
+      "candidate_consumer_domains": [
+        {
+          "module": "M04 Tool Router/Task Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M00 Service Registry/Operations",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M05",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M04 Tool Router/Task Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M00 Service Registry/Operations",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M05-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 13
+    },
+    {
+      "event_type": "m05.tool_binding.revoked",
+      "source_owner": "M05",
+      "authority_source": "ToolBinding manifest",
+      "candidate_consumer_domains": [
+        {
+          "module": "M04 Tool Router/Task Runtime",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M00 Tool Registry/Audit",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M05",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M04 Tool Router/Task Runtime",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M00 Tool Registry/Audit",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M05-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 14
+    },
+    {
+      "event_type": "m04.capability.release_changed",
+      "source_owner": "M04 Registry Owner",
+      "authority_source": "Domain/Analysis Capability manifest",
+      "candidate_consumer_domains": [
+        {
+          "module": "M04 Planner/Runtime Cache",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M11 Capability-dependent Plan",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        },
+        {
+          "module": "M17 Capability Review Evidence",
+          "discovery_status": "UNVERIFIED_CANDIDATE",
+          "evidence_ref": null,
+          "consumer_owner": null,
+          "read_port": null,
+          "ack_contract": null,
+          "notes": "Candidate scan target only; not an approved subscription."
+        }
+      ],
+      "source_owner_signoff": {
+        "status": "PENDING",
+        "owner": "M04 Registry Owner",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "m00_dev04_signoff": {
+        "status": "PENDING",
+        "owner": "M00/DEV04",
+        "account": null,
+        "decision": null,
+        "cr_number": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "consumer_signoffs": [
+        {
+          "module": "M04 Planner/Runtime Cache",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M11 Capability-dependent Plan",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        },
+        {
+          "module": "M17 Capability Review Evidence",
+          "owner": null,
+          "status": "PENDING_DISCOVERY",
+          "account": null,
+          "read_port": null,
+          "purpose": null,
+          "ack_contract": null,
+          "cr_number": null,
+          "evidence_ref": null,
+          "signed_at": null
+        }
+      ],
+      "security_privacy_signoff": {
+        "status": "PENDING",
+        "owner": "Security/Privacy",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "qa_signoff": {
+        "status": "PENDING",
+        "owner": "QA/M17",
+        "account": null,
+        "decision": null,
+        "evidence_ref": null,
+        "signed_at": null
+      },
+      "cr_assignment": {
+        "status": "NOT_ASSIGNED",
+        "candidate_group": "CR-P0C-M04-OWNER-ASSIGNMENT-REQUIRED",
+        "cr_number": null,
+        "assigned_by": null
+      },
+      "registration_status": "NOT_REGISTERED",
+      "runtime_status": "SYNTHETIC_MECHANISM_TESTED_CANDIDATE_EVENT_NOT_PRODUCTION_REGISTERED",
+      "source_inventory_index": 15
+    }
+  ],
+  "global_approval": {
+    "source_owner_cr_required": true,
+    "m00_dev04_contract_approval_required": true,
+    "every_real_consumer_owner_signoff_required": true,
+    "security_privacy_signoff_required": true,
+    "qa_m17_signoff_required": true,
+    "production_registration_allowed": false,
+    "owner_signatures": [],
+    "cr_approvals": [],
+    "rule": "Candidate consumer domains are scan targets only. Do not register any consumer or event until repository evidence and accountable Owner signatures are recorded."
+  },
+  "consumer_discovery": {
+    "status": "NOT_EXECUTED_FULL_REPOSITORY_PORT_AND_HANDLER_SCAN_REQUIRED",
+    "required_sources": [
+      "M00 DEV04 event catalog and handler registry",
+      "module Port/API contracts",
+      "dependency manifests",
+      "subscription/config registries",
+      "tests and deployment manifests"
+    ],
+    "no_consumer_found_policy": "Record NO_CONSUMER_FOUND with scan evidence; do not invent a subscriber."
+  }
+}
