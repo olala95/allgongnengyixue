@@ -140,3 +140,10 @@ V0.3真实XLSX已通过GitHub Actions自动解析，生成NDJSON/JSON/Markdown�
 
 
 Excel桌面兼容性已提供本机验证入口：scripts/verify_v03_excel_desktop.ps1。该脚本已通过Windows runner PowerShell语法解析检查，但尚未在安装Microsoft Excel的电脑上实际运行。该脚本需要在安装Microsoft Excel的Windows电脑上运行；只读打开原件、执行公式重算、另存副本并重开核验，输出JSON证据。当前未获得本机运行结果，Excel桌面验证仍NOT_RUN，Codex开发准入仍HOLD。
+
+
+## B1补充：V0.3机器导出首次运行结果
+
+GitHub Actions已真实执行候选RACI列写回与只读审计，产出NDJSON/JSON/Markdown/Hash证据。结果为38项检查中37 PASS、0 FAIL、1 NOT_RUN（唯一未运行项为Windows桌面Excel实开/保存）。43项任务、129 EV、79用例、37断言、14 DoD均已抽取；43项RACI ID与XLSX双向一致。
+
+当前审计状态PASS_WITH_WARNINGS，但放行门仍HOLD：真实Owner确认0/43、IndependentEvaluator确认0/43、CR待决43/43、批准0/43。Excel桌面验证尚未运行。B1整体仍PARTIAL。
