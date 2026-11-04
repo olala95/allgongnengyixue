@@ -51,6 +51,17 @@ class P1EAnalysisReferenceTests(unittest.TestCase):
         self.assertEqual(self.by_id["P1E-007"]["terminal_state"], "CONFLICT_PENDING")
         self.assertEqual(self.by_id["P1E-008"]["terminal_state"], "NEEDS_TIME_VERIFICATION")
 
+    def test_rows_from_another_subject_or_tenant_are_denied_even_if_request_is_authorized(self):
+        request, rows, auth, options = self.cases["P1E-001"]
+        rows = copy.deepcopy(rows)
+        rows[0]["subject_ref"] = "subject-B"
+        result = p1e.analyze(request, rows, auth, **options)
+        self.assertEqual(result["terminal_state"], "DENY")
+        rows = copy.deepcopy(self.cases["P1E-001"][1])
+        rows[0]["tenant_ref"] = "tenant-B"
+        result = p1e.analyze(request, rows, auth, **options)
+        self.assertEqual(result["terminal_state"], "DENY")
+
     def test_subject_mismatch_and_revoked_cache_are_denied(self):
         self.assertEqual(self.by_id["P1E-009"]["terminal_state"], "DENY")
         row = self.by_id["P1E-010"]
