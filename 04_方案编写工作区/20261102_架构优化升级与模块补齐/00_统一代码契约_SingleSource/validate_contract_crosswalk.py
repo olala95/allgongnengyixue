@@ -1400,7 +1400,7 @@ def check_event_dependency_mapping(event_catalog_text: str | None) -> list[dict[
             "缺少DEV04 event-catalog候选文件。",
         )]
     matches = list(re.finditer(
-        r"(?m)^\s*-\s+event_type:\s*[\\"']?([^\\"'\s]+)",
+        r'(?m)^\s*-\s+event_type:\s*"([^"]+)"',
         event_catalog_text,
     ))
     if not matches:
@@ -1415,7 +1415,7 @@ def check_event_dependency_mapping(event_catalog_text: str | None) -> list[dict[
         item: dict[str, str] = {"event_type": match.group(1)}
         for field in ("schema_version", "producer", "payload_schema", "environment", "source_owner", "cr_ref", "approval_status"):
             found = re.search(
-                r"(?m)^\s+" + field + r":\s*(?:\\"([^\\"]*)\\"|'([^']*)'|([^\s#]+))",
+                r'(?m)^\s+' + field + r':\s*(?:"([^"]*)"|([^\s#]+))',
                 block,
             )
             if found:
