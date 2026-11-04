@@ -140,3 +140,17 @@ NBA只有在安全硬断言全通过且预注册的质量非劣界限/收益阈�
 - 不得宣称NBA优于原EVOI/PEV。
 
 当前状态更新为：STATIC_COVERAGE_PASS / EXECUTABLE_B0_SOURCE_GAP / SAME_BUDGET_BENCHMARK_NOT_RUN / OWNER_REVIEW_REQUIRED。
+
+
+## P1-A统一实验合同交叉引用
+
+本规格的B0-B4执行必须遵守统一实验协议：04_方案编写工作区/20261104_P1方案统一与开发前规格/02_P1-A至P1-F统一实验协议与验收证据合同_V1.0候选版.md。
+
+补充约束：
+- B0必须使用当前M04 V1.2候选EVOI/PEV基线原样作为主要基线；不得在对照时弱化B0。
+- P1-A只比较动作选择策略；P1-C的C0-C4主实验固定使用B0，避免将NBA变化与领域协作架构混为同一个变量。
+- 47个F01原子动作已完成候选场景映射，但仍为CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED；12个ActionExecutionContract代码仍SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED；A01-A17 Registry仍NOT_LOCATED_OWNER_TO_IDENTIFY。
+- ASK/READ/WAIT/HANDOFF/STOP/PROFESSIONAL_REVIEW/USER_CONFIRMATION/PLAN_ACTIVATION仍为未决编排家族，不得擅自变成新action_code。
+- 同预算包括相同RuntimeBudget、Token/成本/时限上限、模型/Prompt/工具/规则/知识Release和Seed；未获预注册的阈值必须保持TBD。
+
+统一架构与跨模块Owner决策见：04_方案编写工作区/20261104_P1方案统一与开发前规格/01_P1-A至P1-F全链路统一架构与接口合同_V1.0候选版.md。
