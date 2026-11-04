@@ -88,3 +88,15 @@ M17、M00、Security/Privacy、QA和数据Owner必须共同批准：
 - 独立复核与紧急停止方式。
 
 当前签核数组为空，容器未部署，网络策略未实测。G-EVAL-05保持OPEN_NOT_APPROVED。
+
+## 8. 网络策略补充
+
+机器合同已明确默认网络策略为DENY_ALL_UNLESS_EXPLICITLY_ALLOWLISTED：
+- SUT只可访问自身临时合成数据库和本地Mock Tool Gateway；
+- GroundTruth只能写当前Run的Oracle私有数据，并通过Disclosure Policy向Actor发送当前可披露信息；
+- Simulator只读当前Run合成报告/设备Fixture，并经SUT入口投递；
+- Judge只读SUT数据库和当前Run Oracle，并通过ResultWriter追加结果；
+- 所有未列出的网络边、互联网出站、生产网络路由均拒绝。
+
+SUT不得访问Oracle/Judge/ResultWriter；不得调用真实MCP、支付、医院、实验室或厨房服务。
+
