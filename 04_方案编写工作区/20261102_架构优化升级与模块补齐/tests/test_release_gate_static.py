@@ -144,5 +144,14 @@ class ReleaseGateStaticTests(unittest.TestCase):
         self.assertEqual(gate["safety_boundary"]["m16_candidate_ddl"],"NOT_EXECUTED")
         self.assertEqual(gate["safety_boundary"]["m04_dev05_candidate_ddl"],"NOT_EXECUTED")
 
+    def test_dev04_catalog_contains_only_test_event_and_no_p0c_domain_registration(self):
+        catalog=read(ROOT/"03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-catalog.candidate.yaml")
+        subscriptions=read(ROOT/"03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/subscription-registry.example.yaml")
+        self.assertIn('event_type: "m00.test.echo"',catalog)
+        self.assertNotRegex(catalog,r"(?m)^\\s+- event_type: \\"(?!m00\\.test\\.echo)")
+        self.assertIn("Domain events",catalog)
+        self.assertIn('consumer_name: "m00.test.audit-consumer"',subscriptions)
+        self.assertIn("Production subscriptions",subscriptions)
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
