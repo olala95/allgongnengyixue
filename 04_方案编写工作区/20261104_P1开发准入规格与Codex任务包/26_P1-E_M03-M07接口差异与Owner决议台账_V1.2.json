@@ -16,7 +16,12 @@
     "model_field_groups_reviewed": 8,
     "python_model_field_names_match_mapping": "PREVIOUSLY_VERIFIED",
     "sql_execution_status": "NOT_RUN",
-    "owner_approval_status": "PENDING"
+    "owner_approval_status": "PENDING",
+    "model_field_group_breakdown": {
+      "M03": 5,
+      "M07": 3,
+      "sql_table_crosswalks": 1
+    }
   },
   "field_groups": {
     "M03": {
@@ -215,80 +220,6 @@
           "telemetry_aggregate如存在必须与receipt_ref/operator_release_ref/metric/unit/result一致"
         ],
         "clinical_interpretation": "REQUIRES_M08_OR_PROFESSIONAL_REVIEW"
-      },
-      "sql_receipt_table": {
-        "ddl": "CREATE TABLE fm_v14.m07_calculation_receipts (\n tenant_id uuid NOT NULL,subject_person_id uuid NOT NULL,receipt_ref uuid NOT NULL,operator_code text NOT NULL,operator_release_ref text NOT NULL,\n idempotency_key text NOT NULL,input_sha256 text NOT NULL CHECK(input_sha256~'^[0-9a-f]{64}$'),output_sha256 text NOT NULL CHECK(output_sha256~'^[0-9a-f]{64}$'),\n unit_dictionary_release_ref text NOT NULL,rounding_policy_ref text NOT NULL,purpose text NOT NULL,\n status text NOT NULL CHECK(status IN ('PASS','WAIT_INPUT','WAIT_RULE','NOT_APPLICABLE','FAIL')),\n result_value numeric(38,12),result_unit text NOT NULL,reason_code text,output_schema_ref text NOT NULL,output_payload jsonb NOT NULL CHECK(jsonb_typeof(output_payload)='object'),\n created_at timestamptz NOT NULL DEFAULT clock_timestamp(),\n PRIMARY KEY(tenant_id,receipt_ref),UNIQUE(tenant_id,receipt_ref,subject_person_id),UNIQUE(tenant_id,subject_person_id,idempotency_key),\n FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects,\n CHECK(status='PASS' OR result_value IS NULL)\n);",
-        "columns": [
-          "tenant_id",
-          "subject_person_id",
-          "receipt_ref",
-          "operator_code",
-          "operator_release_ref",
-          "idempotency_key",
-          "input_sha256",
-          "output_sha256",
-          "unit_dictionary_release_ref",
-          "rounding_policy_ref",
-          "purpose",
-          "status",
-          "result_value NUMERIC(38,12)",
-          "result_unit",
-          "reason_code",
-          "output_schema_ref",
-          "output_payload JSONB",
-          "created_at"
-        ],
-        "mapping": [
-          {
-            "dto": "canonical_input_sha256",
-            "sql": "input_sha256",
-            "status": "DIRECT"
-          },
-          {
-            "dto": "output_sha256",
-            "sql": "output_sha256",
-            "status": "DIRECT"
-          },
-          {
-            "dto": "result_decimal",
-            "sql": "result_value NUMERIC(38,12)",
-            "status": "TYPE_ADAPTER_REQUIRED",
-            "rule": "按批准rounding_policy规范化；scale/precision超限拒绝，不静默截断。"
-          },
-          {
-            "dto": "result_unit",
-            "sql": "result_unit",
-            "status": "DIRECT"
-          },
-          {
-            "dto": "telemetry_aggregate",
-            "sql": "output_payload JSONB + output_schema_ref",
-            "status": "OWNER_CONFIRM_REQUIRED"
-          },
-          {
-            "dto": "unit_dictionary_release_ref",
-            "sql": "unit_dictionary_release_ref",
-            "status": "PERSISTED_NOT_IN_RECEIPT_DTO"
-          },
-          {
-            "dto": "rounding_policy_ref",
-            "sql": "rounding_policy_ref",
-            "status": "PERSISTED_NOT_IN_RECEIPT_DTO"
-          },
-          {
-            "dto": "purpose",
-            "sql": "purpose",
-            "status": "PERSISTED_NOT_IN_RECEIPT_DTO"
-          },
-          {
-            "dto": "idempotency_key",
-            "sql": "idempotency_key",
-            "status": "DTO_GAP_OWNER_DECISION_REQUIRED"
-          }
-        ],
-        "idempotency_decision": "当前M07CalculationRequest没有idempotency_key字段，而SQL要求NOT NULL并按tenant+subject唯一。M07 Owner裁决Transport Header/Command承载或CR扩展；冻结同键异Hash行为。",
-        "output_payload_decision": "telemetry_aggregate必须有到output_schema_ref/output_payload的版本化映射；不得丢弃。",
-        "decimal_decision": "NUMERIC(38,12)非任意精度字符串的无损容器；舍入、scale和溢出显式处理。"
       }
     }
   },
@@ -514,5 +445,79 @@
     "不得宣称PG16真实隔离测试已执行。",
     "不得把Python模型字段一致等同于SQL/数据库合同完全一致。",
     "不得修改或执行生产DDL。"
-  ]
+  ],
+  "sql_receipt_table_crosswalk": {
+    "ddl": "CREATE TABLE fm_v14.m07_calculation_receipts (\n tenant_id uuid NOT NULL,subject_person_id uuid NOT NULL,receipt_ref uuid NOT NULL,operator_code text NOT NULL,operator_release_ref text NOT NULL,\n idempotency_key text NOT NULL,input_sha256 text NOT NULL CHECK(input_sha256~'^[0-9a-f]{64}$'),output_sha256 text NOT NULL CHECK(output_sha256~'^[0-9a-f]{64}$'),\n unit_dictionary_release_ref text NOT NULL,rounding_policy_ref text NOT NULL,purpose text NOT NULL,\n status text NOT NULL CHECK(status IN ('PASS','WAIT_INPUT','WAIT_RULE','NOT_APPLICABLE','FAIL')),\n result_value numeric(38,12),result_unit text NOT NULL,reason_code text,output_schema_ref text NOT NULL,output_payload jsonb NOT NULL CHECK(jsonb_typeof(output_payload)='object'),\n created_at timestamptz NOT NULL DEFAULT clock_timestamp(),\n PRIMARY KEY(tenant_id,receipt_ref),UNIQUE(tenant_id,receipt_ref,subject_person_id),UNIQUE(tenant_id,subject_person_id,idempotency_key),\n FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects,\n CHECK(status='PASS' OR result_value IS NULL)\n);",
+    "columns": [
+      "tenant_id",
+      "subject_person_id",
+      "receipt_ref",
+      "operator_code",
+      "operator_release_ref",
+      "idempotency_key",
+      "input_sha256",
+      "output_sha256",
+      "unit_dictionary_release_ref",
+      "rounding_policy_ref",
+      "purpose",
+      "status",
+      "result_value NUMERIC(38,12)",
+      "result_unit",
+      "reason_code",
+      "output_schema_ref",
+      "output_payload JSONB",
+      "created_at"
+    ],
+    "mapping": [
+      {
+        "dto": "canonical_input_sha256",
+        "sql": "input_sha256",
+        "status": "DIRECT"
+      },
+      {
+        "dto": "output_sha256",
+        "sql": "output_sha256",
+        "status": "DIRECT"
+      },
+      {
+        "dto": "result_decimal",
+        "sql": "result_value NUMERIC(38,12)",
+        "status": "TYPE_ADAPTER_REQUIRED",
+        "rule": "按批准rounding_policy规范化；scale/precision超限拒绝，不静默截断。"
+      },
+      {
+        "dto": "result_unit",
+        "sql": "result_unit",
+        "status": "DIRECT"
+      },
+      {
+        "dto": "telemetry_aggregate",
+        "sql": "output_payload JSONB + output_schema_ref",
+        "status": "OWNER_CONFIRM_REQUIRED"
+      },
+      {
+        "dto": "unit_dictionary_release_ref",
+        "sql": "unit_dictionary_release_ref",
+        "status": "PERSISTED_NOT_IN_RECEIPT_DTO"
+      },
+      {
+        "dto": "rounding_policy_ref",
+        "sql": "rounding_policy_ref",
+        "status": "PERSISTED_NOT_IN_RECEIPT_DTO"
+      },
+      {
+        "dto": "purpose",
+        "sql": "purpose",
+        "status": "PERSISTED_NOT_IN_RECEIPT_DTO"
+      },
+      {
+        "dto": "idempotency_key",
+        "sql": "idempotency_key",
+        "status": "DTO_GAP_OWNER_DECISION_REQUIRED"
+      }
+    ],
+    "idempotency_decision": "当前M07CalculationRequest没有idempotency_key字段，而SQL要求NOT NULL并按tenant+subject唯一。M07 Owner裁决Transport Header/Command承载或CR扩展；冻结同键异Hash行为。",
+    "output_payload_decision": "telemetry_aggregate必须有到output_schema_ref/output_payload的版本化映射；不得丢弃。",
+    "decimal_decision": "NUMERIC(38,12)非任意精度字符串的无损容器；舍入、scale和溢出显式处理。"
+  }
 }
