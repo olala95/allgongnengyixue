@@ -1,12 +1,20 @@
-# Keep project review records and previews in the full repository.
-# Exclude only reproducible local dependencies and runtime caches.
+# Python environments, test and type-check caches
 .venv/
 .venv-*/
 venv/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+__pycache__/
 pycache/
+*.py[cod]
+
+# JavaScript dependencies and local runtime files
+node_modules/
+.DS_Store
+Thumbs.db
+~$*
+*.tmp
 
 # Local credentials and editor/runtime caches
 .env
@@ -15,10 +23,21 @@ pycache/
 !.env.sample
 *.pem
 *.key
-__pycache__/
-*.py[cod]
-node_modules/
-.DS_Store
-Thumbs.db
-~$*
-*.tmp
+
+# Reproducible review renders and extracted text are not source-of-truth files.
+# Keep review manifests, validation results, hashes and original DOCX/XLSX files.
+99_审阅缓存/**/*.pdf
+99_审阅缓存/**/*.png
+99_审阅缓存/**/*.txt
+!99_审阅缓存/code_workspace_dev03/**/*.txt
+99_审阅缓存/.review_architecture/
+99_审阅缓存/重新提取/
+99_审阅缓存/架构优化升级_20261102/S*.txt
+99_审阅缓存/架构优化升级_20261102/corpus.json
+
+# Rendered review previews and source-text extracts under the working area
+04_方案编写工作区/**/*审阅缓存/**/*.pdf
+04_方案编写工作区/**/*审阅缓存/**/*.png
+04_方案编写工作区/**/*审阅缓存/**/*.txt
+04_方案编写工作区/**/*.inspect.ndjson
+*.inspect.ndjson
