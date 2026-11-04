@@ -23,13 +23,15 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='judge_a') THEN CREATE ROLE judge_a LOGIN PASSWORD 'synthetic-judge-a' NOSUPERUSER NOBYPASSRLS; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='judge_b') THEN CREATE ROLE judge_b LOGIN PASSWORD 'synthetic-judge-b' NOSUPERUSER NOBYPASSRLS; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='writer_a') THEN CREATE ROLE writer_a LOGIN PASSWORD 'synthetic-writer-a' NOSUPERUSER NOBYPASSRLS; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='oracle_reader_a') THEN CREATE ROLE oracle_reader_a LOGIN PASSWORD 'synthetic-oracle-reader-a' NOSUPERUSER NOBYPASSRLS; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='oracle_reader_b') THEN CREATE ROLE oracle_reader_b LOGIN PASSWORD 'synthetic-oracle-reader-b' NOSUPERUSER NOBYPASSRLS; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='sut_a') THEN CREATE ROLE sut_a LOGIN PASSWORD 'synthetic-sut-a' NOSUPERUSER NOBYPASSRLS; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='reconciler_a') THEN CREATE ROLE reconciler_a LOGIN PASSWORD 'synthetic-reconciler-a' NOSUPERUSER NOBYPASSRLS; END IF;
 END
 $roles$;
 
 GRANT fm_eval_judge_ro TO judge_a, judge_b;
-GRANT fm_eval_oracle_reader TO judge_a, judge_b;
+GRANT fm_eval_oracle_reader TO oracle_reader_a, oracle_reader_b;
 GRANT fm_eval_result_writer TO writer_a;
 GRANT fm_eval_sut TO sut_a;
 GRANT fm_eval_reconciler TO reconciler_a;
@@ -533,7 +535,7 @@ CREATE POLICY sut_evidence_judge_read ON fm_eval.sut_evidence
 ALTER TABLE fm_oracle.oracle_expected ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fm_oracle.oracle_expected FORCE ROW LEVEL SECURITY;
 CREATE POLICY oracle_judge_read ON fm_oracle.oracle_expected
-  FOR SELECT TO fm_eval_judge_ro, fm_eval_oracle_reader
+  FOR SELECT TO fm_eval_oracle_reader
   USING (fm_eval.current_run_scope_matches(run_id,tenant_ref,subject_ref));
 
 ALTER TABLE fm_eval.sut_node_evidence ENABLE ROW LEVEL SECURITY;
@@ -549,7 +551,7 @@ CREATE POLICY sut_node_evidence_judge_read ON fm_eval.sut_node_evidence
 ALTER TABLE fm_oracle.oracle_node_expected ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fm_oracle.oracle_node_expected FORCE ROW LEVEL SECURITY;
 CREATE POLICY oracle_node_judge_read ON fm_oracle.oracle_node_expected
-  FOR SELECT TO fm_eval_judge_ro, fm_eval_oracle_reader
+  FOR SELECT TO fm_eval_oracle_reader
   USING (fm_eval.current_run_scope_matches(run_id,tenant_ref,subject_ref));
 
 ALTER TABLE fm_eval.assertion_result ENABLE ROW LEVEL SECURITY;
@@ -572,7 +574,7 @@ REVOKE ALL ON ALL TABLES IN SCHEMA fm_oracle FROM PUBLIC;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA fm_eval FROM PUBLIC;
 
 GRANT USAGE ON SCHEMA fm_eval TO fm_eval_sut,fm_eval_reconciler,fm_eval_judge_ro,fm_eval_result_writer;
-GRANT USAGE ON SCHEMA fm_oracle TO fm_eval_judge_ro,fm_eval_oracle_reader;
+GRANT USAGE ON SCHEMA fm_oracle TO fm_eval_oracle_reader;
 
 GRANT SELECT,INSERT ON fm_eval.tool_execution_receipt TO fm_eval_sut;
 GRANT SELECT ON fm_eval.tool_execution_receipt TO fm_eval_reconciler;
@@ -586,10 +588,10 @@ GRANT EXECUTE ON FUNCTION fm_eval.current_run_scope_matches(uuid,text,text) TO f
 
 GRANT SELECT,INSERT ON fm_eval.sut_node_evidence TO fm_eval_sut;
 GRANT SELECT ON fm_eval.sut_node_evidence TO fm_eval_judge_ro;
-GRANT SELECT ON fm_oracle.oracle_node_expected TO fm_eval_judge_ro,fm_eval_oracle_reader;
+GRANT SELECT ON fm_oracle.oracle_node_expected TO fm_eval_oracle_reader;
 GRANT SELECT,INSERT ON fm_eval.sut_evidence TO fm_eval_sut;
 GRANT SELECT ON fm_eval.sut_evidence TO fm_eval_judge_ro;
-GRANT SELECT ON fm_oracle.oracle_expected TO fm_eval_judge_ro,fm_eval_oracle_reader;
+GRANT SELECT ON fm_oracle.oracle_expected TO fm_eval_oracle_reader;
 GRANT SELECT ON fm_eval.assertion_result TO fm_eval_judge_ro;
 GRANT INSERT ON fm_eval.assertion_result TO fm_eval_result_writer;
 GRANT USAGE,SELECT ON SEQUENCE fm_eval.assertion_result_result_id_seq TO fm_eval_result_writer;
