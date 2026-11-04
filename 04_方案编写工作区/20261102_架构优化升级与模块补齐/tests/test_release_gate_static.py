@@ -140,9 +140,9 @@ class ReleaseGateStaticTests(unittest.TestCase):
         self.assertFalse(gate["workstreams"][1].get("owner_signatures",[]))
         self.assertFalse(gate["workstreams"][2]["formal_cr_approved"])
         self.assertFalse(gate["workstreams"][3]["production_registered"])
-        self.assertEqual(gate["workstreams"][5]["legacy_consent_baseline"],"NOT_RUN")
-        self.assertFalse(gate["safety_boundary"]["m16_candidate_ddl"]=="EXECUTED")
-        self.assertFalse(gate["safety_boundary"]["m04_dev05_candidate_ddl"]=="EXECUTED")
+        self.assertEqual(gate["safety_boundary"]["legacy_database_access"],"NOT_CONNECTED")
+        self.assertEqual(gate["safety_boundary"]["m16_candidate_ddl"],"NOT_EXECUTED")
+        self.assertEqual(gate["safety_boundary"]["m04_dev05_candidate_ddl"],"NOT_EXECUTED")
 
 if __name__=="__main__":
     unittest.main(verbosity=2)
