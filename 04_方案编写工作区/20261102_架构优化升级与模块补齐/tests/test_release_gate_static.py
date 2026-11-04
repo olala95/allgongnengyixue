@@ -133,5 +133,16 @@ class ReleaseGateStaticTests(unittest.TestCase):
         self.assertFalse(manifest["execution_summary"]["m17_official_registry_modified"])
 
 
+    def test_release_readiness_gate_cannot_be_marked_ready_while_owner_and_legacy_gates_are_open(self):
+        gate=json.loads(read(P0/"release_readiness_gate.json"))
+        self.assertEqual(gate["overall_status"],"NOT_READY_TO_MERGE")
+        self.assertFalse(gate["production_release_allowed"])
+        self.assertFalse(gate["workstreams"][1].get("owner_signatures",[]))
+        self.assertFalse(gate["workstreams"][2]["formal_cr_approved"])
+        self.assertFalse(gate["workstreams"][3]["production_registered"])
+        self.assertEqual(gate["workstreams"][5]["legacy_consent_baseline"],"NOT_RUN")
+        self.assertFalse(gate["safety_boundary"]["m16_candidate_ddl"]=="EXECUTED")
+        self.assertFalse(gate["safety_boundary"]["m04_dev05_candidate_ddl"]=="EXECUTED")
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
