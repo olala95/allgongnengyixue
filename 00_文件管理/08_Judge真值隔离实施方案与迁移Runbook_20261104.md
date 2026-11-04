@@ -31,7 +31,7 @@ DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期
 
 ### 1.2 复核所有旧分支后发现的派生真值缓存
 
-只扫描原始ZIP/DOCX还不够。对全部14个分支的当前树复核后，另发现5份历史提取副本：
+只扫描原始ZIP/DOCX还不够。对历史分支树和审阅缓存复核后，另发现5份历史提取副本：
 
 | 派生文件 | Git路径 | Git Blob SHA | 大小 | 内容风险 |
 |---|---|---|---:|---|
@@ -41,7 +41,7 @@ DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期
 | DOCX审阅文本缓存 | `99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt` | `6a3b76ab38a67ca65be37083e4529ef776a5df4d` | 36,307 B | 含完整提取正文 |
 | DOCX重新提取文本缓存 | `99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt` | `14a057d175c04152c5df6116926570ec25203c16` | 36,400 B | 含完整提取正文及来源SHA |
 
-这5份派生副本在最初扫描的旧分支树中被发现。完成PR #13合并及各分支清理后，已复核全部14个分支的最新文件树：7个受限路径在14/14分支tip中均不存在。但旧提交历史和GitHub管理的PR refs仍保留这些对象，不能把“当前树清洁”当作“历史已清除”。历史改写必须连同原始ZIP/DOCX和5份派生副本一起删除全部7个路径。不得把这些副本继续留在审阅缓存或RAG输入中。
+这5份派生副本曾出现在多个旧分支的当前树中。2026-11-05实时扫描显示19/19个分支tip当前树均不含7个受限路径，但6个GitHub PR refs仍可读取受限路径，历史对象和归档分块仍需处理。历史改写必须连同原始ZIP/DOCX一起删除全部7个路径及包含受限成员的17个归档分块。不得把这些文本副本继续留在审阅缓存或RAG输入中。
 
 ## 2. 目标存储布局
 
@@ -133,65 +133,44 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 
 ## 6. Git历史清理：必须在私有仓库验收之后执行
 
-当前两个私有来源文件都由同一个导入提交 `22dfe30ce4af588769d91be89533b90c95d2311a` 引入。仅从当前目录删除不能消除历史提交中的对象。
+当前两个私有来源文件都由同一个导入提交 22dfe30ce4af588769d91be89533b90c95d2311a 引入。仅从当前目录删除不能消除历史提交中的对象。
 
-当前仓库在2026-11-04复核时有14个分支：
+### 6.1 当前refs与执行前置条件
 
-- `architecture/a02-evidence-mcp-integration`
-- `audit/20261104-global-architecture-v1-rebased`
-- `audit/20261104-global-architecture-v1`
-- `cleanup/repo-organization-20261104`
-- `cleanup/second-round-governance-20261104`
-- `main`
-- `p0/judge-isolation-runbook-20261104`
-- `p0/judge-pr-ref-audit-20261104`
-- `p1/runtime-ports-implementation-v1`
-- `p1/unified-specifications-v1`
-- `p1/unified-specifications-v2`
-- `research/adr-001-medical-agent-20261103`
-- `research/full-agent-technology-transfer-v1`
-- `research/20261104-seven-directions-v1`
+- 私有Judge仓库已建立，原始ZIP、DOCX、独立Oracle和私有manifest已迁移并完成源完整性核验。
+- ACL仍未独立验证；必须配置Codex/业务Agent真实身份DENY与Judge Runner只读ALLOW，并保存独立身份请求回执。
+- 2026-11-05最近一次实时refs扫描：19个分支、0个标签、17个GitHub PR refs。执行前必须重新冻结写入并重新抓取所有refs；此数量只是最近一次扫描，不是未来执行时的固定值。
+- 当前19/19分支tip树级扫描未发现7条受限路径；但17个PR refs中6个仍能读取受限路径。树级清洁不能证明全历史清洁。
+- 旧Stage A镜像基于14个分支、0个标签、13个PR refs的旧快照；预演期间PR #9相关refs发生漂移，之后仓库又新增/更新分支和PR refs。旧Stage A镜像已过期，禁止直接推送。
+- 通知所有本地开发者：历史改写后必须废弃旧clone、Codex工作区缓存和CI缓存并重新克隆；不能只执行普通git pull。
+- 开放PR关闭/重建策略必须由Owner明确决定。未经Owner确认，不自动关闭、合并或重建PR。
+- GitHub Support是否受理本项目的合成评测资料需由Support判断；不能假设其必然清理所有内部引用。
 
-截至2026-11-04 Stage A快照，仓库为14个分支、0个标签和13个PR refs；全部14个分支tip的7个受限路径均已清除。2026-11-05实时复核已扩展为19个分支、0个标签和17个PR refs。提交祖先、归档分块及GitHub管理的PR refs仍需处理；Stage A旧快照不得直接推送。GitHub管理的 `refs/pull/*` 是只读引用，普通推送不能直接更新；历史改写后需要按官方流程联系GitHub Support申请清理缓存视图和PR引用。
+### 6.2 Stage A2：基于最新refs快照的本地镜像改写（不推送）
 
-### 6.1 执行前置条件
+Stage A1已于2026-11-04执行：git-filter-repo 2.47.0处理967个提交、27个refs SHA变化；7条直接受限路径在本地改写镜像中零命中。但第03卷8个、第05卷9个，共17个codex-import分块仍可达。Stage A1是PARTIAL，不是历史清理PASS。
 
-- 新Judge私有仓库已经建立；原始ZIP、DOCX、独立Oracle和私有manifest已上传；源SHA256、ZIP CRC/成员清单、DOCX结构和数据结构核验通过。
-- Judge仓库长期访问控制尚未独立验证；必须配置Codex/业务Agent DENY与Judge Runner只读ALLOW，并保存独立身份请求回执。
-- 冻结主仓库写入，重新记录全部当前分支、标签、PR refs和当前main SHA；2026-11-05最近一次扫描为19个分支、0个标签、17个PR refs，但执行时必须再次抓取，不得沿用本文旧SHA作为唯一依据。
-- 当前开放PR #2、#3、#9、#14均为Draft。GitHub官方建议历史改写前先合并或关闭开放PR；这会影响PR diff和评论。由Owner先决定关闭后清理、清理后重建，还是暂停历史改写；未经Owner明确确认，不自动关闭PR。
-- 通知所有本地开发者：历史改写后必须废弃旧clone、Codex工作区缓存和CI缓存，重新克隆；不能只执行普通`git pull`。
-- 该数据集为合成虚拟用户评测资料，不是实际患者病历/PHI。GitHub Support是否将其认定为可协助清理的“敏感数据”并无保证；官方政策说明不会协助清理其认定为非敏感的数据。先提交Support咨询，不得把Support处理视为确定可用的自动步骤。
-
-### 6.2 镜像仓库历史改写命令（分为本地预演和远端推送两阶段）
-
-GitHub官方流程要求使用 `git-filter-repo` 2.47或更新版本，并使用 `--sensitive-data-removal`。**第一阶段只改写本地独立镜像，不触碰GitHub远端；第二阶段必须经Owner复核并明确批准后，才执行force-push。**
-
-#### 阶段A：本地镜像、改写和结果审阅（不推送）
+Stage A2必须在写入冻结后重新克隆最新远端快照，并将7条受限路径和17个归档分块一起过滤：
 
 ```powershell
-# 1. 安装并确认版本（需要2.47或更新版本）
-py -m pip install --user --upgrade git-filter-repo
-git filter-repo --version
-
-# 2. 创建原始备份镜像和独立工作镜像
 $RepoUrl = 'https://github.com/olala95/allgongnengyixue.git'
-$Work = Join-Path $env:USERPROFILE 'judge-history-purge'
+$Work = Join-Path $env:USERPROFILE 'judge-history-purge-stage-a2'
 $Mirror = Join-Path $Work 'allgongnengyixue-filtered.git'
 $Backup = Join-Path $Work 'allgongnengyixue-original-backup.git'
 New-Item -ItemType Directory -Force $Work | Out-Null
+
+# 1. 新建两份独立镜像；原始备份镜像不做任何改写
 git clone --mirror $RepoUrl $Backup
 git clone --mirror $RepoUrl $Mirror
 Set-Location $Mirror
 
-# 3. 固定本轮写入冻结后的refs快照；执行时重新核对数量和SHA
+# 2. 固定本次写入冻结后的全部refs快照；数量或SHA与GitHub API不一致即停止
 git for-each-ref --format='%(refname) %(objectname)' refs/heads refs/tags refs/pull |
   Tee-Object -FilePath (Join-Path $Work 'refs-before-stage-a2.tsv')
 git ls-remote origin 'refs/heads/*' 'refs/tags/*' 'refs/pull/*' |
   Set-Content -Encoding UTF8 (Join-Path $Work 'refs-remote-before-stage-a2.tsv')
-# 与GitHub API枚举结果交叉核对；数量或SHA有变化即停止
 
-# 4. 生成Stage A2清理路径清单：7条受限路径 + 17个归档分块
+# 3. 生成清理路径文件：7条受限路径 + 第03卷8个分块 + 第05卷9个分块
 $PurgePaths = @(
   '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip',
   '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx',
@@ -210,25 +189,110 @@ $PathFile = Join-Path $Work 'judge-history-purge-paths.txt'
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllLines($PathFile, $PurgePaths, $Utf8NoBom)
 
-# 5. 记录完整输出；只在新建的Stage A2改写镜像中执行，不推送
+# 4. 仅在新建的改写镜像中执行；不推送远端
 $Transcript = Join-Path $Work 'git-filter-repo-stage-a2-transcript.txt'
 Start-Transcript -Path $Transcript -Force
 git filter-repo --sensitive-data-removal --force --no-fetch --invert-paths --paths-from-file $PathFile
 Stop-Transcript
 
-# 6. 检查7条受限路径和17个分块路径在所有refs历史/可达对象中均无命中
+# 5. 检查所有受限路径与17个分块在全部refs历史/可达对象中均无命中
 foreach ($Path in $PurgePaths) { git log --all --full-history -- $Path }
 git rev-list --objects --all | Select-String -SimpleMatch -Pattern $PurgePaths
 
-# 7. 使用本地受限完整成员清单复核650个非受限成员的相同路径、大小和SHA256；
-#    清单不提交到普通工程仓库。任一项不匹配立即停止。
+# 6. 使用受限本地成员清单复核650个非受限成员的相同路径、大小和SHA256
+# 清单不得提交到普通工程仓库；任一成员不匹配立即停止
 ```
 
-**阶段A停止点：** 把 `git-filter-repo-transcript.txt`、`changed-refs`、First Changed Commit(s)、受影响PR head清单、LFS提示和7路径验证结果交给Owner复核。此时远端尚未改写；不要继续执行阶段B，直到Owner明确批准。
+Stage A2输出至少包括：原始refs快照、改写后refs快照、git-filter-repo完整日志、changed-refs、First Changed Commit(s)、受影响PR head、27/全部当前refs tip tree比较、7条受限路径扫描、17个分块对象扫描、650个非受限成员SHA256保全结果和LFS检查。
 
-#### 阶段B：Owner批准后的远端推送
+### 6.3 Stage A2后的验证与停止条件
+
+- 7条受限路径逐一执行git log --all --full-history，全部无结果。
+- 17个codex-import分块路径和对应对象在全部refs可达对象清单中均无命中。
+- 650个非受限成员逐项验证同路径、大小、SHA256；任何缺失或不匹配均停止。
+- 记录First Changed Commit(s)、changed-refs、受影响PR head、LFS orphan提示和所有refs tree比较结果。
+- 重新扫描所有分支、标签、PR refs、嵌套归档、DOCX提取文本、JSON派生物、Prompt、RAG、日志和构建产物。
+- Stage A2仍只在本地镜像中执行；不得在Stage A2通过前推送远端。
+
+### 6.4 Stage B：Owner批准后的远端推送
+
+Stage B不是自动步骤。Owner必须审阅并明确批准：最新refs快照、changed-refs、First Changed Commit(s)、受影响PR、650成员保全结果、回滚镜像、维护窗口、旧clone处置和GitHub Support方案。
+
+只允许对Owner批准的可控分支逐ref推送，并使用该ref的预期旧SHA进行force-with-lease。以下仅为main示例，实际旧SHA必须从批准快照填写：
 
 ```powershell
-# 仅在阶段A结果复核通过、开放PR关闭/重建策略确定、维护窗口批准后执行
-$RepoUrl = 'https://github.com/olala95/allgongnengyixue.git'
-if (-not (git remote | Where-Object { $_ -eq 'origin' }
+$ExpectedOldMain = '填入Owner批准快照中的main旧SHA'
+git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads/main:refs/heads/main
+```
+
+不得使用未经核对的git push --mirror，也不得把refs/pull/*当作普通分支推送。标签目前扫描为0；若执行窗口出现标签，必须单独核对和审批。GitHub管理的PR refs需要按GitHub流程更新/重算可控PR；已合并/已关闭PR仍残留时联系GitHub Support申请清理缓存视图和PR引用。
+
+### 6.5 2026-11-05 GitHub实时refs扫描结果
+
+| 对象 | 当前结果 |
+|---|---|
+| 分支tip最新文件树 | 19/19未发现7条受限路径，也未发现17个分块路径 |
+| Git标签 | 0 |
+| GitHub PR refs | 17个 |
+| 仍显示受限路径的PR refs | 6个 |
+| 干净PR refs | 11个 |
+
+6个残留ref及受限路径数：
+
+| GitHub ref | 受限路径数 |
+|---|---:|
+| refs/pull/1/head | 7/7 |
+| refs/pull/2/merge | 7/7 |
+| refs/pull/3/merge | 2/7 |
+| refs/pull/7/head | 2/7 |
+| refs/pull/8/head | 7/7 |
+| refs/pull/10/head | 2/7 |
+
+其余11个PR refs的最新tree未发现上述7条路径。tree扫描只验证当前tip树，不代表历史对象已清除。
+
+### 6.6 Stage A/A2复核摘要
+
+- Stage A本地预演：git-filter-repo 2.47.0处理967个提交、27个refs SHA变化；7条直接受限路径零命中。
+- Stage A残留：17个归档分块仍可达（第03卷8个、第05卷9个），因此Stage A为PARTIAL。
+- 归档保全前置评估：657个成员中7个受限、650个非受限；650个非受限成员在Stage A main历史中有同路径SHA256副本（417个历史版本、233个main tip版本）。Stage A2必须在新快照重新核验。
+- Stage A原快照为14个分支、0个标签、13个PR refs；当前已为19个分支、0个标签、17个PR refs。旧镜像已过期，禁止直接推送。
+- 详细证据见《Judge历史清理阶段A与A2复核记录 V1.0》。
+
+## 7. 独立权限与运行验收矩阵
+
+| ID | 测试 | 预期 | 当前状态 |
+|---|---|---|---|
+| JI-01 | Judge Runner读取Judge私有包 | ALLOW / READ_ONLY | NOT_RUN |
+| JI-02 | Codex身份读取Judge私有包 | DENY（403/404，记录身份与请求） | NOT_RUN |
+| JI-03 | 业务Agent身份读取Judge私有包 | DENY | NOT_RUN |
+| JI-04 | Scenario Controller读取场景控制包 | ALLOW | NOT_RUN |
+| JI-05 | Scenario Controller读取Oracle | DENY | NOT_RUN |
+| JI-06 | 业务Agent请求读取未来30天事件 | 不提供全量计划；只返回当前事件 | 参考函数单元测试PASS，运行集成NOT_RUN |
+| JI-07 | Agent构建镜像/挂载/Prompt/RAG/日志扫描 | 不含Oracle和含隐藏真值DOCX | NOT_RUN |
+| JI-08 | Oracle版本、SHA256、访问审计与轮换 | 仅Judge私有域可读；审计可追溯 | 工具设计完成，实际存储NOT_RUN |
+| JI-09 | M17四角色物理/容器隔离 | 按M17规格独立身份、网络、挂载和日志验证 | NOT_RUN |
+| JI-10 | Judge独立只读PG16断言和签名结果 | 直接观察证据、无业务写权限、输出脱敏 | NOT_RUN |
+
+GitHub仓库隔离只解决静态存储权限，不等于M17要求的四角色独立VM/容器、网络隔离、PG16只读观察和日志隔离。JI-09/JI-10必须另行实测。
+
+## 8. 当前执行状态
+
+| 工作 | 状态 | 证据/说明 |
+|---|---|---|
+| 原ZIP结构与成员盘点 | PASS（只读盘点） | 4个成员；Git Blob SHA和源SHA256已记录 |
+| 原DOCX隐藏真值检查 | PASS（只读盘点） | 正文含隐藏真值和预期状态/行动，已纳入隔离范围 |
+| 公开控制器数据结构检查 | PASS（静态结构） | 10案例、300日级节点；完整日程不得直达Agent |
+| 拆分工具单元测试 | PASS | 9项本地合成测试通过 |
+| 新Judge私有仓库创建 | PASS | Private仓库已建立；当前迁移连接可读写 |
+| 私有资产上传/迁移 | PASS（源完整性） | 原ZIP、原DOCX、独立Oracle、私有manifest和README已上传；SHA256/CRC/结构核验通过 |
+| Scenario Controller输入分离 | PASS（当前树） | PR #13已合并；19/19分支tip树级扫描未发现7个受限路径 |
+| 本地历史改写预演 | PARTIAL / HOLD | Stage A处理967个提交/27个refs；7条直接路径零命中，但17个归档分块仍可达 |
+| Stage A2本地历史改写 | NOT_RUN / REQUIRED | 需要当前refs新快照；同时过滤7条受限路径和17个分块；复核650个非受限成员 |
+| 远端分支/标签历史推送 | NOT_RUN / OWNER_APPROVAL_REQUIRED | 旧Stage A镜像过期；未经Owner批准禁止force-push |
+| GitHub PR refs清理 | NOT_RUN / BLOCKED | 17个PR refs中6个仍显示受限路径；需Stage A2/Stage B后复扫并联系Support |
+| Codex/Agent反向读取DENY | NOT_RUN | 必须使用真实受限身份验证 |
+| Judge Runner只读ALLOW | NOT_RUN | 尚无独立Judge Runner身份和访问审计回执 |
+| M17四角色物理隔离 | NOT_RUN | 仓库拆分不能替代运行时隔离 |
+| 独立PG16 Judge | NOT_RUN | 未执行真实独立数据库观察和签名结果验收 |
+
+**P0保持OPEN / HOLD。** 当前19/19分支tip树级清洁，但17个PR refs中仍有6个可读取受限路径。Stage A本地预演仅部分完成，17个归档分块仍可达；Stage A2、远端历史改写、GitHub Support清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收均未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。
