@@ -194,7 +194,7 @@
     "unexpected_changes": []
   },
   "judge_isolation": {
-    "status": "SOURCE_ASSETS_MIGRATED_MAIN_AND_12_BRANCH_TIPS_CLEAN_PR_REFS_AND_HISTORY_NOT_CLEAN_ACL_NOT_VERIFIED",
+    "status": "SOURCE_ASSETS_MIGRATED_MAIN_AND_14_BRANCH_TIPS_CLEAN_PR_REFS_AND_HISTORY_NOT_CLEAN_ACL_NOT_VERIFIED",
     "private_repository": "olala95/allgongnengyixue-judge-private",
     "source_archive": {
       "sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9",
@@ -213,10 +213,10 @@
       "case_count": 10,
       "daily_node_count": 300,
       "business_agent_direct_mount": false,
-      "status": "PREPARED_IN_P0_PR"
+      "status": "MERGED_MAIN_CURRENT_TREE_CLEAN_CONTROLLER_ONLY"
     },
     "oracle_sha256": "WITHHELD_FROM_ENGINEERING_REPOSITORY",
-    "current_branch_tree_cleanup": "PASS_MAIN_AND_12_OF_12_BRANCH_TIPS",
+    "current_branch_tree_cleanup": "PASS_MAIN_AND_14_OF_14_BRANCH_TIPS",
     "all_refs_history_purge": "NOT_RUN_STALE_GIT_HISTORY_AND_PR_REFS_CONFIRMED",
     "codex_and_business_agent_deny": "NOT_RUN",
     "independent_judge_runner_read_only_allow": "NOT_RUN",
