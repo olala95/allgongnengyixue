@@ -112,12 +112,12 @@ PR：#2（Draft；不合并；main不变）
 
 ### 8.1 PG16与P0-B/C/D/M16/Consent/M04/DEV05
 
-- 最新完整PG16综合Run #177：https://github.com/olala95/allgongnengyixue/actions/runs/41818582624
+- 最新完整PG16综合Run #192：https://github.com/olala95/allgongnengyixue/actions/runs/41819520712
 - PostgreSQL 16.15；97/97测试通过。
 - 分组：核心PG16 40项、附加Release Gate 18项、P1-F参考RLS 6项、P0-C事件机制15项、SyntheticActivationAdapter 11项、虚拟用户/Independent Judge 7项。
 - 18项附加测试包含Consent fail-closed 2项、M16参考门禁6项、M04/DEV05 CAS/Fencing/Checkpoint/Attempt 8项、M05外部副作用恢复/供应商幂等2项。
 - 900节点Independent Judge：PASS；Evidence digest 98bb42daad1e8a45542ec900ab755d77181201bbd924c9c26ba8b9f263761b5f。
-- 报告SHA-256 1d9fb974f49b9bddd4550f81c30ecc7ff99da11613df4e63dd3f9f022883a777；Artifact ID 13316235763。
+- 报告SHA-256 979a954c4e4567e66cdb0c67026954cd3a26536350cebedd31f75e7a7fa069fc；Artifact ID 13317090005。
 
 ### 8.2 P0-D物理隔离
 
@@ -131,11 +131,11 @@ PR：#2（Draft；不合并；main不变）
 - SingleSource Run #398：https://github.com/olala95/allgongnengyixue/actions/runs/41819398214
 - 21/24 L1 Mock场景MOCK_ONLY_PASS；3个需PG16/M17的场景保持BLOCKED_GATE。
 - P1-F Mock专属23项回归通过；官方24场景manifest未被修改，仍NOT_RUN。
-- PG16 Run #177中的6项P1-F参考RLS/主体/租户/epoch测试通过；这不是AUTH03/AUTH04正式兼容或真实Owner ReadPort验收。
+- PG16 Run #192中的6项P1-F参考RLS/主体/租户/epoch测试通过；这不是AUTH03/AUTH04正式兼容或真实Owner ReadPort验收。
 
 ### 8.4 P0-A当前状态
 
-SingleSource只读诊断仍为39项：22 PASS、8 BLOCKED_CR、7 BLOCKED_OWNER、2 NOT_RUN、0 FAIL。静态诊断器的RUNTIME-PG16=NOT_RUN表示该诊断器本身不导入独立PG16工作流结果；PG16真实合成运行证据以Run #177及其Artifact为准。RUNTIME-LEGACY-DB仍未执行。
+SingleSource只读诊断仍为39项：22 PASS、8 BLOCKED_CR、7 BLOCKED_OWNER、2 NOT_RUN、0 FAIL。静态诊断器的RUNTIME-PG16=NOT_RUN表示该诊断器本身不导入独立PG16工作流结果；PG16真实合成运行证据以Run #192及其Artifact为准。RUNTIME-LEGACY-DB仍未执行。
 
 ### 8.5 人工签核追踪
 
