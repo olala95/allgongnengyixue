@@ -1,0 +1,109 @@
+# HFG 统一写入提案、决定回执与对账合同
+
+V1.0候选版｜2026-11-04  
+状态：PROPOSED / OWNER_REVIEW / CR_REQUIRED / NOT_APPROVED / NOT_RUN / HOLD
+
+## 1. 原则
+
+HFG是统一门禁与写入流程，不是第二健康事实库。M02 FACT01是正式健康事实唯一权威。M02-R、M10、M07、专业人员和经批准来源只能提交HealthFactWriteProposal。M04临床假设不得提交为HealthFact；专业人员若独立形成新的专业陈述，仍须走完整来源和审核流程。
+
+继承M02 V1.2候选：事实版本追加、双时态、用途TTL、来源等级、冲突隔离、Tier 2B限制、Telemetry分层和Grade-0动作边界。本文不批准临床阈值、TTL天数、来源权重或医疗行动。
+
+## 2. 对象关系
+
+- HealthFactWriteProposal：待处理事实写入请求，包含来源、主体、时间、原始/规范化值和证据定位。
+- ProposalValidationRun：确定性验证运行和规则版本。
+- HFGDecision：门禁决定，持久化候选归FACT02。
+- DecisionReceipt：不可变决定回执。
+- HealthFactVersion：仅在ACCEPTED后由FACT01追加。
+- VerificationTaskRef：待核验事项引用，任务本体由对应Owner持有。
+- ConflictTicketRef：冲突案件引用，归FACT04。
+- ReconciliationReceipt：超时/结果未知时的查询和恢复回执。
+
+提案、决定、事实版本不能合并成一个含混状态表。HFG决定不是事实值；ACCEPTED也不能替代FactVersion引用。
+
+## 3. 提案合同字段
+
+身份：proposal_ref/version、tenant_ref、subject_ref。来源：source_module、source_ref、source_version_ref、source_origin。行为者：asserted_by、recorded_by、submitted_by ActorRef。授权：purpose_ref、consent_ref、authorization_epoch、authorization_receipt_ref。类型：fact_type、metric_code、payload_schema_ref。值：raw_value/raw_unit、normalized_value_candidate/normalized_unit_candidate、unit_dictionary_release_ref。时间：effective_time/date/period、precision、recorded_time、received_at。上下文：specimen、assay_method、physiological_context、measurement_context。质量：source_check、extraction、data_quality、user_confirmation、professional_review。证据：source_evidence_refs[]、source_region_refs[]、input_manifest_ref。并发：fact_id、expected_version。幂等：idempotency_key、request_hash。追踪：trace_id、correlation_id、causation_id。
+
+字段条件由fact_type和payload_schema_ref决定；不得把所有内容塞进无约束JSON。敏感原文只保留来源模块引用，不复制进事件和审计。
+
+## 4. 门禁顺序
+
+| 阶段 | 确定性检查 | 不满足时 |
+|---|---|---|
+| G0 | Principal/Actor/Tenant/Subject来自M01可信上下文 | DENY / SUBJECT_UNRESOLVED |
+| G1 | Purpose、Consent、scope、authorization_epoch当前有效 | ACCESS_DENIED |
+| G2 | source_ref/version可追溯 | SOURCE_EVIDENCE_MISSING |
+| G3 | fact_type、metric_code、payload_schema已发布 | WAIT_RULE / REJECTED |
+| G4 | 原始值、单位、规范化映射、精度合法 | UNIT_UNKNOWN / NEEDS_VERIFICATION |
+| G5 | 发生/采样时间、报告时间、时区和接收时间分离 | TIME_UNCERTAIN |
+| G6 | extraction/source/user confirmation/professional review独立核验 | NEEDS_VERIFICATION |
+| G7 | duplicate、same-observation correction、cross-source conflict | DUPLICATE / CONFLICT |
+| G8 | freshness policy、用途、来源级别、特殊人群和安全前置条件 | WAIT_RULE / HOLD |
+| G9 | expected_version、幂等键和并发检查 | STALE_VERSION / IDEMPOTENCY_CONFLICT |
+| G10 | 决定与FACT01版本、M00事件和审计同事务提交 | ACCEPTED或事务失败 |
+
+门禁可优化执行顺序，但不得跳过身份/授权、安全、来源和版本检查。LLM不能决定单位换算、时间精度、事实唯一性或授权。
+
+## 5. 状态
+
+Proposal：DRAFT → SUBMITTED → PROCESSING → DECIDED；辅助CANCELLED/EXPIRED/REPLACED。
+
+Decision：ACCEPTED / NEEDS_VERIFICATION / CONFLICT / REJECTED。ACCEPTED可追加FACT01版本；NEEDS_VERIFICATION不得写正式事实；CONFLICT进入FACT04；REJECTED不得换key规避。WAIT_RULE、WAIT_INPUT、UNKNOWN是处理结果，不混入Decision四态。
+
+来源核验、抽取质量、用户确认、专业审核、数据完整性、用途时效、授权、安全和事实生命周期分别表达，不能合并成一个status。
+
+## 6. 单位、数值和时间
+
+保留原始值/单位；规范化引用版本化单位字典和确定性换算回执。单位缺失/歧义不猜测；不支持单位可保留原文、normalized_value为空、missing_reason=UNSUPPORTED_UNIT。小数、精度、上下界、正负号和量纲按类型Schema验证。DATE/YEAR/MONTH/UNKNOWN不补造时分秒或月初。effective_time是发生/采样时间；recorded_time/received_at是系统知悉时间。报告日期不得替代采样日期；用户确认时间不得替代历史样本时间。Tier 2B USER_CONFIRMATION例外仅限已发布Grade-0基础用途策略，不能给历史样本续期。
+
+## 7. 幂等合同
+
+调用方提供稳定idempotency_key，服务端计算canonical request_hash。唯一作用域至少包括tenant、subject和operation，最终由Owner批准。
+
+| 请求 | 处理 |
+|---|---|
+| 同key同hash且已完成 | 返回原DecisionReceipt及原fact_version_ref |
+| 同key同hash仍处理中 | 返回PROCESSING/UNKNOWN查询指引，不创建新提案 |
+| 同key异hash | IDEMPOTENCY_KEY_REUSE，拒绝并审计 |
+| 新key但同来源版本同字段 | 进入重复检测，不因换key绕过 |
+| 新key且明确新观察 | 按新fact_id处理 |
+| 同一观察更正 | expected_version匹配后追加新版本 |
+| expected_version落后 | STALE_VERSION；重读head后重评，不last-write-wins |
+
+request_hash对规范化命令合同计算，不包含随机trace字段。canonical JSON规则和版本必须冻结。
+
+## 8. ACCEPTED写入事务
+
+在同一M02数据库事务/Unit of Work中：查幂等记录并比较hash；重验Consent/Purpose/epoch；确认决定绑定proposal_ref/hash；写FACT02决定；锁FACT01 head并比较expected_version；追加不可变HealthFactVersion；追加生命周期事件并CAS推进head；写M00审计；调用M00受控Outbox Port；保存回执引用并提交。
+
+任一步失败整体回滚。OCR/VLM、外部核验、LLM、专业审核和外部网络不在事务内。未来拆库时使用各Owner本地Outbox+至少一次传递+消费者幂等，不默认依赖分布式两阶段提交。
+
+## 9. DecisionReceipt
+
+包含decision_ref、proposal_ref/version、request_hash、decision_code、reason_codes[]、decided_at、decision_actor/service principal、policy/schema release、validation_run_ref、accepted_fact_version_ref（仅ACCEPTED）、verification_task_ref（待核验）、conflict_ticket_ref（冲突）、audit_ref、event_ref和trace_id。回执证明系统作出某决定，不证明医学结论正确或行动安全。
+
+## 10. UNKNOWN与ReconciliationReceipt
+
+UNKNOWN表示调用方没有收到确定结果，不表示服务端失败或成功。严禁换新幂等键盲目重发。使用原key和request_hash查询：
+- MATCHED_COMMITTED：返回原DecisionReceipt和fact_version_ref；
+- MATCHED_NOT_COMMITTED：确认无提交，可用原key安全重试；
+- STILL_PROCESSING：继续查询；
+- HASH_MISMATCH：拒绝；
+- MANUAL_REVIEW：状态无法自动判定；
+- NOT_FOUND_WITHIN_RETENTION：超出可查范围，转人工，不自动创建新写入。
+
+ReconciliationReceipt记录reconciliation_ref、operation_ref、key hash、request_hash、resolution_code、original_receipt_ref、fact_version_ref、event_ref、checked_at、evidence_refs[]和actor_ref，不回显敏感原文或密钥。
+
+## 11. 冲突与更正
+
+同一观察更正：新FACT01版本+SUPERSEDES，旧版本保留。新采样通常新fact_id。不可比方法/样本/生理上下文返回NOT_COMPARABLE，不自动开冲突。可比跨源矛盾由FACT04建ConflictTicket，相关用途HOLD。主观症状与实验室数值不是天然同一事实。模型多数票、最新时间和source_weight不能自动裁决。
+
+## 12. 禁止事项
+
+绕过HFG写FACT01；M02-R/M10/M04/M03/M07直接写HealthFact；OCR/VLM confidence当医学可信度；用户陈述升级为检测或诊断；模型假设/摘要升级为事实；UNKNOWN/DECLINED/NOT_ASKED当阴性；以最新写入覆盖旧版本；事件载荷放报告原文/OCR全文/数值/药物/身份；把NOT_RUN/SKIP/Mock标记PASS。
+
+## 13. 待Owner/CR确认
+
+M02确认FACT02决定对象、proposal持久化权属、事务边界和CAS；M01确认授权重验Port；M00确认事件Envelope/Outbox/错误码；M08确认安全前置；M17确认独立验证和专业审核回执。新增对象、字段、事件、权限均走专项CR。
