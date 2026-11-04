@@ -39,7 +39,7 @@
 
 原始10人30天 ZIP、含隐藏真值的推演 DOCX 和独立提取的 `oracle_private.json` 已迁入私有仓库 [allgongnengyixue-judge-private](https://github.com/olala95/allgongnengyixue-judge-private)。本分支改为只保留Scenario Controller专用的完整场景输入：`04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/controller_input/`。该输入包含10个案例、300个日级节点，**只能由Scenario Controller读取，业务Agent每次只能收到当前病例/当前日的最小投影**。
 
-**P0仍为OPEN / HOLD。** 私有资产已上传并通过源哈希、ZIP成员/CRC、DOCX完整性和数据结构核验；但主仓库PR尚未合并、其他分支/标签及Git历史尚未清理，Codex/业务Agent真实身份DENY与Judge Runner ALLOW尚未测试，M17四角色/PG16尚未运行。不得把本仓库整体挂载给业务Agent，也不得将Oracle放入Prompt、RAG、普通CI工件或日志。完整步骤见[Judge隔离Runbook](00_文件管理/08_Judge真值隔离实施方案与迁移Runbook_20261104.md)。
+**P0仍为OPEN / HOLD。** 私有资产已上传并通过源哈希、ZIP成员/CRC、DOCX完整性和数据结构核验；但主仓库PR尚未合并；全12个分支扫描还发现4份包含Oracle/DOCX正文的审阅缓存派生文本，6个敏感路径的全refs历史清理尚未执行；Codex/业务Agent真实身份DENY与Judge Runner ALLOW尚未测试，M17四角色/PG16尚未运行。不得把本仓库整体挂载给业务Agent，也不得将Oracle放入Prompt、RAG、普通CI工件或日志。完整步骤见[Judge隔离Runbook](00_文件管理/08_Judge真值隔离实施方案与迁移Runbook_20261104.md)。
 
 ## 仓库维护规则
 
