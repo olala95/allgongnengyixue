@@ -29,7 +29,7 @@ class P1D90DaySyntheticSimulationTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[3]
         source = root / self.manifest["meta"]["baseline_source_path"]
         raw = source.read_bytes()
-        git_blob_sha = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
+        git_blob_sha = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
         self.assertEqual(git_blob_sha, self.manifest["meta"]["baseline_source_git_blob_sha"])
 
     def test_30_day_prefix_is_byte_for_byte_equivalent_as_python_objects(self):
@@ -101,7 +101,7 @@ class P1D90DaySyntheticSimulationTests(unittest.TestCase):
             self.assertIn(event_type, by_event)
             self.assertEqual((by_event[event_type]["observed_state"], by_event[event_type]["action_code"]), pair)
 
-    def test_mutated_oracle_is_detected_by_independent_judge(self):
+    def test_mutated_oracle_is_detected_by_reference_comparator(self):
         observed = copy.deepcopy(self.observed)
         expected = copy.deepcopy(self.expected)
         target = next(x for x in expected if x.get("expected_event_type") == "old_payment_key_replay")
@@ -116,6 +116,24 @@ class P1D90DaySyntheticSimulationTests(unittest.TestCase):
         self.assertTrue(all(x["node_kind"] == "SILENT" for x in rows))
         self.assertTrue(all(x["action_code"] == "NO_OP_SILENT_DAY" for x in rows))
         self.assertTrue(all(x["observed_state"] == "FULFILLMENT_PENDING_NEW_EPOCH" for x in rows))
+
+    def test_event_fixture_has_51_frozen_events_and_only_synthetic_inputs(self):
+        self.assertEqual(self.manifest["meta"]["event_count"], 51)
+        self.assertEqual(len(self.manifest["events"]), 51)
+        self.assertEqual({x["persona_id"] for x in self.manifest["events"]}, set(self.manifest["meta"]["persona_ids"]))
+        self.assertTrue(all(31 <= x["day"] <= 90 for x in self.manifest["events"]))
+        self.assertTrue(all(x["dataset_provenance"] == "SYNTHETIC_ONLY" and x["real_user_required"] is False for x in self.manifest["events"]))
+        self.assertTrue(all(x["hard_invariants"] for x in self.manifest["events"]))
+
+    def test_invalid_real_user_or_out_of_range_event_is_rejected(self):
+        mutated = copy.deepcopy(self.manifest)
+        mutated["events"][0]["real_user_required"] = True
+        with self.assertRaises(ValueError):
+            p1d.generate_long_horizon(self.registry, mutated)
+        mutated = copy.deepcopy(self.manifest)
+        mutated["events"][0]["day"] = 91
+        with self.assertRaises(ValueError):
+            p1d.generate_long_horizon(self.registry, mutated)
 
     def test_same_fixture_replays_are_deterministic(self):
         observed_again, expected_again = p1d.generate_long_horizon(self.registry, self.manifest)
