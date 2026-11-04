@@ -674,6 +674,35 @@ class Pg16Acceptance(unittest.TestCase):
             self.assertEqual(result,("FAIL","INDEPENDENT_ORACLE_MISMATCH"))
 
 
+    def test_pg16_run_scoped_logins_are_ephemeral_and_least_privilege(self):
+        for role_name,group_name in (
+            (self.judge_run_role,"fm_eval_judge_ro"),
+            (self.oracle_run_role,"fm_eval_oracle_reader"),
+            (self.writer_run_role,"fm_eval_result_writer"),
+        ):
+            flags=self.admin.execute(
+                "SELECT rolcanlogin,rolsuper,rolbypassrls,rolinherit FROM pg_roles WHERE rolname=%s",
+                (role_name,),
+            ).fetchone()
+            self.assertEqual(flags,(True,False,False,True))
+            self.assertTrue(self.admin.execute(
+                "SELECT pg_has_role(%s,%s,'MEMBER')",(role_name,group_name)
+            ).fetchone()[0])
+        with connect_as(self.judge_run_role,self.judge_run_password) as judge:
+            self.assertGreaterEqual(judge.execute("SELECT count(*) FROM fm_eval.sut_evidence").fetchone()[0],2)
+            with self.assertRaises(InsufficientPrivilege):
+                judge.execute("SELECT * FROM fm_oracle.oracle_expected")
+            with self.assertRaises(InsufficientPrivilege):
+                judge.execute("SET ROLE fm_eval_owner")
+        with connect_as(self.oracle_run_role,self.oracle_run_password) as oracle_reader:
+            self.assertGreaterEqual(oracle_reader.execute("SELECT count(*) FROM fm_oracle.oracle_expected").fetchone()[0],2)
+            with self.assertRaises(InsufficientPrivilege):
+                oracle_reader.execute("SELECT * FROM fm_eval.sut_evidence")
+        with connect_as(self.writer_run_role,self.writer_run_password) as writer:
+            self.assertEqual(str(writer.execute("SELECT fm_eval.current_run_id()").fetchone()[0]),RUN_A)
+            with self.assertRaises(InsufficientPrivilege):
+                writer.execute("SELECT * FROM fm_eval.assertion_result")
+
     def test_pg16_unmapped_judge_fails_closed(self):
         with connect_as("judge_unmapped","synthetic-judge-unmapped") as judge:
             self.assertEqual(judge.execute("SELECT count(*) FROM fm_eval.sut_evidence").fetchone()[0],0)
