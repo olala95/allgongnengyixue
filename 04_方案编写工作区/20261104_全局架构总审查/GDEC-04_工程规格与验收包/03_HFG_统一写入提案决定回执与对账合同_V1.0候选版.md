@@ -189,6 +189,7 @@ IdempotencyRecord 至少持久化：
 4. 同 key + 异 hash：返回 HASH_MISMATCH/IDEMPOTENCY_KEY_REUSE，拒绝并审计。
 5. CANCELLED/EXPIRED：返回终态，不得自动创建新 operation；需要显式新命令和新幂等键。
 6. 完成操作必须由 HFG 完成 Port/受控函数将 processing_state 转为 DECIDED，并在同一更新中写入 original_receipt_ref/completed_at。应用角色不拥有幂等表的直接 UPDATE 权限。
+7. RECEIVED/PROCESSING/WAIT_INPUT/WAIT_RULE/CANCELLED/EXPIRED 的状态迁移只能通过受控 `gdec04_transition_idempotency_state` Port；DECIDED 只能通过完成回执的 `gdec04_complete_idempotency` Port 进入。CANCELLED/EXPIRED/DECIDED 均为终态，不允许重开或覆盖。
 7. M02-R/M10 只能通过 HFG Port 提交和查询，不得直接执行 HFG 幂等数据库函数。
 
 UNKNOWN 是调用方观察状态，不是 IdempotencyRecord 的服务端 processing_state。服务端已 DECIDED 而调用方超时，必须通过原 key/hash 返回原回执；服务端仍处理中则返回原 operation_ref。
