@@ -2,7 +2,7 @@
 
 - 仓库：`olala95/allgongnengyixue`
 - 记录日期：2026-11-04
-- 状态：`P0_HOLD / DESIGN_AND_LOCAL_UTILITY_READY / MIGRATION_NOT_RUN`
+- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / CONTROLLER_INPUT_PREPARED / ACL_AND_HISTORY_PURGE_PENDING`
 - 目标：让业务 Agent、Codex 和普通测试执行进程无法读取 Independent Judge 的隐藏真值；只有受控 Judge Runner 可以读取。
 - 本文是实施规格和迁移操作手册，不是权限已经配置或隔离已经通过的证明。
 
@@ -46,22 +46,17 @@ DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期
 
 ### 2.2 独立 Judge 私有仓库
 
-建议新建独立私有仓库：`olala95/allgongnengyixue-judge-private`。
+已创建独立私有仓库：`olala95/allgongnengyixue-judge-private`（Private）。本轮已将下列资产上传到 `datasets/health-management-agent-10x30/v0.1/`：
 
-建议目录：
+- `oracle_private.json`：从原始ZIP独立提取的隐藏真值。
+- `source_bundle_original.zip`：原始混合ZIP，完整保留。
+- `source_hidden_truth_design.docx`：含隐藏真值/逐日预期行动的原始DOCX，完整保留。
+- `manifest.judge.json`：私有完整性记录；Oracle SHA仅在此私有文件中。
+- `README_JUDGE_PRIVATE.md`：访问边界和使用限制。
 
-```text
-/datasets/health-management-agent-10x30/v0.1/
-  oracle_private.json
-  source_bundle_original.zip
-  source_hidden_truth_design.docx
-  manifest.judge.json
-  README_JUDGE_PRIVATE.md
-```
+**迁移核验：PASS。** 原ZIP SHA256为 `be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9`，原DOCX SHA256为 `ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f`；ZIP成员/CRC、DOCX包结构、10案例/300日节点、10隐藏真值/300条预期结果均核验通过。主仓库仅保留 `controller_input/agent_visible.json` 供Scenario Controller使用，不包含Oracle正文或Oracle SHA。
 
-该仓库只能由仓库Owner和独立Judge Runner身份读取。不得把它添加到业务Agent、Codex工作区、普通CI、RAG索引或业务运行镜像的仓库授权范围。
-
-当前GitHub连接器没有创建新仓库的写操作，因此本轮不能代替Owner创建这个新私有仓库。现有 `gongnengyixue` 和 `gongnengyixue1` 是旧V3.4工程仓库，不得挪作Judge仓库，以免混入旧工程或扩大权限范围。
+该仓库仍需配置并实测：Owner保管权限、独立Judge Runner只读ALLOW、Codex/业务Agent DENY。当前ChatGPT GitHub连接器拥有该仓库管理权限，仅用于本次迁移；完成核验后应从连接器授权范围移除该Judge仓库，避免把迁移管理身份当作长期Judge Runner身份。不得将它添加到业务Agent、Codex工作区、普通CI、RAG索引或业务运行镜像。
 
 ## 3. 身份与权限矩阵
 
@@ -126,7 +121,7 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 
 当前两个私有来源文件都由同一个导入提交 `22dfe30ce4af588769d91be89533b90c95d2311a` 引入。仅从当前目录删除不能消除历史提交中的对象。
 
-当前仓库有9个分支：
+当前仓库在本次迁移核验时有11个分支：
 
 - `main`
 - `architecture/a02-evidence-mcp-integration`
@@ -134,16 +129,18 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 - `audit/20261104-global-architecture-v1`
 - `cleanup/repo-organization-20261104`
 - `cleanup/second-round-governance-20261104`
+- `p0/judge-isolation-runbook-20261104`
+- `p1/runtime-ports-implementation-v1`
 - `research/adr-001-medical-agent-20261103`
 - `research/full-agent-technology-transfer-v1`
 - `research/20261104-seven-directions-v1`
 
-当前还有开放PR #2、#3、#9。历史改写必须覆盖全部分支和标签，并在改写后重新核对这些PR；不能只改写 `main`。
+当前开放PR为 #2、#3、#9、#13。历史改写必须覆盖全部分支和标签，并在改写后重新核对所有开放PR；不能只改写 `main`。
 
 ### 6.1 执行前置条件
 
-- 新Judge私有仓库已经建立；私有ZIP和DOCX上传完成；包SHA256和成员清单核验通过。
-- Judge仓库访问控制已配置；业务/Codex身份访问Judge仓库得到DENY；Judge Runner得到允许。
+- 新Judge私有仓库已经建立；原始ZIP、DOCX、独立Oracle和私有manifest已上传；源SHA256、ZIP CRC/成员清单、DOCX结构和数据结构核验通过。
+- Judge仓库长期访问控制尚未独立验证；必须配置Codex/业务Agent DENY与Judge Runner只读ALLOW，并保存独立身份请求回执。
 - 冻结主仓库写入，记录所有分支、标签、开放PR和当前main SHA。
 - 通知所有本地开发者：历史改写后必须废弃旧clone，重新克隆；不能只执行普通`git pull`。
 
@@ -207,10 +204,12 @@ GitHub仓库隔离只解决静态存储权限，不等于M17要求的四角色�
 | 原DOCX隐藏真值检查 | PASS（只读盘点） | 正文含隐藏真值和预期状态/行动，已纳入隔离范围 |
 | 公开控制器数据结构检查 | PASS（静态结构） | 10案例、300日级节点；完整日程不得直达Agent |
 | 拆分工具单元测试 | PASS | 9项本地合成测试通过 |
-| 新Judge私有仓库创建 | BLOCKED | 当前连接器没有创建仓库写操作；需Owner手动创建 |
-| 私有资产上传/迁移 | NOT_RUN | 不能在新仓库未建立时执行 |
-| Git历史改写 | NOT_RUN / BLOCKED | 必须在私有迁移核验后执行，涉及全部9个分支和开放PR |
-| Codex/Agent反向读取DENY | NOT_RUN | 必须用真实受限身份验证 |
+| 新Judge私有仓库创建 | PASS | Private仓库已建立；当前迁移连接可读写 |
+| 私有资产上传/迁移 | PASS（源完整性） | 原ZIP、原DOCX、独立Oracle、私有manifest和README已上传；SHA256/CRC/结构核验通过 |
+| Scenario Controller输入分离 | PR待合并 | 本PR删除混合ZIP/DOCX当前树副本，仅保留完整agent_visible.json及公开manifest |
+| Git历史改写 | NOT_RUN / BLOCKED | 全部11个分支、标签、PR refs和旧clone仍待处理 |
+| Codex/Agent反向读取DENY | NOT_RUN | 必须使用与Owner/ChatGPT连接器不同的真实受限身份验证 |
+| Judge Runner只读ALLOW | NOT_RUN | 尚无独立Judge Runner身份和访问审计回执 |
 | M17四角色物理隔离 | NOT_RUN | 仓库拆分不能替代运行时隔离 |
 
-**P0保持OPEN / HOLD。** 在私有仓库创建、私有资产迁移、全refs历史清理、真实身份DENY、旧clone/缓存清理和M17运行隔离验收全部完成之前，不得关闭P0，也不得把当前仓库挂载给业务Agent执行盲测。
+**P0保持OPEN / HOLD。** 私有源资产已迁移并校验，但PR #13尚未合并；全refs历史清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收仍未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。
