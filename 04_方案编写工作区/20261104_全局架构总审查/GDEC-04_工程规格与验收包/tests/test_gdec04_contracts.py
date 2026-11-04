@@ -245,7 +245,7 @@ class GDEC04ContractTests(unittest.TestCase):
     def test_field_crosswalk_source_owner_is_resolved_per_field(self) -> None:
         with (TESTS / "fact01_05_field_crosswalk.csv").open(encoding="utf-8-sig", newline="") as stream:
             rows = list(csv.DictReader(stream))
-        self.assertEqual(len(rows), 206)
+        self.assertEqual(len(rows), 216)
         for row in rows:
             self.assertTrue(row["source_owner"].strip(), row)
             self.assertNotEqual(row["source_owner"], "source-owner-reference", row)
@@ -255,6 +255,25 @@ class GDEC04ContractTests(unittest.TestCase):
         # Explicitly unresolved dependencies must be named, not hidden behind generic placeholders.
         unit_owner = [row for row in rows if row["object"] == "HealthFactVersion" and row["field"] == "unit_dictionary_release_ref"]
         self.assertIn("CR", unit_owner[0]["source_owner"])
+
+
+    def test_field_crosswalk_has_explicit_physical_column_mapping(self) -> None:
+        with (TESTS / "fact01_05_field_crosswalk.csv").open(encoding="utf-8-sig", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 216)
+        self.assertIn("physical_column_mapping", rows[0])
+        unmapped = 0
+        for row in rows:
+            physical = row["physical_column_mapping"].strip()
+            self.assertTrue(physical, row)
+            self.assertTrue(
+                physical.startswith("fm_v14.") or physical.startswith("NOT_MAPPED") or physical.startswith("NONE"),
+                row,
+            )
+            if physical.startswith("NOT_MAPPED"):
+                unmapped += 1
+                self.assertIn("CR", physical, row)
+        self.assertEqual(unmapped, 71)
 
 
 if __name__ == "__main__":
