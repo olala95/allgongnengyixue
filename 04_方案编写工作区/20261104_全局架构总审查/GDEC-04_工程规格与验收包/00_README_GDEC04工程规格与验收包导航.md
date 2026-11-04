@@ -28,6 +28,7 @@ V1.0候选交付包｜2026-11-04
 - tests/test_gdec04_contracts.py：Python标准库静态合同检查。
 - tests/pg16_gdec04_regression.sql：PG16隔离数据库SQL回归。
 - tests/test-manifest.yaml：分层验收和阻断策略。
+- .github/workflows/gdec04-static-contracts.yml：PR/分支推送触发的Python标准库静态合同CI。
 - run_gdec04_pg16_acceptance.ps1：Windows Docker临时PG16执行器。
 
 ## 重要边界
