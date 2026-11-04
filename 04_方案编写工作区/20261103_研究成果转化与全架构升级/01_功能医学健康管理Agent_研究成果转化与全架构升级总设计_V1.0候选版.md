@@ -730,3 +730,14 @@ M04-SIM源文件36条用例已进入M17候选Registry；原F01 42、M04-UPG 16�
 
 SQL列语义映射仍为OWNER_DECISION；Port/Event全量目录、Owner/CR、PG16及旧库基线仍未完成。因此该结果只关闭Python↔Schema结构字段对齐子项，不能将P0A-24或P0-A整体改为PASS。
 
+### 21.9 P0-D G-EVAL安全合同补齐（Run #227）
+
+新增三份机器合同和三份配套设计：
+- SyntheticActivationAdapter：只输出ACTIVE_SYNTHETIC_ONLY/HOLD/BLOCKED，不写生产M11 ACTIVE、不改M08 production_usable；
+- 四角色物理隔离：GroundTruth、Virtual Patient Actor、Report/Device Simulator、Independent Judge各自独立信任域，SUT不得访问Oracle/Judge/ResultWriter；
+- Judge RLS与结果存储：Judge只读、Run Scope按数据库身份限制，ResultWriter仅INSERT，结果另存Hash和只追加副本。
+
+G-EVAL-01根据Pack00证据在“指定DEV03归档范围”内解除；G-EVAL-02/03/04为设计/合同/映射已登记但运行未完成；G-EVAL-05仍待安全隐私和QA独立签核。
+
+[Run #227](https://github.com/olala95/allgongnengyixue/actions/runs/41791982666)：56+18+5共79/79测试通过，94模型/1,111字段Python↔Schema结构对齐通过。PG16、Judge RLS、四角色容器、VU01、900节点仿真仍NOT_RUN。
+
