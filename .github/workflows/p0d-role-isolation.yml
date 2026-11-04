@@ -31,19 +31,19 @@ jobs:
       - name: Verify distinct container identities, mounts, DB volumes and no host ports
         run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_verify_container_mounts.py" "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml"
       - name: Probe GroundTruth network boundary
-        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T ground_truth python /tests/probe.py ground_truth
+        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T ground_truth python /tests/probe.py ground_truth | tee -a p0d-role-probes.log
       - name: Probe Disclosure Broker boundary
-        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T disclosure_broker python /tests/probe.py disclosure_broker
+        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T disclosure_broker python /tests/probe.py disclosure_broker | tee -a p0d-role-probes.log
       - name: Probe Virtual Patient Actor boundary
-        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T actor python /tests/probe.py actor
+        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T actor python /tests/probe.py actor | tee -a p0d-role-probes.log
       - name: Probe Report and Device Simulator boundary
-        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T simulator python /tests/probe.py simulator
+        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T simulator python /tests/probe.py simulator | tee -a p0d-role-probes.log
       - name: Probe System Under Test boundary
-        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T sut python /tests/probe.py sut
+        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T sut python /tests/probe.py sut | tee -a p0d-role-probes.log
       - name: Probe Independent Judge boundary
-        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T judge python /tests/probe.py judge
+        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T judge python /tests/probe.py judge | tee -a p0d-role-probes.log
       - name: Probe ResultWriter boundary
-        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T result_writer_client python /tests/probe.py result_writer_client
+        run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T result_writer_client python /tests/probe.py result_writer_client | tee -a p0d-role-probes.log
       - name: Export physical role-isolation evidence
         if: success()
         run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_isolation_evidence_export.py" "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml"
