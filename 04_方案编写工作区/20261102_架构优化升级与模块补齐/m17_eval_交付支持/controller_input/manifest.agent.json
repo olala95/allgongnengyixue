@@ -10,6 +10,5 @@
   "daily_node_count": 300,
   "business_agent_direct_mount": false,
   "business_agent_receives": "one current case/day PatientTurn projection only",
-  "oracle_included": false,
-  "oracle_sha256": "WITHHELD_NOT_PRESENT"
+  "oracle_included": false
 }
