@@ -143,6 +143,24 @@ class P0DM04SimCrosswalkTests(unittest.TestCase):
         self.assertEqual(REGISTRY["counts"]["open_gates"], len(gates))
         self.assertEqual(REGISTRY["counts"]["resolved_gates"], len(resolved))
 
+        pack_dir = (
+            REPO_ROOT
+            / "04_方案编写工作区/20261102_架构优化升级与模块补齐/pack00_执行回执_20261102"
+        )
+        pack_receipt = json.loads(
+            (pack_dir / "pack00_execution_receipt.json").read_text(encoding="utf-8")
+        )
+        repo_inventory = json.loads(
+            (pack_dir / "pack00_repo_inventory.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(pack_receipt["G_EVAL_01"], "RESOLVED_FOR_DEV03_SCOPE")
+        self.assertEqual(pack_receipt["L0_STATIC"], "FAIL")
+        self.assertEqual(pack_receipt["L1_PG16"], "NOT_RUN")
+        self.assertEqual(pack_receipt["L2_E2E"], "NOT_RUN")
+        self.assertEqual(repo_inventory["source_migration_heads"], ["m00_0001"])
+        self.assertIsNone(repo_inventory["frontend_root"])
+        self.assertEqual(repo_inventory["database_current_revision"], "NOT_RUN")
+
 
 
 
