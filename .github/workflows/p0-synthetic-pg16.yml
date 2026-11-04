@@ -55,3 +55,5 @@ jobs:
         run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_synthetic_activation_adapter.py"
       - name: Execute P0-C 15-event synthetic contract and delivery tests
         run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0c_candidate_event_runtime.py"
+      - name: Execute 10 virtual users x 30 days x 3 seeds and independent 900-node Judge
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_virtual_user_simulation.py"
