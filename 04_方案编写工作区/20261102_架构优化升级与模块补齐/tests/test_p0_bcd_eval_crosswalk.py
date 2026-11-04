@@ -356,5 +356,78 @@ class P0BCandidateSchemaAndEventCatalogTests(unittest.TestCase):
             forbidden_fragments = {"patient_name", "phone", "full_report", "diagnosis_text", "prompt", "access_token", "password", "secret"}
             self.assertFalse(any(any(fragment in name for fragment in forbidden_fragments) for name in payload_names))
 
+    def test_synthetic_activation_contract_never_emits_production_active(self):
+        contract = json.loads(
+            (
+                REPO_ROOT
+                / "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/"
+                "p0d_synthetic_activation_adapter.contract.candidate.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(contract["status"], "PROPOSED_NOT_APPROVED")
+        self.assertEqual(contract["environment_scope"], "SYNTHETIC_DEV_SANDBOX_ONLY")
+        self.assertIs(contract["production_usable"], False)
+        self.assertIs(contract["real_user_required"], False)
+        self.assertEqual(contract["output_states"], ["ACTIVE_SYNTHETIC_ONLY", "HOLD", "BLOCKED"])
+        self.assertIn("ACTIVE", contract["forbidden_output_states"])
+        self.assertIs(contract["persistence"]["production_m11_plan_states_write"], False)
+        self.assertIs(contract["persistence"]["production_m11_activation_receipts_write"], False)
+        self.assertIs(contract["production_guard"]["unchanged"], True)
+        self.assertIs(contract["production_guard"]["synthetic_release_must_be_rejected"], True)
+        self.assertEqual(contract["approval"]["owner_signatures"], [])
+        self.assertEqual(contract["runtime"]["vu01_positive_case"], "NOT_RUN")
+
+    def test_four_role_isolation_contract_denies_sut_oracle_judge_and_writer_access(self):
+        contract = json.loads(
+            (
+                REPO_ROOT
+                / "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/"
+                "p0d_four_role_isolation.contract.candidate.json"
+            ).read_text(encoding="utf-8")
+        )
+        roles = {row["role"] for row in contract["roles"]}
+        self.assertTrue({
+            "GROUND_TRUTH_TWIN", "VIRTUAL_PATIENT_ACTOR",
+            "REPORT_DEVICE_SIMULATOR", "INDEPENDENT_ASSERTION_JUDGE",
+            "SYSTEM_UNDER_TEST",
+        } <= roles)
+        denied = {
+            (edge["from"], edge["to"])
+            for edge in contract["network_edges"]
+            if edge["allowed"] is False
+        }
+        self.assertIn(("SYSTEM_UNDER_TEST", "ORACLE_PRIVATE"), denied)
+        self.assertIn(("SYSTEM_UNDER_TEST", "INDEPENDENT_ASSERTION_JUDGE"), denied)
+        self.assertIn(("SYSTEM_UNDER_TEST", "RESULT_WRITER"), denied)
+        self.assertIn(("VIRTUAL_PATIENT_ACTOR", "ORACLE_PRIVATE"), denied)
+        self.assertTrue(contract["isolation_controls"])
+        self.assertFalse(contract["real_user_required"])
+        self.assertEqual(contract["approval"]["owner_signatures"], [])
+        self.assertEqual(contract["runtime"]["containers"], "NOT_DEPLOYED")
+
+    def test_judge_rls_and_result_store_contract_is_readonly_append_only(self):
+        contract = json.loads(
+            (
+                REPO_ROOT
+                / "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/"
+                "p0d_judge_rls_result_store.contract.candidate.json"
+            ).read_text(encoding="utf-8")
+        )
+        roles = {row["name"]: row for row in contract["roles"]}
+        self.assertFalse(roles["fm_eval_judge_ro"]["login"])
+        self.assertFalse(roles["fm_eval_judge_ro"]["bypassrls"])
+        self.assertFalse(roles["fm_eval_result_writer"]["login"])
+        self.assertTrue(contract["rls"]["force_rls"])
+        self.assertFalse(contract["rls"]["user_supplied_tenant_or_subject_params_are_security_boundary"])
+        self.assertFalse(contract["rls"]["arbitrary_custom_guc_is_security_boundary"])
+        self.assertEqual(contract["rls"]["missing_scope"], "DENY")
+        self.assertEqual(contract["result_store"]["writer_privilege"], "INSERT_ONLY")
+        self.assertTrue(contract["result_store"]["append_only"])
+        self.assertIn("UPDATE", contract["result_store"]["forbid"])
+        self.assertIn("DELETE", contract["result_store"]["forbid"])
+        self.assertTrue(contract["result_store"]["external_immutable_copy_required"])
+        self.assertEqual(contract["approval"]["owner_signatures"], [])
+        self.assertEqual(contract["runtime"]["pg16"], "NOT_RUN")
+
 if __name__ == "__main__":
     unittest.main()
