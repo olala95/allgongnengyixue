@@ -706,3 +706,19 @@ GitHub Actions [Run #134](https://github.com/olala95/allgongnengyixue/actions/ru
 
 **本次未完成的外部条件：** Owner/CR签核、全量Port/Event源清单、SQL语义映射、M05 Receipt正向测试、PG16真实隔离验收、AUTH03旧库只读基线、M16扩展与检索性能实测。P0-A仍NOT_CLOSED，不允许将候选架构升级为正式开发/生产基线。
 
+### 21.7 P0-B/C/D统一M17追溯补齐（Run #154）
+
+P0-B 28项测试、P0-C 24项测试已逐项映射到M17既有25组核心硬断言中的适用断言；52项测试当前使用18组断言，不新建或重编号断言。P0-B的8个、P0-C的13个跨模块变体均挂接到源M04-SIM案例。
+
+M04-SIM源文件36条用例已进入M17候选Registry；原F01 42、M04-UPG 16、VU 10共68条原映射保持不变。候选source_mapping现为104行（原68+新增36），不是104条已执行/已验收用例。所有新增项均为CANDIDATE_REQUIRES_OWNER_REVIEW / NOT_RUN / real_user_required=false。
+
+新增：
+- `12_P0-B_P0-C到M17独立断言完整映射表_V1.0候选版.json`；
+- `13_P0-B_C_D全量Owner与CR签核及放行包_V1.0候选版.md`；
+- `tests/test_p0_bcd_eval_crosswalk.py`（8项静态映射检查）；
+- GitHub Actions的P0-B/C/D映射检查步骤。
+
+[Run #154](https://github.com/olala95/allgongnengyixue/actions/runs/41788587593)：SingleSource 56/56 PASS、P0-B/C/D映射8/8 PASS、P0A-24源清单PASS；P0-A仍BLOCKED_CR。
+
+未执行的部分仍包括M05正式CR、P0-C业务Event注册、PG16/Mock Server、四角色隔离、Judge端到端、10人30天和3 Seed 900节点。P0-B/C/D不能因映射检查PASS而转为运行PASS。
+
