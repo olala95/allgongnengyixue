@@ -20,7 +20,13 @@
     "owner_decision_ledger": "04_方案编写工作区/20261104_P1方案统一与开发前规格/03_P1-A至P1-F跨模块依赖与Owner决策台账_V1.0候选版.json",
     "index": "04_方案编写工作区/20261104_P1方案统一与开发前规格/00_P1-A至P1-F统一规格包索引与阅读顺序_V1.0.md",
     "p1e_field_contract": "04_方案编写工作区/20261104_P1方案统一与开发前规格/04_P1-E_M03-M07真实接口逐字段合同与差异裁决_V1.0候选版.md",
-    "p1e_machine_crosswalk": "04_方案编写工作区/20261104_P1方案统一与开发前规格/05_P1-E_M03-M07接口字段映射与合同差异台账_V1.0候选版.json"
+    "p1e_machine_crosswalk": "04_方案编写工作区/20261104_P1方案统一与开发前规格/05_P1-E_M03-M07接口字段映射与合同差异台账_V1.0候选版.json",
+    "p1_development_readiness_index": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/00_P1开发准入规格包总索引与状态_V1.0.md",
+    "p1_development_readiness_review": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/11_P1-A至P1-F方案规格收口与Codex准入审查_V1.0.md",
+    "p1_codex_execution_contract": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/07_Codex开发执行总合同与分批任务书_V1.0.md",
+    "p1_acceptance_traceability_matrix": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/08_P1-A至P1-F统一验收用例与证据追溯矩阵_V1.0.json",
+    "p1_owner_decision_packet": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/09_P1-A至P1-F_Owner决议与CR提交包_V1.0.md",
+    "p1_release_rollback_policy": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/10_P1-A至P1-F_发布回滚与安全门禁_V1.0.md"
   },
   "global_invariants": [
     "A01前台交互核、A02后台推理核；M04是唯一业务Orchestrator",
@@ -132,7 +138,8 @@
         "Independent Judge报告",
         "安全硬断言零失败",
         "NBA达到预注册净收益或明确保留B0"
-      ]
+      ],
+      "development_spec_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/01_P1-A_开发准入与NBA同预算实验规格_V1.0.md"
     },
     {
       "id": "P1-B",
@@ -167,7 +174,8 @@
         "局部失效算法及并发/乱序/重复处理冻结",
         "M04-CR-06及DEV05适用门禁批准",
         "正负向合成断言与Judge完成"
-      ]
+      ],
+      "development_spec_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/02_P1-B_开发准入与M04依赖管理规格_V1.0.md"
     },
     {
       "id": "P1-C",
@@ -216,7 +224,8 @@
         "Independent Judge评估",
         "安全硬断言零失败",
         "无净收益时回退简单架构"
-      ]
+      ],
+      "development_spec_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/03_P1-C_开发准入与A02动态领域协作消融规格_V1.0.md"
     },
     {
       "id": "P1-D",
@@ -262,7 +271,8 @@
         "C0-C4 30/60/90天运行及独立Judge",
         "所有安全硬断言零失败",
         "完整Artifact和Journey级统计报告"
-      ]
+      ],
+      "development_spec_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/04_P1-D_开发准入与90天产品Agent仿真规格_V1.0.md"
     },
     {
       "id": "P1-E",
@@ -365,7 +375,8 @@
         "P1E-CONTRACT-07_operator_receipt_type_mapping",
         "P1E-CONTRACT-08_M03_profile_receipt_coverage",
         "P1E-CONTRACT-09_blocked_calculation_has_no_numeric_value"
-      ]
+      ],
+      "development_spec_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/05_P1-E_开发准入与M03-M07真实接口规格_V1.0.md"
     },
     {
       "id": "P1-F",
@@ -421,7 +432,8 @@
         "四角色物理隔离通过",
         "正式Registry登记24场景",
         "独立Judge完成E2E且全部安全断言零失败"
-      ]
+      ],
+      "development_spec_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/06_P1-F_开发准入与M17正式注册规格_V1.0.md"
     }
   ],
   "dependency_sequence": [
@@ -1885,5 +1897,25 @@
         "status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED"
       }
     ]
+  },
+  "development_readiness": {
+    "package_status": "SPEC_PACKAGE_COMPLETE_CANDIDATE",
+    "project_phase": "PRE_DEVELOPMENT_SPECIFICATION_ONLY",
+    "product_code_writing_authorized": false,
+    "codex_execution_mode": "READ_ONLY_SPEC_REVIEW_ONLY",
+    "owner_signoffs": "PENDING",
+    "cr_adr_approvals": "PENDING",
+    "real_owner_ports": "NOT_ENABLED",
+    "official_m17_registration": "NOT_REGISTERED",
+    "production_release": "NOT_AUTHORIZED",
+    "work_package_specs": {
+      "P1-A": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/01_P1-A_开发准入与NBA同预算实验规格_V1.0.md",
+      "P1-B": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/02_P1-B_开发准入与M04依赖管理规格_V1.0.md",
+      "P1-C": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/03_P1-C_开发准入与A02动态领域协作消融规格_V1.0.md",
+      "P1-D": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/04_P1-D_开发准入与90天产品Agent仿真规格_V1.0.md",
+      "P1-E": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/05_P1-E_开发准入与M03-M07真实接口规格_V1.0.md",
+      "P1-F": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/06_P1-F_开发准入与M17正式注册规格_V1.0.md"
+    },
+    "next_authorized_step": "OWNER_DECISIONS_AND_CR_APPROVALS; no product coding until explicit user authorization"
   }
 }
