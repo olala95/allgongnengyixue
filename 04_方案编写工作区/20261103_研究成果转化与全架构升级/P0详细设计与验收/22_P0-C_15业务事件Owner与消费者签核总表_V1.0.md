@@ -87,3 +87,20 @@ PG16 Run #170 中，P0-C候选事件机制测试15/15通过，验证候选目录
 - 源Owner、M00 DEV04、真实消费者Owner、Security/Privacy和QA签核仍全部PENDING。
 
 因此，P0-C的可靠事件基础机制在合成环境已验证；业务事件批准、生产注册、消费者部署与ACK仍未完成。
+
+
+## 8. DEV04现有目录扫描结果（部分扫描，非全仓消费者证明）
+
+已读取DEV04 Codex包中的：
+- 03_CONTRACTS/event-catalog.candidate.yaml
+- 03_CONTRACTS/subscription-registry.example.yaml
+- 02_SCOPE_AND_GATES.md
+
+扫描结果：
+- 当前候选目录仅有1个test-only事件：m00.test.echo。
+- 示例订阅仅有1个test-only消费者：m00.test.audit-consumer。
+- 15个P0-C业务事件在DEV04目录中的正式注册数为0。
+- DEV04范围门禁明确：M01/M02/M04/M05/M17业务对象和事件语义由源模块Owner批准；Domain Event需源Owner合同和CR；生产订阅必须由消费者模块批准CR。
+- 因此当前DEV04目录没有可供引用的15个生产业务订阅证据。
+
+这只是DEV04正式候选目录的确定性扫描，不代表全仓所有代码、Port、配置、测试和部署文件都没有隐式消费者。机器登记已将dev04_catalog_scan标记COMPLETE，将full_repository_port_handler_scan保留NOT_RUN；51个候选消费域仍为UNVERIFIED_CANDIDATE。
