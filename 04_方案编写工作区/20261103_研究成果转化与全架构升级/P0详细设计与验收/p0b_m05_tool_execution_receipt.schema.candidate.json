@@ -258,8 +258,6 @@
       "enum": [
         "NOT_REQUIRED",
         "PENDING",
-        "RESOLVED_EXECUTED",
-        "RESOLVED_NOT_EXECUTED",
         "UNRESOLVED"
       ]
     },
@@ -361,10 +359,11 @@
             ]
           },
           "reconciliation_status": {
-            "enum": [
-              "NOT_REQUIRED",
-              "RESOLVED_EXECUTED"
-            ]
+            "const": "NOT_REQUIRED"
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }
@@ -387,6 +386,29 @@
               "PENDING",
               "UNRESOLVED"
             ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "side_effect_status": {
+            "const": "CONFIRMED"
+          }
+        },
+        "required": [
+          "side_effect_status"
+        ]
+      },
+      "then": {
+        "required": [
+          "external_operation_ref"
+        ],
+        "properties": {
+          "external_operation_ref": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
