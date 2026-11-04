@@ -327,19 +327,25 @@ BEGIN
 END
 $batch_receipt_assert$;
 
--- G04-PG-036/037: idempotency replay and mismatch.
+-- G04-PG-036/037: processing state, completion, replay and hash mismatch.
 DO $idempotency_replay$
-DECLARE v1 text; v2 text;
+DECLARE v1 text; v2 text; v3 text; v4 text;
 BEGIN
- v1:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'receipt-syn-001');
- v2:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'receipt-syn-002');
- IF v1<>'NEW' OR v2<>'REPLAY:receipt-syn-001' THEN RAISE EXCEPTION 'G04-PG-036 idempotency replay did not reuse original receipt'; END IF;
+ v1:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'operation-syn-001');
+ v2:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'operation-syn-002');
+ IF v1<>'NEW:operation-syn-001' OR v2<>'PROCESSING:operation-syn-001' THEN
+  RAISE EXCEPTION 'G04-PG-036 same key/hash while processing did not return original operation';
+ END IF;
+ v3:=fm_v14.gdec04_complete_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'receipt-syn-001');
+ IF v3<>'COMPLETED' THEN RAISE EXCEPTION 'G04-PG-036 processing operation did not complete'; END IF;
+ v4:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'operation-syn-003');
+ IF v4<>'REPLAY:receipt-syn-001' THEN RAISE EXCEPTION 'G04-PG-036 completed replay did not reuse original receipt'; END IF;
 END
 $idempotency_replay$;
 DO $idempotency_mismatch$
 DECLARE v text;
 BEGIN
- v:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('e',64),'receipt-syn-003');
+ v:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('e',64),'operation-syn-004');
  IF v<>'HASH_MISMATCH' THEN RAISE EXCEPTION 'G04-PG-037 idempotency key reuse with different hash was not rejected'; END IF;
 END
 $idempotency_mismatch$;
