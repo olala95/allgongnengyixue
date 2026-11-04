@@ -60,7 +60,7 @@ suite:
     - stdout_stderr_redacted
     - independent_judge_receipt
   current_execution:
-    latest_workflow_run: "41846773569"
+    latest_workflow_run: "41846935129"
     static_tests: PASS_11_TESTS
     existing_m02_m01_pg16_regression: PASS_16_ASSERTIONS
     gdec04_candidate_pg16_regression: PASS_31_NAMED_ASSERTIONS
