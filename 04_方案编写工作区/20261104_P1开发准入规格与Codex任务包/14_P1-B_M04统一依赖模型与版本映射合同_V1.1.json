@@ -1,0 +1,191 @@
+{
+  "meta": {
+    "artifact_id": "P1B-M04-DEPENDENCY-MODEL-ALIGNMENT",
+    "version": "1.1-candidate",
+    "status": "CANDIDATE_MODEL_RECONCILED_OWNER_CR_REQUIRED",
+    "source_runtime_path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/runtime_candidate/m04_dependency_manager.py",
+    "source_runtime_blob_sha": "fe59b4be4976792157ac1e90561ed932b1091020",
+    "existing_dependency_kinds": [
+      "FACT_VERSION",
+      "KNOWLEDGE_RELEASE",
+      "RULE_RELEASE",
+      "OPERATOR_RELEASE",
+      "AUTHORIZATION_EPOCH",
+      "M08_RECEIPT",
+      "M02_READ_RECEIPT",
+      "M03_PROJECTION",
+      "M07_RECEIPT",
+      "CAPABILITY_RELEASE"
+    ]
+  },
+  "canonical_objects": [
+    {
+      "object": "PlanGraphSnapshot",
+      "role": "不可变计划图快照",
+      "fields": [
+        "schema_version",
+        "nodes",
+        "edges"
+      ]
+    },
+    {
+      "object": "PlanNode",
+      "role": "计划节点",
+      "fields": [
+        "node_ref",
+        "dependency_refs",
+        "state",
+        "attributes"
+      ]
+    },
+    {
+      "object": "DependencyRef",
+      "role": "精确外部Owner依赖",
+      "fields": [
+        "kind",
+        "key",
+        "version_ref",
+        "required"
+      ],
+      "stored_at": "PlanNode.dependency_refs[]"
+    },
+    {
+      "object": "PlanEdge",
+      "role": "仅表达PlanNode之间DAG依赖",
+      "fields": [
+        "from_node_ref",
+        "to_node_ref",
+        "attributes"
+      ],
+      "stored_at": "PlanGraphSnapshot.edges[]"
+    }
+  ],
+  "non_equivalence_rules": [
+    "PlanEdge不是外部Owner依赖。",
+    "DependencyRef不是DAG边。",
+    "当前候选运行时没有独立DependencyEdge对象或第二Dependency表。",
+    "依赖索引由PlanGraphSnapshot.nodes[].dependency_refs派生。"
+  ],
+  "source_owner_by_kind": {
+    "FACT_VERSION": "M02",
+    "KNOWLEDGE_RELEASE": "M16",
+    "RULE_RELEASE": "M08",
+    "OPERATOR_RELEASE": "M07",
+    "AUTHORIZATION_EPOCH": "M01",
+    "M08_RECEIPT": "M08",
+    "M02_READ_RECEIPT": "M02",
+    "M03_PROJECTION": "M03",
+    "M07_RECEIPT": "M07",
+    "CAPABILITY_RELEASE": "M04 Registry Owner"
+  },
+  "candidate_term_mapping": [
+    {
+      "source_term": "FACT",
+      "target": "FACT_VERSION",
+      "status": "REUSE_EXISTING"
+    },
+    {
+      "source_term": "FACT_CONFLICT",
+      "target": "FACT_VERSION + CONFLICT_OPENED/CONFLICT_RESOLVED",
+      "status": "REUSE_EXISTING_WITH_EVENT_STATE"
+    },
+    {
+      "source_term": "KNOWLEDGE_RELEASE",
+      "target": "KNOWLEDGE_RELEASE",
+      "status": "REUSE_EXISTING"
+    },
+    {
+      "source_term": "RULE_RELEASE",
+      "target": "RULE_RELEASE",
+      "status": "REUSE_EXISTING"
+    },
+    {
+      "source_term": "CALCULATION_RECEIPT",
+      "target": "M07_RECEIPT",
+      "status": "REUSE_EXISTING"
+    },
+    {
+      "source_term": "AUTHORIZATION_EPOCH",
+      "target": "AUTHORIZATION_EPOCH",
+      "status": "REUSE_EXISTING"
+    },
+    {
+      "source_term": "SOURCE_STATUS",
+      "target": "M05_SOURCE_STATUS",
+      "status": "CR_REQUIRED"
+    },
+    {
+      "source_term": "GOAL",
+      "target": "M11_GOAL_VERSION",
+      "status": "OWNER_MAPPING_OR_CR_REQUIRED"
+    },
+    {
+      "source_term": "PREFERENCE",
+      "target": "FACT_VERSION only if M02 confirms canonical fact ownership",
+      "status": "OWNER_DECISION_REQUIRED"
+    },
+    {
+      "source_term": "PLAN_VERSION",
+      "target": "M11_PLAN_VERSION",
+      "status": "OWNER_MAPPING_OR_CR_REQUIRED"
+    },
+    {
+      "source_term": "EXTERNAL_RECEIPT",
+      "target": "M05_EXTERNAL_RECEIPT",
+      "status": "OWNER_MAPPING_OR_CR_REQUIRED"
+    }
+  ],
+  "proposed_new_kinds_not_approved": [
+    "M05_SOURCE_STATUS",
+    "M05_TOOL_BINDING",
+    "M05_EXTERNAL_RECEIPT",
+    "M11_GOAL_VERSION",
+    "M11_PLAN_VERSION",
+    "M17_CREDENTIAL",
+    "M17_REVIEW_DECISION"
+  ],
+  "identity_and_matching": {
+    "match_key": "DependencyRef.kind + DependencyRef.key + DependencyRef.version_ref",
+    "no_match": "NO_MATCHING_DEPENDENCY_NO_GLOBAL_INVALIDATION",
+    "old_version_missing": "不得猜测旧版本；优先用Owner批准旧版本引用；缺失时按tenant/subject范围回源Owner Port，无法回源则HOLD/RECONCILIATION_REQUIRED。",
+    "new_version": "必须读取Owner当前Head/Receipt确认；事件通知不是权威状态。",
+    "auth_scope": "AUTHORIZATION_REVOKED仅作用于事件认证的tenant/subject/task图，不跨Subject/Tenant全局HOLD。"
+  },
+  "state_semantics": {
+    "current_runtime_states": [
+      "PENDING",
+      "READY",
+      "RUNNING",
+      "COMPLETED",
+      "SUCCEEDED",
+      "FAILED",
+      "WAIT_USER",
+      "WAIT_RULE",
+      "WAIT_EXTERNAL",
+      "WAIT_PROFESSIONAL",
+      "WAIT_FACT_CONFLICT",
+      "REASSESS_REQUIRED",
+      "RETRIEVAL_REQUIRED",
+      "RECALCULATION_REQUIRED",
+      "INVALIDATED",
+      "BLOCKED_DEPENDENCY",
+      "AUTHORIZATION_HOLD",
+      "CANCELLED"
+    ],
+    "conflict_opened": "WAIT_FACT_CONFLICT",
+    "conflict_resolved": "REASSESS_REQUIRED",
+    "rule_or_m08_receipt": "WAIT_RULE",
+    "knowledge_release": "RETRIEVAL_REQUIRED",
+    "operator_or_m07_receipt": "RECALCULATION_REQUIRED",
+    "auth_revocation": "AUTHORIZATION_HOLD",
+    "capability_release": "当前代码暂映射WAIT_RULE；专用WAIT_CAPABILITY需CR/Owner批准。"
+  },
+  "recovery_rules": [
+    "Source业务变更与Outbox同一事务。",
+    "Inbox幂等consumer_name + event_id；Source命令幂等独立。",
+    "aggregate_version和sequence_no分别校验，不互相替代。",
+    "TaskPlanVersion/PlanGraphSnapshot追加式不可变；Checkpoint CAS；Worker写入前校验Lease/Fencing。",
+    "M05外部副作用UNKNOWN先取得ReconciliationReceipt，禁止盲目重试。",
+    "本文件不批准M04-CR-06、DEV04/DEV05或任何新DependencyKind。"
+  ]
+}

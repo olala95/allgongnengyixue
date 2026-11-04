@@ -1,0 +1,742 @@
+{
+  "meta": {
+    "artifact_id": "P1B-P0C-15-EVENT-ENVELOPE-MAPPING",
+    "version": "1.1-candidate",
+    "status": "CANDIDATE_MAPPING_OWNER_CR_PENDING",
+    "source_catalog_path": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0c_business_event_candidates.json",
+    "source_catalog_blob_sha": "9b7189c8fd605f669aa08678a1428705d35ad137",
+    "envelope_schema_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-envelope.schema.json",
+    "envelope_schema_additionalProperties": false,
+    "registered_business_events": 0,
+    "production_registration_allowed": false
+  },
+  "envelope_contract": {
+    "exact_top_level_fields": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "producer",
+      "aggregate_type",
+      "aggregate_id",
+      "aggregate_version",
+      "sequence_no",
+      "occurred_at",
+      "correlation_id",
+      "causation_id",
+      "trace_id",
+      "payload"
+    ],
+    "required_fields": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "producer",
+      "aggregate_type",
+      "aggregate_id",
+      "aggregate_version",
+      "sequence_no",
+      "occurred_at",
+      "trace_id",
+      "payload"
+    ],
+    "additionalProperties": false,
+    "field_semantics": {
+      "event_id": "稳定UUID；重投递保持不变。",
+      "event_type": "精确匹配已批准目录。",
+      "schema_version": "事件Payload Schema整数版本；不是Owner业务版本或aggregate_version。",
+      "producer": "M00注册Producer标识。",
+      "aggregate_type": "Source Owner定义，待确认。",
+      "aggregate_id": "稳定不透明聚合引用；禁止PHI。",
+      "aggregate_version": "同一Source Aggregate业务版本整数。",
+      "sequence_no": "同一Source Aggregate单调事件序号；不能与aggregate_version混用。",
+      "occurred_at": "业务发生时间。",
+      "correlation_id": "可空关联ID。",
+      "causation_id": "可空直接因果事件ID。",
+      "trace_id": "必填追踪ID。",
+      "payload": "逐事件Owner批准的Payload Schema。"
+    },
+    "forbidden_top_level_additions": [
+      "owner_module",
+      "owner_event_version",
+      "resource_type",
+      "resource_ref",
+      "previous_version_ref",
+      "current_version_ref",
+      "authorization_epoch",
+      "recorded_at",
+      "idempotency_key",
+      "payload_sha256",
+      "schema_release_ref"
+    ],
+    "proposal_mapping": {
+      "owner_module": "映射至producer注册表，不新增顶层字段。",
+      "owner_event_version": "不得等同schema_version；业务版本由aggregate_version/sequence_no承载。",
+      "resource_type_and_ref": "只有Owner确认等同聚合身份时才映射aggregate_type/aggregate_id，否则放Payload不透明引用。",
+      "previous_and_current_version": "仅经Owner批准后进入Payload。",
+      "authorization_epoch": "相关M01事件Payload候选字段，不是Envelope顶层字段。",
+      "recorded_at": "当前Envelope无此字段；需要时用Outbox元数据或提交CR。",
+      "idempotency_key": "消费者Inbox按consumer_name + event_id；Source命令幂等另由Source Owner定义。",
+      "payload_sha256": "不进Envelope顶层；需完整性Hash时由M00元数据/CR承载。",
+      "schema_release_ref": "事件目录元数据，不是Envelope顶层字段。"
+    }
+  },
+  "events": [
+    {
+      "event_type": "m01.authorization.barrier_raised",
+      "source_owner": "M01/AUTH04",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "subject_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "authorization_epoch",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "barrier_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "scope_fingerprint",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "effective_at",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "AUTHORIZATION_EPOCH",
+        "change_event": "AUTHORIZATION_REVOKED",
+        "action": "AUTHORIZATION_HOLD",
+        "note": "授权屏障后重新Guard。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m01.consent.revoked",
+      "source_owner": "M01/AUTH03/AUTH04",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "consent_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "consent_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "authorization_epoch",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "purpose_scope",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "AUTHORIZATION_EPOCH",
+        "change_event": "AUTHORIZATION_REVOKED",
+        "action": "AUTHORIZATION_HOLD",
+        "note": "旧Epoch读取、恢复、工具调用及出站拒绝。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m01.authorization.scope_changed",
+      "source_owner": "M01/AUTH02/AUTH03",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "source_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "source_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "authorization_epoch",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "scope_fingerprint",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "AUTHORIZATION_EPOCH",
+        "change_event": "AUTHORIZATION_REVOKED",
+        "action": "AUTHORIZATION_HOLD",
+        "note": "范围变更先暂停，再按新Scope重新授权。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m02.fact.lifecycle_changed",
+      "source_owner": "M02/FACT01/FACT02",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "fact_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "fact_version_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "lifecycle_action",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "decision_eligible",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "source_hash",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "FACT_VERSION",
+        "change_event": "OWNER_STATE_DERIVED",
+        "action": "REASSESS_OR_INVALIDATE_EXACT_DEPENDENTS",
+        "note": "由lifecycle_action与Owner ReadPort确定版本替代/撤回；事件不是事实。"
+      },
+      "previous_version_resolution": "现有候选Payload没有previous_fact_version_ref；M02 Owner须决定补充或要求消费者回源；两者都不可用则HOLD。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m02.fact.conflict_changed",
+      "source_owner": "M02/FACT04",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "conflict_ticket_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "ticket_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "state",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "affected_fact_refs",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "FACT_VERSION",
+        "change_event": "CONFLICT_OPENED_OR_RESOLVED",
+        "action": "WAIT_FACT_CONFLICT_OR_REASSESS",
+        "note": "按affected_fact_refs定位事实依赖；冲突打开挂起，解决后重评。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m08.rule.release_published",
+      "source_owner": "M08",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "manifest_hash",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "release_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "RULE_RELEASE",
+        "change_event": "RELEASE_PUBLISHED",
+        "action": "WAIT_RULE_THEN_REEVALUATE",
+        "note": "新规则发布不让旧评估回执自动有效。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m08.rule.release_revoked",
+      "source_owner": "M08",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "revocation_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "rule_high_watermark",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "RULE_RELEASE",
+        "change_event": "REVOKED",
+        "action": "WAIT_RULE",
+        "note": "撤回Release不得支持新动作。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m16.knowledge.release_published",
+      "source_owner": "M16",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "knowledge_release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "graph_release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "manifest_hash",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "KNOWLEDGE_RELEASE",
+        "change_event": "RELEASE_PUBLISHED",
+        "action": "RETRIEVAL_REQUIRED",
+        "note": "新Release仅触发重新检索。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m16.knowledge.release_revoked",
+      "source_owner": "M16",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "revocation_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "source_refs",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "KNOWLEDGE_RELEASE",
+        "change_event": "REVOKED",
+        "action": "RETRIEVAL_REQUIRED",
+        "note": "撤回Release及其派生Receipt失效。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m16.evidence.source_withdrawn",
+      "source_owner": "M16",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "source_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "source_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "affected_release_refs",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "KNOWLEDGE_RELEASE",
+        "change_event": "REVOKED",
+        "action": "RETRIEVAL_REQUIRED",
+        "note": "M16回源解析受影响Release/Receipt后局部失效。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m17.credential.revoked",
+      "source_owner": "M17",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "credential_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "credential_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "scope",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "effective_at",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "M17_CREDENTIAL_CANDIDATE_CR_REQUIRED",
+        "change_event": "REVOKED",
+        "action": "PROFESSIONAL_REVIEW_HOLD",
+        "note": "现有DependencyKind无M17_CREDENTIAL；需Owner映射或CR。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m17.review_decision.revoked",
+      "source_owner": "M17",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "decision_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "decision_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "plan_version_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "revocation_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "M17_REVIEW_DECISION_CANDIDATE_CR_REQUIRED",
+        "change_event": "REVOKED",
+        "action": "PLAN_RELEASE_HOLD",
+        "note": "现有DependencyKind无M17_REVIEW_DECISION；M11/M17回源确认。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m05.server.paused",
+      "source_owner": "M05",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "server_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "server_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "reason_code",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "effective_at",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "M05_SOURCE_STATUS_CANDIDATE_CR_REQUIRED",
+        "change_event": "REVOKED",
+        "action": "TOOL_DEPENDENT_NODE_HOLD",
+        "note": "现有DependencyKind无M05服务状态；M05 Last-Sink先阻断。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m05.tool_binding.revoked",
+      "source_owner": "M05",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "tool_binding_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "binding_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "revocation_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "M05_TOOL_BINDING_CANDIDATE_CR_REQUIRED",
+        "change_event": "REVOKED",
+        "action": "TOOL_DEPENDENT_NODE_HOLD",
+        "note": "现有DependencyKind无ToolBinding；不得误映射为Capability。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    },
+    {
+      "event_type": "m04.capability.release_changed",
+      "source_owner": "M04 Registry Owner",
+      "candidate_status": "PENDING_CR",
+      "producer": "M00注册Producer；待Source Owner确认",
+      "aggregate_type": "OWNER_TO_CONFIRM",
+      "aggregate_id": "OWNER_TO_CONFIRM_OPAQUE_AGGREGATE_REF",
+      "aggregate_version": "OWNER_TO_CONFIRM_NUMERIC_MONOTONIC",
+      "sequence_no": "OWNER_TO_CONFIRM_MONOTONIC_PER_AGGREGATE",
+      "schema_version": "OWNER_AND_M00_TO_REGISTER_INTEGER",
+      "payload_fields": [
+        {
+          "name": "capability_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "capability_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "release_hash",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        },
+        {
+          "name": "status",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA",
+          "field_status": "OWNER_TO_CONFIRM"
+        }
+      ],
+      "dependency_mapping": {
+        "dependency_kind": "CAPABILITY_RELEASE",
+        "change_event": "RELEASE_PUBLISHED_OR_REVOKED",
+        "action": "CAPABILITY_REVALIDATION_REQUIRED",
+        "note": "当前代码暂映射WAIT_RULE；专用WAIT_CAPABILITY需CR/Owner批准。"
+      },
+      "previous_version_resolution": "涉及版本替换/撤回时必须从Payload或Owner ReadPort确认精确版本；不得猜测。",
+      "approval_status": "PENDING_SOURCE_OWNER_M00_CR_CONSUMER_SECURITY_QA"
+    }
+  ],
+  "unresolved_contracts": [
+    "逐事件aggregate_type、aggregate_id、aggregate_version、sequence_no、schema_version由Source Owner/M00确认。",
+    "所有payload_fields当前均OWNER_TO_CONFIRM，不是最终JSON Schema。",
+    "15类事件尚未正式注册，候选消费者未验证，完整仓库Handler/Port扫描未完成。",
+    "旧版本缺失时必须回源或HOLD。"
+  ]
+}
