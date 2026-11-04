@@ -22,7 +22,7 @@
 
 | ID | Owner | 必须裁决 | 推荐安全默认 | 阻断范围 |
 |---|---|---|---|---|
-| P1B-OD-01 | M04、M00及M01/M02/M03/M05/M07/M08/M11/M16事件源Owner | DependencyEdge字段、PlanGraphSnapshot序列化、事件Envelope、Owner版本/顺序、重复/乱序/ACK/重放语义 | 不新增Dependency表；未知事件回源，不可回源则HOLD | P1-B真实依赖运行 |
+| P1B-OD-01 | M04、M00及M01/M02/M03/M05/M07/M08/M11/M16事件源Owner | DependencyRef字段、PlanNode.dependency_refs序列化、PlanEdge字段、PlanGraphSnapshot.edges序列化、事件Envelope、Owner版本/顺序、重复/乱序/ACK/重放语义；不得创建DependencyEdge实体或第二Dependency表 | 不新增Dependency表；未知事件回源，不可回源则HOLD | P1-B真实依赖运行 |
 | P1B-OD-02 | M00 DEV04、所有15类事件Source Owner及消费者Owner | 15类候选事件逐项批准、Consumer清单、payload schema、幂等、顺序、重放、ACK、DLQ；并裁决M07/M11/M05/M03事件源缺口 | 未批准事件不订阅；使用Owner ReadPort主动核验 | P1-B事件集成 |
 
 M04-CR-06与M00 DEV05必须明确TaskPlanVersion、Hypothesis追加、Checkpoint CAS、Worker Lease/Fencing、事务边界及Journey预算归属。CR编号由Owner分配，不在本文件虚构。
@@ -116,3 +116,29 @@ M04-CR-06与M00 DEV05必须明确TaskPlanVersion、Hypothesis追加、Checkpoint
 | P1F-OD-10 | M04/M17/QA及各Source Owner | 18个无M04源场景引用的PHR Fixture/Oracle来源 | 建立新合成Fixture，不伪造源引用 | P1-F覆盖 |
 
 上述决议均为PENDING；CR/ADR编号由真实Owner分配，本文件不代签、不虚构审批。
+
+
+## 11. V1.2候选整改增补决议（全部待Owner裁决）
+
+以下编号是本项目候选跟踪ID，不是正式CR/ADR编号。不得代替Owner签核。
+
+| ID | Owner | 必须裁决 | 安全默认 | 阻断范围 |
+|---|---|---|---|---|
+| P1A-OD-04 | A01、M04、F01 Source Owner、各Executor Owner | 47条原子动作的权威Action Registry、Owner Port、Schema/Release/Receipt；裁决候选执行器映射 | 未批准映射保持UNMAPPED且不可执行 | P1-A |
+| P1B-OD-05 | M04、M00 DEV04、15类事件Source Owner、Consumer Owner | 现有枚举映射、动态Selector、新DependencyKind复用或CR、15类Payload/aggregate/version/sequence/consumer/ACK/重放 | 未批准候选枚举不得进入运行时字段；事件不注册、不订阅 | P1-B |
+| P1C-OD-04 | A02、M04、8个Domain Owner、QA | C0/C1静态路由、Capability Release、ScopeGrant、只读并行组、Manifest Hash及B0固定 | 无批准Release/ScopeGrant/Manifest时不可调用，不运行正式消融 | P1-C |
+| P1D-OD-03 | M04、M00 DEV05、M05、M07、M17、QA | Multi-event Runner Adapter、event substep Oracle、Worker Lease/Fencing、Checkpoint CAS、UNKNOWN/ReconciliationReceipt和累计预算 | Runner适配通过前V1.1 Fixture保持NOT_RUN | P1-D |
+| P1E-OD-12 | M07、M00 Migration Owner、QA | idempotency_key承载、telemetry_aggregate输出Schema、Decimal(38,12)舍入/溢出和Receipt字段映射 | 不擅自扩展DTO、不静默舍入/截断、不执行DDL | P1-E |
+| P1F-OD-11 | M17、M00、Security/Privacy、QA、相关Source Owner | 17条PARTIAL补充断言、2条GAP断言、18个合成Fixture/Oracle及Pack 9场景族注册方式 | 不修改官方Registry；PHR场景维持候选NOT_RUN | P1-F |
+
+V1.2候选机器规格：
+- 20_P1-A_47原子动作OwnerPort与执行器映射台账_V1.2.json
+- 21_P1-B_15类事件枚举兼容与Owner裁决映射_V1.2.json
+- 22_P1-C_C0-C1逐场景静态路由Manifest_V1.2.json
+- 23_P1-C_Capability批准撤销与ScopeGrant门禁_V1.2.json
+- 24_P1-D_Runner多事件适配与回归验收合同_V1.2.json
+- 25_P1-F_24场景与断言覆盖补齐台账_V1.2.json
+- 26_P1-E_M03-M07接口差异与Owner决议台账_V1.2.json
+- 27_P1-A至P1-F跨文件一致性修正与Owner决议增补_V1.2.json
+
+**状态：全部PENDING；本增补不构成Owner批准、CR批准、产品编码授权或真实接口集成授权。**
