@@ -129,5 +129,169 @@ class P0DM04SimCrosswalkTests(unittest.TestCase):
         self.assertEqual(P0BC["runtime"]["pg16_status"], "NOT_RUN")
 
 
+
+
+class P0BCandidateSchemaAndEventCatalogTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.receipt_schema = json.loads(
+            (
+                REPO_ROOT
+                / "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/"
+                "p0b_m05_tool_execution_receipt.schema.candidate.json"
+            ).read_text(encoding="utf-8")
+        )
+        cls.reconciliation_schema = json.loads(
+            (
+                REPO_ROOT
+                / "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/"
+                "p0b_m05_tool_reconciliation_receipt.schema.candidate.json"
+            ).read_text(encoding="utf-8")
+        )
+        cls.event_catalog = json.loads(
+            (
+                REPO_ROOT
+                / "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/"
+                "p0c_business_event_candidates.json"
+            ).read_text(encoding="utf-8")
+        )
+
+    def test_receipt_and_reconciliation_json_schemas_are_valid_draft_2020_12(self):
+        import jsonschema
+        self.assertEqual(
+            self.receipt_schema["$schema"],
+            "https://json-schema.org/draft/2020-12/schema",
+        )
+        self.assertEqual(
+            self.reconciliation_schema["$schema"],
+            "https://json-schema.org/draft/2020-12/schema",
+        )
+        jsonschema.Draft202012Validator.check_schema(self.receipt_schema)
+        jsonschema.Draft202012Validator.check_schema(self.reconciliation_schema)
+
+    def test_receipt_schema_is_strict_and_contains_all_p0b_core_fields(self):
+        props = self.receipt_schema["properties"]
+        self.assertFalse(self.receipt_schema["additionalProperties"])
+        required = set(self.receipt_schema["required"])
+        self.assertTrue({
+            "invocation_id", "authorization_epoch", "canonical_args_hash",
+            "idempotency_key", "transport_status", "protocol_status",
+            "tool_status", "side_effect_status", "reconciliation_status",
+            "audit_ref", "issuer_service_ref", "receipt_sha256",
+        } <= required)
+        self.assertTrue({
+            "actor_ref", "service_ref", "subject_ref", "external_operation_ref",
+            "result_ref", "result_hash",
+        } <= set(props))
+        self.assertEqual(self.receipt_schema["$comment"].split(".")[0], "CANDIDATE ONLY")
+
+    def test_receipt_schema_rejects_success_with_unknown_side_effect_or_no_identity(self):
+        import jsonschema
+        from copy import deepcopy
+        sample = {
+            "contract_kind": "M05_TOOL_EXECUTION_RECEIPT",
+            "receipt_ref": "receipt-001",
+            "invocation_id": "invocation-001",
+            "task_ref": "task-001",
+            "turn_ref": None,
+            "node_ref": "node-001",
+            "server_ref": "server-001",
+            "tool_binding_ref": "binding-001",
+            "server_version": "1.0.0",
+            "protocol_version": "2026-07-28",
+            "adapter_version": "1.0.0",
+            "tool_version": "1.0.0",
+            "actor_ref": "actor-001",
+            "service_ref": None,
+            "subject_ref": "subject-001",
+            "purpose": "NUTRITION_ANALYSIS",
+            "authorization_ref": "auth-001",
+            "authorization_epoch": 3,
+            "policy_ref": "policy-001",
+            "scope_fingerprint": "a" * 64,
+            "input_schema_version": "1",
+            "canonical_args_hash": "b" * 64,
+            "idempotency_key": "invocation-001:binding-001",
+            "started_at": "2026-11-04T06:00:00Z",
+            "ended_at": "2026-11-04T06:00:01Z",
+            "deadline_at": "2026-11-04T06:00:10Z",
+            "budget_consumption": 0.1,
+            "transport_status": "CONNECTED",
+            "protocol_status": "VALID",
+            "tool_status": "SUCCEEDED",
+            "result_hash": "c" * 64,
+            "result_ref": "result-001",
+            "sanitization_status": "PASSED",
+            "schema_validation_status": "PASSED",
+            "side_effect_status": "NOT_APPLICABLE",
+            "external_operation_ref": None,
+            "reconciliation_status": "NOT_REQUIRED",
+            "error_code": None,
+            "retry_count": 0,
+            "audit_ref": "audit-001",
+            "trace_id": "trace-001",
+            "issuer_service_ref": "m05-service",
+            "issued_at": "2026-11-04T06:00:01Z",
+            "receipt_sha256": "d" * 64,
+        }
+        validator = jsonschema.Draft202012Validator(
+            self.receipt_schema,
+            format_checker=jsonschema.FormatChecker(),
+        )
+        self.assertEqual(list(validator.iter_errors(sample)), [])
+        invalid = deepcopy(sample)
+        invalid["side_effect_status"] = "UNKNOWN"
+        invalid["reconciliation_status"] = "PENDING"
+        self.assertTrue(list(validator.iter_errors(invalid)))
+        invalid_identity = deepcopy(sample)
+        invalid_identity["actor_ref"] = None
+        invalid_identity["service_ref"] = None
+        self.assertTrue(list(validator.iter_errors(invalid_identity)))
+
+    def test_reconciliation_schema_requires_original_reference_and_consistent_result(self):
+        import jsonschema
+        sample = {
+            "contract_kind": "M05_TOOL_RECONCILIATION_RECEIPT",
+            "reconciliation_ref": "recon-001",
+            "original_receipt_ref": "receipt-001",
+            "invocation_id": "invocation-001",
+            "attempt_no": 1,
+            "observed_at": "2026-11-04T06:01:00Z",
+            "external_operation_ref": "external-op-001",
+            "observed_external_status": "EXECUTED",
+            "evidence_ref": "evidence-001",
+            "response_hash": "e" * 64,
+            "reconciler_service_ref": "m05-reconciler",
+            "source_version": "partner-api-v3",
+            "supersedes_reconciliation_ref": None,
+            "reconciliation_status": "RESOLVED_EXECUTED",
+            "audit_ref": "audit-002",
+            "issued_at": "2026-11-04T06:01:01Z",
+        }
+        validator = jsonschema.Draft202012Validator(
+            self.reconciliation_schema,
+            format_checker=jsonschema.FormatChecker(),
+        )
+        self.assertEqual(list(validator.iter_errors(sample)), [])
+        invalid = dict(sample, reconciliation_status="UNRESOLVED")
+        self.assertTrue(list(validator.iter_errors(invalid)))
+
+    def test_p0c_candidate_event_catalog_has_15_unregistered_events(self):
+        events = self.event_catalog["events"]
+        self.assertEqual(len(events), 15)
+        self.assertEqual(len({row["event_type"] for row in events}), 15)
+        self.assertEqual(self.event_catalog["status"], "PROPOSED_NOT_REGISTERED")
+        self.assertEqual(self.event_catalog["approval"]["owner_signatures"], [])
+        for event in events:
+            self.assertEqual(event["event_approval_status"], "PENDING_CR")
+            self.assertEqual(event["execution_status"], "NOT_RUN")
+            self.assertIsNone(event["schema_version"])
+            self.assertIsNone(event["payload_schema_ref"])
+            self.assertEqual(event["consumer_candidates"], [])
+            self.assertEqual(event["consumer_inventory_status"], "NOT_SCANNED")
+            self.assertTrue(event["source_transactional_outbox_required"])
+            self.assertFalse(event["handler_external_network_allowed"])
+            self.assertFalse(event["real_user_required"])
+
 if __name__ == "__main__":
     unittest.main()
