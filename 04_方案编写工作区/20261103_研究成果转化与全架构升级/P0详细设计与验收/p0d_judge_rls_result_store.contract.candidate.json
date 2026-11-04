@@ -80,15 +80,48 @@
         "SUT DB writes",
         "cross-run oracle reads"
       ]
+    },
+    {
+      "name": "fm_eval_result_writer_run_<run_id>",
+      "login": true,
+      "ephemeral": true,
+      "inherit": [
+        "fm_eval_result_writer"
+      ],
+      "privileges": [
+        "append assertion result rows only"
+      ],
+      "forbidden": [
+        "SELECT source data",
+        "UPDATE",
+        "DELETE",
+        "TRUNCATE",
+        "DDL"
+      ]
+    },
+    {
+      "name": "fm_eval_oracle_reader_run_<run_id>",
+      "login": true,
+      "ephemeral": true,
+      "inherit": [
+        "fm_eval_oracle_reader"
+      ],
+      "privileges": [
+        "read-only current-run oracle data"
+      ],
+      "forbidden": [
+        "SUT DB writes",
+        "cross-run oracle reads"
+      ]
     }
   ],
   "rls": {
     "enabled": true,
     "force_rls": true,
-    "run_scope_source": "immutable mapping keyed by current_user/run-specific login identity",
+    "run_scope_source": "immutable mapping keyed by session_user (the original run-specific login identity); never use current_user inside SECURITY DEFINER context",
     "user_supplied_tenant_or_subject_params_are_security_boundary": false,
     "arbitrary_custom_guc_is_security_boundary": false,
-    "policy_helper": "SECURITY DEFINER with fixed search_path, non-login owner and restricted EXECUTE",
+    "policy_helper": "SECURITY DEFINER reads session_user, uses fixed search_path, non-login owner and restricted EXECUTE; SET ROLE to another run role is forbidden",
     "missing_scope": "DENY",
     "cross_run_tenant_subject": "DENY"
   },
