@@ -1,0 +1,38 @@
+# GDEC-04 工程规格与验收包导航
+
+V1.0候选交付包｜2026-11-04
+
+状态：候选规格已形成；OWNER_REVIEW / CR_REQUIRED / NOT_APPROVED / NOT_RUN / HOLD。
+
+## 六项交付
+
+1. [M02-R报告接收与抽取完整工程规格](01_M02-R_报告接收与抽取子系统完整工程规格_V1.0候选版.md)
+2. [M10日常健康记录与设备数据采集完整工程规格](02_M10_日常健康记录与设备数据采集完整工程规格_V1.0候选版.md)
+3. [HFG统一写入提案、决定回执与对账合同](03_HFG_统一写入提案决定回执与对账合同_V1.0候选版.md)
+4. [M02 FACT01—05对象、字段与读写权威映射矩阵](04_M02_FACT01-05对象字段与读写权威映射矩阵_V1.0候选版.md)
+5. [M00 DEV04业务事件、幂等与对账集成补充规格](05_M00_DEV04_GDEC04业务事件幂等与对账集成补充规格_V1.0候选版.md)
+6. [端到端验收与PG16独立测试实施规格](06_GDEC04_端到端验收与PG16独立测试实施规格_V1.0候选版.md)
+
+## 机器可读合同
+- contracts/report-artifact.schema.json
+- contracts/extracted-field.schema.json
+- contracts/daily-record.schema.json
+- contracts/health-fact-write-proposal.schema.json
+- contracts/decision-receipt.schema.json
+- contracts/reconciliation-receipt.schema.json
+- contracts/gdec04-event-map.candidate.yaml
+
+## 测试资产
+- tests/gdec04_acceptance_matrix.csv：76项正负向场景，初始全部NOT_RUN。
+- tests/gdec04_synthetic_fixtures.json：完全虚构测试夹具。
+- tests/test_gdec04_contracts.py：Python标准库静态合同检查。
+- tests/pg16_gdec04_regression.sql：PG16隔离数据库SQL回归。
+- tests/test-manifest.yaml：分层验收和阻断策略。
+- run_gdec04_pg16_acceptance.ps1：Windows Docker临时PG16执行器。
+
+## 重要边界
+- 本包不是正式批准的生产Schema、数据库迁移或API，不授权Codex直接编码。
+- FACT03正式定义须由M02 Owner对照原始规格签核；本包不伪造既有名称。
+- M00领域事件须由Owner CR注册；现有候选目录只登记测试事件。
+- 本分支对core_contracts.sql做了一处确定性候选修正：删除误放入m00_outbox的M02事实列约束，等待真实PG16验证。
+- 所有测试仅使用合成数据。PG16未真实运行前，所有PG测试保持NOT_RUN。
