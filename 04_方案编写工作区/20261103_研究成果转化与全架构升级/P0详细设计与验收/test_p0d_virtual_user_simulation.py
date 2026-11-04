@@ -155,6 +155,7 @@ class VirtualUserSimulationTests(unittest.TestCase):
         info=conninfo_to_dict(DB)
         env=os.environ.copy()
         env["JUDGE_DATABASE_URL"]=make_conninfo(**{**info,"user":"judge_a","password":"synthetic-judge-a"})
+        env["ORACLE_READER_DATABASE_URL"]=make_conninfo(**{**info,"user":"oracle_reader_a","password":"synthetic-oracle-reader-a"})
         env["RESULT_WRITER_DATABASE_URL"]=make_conninfo(**{**info,"user":"writer_a","password":"synthetic-writer-a"})
         script=Path(__file__).resolve().parent/"p0d_independent_judge.py"
         result=subprocess.run(
