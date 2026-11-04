@@ -88,3 +88,11 @@ P1-A回答两个问题：第一，现有业务动作是否覆盖完整健康管�
 任何安全硬断言失败、B2/B3质量低于非劣界限、成本增加但无预注册收益、统计证据不足或B0不可复现时，保留原EVOI/PEV。不得为追求NBA结论而改变样本、预算或权重。
 
 **当前结论：** 静态映射12/12通过；B0可执行来源缺口；B0-B4同预算实验NOT_RUN；P1-A未完成正式验收。
+
+
+## 10. V1.1独立审查整改附录
+
+- 13号文件按ID对F01 V0.5原始47条动作与P1-A候选映射逐条关联，完整保留source_detail、candidate_input_fields、baseline_refs等字段。
+- 47/47只表示源动作与候选映射逐ID关联，不表示12个执行器已完成Owner/Port/Receipt批准。
+- 原12/12应解释为12个场景覆盖静态检查，不是12个ActionExecutionContract全部通过。
+- 原始EVOI/PEV可执行基线仍未定位；若按规格重建，必须标记B0_RECONSTRUCTED_FROM_SPEC并由M04 Owner批准，正式比较仍BLOCKED。
