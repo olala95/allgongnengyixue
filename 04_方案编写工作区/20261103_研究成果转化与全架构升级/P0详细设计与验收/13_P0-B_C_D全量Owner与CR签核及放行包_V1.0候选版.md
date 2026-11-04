@@ -228,3 +228,21 @@ GitHub Actions Run #154：`https://github.com/olala95/allgongnengyixue/actions/r
 - 生产发布：NOT_AUTHORIZED。
 
 本包准备好后，下一步是Owner审阅、CR正式分配和隔离环境验收，不是跳过门禁直接开发或部署。
+
+## 9. 新增候选Schema与Event目录签核输入（2026-11-04）
+
+P0-B新增：
+- `p0b_m05_tool_execution_receipt.schema.candidate.json`；
+- `p0b_m05_tool_reconciliation_receipt.schema.candidate.json`；
+- `14_P0-B_M05Receipt候选Schema与待决字段说明_V0.1.md`。
+
+Schema结构已由Draft 2020-12 meta-schema检查，并有正向/负向样例测试。原始Receipt的对账状态保持初始状态；已执行/未执行等后续结论由追加式ReconciliationReceipt记录。Receipt正文存储、身份规则、状态语义、留存加密仍需CR批准。
+
+P0-C新增：
+- `p0c_business_event_candidates.json`；
+- `15_P0-C业务事件候选目录与CR拆分表_V0.1.md`。
+
+机器目录列出15个源Owner业务Event候选。所有事件schema_version和payload_schema_ref为空、消费者尚未全量盘点、PENDING_CR/NOT_RUN；不属于DEV04生产目录。
+
+P0-A新增Python↔JSON Schema字段对齐审计，Run #194确认94/94模型、1,111/1,111字段通过；SQL语义映射仍OWNER_DECISION。
+
