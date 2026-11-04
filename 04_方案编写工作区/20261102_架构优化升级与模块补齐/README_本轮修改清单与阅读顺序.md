@@ -15,7 +15,7 @@
 9. [SingleSource使用说明](00_统一代码契约_SingleSource/README_契约使用与隔离运行.md)与core_contracts.sql、core_schemas.py、自动JSON Schema、ownership_registry.json及各模块种子/参考函数。本轮仿真设计的历史状态保留；七项补丁已更新SingleSource。
 10. [验证记录与待审批事项](验证记录与待审批事项.md)、[本轮验证结果](m17_eval_验证结果.json)、[全套SHA256清单](SHA256_全套交付清单.json)及[核验回执](SHA256_全套核验回执.json)。
 
-各Word同名Markdown可搜索和审阅；Word排版为正式候选交付。m17_eval_交付支持保存设计注册表、300日索引、只读SQL模板、构建与复现脚本；它不是已部署评测平台。缓存中的原始提取/私有oracle副本仅供本轮审阅，不得打入业务Agent镜像。
+各Word同名Markdown可搜索和审阅；Word排版为正式候选交付。m17_eval_交付支持保存设计注册表、300日索引、只读SQL模板、构建与复现脚本；它不是已部署评测平台。2026-11-04已清理可再生成的页面PNG/PDF和来源文本抽取副本，原始Word/Excel、测试源码、执行结果、SHA256及验证记录保留。原始虚拟用户测试ZIP仍在90来源资料包；其中的私有oracle不得进入业务Agent镜像或业务运行上下文。仓库级访问权限本身不构成Judge真值隔离，交给Codex或业务运行环境前必须另行实施隔离。
 
 ## 开发顺序与实测边界
 
