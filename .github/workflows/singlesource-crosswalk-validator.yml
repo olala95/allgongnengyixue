@@ -151,9 +151,7 @@ jobs:
       - name: Run P1-A to P1-E candidate asset validation
         run: |
           python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1ae_candidate_validator.py"
-          python -m unittest discover \\
-            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \\
-            -p "test_p1ae_candidate_validation.py" -v
+          python -m unittest discover -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" -p "test_p1ae_candidate_validation.py" -v
 
       - name: Run P1-F L1 synthetic Owner-Port mock runtime acceptance
         run: |
