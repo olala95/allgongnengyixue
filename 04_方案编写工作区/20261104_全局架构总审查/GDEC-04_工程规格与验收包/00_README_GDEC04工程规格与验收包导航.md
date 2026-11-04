@@ -20,6 +20,8 @@ V1.1候选交付包｜2026-11-04
 - contracts/health-fact-write-proposal.schema.json
 - contracts/decision-receipt.schema.json
 - contracts/reconciliation-receipt.schema.json
+- contracts/proposal-batch.schema.json
+- contracts/batch-receipt.schema.json
 - contracts/gdec04-event-map.candidate.yaml
 
 ## 测试资产
