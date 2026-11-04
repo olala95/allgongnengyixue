@@ -11,14 +11,15 @@
   "workstreams": [
     {
       "id": "W1_P0D_ISOLATION",
-      "status": "PASS_EVIDENCE_RUN_74",
-      "latest_rerun": "RUN_99_PENDING_AT_REPORT_TIME",
+      "status": "PASS_LATEST_HEAD_RUN_108",
+      "latest_rerun": "RUN_108_SUCCESS",
       "evidence": {
-        "run_id": 41815357045,
-        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41815357045",
-        "artifact_id": 13314577108,
-        "sha256": "8b648ff0f08441f7b15de9da27b2ba4de7b626523d4b76eecf5236bf84e6eb73",
-        "role_probes": 7
+        "run_id": 41818582754,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41818582754",
+        "artifact_id": 13316445804,
+        "sha256": "c4544c170689470c2d717b346bac73f573eaa9e11f0fc7b5552607adb38f0901",
+        "role_probes": 7,
+        "services": 12
       }
     },
     {
