@@ -88,12 +88,11 @@ class P1BDependencyReferenceTests(unittest.TestCase):
             self.assertFalse(row["oracle_visible_to_reference"])
 
     def test_mutated_gold_is_detected(self):
-        original = p1b.load_scenarios()
-        altered = copy.deepcopy(original)
+        altered = copy.deepcopy(self.scenarios)
         altered[0]["expected_terminal_state"] = "FALSE_PASS"
-        # The comparator is intentionally wired to the candidate registry; changing
-        # the live Gold in a test copy must not be able to mutate the source file.
-        self.assertNotEqual(altered[0]["expected_terminal_state"], original[0]["expected_terminal_state"])
+        report = p1b.compare_with_candidate_gold(self.results, altered)
+        self.assertEqual(report["verdict"], "FAIL")
+        self.assertGreater(report["mismatch_count"], 0)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
