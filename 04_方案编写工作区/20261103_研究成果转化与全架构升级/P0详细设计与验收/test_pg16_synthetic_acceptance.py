@@ -686,7 +686,12 @@ class Pg16Acceptance(unittest.TestCase):
             ).fetchone()
             self.assertEqual(flags,(True,False,False,True))
             self.assertTrue(self.admin.execute(
-                "SELECT pg_has_role(%s,%s,'MEMBER')",(role_name,group_name)
+                """SELECT EXISTS(
+                     SELECT 1 FROM pg_auth_members m
+                     JOIN pg_roles member_role ON member_role.oid=m.member
+                     JOIN pg_roles granted_role ON granted_role.oid=m.roleid
+                    WHERE member_role.rolname=%s AND granted_role.rolname=%s)""",
+                (role_name,group_name),
             ).fetchone()[0])
         with connect_as(self.judge_run_role,self.judge_run_password) as judge:
             self.assertGreaterEqual(judge.execute("SELECT count(*) FROM fm_eval.sut_evidence").fetchone()[0],2)
