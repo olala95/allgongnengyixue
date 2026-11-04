@@ -60,7 +60,7 @@ Issue #12当前描述容易让人误认为`p1/unified-specifications-v2`相对ma
 
 | 比较基线 | Ahead | Behind | 变更文件 |
 |---|---:|---:|---:|
-| main → p1/unified-specifications-v2 | 621 commits | 4 commits | 150 paths |
+| main → p1/unified-specifications-v2 | 621 commits | 4 commits | 160 paths |
 | PR #2 HEAD → p1/unified-specifications-v2 | 36 commits | 0 commits | 19 paths（10 modified、9 added） |
 
 正确解释：P1分支以PR #2候选HEAD为父基线，新增/修改19个P1相关路径；它不是一个可直接对main合并的独立小PR。后续若要独立交付，应从经批准的干净基线重新组织，或明确以PR #2作为父PR的堆叠关系。Issue正文中“15份文件”的说法需要按实际19个变更路径校正。
