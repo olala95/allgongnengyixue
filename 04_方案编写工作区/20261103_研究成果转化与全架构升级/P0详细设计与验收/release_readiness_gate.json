@@ -11,16 +11,20 @@
   "workstreams": [
     {
       "id": "W1_P0D_ISOLATION",
-      "status": "PASS_RUN_129",
-      "latest_rerun": "RUN_129_SUCCESS",
+      "status": "PASS_RUN_146",
+      "latest_rerun": "RUN_146_SUCCESS",
       "evidence": {
-        "run_id": 41819995128,
-        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819995128",
-        "artifact_id": 13317116116,
-        "artifact_sha256": "f8475cdabbeb6a77a8a58685dc9dd19071a567f4d18bce4ef7c3b6a2c2b3d49e",
-        "role_probes": 7,
+        "run_id": 41829704466,
+        "run_number": 146,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41829704466",
+        "artifact_id": 13321078457,
+        "artifact_digest": "sha256:030ca3278364bf16be010ea2340a51e93c936af3eab8cee7e07dca84ac4597de",
+        "report_sha256": "18f45449ded063615dac6e93a27d84e88ad505628f35f73c070d8a34cecfdd84",
         "services": 12,
-        "head_sha": "de30022f09b88d3b0e62ee8c19a9c19e07adba5c"
+        "role_probes": 7,
+        "external_egress": "DENY",
+        "containers_volumes_networks_teardown": "PASS",
+        "head_sha": "56426b9e49a59e6faa0f773fd3d8fc59ef5e4180"
       }
     },
     {
