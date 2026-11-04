@@ -7,9 +7,9 @@
 1. `健康管理Agent_10人30天虚拟测试资料包_V0.1.zip`：同时含场景输入和`oracle_private.json`。
 2. `健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx`：正文含10个虚拟用户的隐藏真值、逐日预期状态/行动和禁止行为。
 
-**当前状态：P0 OPEN / HOLD。** 两份原件暂时仍在主工程仓库，尚未迁移到独立Judge私有仓库，也尚未清理Git历史。此README只是提醒，不是权限控制。
+**当前状态：SOURCE ASSETS MIGRATED / P0 OPEN / HOLD。** 原始ZIP、原始DOCX和独立Oracle已复制到 `olala95/allgongnengyixue-judge-private`，源SHA256和结构校验通过。本PR从当前分支树移除两份混合原件，并仅保留Scenario Controller输入。主分支尚未合并此PR，其他分支和Git历史仍可能保留原件；README不是权限控制证明。
 
-在迁移、历史改写、真实身份DENY测试和旧clone/缓存清理完成前：
+在PR合并、全refs历史改写、Codex/业务Agent真实身份DENY、Judge Runner ALLOW和旧clone/缓存清理完成前：
 
 - 不得将本仓库整体挂载给业务Agent或盲测运行环境。
 - 不得把上述原件放入Agent Prompt、RAG、普通CI工件、日志或业务运行镜像。
