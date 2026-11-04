@@ -472,6 +472,36 @@ END $$;
 REVOKE ALL ON FUNCTION fm_v14.gdec04_complete_idempotency(uuid,uuid,text,text,text,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fm_v14.gdec04_complete_idempotency(uuid,uuid,text,text,text,text,text) TO fm_v14_m02;
 
+CREATE OR REPLACE FUNCTION fm_v14.gdec04_transition_idempotency_state(
+ p_tenant uuid,p_subject uuid,p_producer text,p_operation text,p_key_hash text,p_request_hash text,p_next_state text
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,fm_v14 AS $$
+DECLARE old_hash text; old_state text;
+BEGIN
+ IF NOT fm_v14.has_scope(p_tenant,p_subject,'FACT_WRITE') THEN
+  RAISE EXCEPTION USING ERRCODE='42501', MESSAGE='FACT_WRITE_SCOPE_REQUIRED';
+ END IF;
+ IF p_next_state NOT IN ('RECEIVED','PROCESSING','WAIT_INPUT','WAIT_RULE','CANCELLED','EXPIRED') THEN
+  RAISE EXCEPTION USING ERRCODE='22023', MESSAGE='INVALID_IDEMPOTENCY_TRANSITION';
+ END IF;
+ UPDATE fm_v14.m02_hfg_idempotency_keys
+ SET processing_state=p_next_state
+ WHERE tenant_id=p_tenant AND subject_person_id=p_subject AND producer_module=p_producer
+ AND operation_code=p_operation AND idempotency_key_hash=p_key_hash
+ AND request_hash=p_request_hash
+ AND processing_state IN ('RECEIVED','PROCESSING','WAIT_INPUT','WAIT_RULE');
+ IF FOUND THEN RETURN 'UPDATED:'||p_next_state; END IF;
+ SELECT request_hash,processing_state INTO old_hash,old_state
+ FROM fm_v14.m02_hfg_idempotency_keys
+ WHERE tenant_id=p_tenant AND subject_person_id=p_subject AND producer_module=p_producer
+ AND operation_code=p_operation AND idempotency_key_hash=p_key_hash FOR UPDATE;
+ IF NOT FOUND THEN RETURN 'NOT_FOUND'; END IF;
+ IF old_hash IS DISTINCT FROM p_request_hash THEN RETURN 'HASH_MISMATCH'; END IF;
+ IF old_state=p_next_state THEN RETURN 'UNCHANGED:'||old_state; END IF;
+ RETURN 'INVALID_STATE:'||old_state;
+END $$;
+REVOKE ALL ON FUNCTION fm_v14.gdec04_transition_idempotency_state(uuid,uuid,text,text,text,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fm_v14.gdec04_transition_idempotency_state(uuid,uuid,text,text,text,text,text) TO fm_v14_m02;
+
 CREATE OR REPLACE FUNCTION fm_v14.gdec04_assert_registered_event(p_event_type text,p_schema_version integer,p_payload jsonb)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,fm_v14 AS $$
 DECLARE k text;
