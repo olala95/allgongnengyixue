@@ -102,7 +102,7 @@ CREATE UNIQUE INDEX m04_attempt_first_event_idx
 -- ExecutionAttempt is an append-only event stream. The latest event derives state;
 -- no UPDATE is permitted to turn STARTED into SUCCEEDED/FAILED/UNKNOWN.
 CREATE FUNCTION fm_v14.m04_attempt_event_guard() RETURNS trigger
-LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $
+LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
 DECLARE last_seq bigint; last_kind text; last_row record;
 BEGIN
  PERFORM pg_advisory_xact_lock(hashtextextended(NEW.tenant_id::text || ':' || NEW.attempt_ref::text,0));
@@ -143,7 +143,7 @@ BEGIN
  END IF;
  NEW.occurred_at:=clock_timestamp();
  RETURN NEW;
-END $;
+END $$;
 CREATE TRIGGER m04_execution_attempts_state_guard
  BEFORE INSERT ON fm_v14.m04_execution_attempts
  FOR EACH ROW EXECUTE FUNCTION fm_v14.m04_attempt_event_guard();
@@ -203,7 +203,7 @@ DO $$ DECLARE t text; BEGIN
   EXECUTE format('CREATE POLICY runtime_insert ON fm_v14.%I FOR INSERT TO fm_v14_m04 WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,''TASK_RUN''))',t);
   EXECUTE format('REVOKE ALL ON fm_v14.%I FROM PUBLIC',t);
  END LOOP;
-END $;
+END $$;
 CREATE POLICY runtime_attempt_state_read ON fm_v14.m04_execution_attempts
  FOR SELECT TO fm_v14_m04 USING(fm_v14.has_scope(tenant_id,subject_person_id,'TASK_RUN'));
 GRANT SELECT,INSERT ON fm_v14.m04_task_plan_versions,fm_v14.m04_action_decisions,
