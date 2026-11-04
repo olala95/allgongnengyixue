@@ -134,16 +134,16 @@
     "artifact_id": 13316491598
   },
   "singlesource_run": {
-    "run_id": 41819684373,
-    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819684373",
-    "tests": 134,
+    "run_id": 41821212945,
+    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41821212945",
+    "tests": 139,
     "p1f_l1_mock_pass": 21,
     "p1f_l1_blocked": 3,
     "p1f_mock_regression_tests": 23,
-    "release_gate_static_tests": 14,
+    "release_gate_static_tests": 19,
     "p0a_diagnostic_status": "BLOCKED_CR",
-    "p1f_mock_artifact_id": 13316476087,
-    "diagnostic_artifact_id": 13316700600
+    "p1f_mock_artifact_id": 13316463653,
+    "diagnostic_artifact_id": 13316697964
   },
   "blockers": [
     "P0-A Owner signatures and formal CR approvals",
