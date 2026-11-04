@@ -717,7 +717,7 @@ DO $ DECLARE t text; BEGIN
         findings = validator.check_change_impact_map(decision, "def test_missing_projection_writer_key_fails(self):\n    pass\n")
         self.assertEqual(findings[0]["status"], "FAIL")
 
-    def test_global_crosswalk_missing_is_blocked(self):
+    def test_global_inventory_blocks_without_global_crosswalk(self):
         findings = validator.check_global_field_port_event_crosswalk(None)
         self.assertEqual(findings[0]["status"], "BLOCKED_OWNER")
 
