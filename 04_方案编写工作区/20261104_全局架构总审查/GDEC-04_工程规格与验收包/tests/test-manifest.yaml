@@ -21,6 +21,7 @@ suite:
     - contracts/gdec04-event-map.candidate.yaml
     - tests/gdec04_acceptance_matrix.csv
     - tests/gdec04_synthetic_fixtures.json
+    - tests/gdec04_candidate_schema.sql
     - tests/pg16_gdec04_regression.sql
   invariants:
     - report_artifact_is_not_health_fact
