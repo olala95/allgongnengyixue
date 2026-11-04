@@ -45,6 +45,34 @@ class P1AECandidateValidationTests(unittest.TestCase):
         self.assertTrue(all(x["execution_status"] == "NOT_RUN" for x in self.actions["f01_atomic_actions"]))
         self.assertTrue(all(x["implementation_status_source"] == "NOT_IMPLEMENTED" for x in self.actions["f01_atomic_actions"]))
 
+    def test_all_47_f01_actions_have_candidate_scenario_coverage(self):
+        p1a_ids = {x["scenario_id"] for x in self.scenarios["p1a"]["scenarios"]}
+        self.assertEqual(len(self.actions["f01_atomic_actions"]), 47)
+        self.assertTrue(all(x["scenario_refs"] for x in self.actions["f01_atomic_actions"]))
+        self.assertTrue(all(set(x["scenario_refs"]) <= p1a_ids for x in self.actions["f01_atomic_actions"]))
+        self.assertEqual(len(self.actions["scenario_coverage"]), 12)
+
+    def test_p1a_007_is_explicitly_cross_module_not_fabricated_as_f01(self):
+        row = next(x for x in self.actions["scenario_coverage"] if x["scenario_id"] == "P1A-007")
+        self.assertEqual(row["source_action_ids"], [])
+        self.assertEqual(row["coverage_scope"], "CROSS_MODULE_M07_EXECUTION_CONTRACT")
+        self.assertEqual(set(row["related_action_execution_contract_codes"]), {"NUTRIENT_ARITHMETIC", "MEAL_SOLVER"})
+        self.assertTrue(row["owner_review_required"])
+
+    def test_action_execution_contract_mapping_remains_unapproved(self):
+        self.assertEqual(self.actions["meta"]["action_execution_contract_mapping_status"], "OWNER_REVIEW_REQUIRED_UNMAPPED")
+        self.assertTrue(all(not x["action_execution_contract_code_refs"] for x in self.actions["f01_atomic_actions"]))
+
+    def test_missing_or_unknown_action_scenario_reference_is_rejected(self):
+        data = copy.deepcopy(self.actions)
+        data["f01_atomic_actions"][0]["scenario_refs"] = ["P1A-999"]
+        result = validator.validate(self.scenarios, data)
+        self.assertTrue(any("unknown P1-A scenario" in x for x in result["errors"]))
+        data = copy.deepcopy(self.actions)
+        data["f01_atomic_actions"][0]["scenario_refs"] = []
+        result = validator.validate(self.scenarios, data)
+        self.assertTrue(any("missing P1-A scenario coverage" in x for x in result["errors"]))
+
     def test_mutated_real_user_flag_is_rejected(self):
         data = copy.deepcopy(self.scenarios)
         data["p1a"]["scenarios"][0]["real_user_required"] = True
