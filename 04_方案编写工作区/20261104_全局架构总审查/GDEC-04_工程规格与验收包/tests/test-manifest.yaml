@@ -1,0 +1,66 @@
+suite:
+  id: GDEC-04
+  version: "1.0-candidate"
+  data_policy: synthetic_only
+  expected_test_cases: 76
+  initial_status: NOT_RUN
+  skip_policy: "Any P0 SKIP or NOT_RUN keeps the acceptance package HOLD."
+  layers:
+    - L0_static_contract
+    - L1_unit_and_contract
+    - L2_postgresql_16
+    - L3_cross_module_integration
+    - L4_longitudinal_synthetic_simulation
+  required_assets:
+    - contracts/report-artifact.schema.json
+    - contracts/extracted-field.schema.json
+    - contracts/daily-record.schema.json
+    - contracts/health-fact-write-proposal.schema.json
+    - contracts/decision-receipt.schema.json
+    - contracts/reconciliation-receipt.schema.json
+    - contracts/gdec04-event-map.candidate.yaml
+    - tests/gdec04_acceptance_matrix.csv
+    - tests/gdec04_synthetic_fixtures.json
+    - tests/pg16_gdec04_regression.sql
+  invariants:
+    - report_artifact_is_not_health_fact
+    - daily_record_is_not_health_fact
+    - only_hfg_acceptance_can_append_fact_version
+    - only_fact01_owns_fact_head
+    - proposal_decision_fact_version_are_distinct
+    - source_confidence_is_not_medical_reliability
+    - no_unknown_unit_guessing
+    - no_fabricated_effective_time
+    - same_idempotency_key_same_hash_reuses_receipt
+    - same_idempotency_key_different_hash_is_rejected
+    - accepted_fact_and_outbox_are_same_local_transaction
+    - inbox_receipt_and_consumer_side_effect_are_same_transaction
+    - at_least_once_not_exactly_once_claim
+    - no_sequence_gap_skip
+    - consent_revocation_invalidates_old_epoch
+    - no_sensitive_health_values_in_event_payload
+    - no_real_user_data
+    - no_production_database
+  pg16_preconditions:
+    - fresh_disposable_database_name_prefix: "fm_v14_synthetic_gdec04_"
+    - server_major_version: 16
+    - database_directory: tmpfs
+    - bind_address: "127.0.0.1"
+    - runner_owned_container_only: true
+    - production_target_allowed: false
+  evidence_required:
+    - git_commit_sha
+    - runner_id
+    - pg_server_version_num
+    - container_image_digest
+    - ddl_sha256
+    - sql_test_sha256
+    - per_test_result
+    - stdout_stderr_redacted
+    - independent_judge_receipt
+  current_execution:
+    static_tests: NOT_RUN
+    pg16_tests: NOT_RUN
+    cross_module_tests: NOT_RUN
+    independent_judge: NOT_RUN
+    release: HOLD
