@@ -79,7 +79,7 @@ V0.2的32个原子任务和96条验收记录是当前工作簿内容，不是已
 
 | 任务ID | Pack | 目标 | 主Owner |
 |---|---:|---|---|
-| P07-07 | 7 | M04 DecisionContext与来源版本向量绑定 | M04 |
+| P08-06 | 8 | M04 DecisionContext与来源版本向量绑定 | M04 |
 | P08-05 | 8 | M03 MemoryCandidate路由、六类记忆与MemoryView生命周期 | M03 |
 | P08-06 | 8 | M04 TaskWakeup/TaskTriggerReceipt与M00 WorkAvailable联动 | M04 |
 | P09-06 | 9 | 90天合成用户长期记忆与自主运行回归 | M17/EVAL |
@@ -107,8 +107,8 @@ V0.2的32个原子任务和96条验收记录是当前工作簿内容，不是已
 | 4 | M08确定性安全 | 3 | 0 | 0 | 3 |
 | 5 | M07/M09计算与求解 | 3 | 0 | 0 | 3 |
 | 6 | M16循证与图谱 | 3 | 1 | 0 | 4 |
-| 7 | M04路由、PEV、Native Tool与DEV05 | 3 | 3 | 1 | 7 |
-| 8 | M03投影、M11计划、M17审核 | 4 | 0 | 2 | 6 |
+| 7 | M04路由、PEV、Native Tool与DEV05 | 3 | 3 | 0 | 6 |
+| 8 | M03投影、M11计划、M17审核 | 4 | 0 | 3 | 7 |
 | 9 | M17独立仿真与长周期回归 | 4 | 1 | 1 | 6 |
 | 10 | MCP可选扩展 | 0 | 4 | 0 | 4 |
 | **总计** |  | **32** | **10** | **4** | **46** |
@@ -117,14 +117,14 @@ V0.2的32个原子任务和96条验收记录是当前工作簿内容，不是已
 
 ## 2. V0.4新增任务规格
 
-### 2.1 P07-07：M04 DecisionContext与来源版本向量绑定
+### 2.1 P08-06：M04 DecisionContext与来源版本向量绑定
 
 | 项目 | 规格 |
 |---|---|
 | Pack | 7 |
 | 主Owner | M04 |
 | 协作Owner | M01、M02、M03、M05、M08、M11、M16、M17 |
-| 前置任务 | P07-01、P07-03、P07-04、P07-06、P08-01、P03-03、P04-03、P06-04、P02-03 |
+| 前置任务 | P07-01、P07-03、P07-04、P07-06、P08-01、P08-05、P03-03、P04-03、P06-04、P02-03 |
 | 唯一输入ID | ORCH、PROFILE、FACT、AUTH、SAFE、KB、PLAN、A02-CAP、M05-TOOL |
 | 拟修改路径 | backend/src/nutrition_agent/m04/context/；backend/src/nutrition_agent/m04/runtime/；backend/tests/runtime/context/；docs/contracts/m04/ |
 | 交付目标 | 形成唯一、版本化、可重建的DecisionContext合同和Builder |
@@ -198,14 +198,14 @@ V0.2的32个原子任务和96条验收记录是当前工作簿内容，不是已
 
 当前SingleSource的m03_projection_field_map.json仍将“M03 communication preferences dictionary”列为unresolved_fields。P08-05不得自行创建M03偏好表或将聊天内容跨任务持久化。必须先取得DEC-M02-01，明确偏好主记录Owner、字段、Port、版本、撤回和用途；在此之前，跨任务偏好写入固定为NO_WRITE。
 
-### 2.3 P08-06：M04 TaskWakeup/TaskTriggerReceipt与M00 WorkAvailable联动
+### 2.3 P08-07：M04 TaskWakeup/TaskTriggerReceipt与M00 WorkAvailable联动
 
 | 项目 | 规格 |
 |---|---|
 | Pack | 8 |
 | 主Owner | M04 |
 | 协作Owner | M00 DEV04/DEV05、M01、M02、M05、M08、M16、M17 |
-| 前置任务 | P01-03、P07-02、P07-03、P07-06、P07-07、P08-05 |
+| 前置任务 | P01-03、P07-02、P07-03、P07-06、P08-05、P08-06 |
 | 唯一输入ID | DEV04、DEV05、ORCH、AUTH、FACT、SAFE、KB、M05-TOOL |
 | 拟修改路径 | backend/src/nutrition_agent/m04/wakeup/；backend/src/nutrition_agent/m00/events/（仅获批范围）；backend/src/nutrition_agent/m00/worker/；backend/tests/runtime/wakeup/；backend/tests/pg16/events/ |
 | 交付目标 | 把Owner领域事件转成M04逐任务幂等唤醒，再可靠交给DEV05执行有界切片 |
@@ -555,7 +555,7 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 
 ## 9. 新增EV验收记录明细
 
-### 9.1 P07-07 DecisionContext
+### 9.1 P08-06 DecisionContext
 
 | 验收ID | 层级 | 场景 | 预期结果 |
 |---|---|---|---|
@@ -571,7 +571,7 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 | EV-131 | L1_PG16 | 来源版本、过期、撤回、缓存失效和重建 | 可从Owner来源重建；无第二权威表；撤权不等待缓存清理 |
 | EV-132 | L2_E2E | 合成用户多轮更正、拒答、无回应、临时条件到期 | 状态不混淆；旧记忆不复活；不使用真实用户资料 |
 
-### 9.3 P08-06 TaskWakeup/WorkAvailable
+### 9.3 P08-07 TaskWakeup/WorkAvailable
 
 | 验收ID | 层级 | 场景 | 预期结果 |
 |---|---|---|---|
@@ -593,10 +593,10 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 
 ### 10.1 关键依赖
 
-- P07-07必须在M04基础PEV、A02能力注册、M05工具网关、M03投影、M02事实、M08规则和M16证据映射具备候选合同后进行。
+- P08-06必须在M04基础PEV、A02能力注册、M05工具网关、M03投影、M02事实、M08规则和M16证据映射具备候选合同后进行。
 - P08-05必须在M01撤权、M02事实/冲突、M03现有投影、M16知识映射和M04任务边界明确后进行。
-- P08-06必须在DEV04事件、DEV05租约/Fencing、M05回执、DecisionContext和MemoryView合同明确后进行。
-- P09-06必须在30天全量回归P09-04、A02/M05/M16独立验收P09-05以及P07-07/P08-05/P08-06通过后进行。
+- P08-07必须在DEV04事件、DEV05租约/Fencing、M05回执、DecisionContext和MemoryView合同明确后进行。
+- P09-06必须在30天全量回归P09-04、A02/M05/M16独立验收P09-05以及P08-05/P08-06/P08-07通过后进行。
 
 ### 10.2 推荐顺序
 
