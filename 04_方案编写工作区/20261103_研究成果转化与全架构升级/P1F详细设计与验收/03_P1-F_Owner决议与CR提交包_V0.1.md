@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | P1F-OD-01 | M02 FACT05、M03、M00 | PersonProfileProjection同名对象究竟是M02 FACT05快照、M03读投影，还是两个不同合同；明确正式名称、物理对象、ReadPort、Writer | ownership_registry修订、模型/表/Port交叉表、迁移与回滚说明 | 不新增快照表，不把两个对象当同一个 |
 | P1F-OD-02 | M02、M03 | M02 missing_reason与M03ProjectedField missing_reason不一致如何无损表达 | 全枚举映射、未知/拒答/不适用/单位错误正负向用例、是否CR | 禁止丢失语义或映射为UNKNOWN |
-| P1F-OD-03 | 原始对话/文件/报告数据Owner待确定、M00安全、M01、M02、M03、M04 | 原始消息、上传报告、OCR全文/片段、医生备注的权威存储、ReadPort、版本、原文定位、留存、撤权、删除、恢复、跨租户隔离 | 数据资产清单、存储位置/Owner、Port、Purpose/Field、保留政策、AUTH04消费者清单 | 不启用个人叙述语义检索；不建个人向量索引 |
+| P1F-OD-03 | F01/A01用户入口Owner待确认、原始会话/文件存储Owner待确定、M00安全、M01、M02/M03/M04 | F01 InboundEvent.text/ChatMessageAccepted/source_event_id/source_span是否只为入口/提案引用；原始消息、上传报告、OCR全文/片段、医生备注的权威存储、ReadPort、版本、原文定位、留存、撤权、删除、恢复、跨租户隔离 | F01 V0.5候选合同、F01 V0.6 F01-A07/A08/A11/A13/A21/A22、M00 DEV04 payload限制、数据资产清单、存储位置/Owner、Port、Purpose/Field、保留政策、AUTH04消费者清单 | 不启用个人叙述语义检索；不把raw_text写入M00事件；不建个人向量索引 |
 | P1F-OD-04 | M16、M00数据库/迁移Owner | M16PathQuery.release_ref如何绑定graph release；唯一检索扩展入口和扩展版本 | Schema映射、pgvector/pg_search/Tokenizer/Embedding版本、RLS、PG16迁移回滚、Recall/Precision/P95 | execution_allowed=false；返回WAIT_EXTENSION/WAIT_RELEASE |
 | P1F-OD-05 | M01 AUTH03、M00迁移、AUTH04、M02/M03/M04/M05/M16 ConsumerGuard | AUTH03兼容路线、Legacy Grant语义、逐请求Guard、epoch推进、Barrier/ACK与消费者撤权 | 只读Schema/Alembic基线、CR、PG16正负向、旧快照出站拒绝、消费者ACK | DENY_ALL_SENSITIVE_HEALTH_ACCESS |
 | P1F-OD-06 | M04、M00 DEV05 | M04运行时状态/Checkpoint与M00 Worker租约边界、恢复预算、Worker集成 | M04-CR-06签核、Port/事件契约、并发与恢复PG16证据 | 不启用持久化Worker路径，不声称运行时集成通过 |
