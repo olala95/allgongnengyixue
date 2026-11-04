@@ -20,6 +20,11 @@ SCENARIO_FILE = P1F_DIR / "02_P1-F_合成场景注册候选_V0.1.json"
 CROSSWALK_FILE = P1F_DIR / "01_P1-F_跨模块接口与字段交叉映射_V0.1.json"
 M04_CASE_FILE = ROOT / "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
 M17_REGISTRY_FILE = ROOT / "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/eval_design_registry.json"
+F01_FILE = ROOT / "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01原子动作契约与合成验收用例_V0.5.json"
+F01_REVIEW_FILE = ROOT / "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01_V0.6静态审查结果与结构化验收用例.json"
+M00_EVENT_CATALOG_FILE = ROOT / "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-catalog.candidate.yaml"
+M00_NEGATIVE_CASES_FILE = ROOT / "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/06_SECURITY/negative-cases.md"
+M00_DEV04_TEXT_FILE = ROOT / "99_审阅缓存/重新提取/working/03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/10_DELIVERABLES/M00-DEV04_工程任务书与验收规格_V1.0.docx.txt"
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -51,6 +56,11 @@ def load_inputs() -> dict[str, Any]:
         "m16_decision": read_json(SS_DIR / "m16_retrieval_owner_decision.json"),
         "m04_decision": read_json(SS_DIR / "m04_cr06_decision.json"),
         "projection_map": read_json(SS_DIR / "m03_projection_field_map.json"),
+        "f01": read_json(F01_FILE),
+        "f01_review": read_json(F01_REVIEW_FILE),
+        "m00_event_catalog": M00_EVENT_CATALOG_FILE.read_text(encoding="utf-8"),
+        "m00_negative_cases": M00_NEGATIVE_CASES_FILE.read_text(encoding="utf-8"),
+        "m00_dev04_text": M00_DEV04_TEXT_FILE.read_text(encoding="utf-8"),
         "schemas": (SS_DIR / "core_schemas.py").read_text(encoding="utf-8"),
     }
 
@@ -79,6 +89,8 @@ def validate(data: dict[str, Any] | None = None) -> dict[str, Any]:
         errors.append("Scenario manifest status must remain candidate until M17 Owner registration.")
     if len(scenarios) != 24:
         errors.append(f"Expected 24 P1-F scenarios, found {len(scenarios)}.")
+    if len(candidate_assertions) != 23:
+        errors.append(f"Expected 23 P1-F candidate assertions, found {len(candidate_assertions)}.")
     if len(set(scenario_ids)) != len(scenario_ids):
         errors.append("Duplicate P1-F scenario_id.")
     if len(source_mapping) != len(scenarios):
@@ -231,6 +243,44 @@ def validate(data: dict[str, Any] | None = None) -> dict[str, Any]:
     if not field_present(path_query, "release_ref") or field_present(path_query, "graph_release_ref"):
         errors.append("M16PathQuery release field changed; update M16 Owner mapping.")
     holds.append("M16PathQuery uses release_ref; M16RetrievalRequest uses knowledge_release_ref and graph_release_ref. Owner mapping remains required.")
+
+    # F01 ingress candidates are not a durable narrative source or approved read port.
+    f01 = d["f01"]
+    f01_review = d["f01_review"]
+    if f01.get("meta", {}).get("status") != "CANDIDATE_NOT_APPROVED" or f01.get("meta", {}).get("test_status") != "NOT_RUN":
+        errors.append("F01 V0.5 status changed; P1-F source-owner crosswalk requires re-review.")
+    inbound_fields = {x.get("field") for x in f01.get("candidate_schemas", {}).get("InboundEvent", [])}
+    if not {"event_id", "session_id", "text", "received_at", "trace_id"}.issubset(inbound_fields):
+        errors.append("F01 InboundEvent candidate fields changed; update P1-F source-owner crosswalk.")
+    proposal_fields = {x.get("field") for x in f01.get("candidate_schemas", {}).get("FactWriteProposal", [])}
+    if not {"source_event_id", "source_span"}.issubset(proposal_fields):
+        errors.append("F01 FactWriteProposal source pointer fields changed; update P1-F source-owner crosswalk.")
+    f01_actions = {x.get("id"): x for x in f01.get("atomic_actions", [])}
+    if f01_actions.get("F01-01.a01", {}).get("candidate_event") != "ChatMessageAccepted":
+        errors.append("F01-01.a01 candidate ingress event changed; update P1-F source-owner crosswalk.")
+    if f01_actions.get("F01-01.a01", {}).get("implementation_status") != "NOT_IMPLEMENTED":
+        errors.append("F01 ingress implementation status changed; re-review source-owner assumptions.")
+    findings = {x.get("id"): x for x in f01_review.get("findings", [])}
+    for finding_id in ("F01-A07", "F01-A08", "F01-A11", "F01-A13", "F01-A21", "F01-A22"):
+        if findings.get(finding_id, {}).get("status") != "OPEN":
+            errors.append(f"{finding_id} status changed; update F01/P1-F source lifecycle decision.")
+    if "ChatMessageAccepted" in d["m00_event_catalog"]:
+        errors.append("ChatMessageAccepted appears in M00 candidate event catalog; P1-F event/Owner crosswalk must be re-reviewed.")
+    if "CANDIDATE ONLY" not in d["m00_event_catalog"]:
+        errors.append("M00 event catalog approval status changed; re-review P1-F event boundary.")
+    for required in ("report_text", "patient_name", "access_token"):
+        if required not in d["m00_negative_cases"]:
+            errors.append(f"M00 DEV04 sensitive payload negative case missing: {required}.")
+    if "不保存健康明文、报告原文" not in d["m00_dev04_text"] or "完整对话" not in d["m00_dev04_text"]:
+        errors.append("M00 DEV04 raw-data payload restriction changed; re-review F01 source assumptions.")
+    ingress_scenario = next((x for x in scenarios if x.get("scenario_id") == "P1F-PHR-004"), {})
+    if "P1F-INGRESS-01" not in ingress_scenario.get("candidate_p1f_assertion_ids", []):
+        errors.append("P1F-PHR-004 must include P1F-INGRESS-01.")
+    if not {"F01-01.a01", "F01-05.a01", "F01-05.a04"}.issubset(set(ingress_scenario.get("source_f01_action_ids", []))):
+        errors.append("P1F-PHR-004 must trace the F01 ingress/extraction/proposal actions.")
+    holds.append("F01 V0.5 InboundEvent/ChatMessageAccepted/source_event_id/source_span are candidate ingress/provenance only, not an approved durable narrative ReadPort.")
+    holds.append("F01 V0.6 findings F01-A07/A08/A11/A13/A21/A22 remain OPEN; in particular anonymous session TTL/log minimization/deletion linkage is unresolved.")
+    holds.append("M00 DEV04 event payload must carry only minimal refs/versions; health plaintext, report originals and complete dialogue are prohibited.")
 
     # Candidate mapping must not add a new persistent business model.
     forbidden_models = {"PersonalMemory", "PatientMemory", "PersonalRetrievalReceipt", "EvidenceBundle", "EvidenceClaim", "EvidenceBrief"}
