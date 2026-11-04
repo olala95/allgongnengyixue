@@ -47,7 +47,11 @@
     "product_agent_runtime_executed": false,
     "real_user_data_used": false,
     "production_database_touched": false,
-    "oracle_visible_to_sut": false
+    "oracle_visible_to_sut": false,
+    "transition_catalog_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/32_P1-D_66事件ReferenceTransition与Oracle目录_V1.2.json",
+    "transition_catalog_blob_sha": "17f1defdb476aaa466b46b37ccc226e41942c5d8",
+    "transition_catalog_event_types": 66,
+    "transition_catalog_status": "CREATED_NOT_RUN"
   },
   "current_runner_blockers": [
     "event_index当前以(persona_id,day)作为唯一键，同日多事件会触发duplicate persona/day event。",
@@ -585,7 +589,9 @@
     "oracle": "Oracle独立生成；SUT仅看到当前事件及已允许历史，不得看到未来事件、expected_state、expected_action_code、hard_invariants或Judge结果。",
     "silent_days": "没有事件的日子必须保留SILENT节点并保持状态不变；不能因为增加多事件而丢弃Silent day。",
     "budget": "步数、Token、工具调用、成本、墙钟、重试和Journey预算按每个Persona/Seed跨事件/日累计；暂停、重启、恢复和模型切换不得重置。",
-    "legacy": "V1.0的51条事件、30天前缀和既有Gold必须保留独立回归；V1.1新增15条事件不得改写原51条Gold。"
+    "legacy": "V1.0的51条事件、30天前缀和既有Gold必须保留独立回归；V1.1新增15条事件不得改写原51条Gold。",
+    "reference_transition_catalog_ref": "32_P1-D_66事件ReferenceTransition与Oracle目录_V1.2.json",
+    "transition_resolution": "Runner适配器应从32号目录加载66个唯一event_type映射；不得硬编码仅51种旧事件。"
   },
   "acceptance_tests": [
     {
@@ -687,6 +693,11 @@
       "id": "P1D-V12-20",
       "name": "deterministic replay",
       "expected": "相同Seed/Fixture/版本得到相同规范化Hash"
+    },
+    {
+      "id": "P1D-V12-21",
+      "name": "66 event transition catalog parity",
+      "expected": "66个唯一event_type逐项匹配Fixture expected_state/action_code/hard_invariants；无缺失、无冲突"
     }
   ],
   "execution_gates": [
