@@ -284,3 +284,8 @@ P1-F的24个场景仅形成候选注册文件，不直接修改既有25组P0断�
 - PG16 Run #170：https://github.com/olala95/allgongnengyixue/actions/runs/41817976497
 
 这些结果不改变本文件中的Owner/CR阻断，也不把24个候选场景登记为M17正式场景。L1使用Mock Ports，L2使用单独合成RLS参考模型；都不是M01 AUTH03/AUTH04生产兼容、真实M02/M03 Owner ReadPort或临床有效性认证。
+
+
+## 10. 三个PG16门禁场景的参考证据映射
+
+p1f_pg16_reference_evidence.json将6项PG16参考测试映射到PHR-013/014/015。三个场景均取得REFERENCE_PASS，但official_scenario_status仍NOT_RUN；该证据不能替代AUTH03/AUTH04批准、真实M02/M03 Owner ReadPort、M17场景登记与独立审核。
