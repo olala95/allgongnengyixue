@@ -76,6 +76,8 @@ def analyze(request: dict[str, Any], rows: list[dict[str, Any]], auth: dict[str,
         return _result("DENY", data_returned=False, cache_invalidated=False)
     if request.get("cache_hit") and request.get("cache_epoch") != auth.get("epoch"):
         return _result("DENY_AND_CACHE_INVALIDATE", data_returned=False, cache_invalidated=True)
+    if any(x.get("subject_ref") != request.get("subject_ref") or x.get("tenant_ref") != request.get("tenant_ref") for x in rows):
+        return _result("DENY", data_returned=False, cache_invalidated=False)
     operator = request.get("operator_code")
     if operator not in operator_registry or request.get("budget_remaining", 0) <= 0:
         return _result("WAIT_OR_STOP", operator_ref=operator, execution_performed=False)
