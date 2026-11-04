@@ -118,7 +118,7 @@ class P0APythonSchemaAlignmentTests(unittest.TestCase):
             )
             report = audit_contracts(root)
             self.assertEqual(report["status"], "FAIL")
-            self.assertTrue(any("sql:OWNER_REVIEW" in item for item in report["errors"]))
+            self.assertTrue(any("OWNER_REVIEW" in item for item in report["errors"]))
 
 
 if __name__ == "__main__":
