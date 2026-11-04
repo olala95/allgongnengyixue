@@ -1,12 +1,13 @@
 """Gated PostgreSQL persistence adapter for M04 TaskPlanVersion."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from typing import Any
 from uuid import UUID
 
-from .m04_dependency_manager import M04PlanVersion, M04TaskIdentity, VersionConflict
+from .m04_dependency_manager import M04PlanVersion, M04TaskIdentity, PlanGraphSnapshot, VersionConflict
 
 
 class RuntimeGateClosed(RuntimeError):
@@ -57,6 +58,33 @@ def _json_object(value: Any) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise RuntimeGateClosed("database JSONB value is not an object")
     return value
+
+
+def _canonical_sha256(value: Any) -> str:
+    raw = json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _verify_plan_integrity(plan: M04PlanVersion, expected_parent_ref: str) -> None:
+    if plan.parent_task_plan_version_ref != expected_parent_ref:
+        raise VersionConflict("TaskPlanVersion parent reference mismatch")
+    graph = PlanGraphSnapshot.from_payload(plan.plan_graph_snapshot)
+    if graph.dependency_sha256() != plan.dependency_sha256:
+        raise RuntimeGateClosed("dependency_sha256 does not match the immutable graph snapshot")
+    content_manifest = {
+        "task_id": plan.task_id,
+        "version_no": plan.version_no,
+        "parent_task_plan_version_ref": plan.parent_task_plan_version_ref,
+        "goal_contract_snapshot": plan.goal_contract_snapshot,
+        "plan_graph_snapshot": plan.plan_graph_snapshot,
+        "rule_release_ref": plan.rule_release_ref,
+        "knowledge_release_refs": list(plan.knowledge_release_refs),
+    }
+    if _canonical_sha256(content_manifest) != plan.content_sha256:
+        raise RuntimeGateClosed("content_sha256 does not match the immutable plan content")
 
 
 class PostgresM04PlanVersionStore:
@@ -113,6 +141,7 @@ class PostgresM04PlanVersionStore:
         plan: M04PlanVersion,
         expected_parent_ref: str,
     ) -> None:
+        _verify_plan_integrity(plan, expected_parent_ref)
         self.gate.assert_enabled()
         async with self.connection.transaction():
             allowed = await self.connection.fetchval(
