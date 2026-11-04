@@ -1,0 +1,268 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "P0B-M05-RECEIPT-OWNER-CR-SIGNOFF-REGISTER",
+  "status": "CANDIDATE_TECHNICAL_DECISIONS_OWNER_CR_PENDING",
+  "decision_count": 12,
+  "formal_cr_number": null,
+  "formal_cr_approved": false,
+  "production_contract_enabled": false,
+  "decisions": [
+    {
+      "decision_id": "P0B-01",
+      "proposed_decision": "M04唯一拥有Invocation；M05唯一签发Receipt",
+      "primary_owner": "M04/M05",
+      "countersign_owners": [
+        "M00",
+        "QA"
+      ],
+      "approval_status": "PENDING",
+      "decision": null,
+      "owner_account": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "decision_id": "P0B-02",
+      "proposed_decision": "M04预分配invocation_id，M05生成receipt_ref",
+      "primary_owner": "M04/M05",
+      "countersign_owners": [
+        "M01"
+      ],
+      "approval_status": "PENDING",
+      "decision": null,
+      "owner_account": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "decision_id": "P0B-03",
+      "proposed_decision": "actor_ref/service_ref及delegation语义",
+      "primary_owner": "M01/M05",
+      "countersign_owners": [
+        "M00",
+        "Security"
+      ],
+      "approval_status": "PENDING",
+      "decision": null,
+      "owner_account": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "decision_id": "P0B-04",
+      "proposed_decision": "授权上下文与PUBLIC显式授权",
+      "primary_owner": "M01",
+      "countersign_owners": [
+        "M04",
+        "M05"
+      ],
+      "approval_status": "PENDING",
+      "decision": null,
+      "owner_account": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "decision_id": "P0B-05",
+      "proposed_decision": "幂等键唯一域与同参重放/异参冲突",
+      "primary_owner": "M05",
+      "countersign_owners": [
+        "M01",
+        "M04",
+        "M00"
+      ],
+      "approval_status": "PENDING",
+      "decision": null,
+      "owner_account": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "decision_id": "P0B-06",
+      "proposed_decision": "四状态轴与成功不变量",
+      "primary_owner": "M05",
+      "countersign_owners": [
+        "M04",
+        "QA"
+      ],
+      "approval_status": "PENDING",
+      "decision": null,
+      "owner_account": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "decision_id": "P0B-07",
+      "proposed_decision": "UNKNOWN不可盲重试与对账前置",
+      "primary_owner": "M05",
+      "countersign_owners": [
+        "M04",
+        "M01",
+        "M00"
+      ],
+      "approval_status": "PENDING",
+      "decision": null,
+      "owner_account": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "decision_id": "P0B-08",
+      "proposed_decision": "ReconciliationReceipt追加链及attempt连续性",
+      "primary_owner": "M05",
+      "countersign_owners": [
+        "M04",
+        "QA"
+      ],
+      "approval_status": "PENDING",
+      "decision": null,
+      "owner_account": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "decision_id": "P0B-09",
+      "proposed_decision": "retry_count/attempt_no/ExecutionAttempt分离",
+      "primary_owner": "M04/M05",
+      "countersign_owners": [
+        "M00"
+      ],
+      "approval_status": "PENDING",
+      "decision": null,
+      "owner_account": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "decision_id": "P0B-10",
+      "proposed_decision": "最小化Receipt与result_ref授权",
+      "primary_owner": "M05",
+      "countersign_owners": [
+        "M02",
+        "M16",
+        "M01",
+        "Security",
+        "Privacy"
+      ],
+      "approval_status": "PENDING",
+      "decision": null,
+      "owner_account": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "decision_id": "P0B-11",
+      "proposed_decision": "摘要与生产身份签名分离",
+      "primary_owner": "M05/M00",
+      "countersign_owners": [
+        "Security"
+      ],
+      "approval_status": "PENDING",
+      "decision": null,
+      "owner_account": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "decision_id": "P0B-12",
+      "proposed_decision": "归档Owner、RLS、留存删除和灾备",
+      "primary_owner": "M05/M00",
+      "countersign_owners": [
+        "M01",
+        "Security",
+        "Privacy",
+        "Legal"
+      ],
+      "approval_status": "PENDING",
+      "decision": null,
+      "owner_account": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    }
+  ],
+  "global_signoffs": [
+    {
+      "owner": "M04",
+      "status": "PENDING",
+      "account": null,
+      "decision": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "owner": "M05",
+      "status": "PENDING",
+      "account": null,
+      "decision": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "owner": "M01",
+      "status": "PENDING",
+      "account": null,
+      "decision": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "owner": "M00",
+      "status": "PENDING",
+      "account": null,
+      "decision": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "owner": "Security",
+      "status": "PENDING",
+      "account": null,
+      "decision": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "owner": "Privacy",
+      "status": "PENDING",
+      "account": null,
+      "decision": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    },
+    {
+      "owner": "QA/M17",
+      "status": "PENDING",
+      "account": null,
+      "decision": null,
+      "cr_number": null,
+      "evidence_ref": null,
+      "signed_at": null
+    }
+  ],
+  "runtime_evidence": {
+    "pg16_run_id": 41819684377,
+    "pg16_run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819684377",
+    "core_pg16_tests": 40,
+    "additional_m05_recovery_tests": 2,
+    "external_provider_idempotency_tested": true
+  },
+  "release_rule": "All decision-specific Owners and global signoffs must approve the formal CR; runtime PASS does not auto-approve any decision."
+}

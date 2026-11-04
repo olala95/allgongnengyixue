@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "decision_id": "M16-RETRIEVAL-ADR-01",
+  "status": "PROPOSED_NOT_APPROVED",
+  "canonical_entry": "m16_retrieval_extensions.sql",
+  "legacy_disposition": "RETAIN_DISABLED_NO_EXECUTION",
+  "execution_allowed": false,
+  "owner_signatures": [],
+  "rationale": [
+    "The current canonical corpus is m16_kb_canonical_chunks and the canonical retrieval graph/release objects; the new extension script targets that model.",
+    "retrieval_extensions.sql targets the legacy m16_knowledge_chunks corpus and is not a second deployment entry.",
+    "Keep the legacy file for audit history but replace its body with a hard-stop exception; never execute both scripts."
+  ],
+  "preconditions": [
+    "M16/M00 Owner approval of pgvector and ParadeDB/pg_search versions and namespaces",
+    "Chinese tokenizer availability and pinned version",
+    "embedding model release, vector dimension and checksum",
+    "RLS/tenant isolation and release-state filters",
+    "synthetic PG16 migration/rollback",
+    "recall, precision, latency and P95 benchmarks"
+  ],
+  "owner_signatures_required": [
+    "M16 Owner",
+    "M00 database/migration Owner"
+  ],
+  "approval_gate": "No execution until all preconditions and owner signatures are recorded."
+}

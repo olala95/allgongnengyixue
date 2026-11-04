@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "decision_id": "M04-CR-06",
+  "status": "PROPOSED_NOT_APPROVED",
+  "boundary": "M04 owns runtime business state; M00 DEV05 owns generic worker scheduling/lease state.",
+  "object_mapping": [
+    {
+      "object": "AgentTask",
+      "owner": "M04",
+      "storage": "existing fm_v14.m04_tasks",
+      "decision": "Reuse existing aggregate; do not create a second AgentTask table."
+    },
+    {
+      "object": "GoalContract",
+      "owner": "M04",
+      "storage": "goal_contract_snapshot inside immutable m04_task_plan_versions",
+      "decision": "Version with each TaskPlanVersion; never map to M11 GoalVersion."
+    },
+    {
+      "object": "TaskPlanVersion",
+      "owner": "M04",
+      "storage": "fm_v14.m04_task_plan_versions",
+      "decision": "Append-only versioned runtime plan, separate from M11 HealthPlanVersion."
+    },
+    {
+      "object": "PlanNode + DependencyEdge",
+      "owner": "M04",
+      "storage": "plan_graph_snapshot JSONB inside m04_task_plan_versions",
+      "decision": "Immutable DAG snapshot; no standalone node/edge tables in first release."
+    },
+    {
+      "object": "ActionDecision",
+      "owner": "M04",
+      "storage": "fm_v14.m04_action_decisions",
+      "decision": "Append-only decision record per node/decision sequence."
+    },
+    {
+      "object": "ExecutionAttempt",
+      "owner": "M04",
+      "storage": "fm_v14.m04_execution_attempts as append-only event stream keyed by tenant_id + attempt_ref + event_seq",
+      "decision": "Each row is one immutable state event; STARTED is first, event_seq increases monotonically, latest event derives state, UNKNOWN resolves only through receipt reconciliation; no mutable attempt_state/completed_at columns."
+    },
+    {
+      "object": "TaskCheckpoint",
+      "owner": "M04",
+      "storage": "fm_v14.m04_task_checkpoints",
+      "decision": "Append-only minimal PEV checkpoint; references and versions only, no health payload or prompt/CoT."
+    },
+    {
+      "object": "TaskSnapshot",
+      "owner": "M04",
+      "storage": "M04 task context / typed reference snapshot",
+      "decision": "Minimal runtime context; not a patient-state aggregate."
+    }
+  ],
+  "invariants": [
+    "M00 WorkerLease stores checkpoint_ref/version only; it never stores TaskCheckpoint content.",
+    "No m00_task_checkpoints, m00_execution_attempts or m00_agent_tasks tables.",
+    "M04 m04_tool_invocations remains the tool-call/idempotency ledger and does not replace ExecutionAttempt.",
+    "M04 CheckpointStorePort calls M00 LeaseGuardPort to verify current lease token/fencing before append; Worker never writes M04 repository directly.",
+    "M11 HealthPlanVersion remains a separate formal user-facing health plan; M04 TaskPlanVersion is internal execution plan.",
+    "ExecutionAttempt events are append-only; retry creates a new attempt_ref; UNKNOWN must be reconciled through M05 receipt before a new side-effect attempt.",
+    "TaskCheckpoint worker_work_id and lease_fencing_token are both null for non-Worker Fast Path or both present for DEV05 Worker execution; M04 LeaseGuard verifies the latter."
+  ],
+  "execution_gate": [
+    "M04 Owner sign-off",
+    "M00 Owner sign-off",
+    "M00 DEC-03 and DEC-04 approval",
+    "DEV03 and DEV04 PG16/CI evidence",
+    "M05 idempotency/receipt/UNKNOWN reconciliation contract",
+    "synthetic PG16 migrations, RLS, CAS, crash recovery and rollback"
+  ],
+  "owner_signatures": [],
+  "production_enabled": false
+}

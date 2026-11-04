@@ -4,7 +4,14 @@
   "status": "PROPOSED_NOT_APPROVED",
   "sources": {
     "CR-FACT01-032": "OPEN_NOT_APPROVED",
-    "CR-M01-033": "OPEN_NOT_APPROVED"
+    "CR-M01-033": "OPEN_NOT_APPROVED",
+    "M04-CR-06": "OPEN_NOT_APPROVED",
+    "M00-DEV05-ADR-01": "OPEN_NOT_APPROVED",
+    "M01-AUTH03-COMPAT-01": "BLOCKED_BASELINE",
+    "P0-A-04-DEC-01": "OPEN_NOT_APPROVED",
+    "P0-A-05-DEC-01": "OPEN_NOT_APPROVED",
+    "M16-RETRIEVAL-ADR-01": "OPEN_NOT_APPROVED",
+    "P0-A-01-DEC-01": "PROPOSED_NOT_APPROVED"
   },
   "models": [
     "AccountRef",
@@ -258,7 +265,13 @@
     "M16": {
       "version": "M16-1.0-candidate.1",
       "status": "S1_NOT_APPROVED",
-      "production_enabled": false
+      "production_enabled": false,
+      "canonical_entry_candidate": "m16_retrieval_extensions.sql",
+      "legacy_entry": "retrieval_extensions.sql",
+      "legacy_disposition": "RETAIN_DISABLED_NO_EXECUTION",
+      "candidate_files": [
+        "m16_retrieval_owner_decision.json"
+      ]
     },
     "M03": {
       "version": "M03-1.0-candidate.1",
@@ -284,6 +297,50 @@
       "version": "M17-1.0-candidate.1",
       "status": "S1_NOT_APPROVED",
       "production_enabled": false
+    },
+    "M04": {
+      "version": "M04-1.2-runtime-persistence-candidate.1",
+      "status": "S1_NOT_APPROVED",
+      "production_enabled": false,
+      "owner": "M04",
+      "candidate_files": [
+        "m04_runtime_extensions.sql",
+        "m04_cr06_decision.json",
+        "domain_capability_contract.schema.json",
+        "domain_capability_composition_decision.json"
+      ],
+      "persistence_map": "AgentTask=m04_tasks; GoalContract snapshot + PlanGraphSnapshot JSONB in m04_task_plan_versions; ActionDecision=m04_action_decisions; ExecutionAttempt=m04_execution_attempts; TaskCheckpoint=m04_task_checkpoints; M00 owns only WorkerLease pointer.",
+      "approval_gate": "M04-CR-06 plus M00/M05/DEV03/DEV04 prerequisites"
+    },
+    "DEV05": {
+      "version": "M00-DEV05-1.0-worker-persistence-candidate.1",
+      "status": "S1_NOT_APPROVED",
+      "production_enabled": false,
+      "owner": "M00",
+      "candidate_files": [
+        "m00_dev05_worker_extensions.sql",
+        "m00_dev05_worker_decision.json"
+      ],
+      "tables": [
+        "m00_worker_leases",
+        "m00_worker_dead_letters"
+      ],
+      "prohibited_tables": [
+        "m00_task_checkpoints",
+        "m00_execution_attempts",
+        "m00_agent_tasks"
+      ],
+      "approval_gate": "DEV03/DEV04 PG16, M00 DEC-03/04, M04-CR-06, M05 receipt contract and 40 DEV05 tests"
+    },
+    "AUTH03": {
+      "version": "AUTH03-1.0-compatibility-hold",
+      "status": "BLOCKED_BASELINE",
+      "production_enabled": false,
+      "candidate_files": [
+        "consent_compatibility_decision.json"
+      ],
+      "physical_ddl": "BLOCKED_UNTIL_SLICE0_READ_ONLY_BASELINE_AND_COMPAT_CR",
+      "fail_closed": "core_contracts.sql has no m01_consents CREATE and fm_v14.has_scope returns false"
     }
   },
   "deep_patch_revision": "SEVEN-DEEP-PATCHES-20261102",
@@ -291,5 +348,44 @@
   "deep_patch_reference": "deep_patch_reference.py",
   "deep_patch_validation": "../deep_patches_验证结果.json",
   "pack00_gate_registration": "synthetic_dev_gate_approvals.json",
-  "pack00_f01_mapping": "f01_v14_state_mapping.json"
+  "pack00_f01_mapping": "f01_v14_state_mapping.json",
+  "decision_artifacts": [
+    {
+      "path": "cr032_object_ownership_decision.json",
+      "decision_id": "CR-FACT01-032",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "path": "cr033_reconciliation.json",
+      "decision_id": "CR-M01-033",
+      "status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "path": "domain_capability_composition_decision.json",
+      "decision_id": "P0-A-05-DEC-01",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "path": "m04_cr06_decision.json",
+      "decision_id": "M04-CR-06",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "path": "m00_dev05_worker_decision.json",
+      "decision_id": "M00-DEV05-ADR-01",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "path": "consent_compatibility_decision.json",
+      "decision_id": "M01-AUTH03-COMPAT-01",
+      "status": "BLOCKED_BASELINE"
+    },
+    {
+      "path": "m16_retrieval_owner_decision.json",
+      "decision_id": "M16-RETRIEVAL-ADR-01",
+      "status": "PROPOSED_NOT_APPROVED"
+    }
+  ],
+  "resolution_revision": "P0-A01-A09-TECHNICAL-RESOLUTION-CANDIDATE-2026-11-04",
+  "resolution_note": "Technical mappings and fail-closed candidate decisions have been written. All Owner/CR approvals remain explicit and unapproved; no production migration or PG16 PASS is implied."
 }
