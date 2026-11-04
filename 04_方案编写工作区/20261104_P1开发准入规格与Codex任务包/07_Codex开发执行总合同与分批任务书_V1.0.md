@@ -163,3 +163,6 @@ V1.2当前允许的后续工作仅限于用户明确授权的静态规格验证�
 - 不修改产品源代码，不连接数据库，不调用真实Owner Port，不改官方M17 Registry。
 
 静态检查PASS只能提升到L0 STATIC_PASS；不能提升为L1/L2/L3或PRODUCT_LONG_RUN_PASS。Owner/CR未批准的候选合同保持BLOCKED。
+
+
+V1.2 L0静态结构核验报告已生成：30_P1-A至P1-F_V1.2机器静态结构核验报告_V1.0.md（26/26结构检查PASS）。该报告不授权产品代码开发、真实Port、PG16、M17注册或生产操作。
