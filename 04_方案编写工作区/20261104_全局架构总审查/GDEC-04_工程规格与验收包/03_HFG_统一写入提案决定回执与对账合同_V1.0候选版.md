@@ -200,7 +200,7 @@ HFG DecisionReceipt 是健康事实域的业务决定回执；M05 ToolExecutionR
 
 ---
 
-## 13. HFG 提案批次与回执对象命名冻结（候选合同）
+## 16. HFG 提案批次与回执对象命名冻结（候选合同）
 
 为避免 DecisionReceipt、ItemDecisionReceipt、BatchReceipt 在接口、数据库和事件中被混用，本候选合同统一采用以下规范名称：
 
@@ -214,7 +214,7 @@ HFG DecisionReceipt 是健康事实域的业务决定回执；M05 ToolExecutionR
 | IdempotencyRecord | 记录生产者/操作/幂等键哈希/request_hash/处理状态/原回执引用；同key同hash复用原结果，同key异hash拒绝 | FACT02 |
 | ReconciliationReceipt | 对UNKNOWN操作的查询、匹配、未提交确认或人工对账结果 | FACT02 |
 
-### 13.1 原子性语义
+### 16.1 原子性语义
 
 - INDEPENDENT_ITEMS：每个ProposalItem独立产生一个ItemDecisionReceipt；允许部分接受，BatchReceipt必须准确汇总，不得将批次整体伪装为全成功。
 - ALL_OR_NOTHING：任一项未达到ACCEPTED，整个批次不得留下任何正式HealthFactVersion；所有决定/回执仍需按事务结果形成可审计的ABORTED/REJECTED结果，不得留下部分事实已提交的假象。
@@ -222,7 +222,7 @@ HFG DecisionReceipt 是健康事实域的业务决定回执；M05 ToolExecutionR
 - ACCEPTED的ItemDecisionReceipt必须且只能引用一个accepted_fact_version_ref；NEEDS_VERIFICATION必须引用verification_task_ref且不得引用事实版本；CONFLICT必须引用conflict_ticket_ref且不得引用事实版本；REJECTED不得引用事实版本、核验任务或冲突赢家。
 - BatchReceipt是汇总回执，不是第二个事实写入决定；不得单凭BatchReceipt推导某一项事实已写入。
 
-### 13.2 哈希与幂等
+### 16.2 哈希与幂等
 
 - ProposalBatch.request_hash覆盖规范化批次头和有序ProposalItem内容；不包含trace_id、随机时间戳、重试计数等非业务字段。
 - ItemDecisionReceipt.request_hash应能回溯所属ProposalItem的规范化请求；BatchReceipt.receipt_hash覆盖批次结果和有序单项回执引用。
@@ -231,7 +231,7 @@ HFG DecisionReceipt 是健康事实域的业务决定回执；M05 ToolExecutionR
 - 同key异hash：返回IDEMPOTENCY_KEY_REUSE并审计；不得覆盖原记录。
 - 批次内ProposalItem顺序必须稳定，item_index唯一且从1连续；重新排序视为不同请求内容。
 
-### 13.3 JSON Schema与物理映射
+### 16.3 JSON Schema与物理映射
 
 - health-fact-write-proposal.schema.json：单项候选提案。
 - proposal-batch.schema.json：批次头。
