@@ -1,0 +1,662 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "P1E-M03-M07-INTERFACE-CROSSWALK-01",
+  "title": "P1-E M03/M07接口字段映射与合同差异台账",
+  "status": "CONTRACT_GAP_DISCOVERED_DESIGN_CANDIDATE_OWNER_REVIEW_REQUIRED",
+  "project_phase": "PRE_DEVELOPMENT_SPECIFICATION_ONLY",
+  "branch": "p1/unified-specifications-v1",
+  "data_policy": "SYNTHETIC_ONLY",
+  "product_coding_started": false,
+  "real_owner_ports": "NOT_IMPLEMENTED",
+  "source_files": [
+    {
+      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_schemas.py",
+      "sha": "476dbdf8fbb4c967eb50750eeb5a0d6594300052",
+      "audited_objects": [
+        "TrustedContext",
+        "FactVersion",
+        "M03ProjectedField",
+        "M03PersonProfileProjection",
+        "M03TrendPoint",
+        "M03TrendRequest",
+        "M03TrendSummary",
+        "M07PathwayRatioReceipt",
+        "M07FactOperand",
+        "M07CalculationRequest",
+        "M07CalculationReceipt"
+      ]
+    },
+    {
+      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/deep_patch_models.py",
+      "sha": "9b7ca9d61f50c56b4bdeffad9e41f0a152eff0f9",
+      "audited_objects": [
+        "LongitudinalChangeRequest",
+        "LongitudinalChangeReceipt",
+        "DeliveryEligibilityRequest"
+      ]
+    },
+    {
+      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql",
+      "sha": "d11716f67d8395efebfc01d928af975aeb15052d",
+      "audited_objects": [
+        "m02_candidate_eligible_facts",
+        "m02_decision_eligible_facts",
+        "m02_grade0_candidate_facts",
+        "m03_person_profile_base",
+        "m03_current_trend_points",
+        "m07_calculation_receipts",
+        "m07_calculation_fact_inputs"
+      ]
+    },
+    {
+      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/m03_projection_field_map.json",
+      "sha": "5d8920494bbe69e496758de35b3744a78cf6c3fb",
+      "audited_objects": [
+        "11 candidate projection fields",
+        "CR-032",
+        "CR-033"
+      ]
+    },
+    {
+      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/06_M03纵向患者状态模型与个人档案读投影工程规格_V1.0候选版.md",
+      "sha": "ee72d1f51e1714ad0ae344b231facebf7acf77ec"
+    },
+    {
+      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/02_M02健康事实双时态主库与假设物理分表工程规格_V1.2候选版.md",
+      "sha": "af61ac5730a301e67943aedb9a33112abae75c1b"
+    }
+  ],
+  "trusted_context": {
+    "source_model": "TrustedContext",
+    "fields": [
+      "contract_kind",
+      "contract_version",
+      "tenant_id",
+      "subject_ref",
+      "subject_person_id",
+      "requesting_organization_ref",
+      "identity",
+      "purpose",
+      "consent_ref",
+      "consent_version",
+      "authorization_epoch",
+      "policy_release_ref",
+      "eligibility_ref",
+      "resource_version",
+      "allowed_scopes",
+      "guard_receipt_ref",
+      "expires_at"
+    ],
+    "transport": "SERVER_TO_SERVER_AUTHENTICATED_CONTEXT",
+    "status": "OWNER_DECISION_REQUIRED",
+    "rules": [
+      "M01 is the only trusted context issuer/validator",
+      "M04 may bind current M01 TrustedContext to internal Port calls",
+      "M03/M07 must compare request tenant/subject/purpose with trusted context",
+      "client and LLM cannot supply or elevate authorization_epoch/guard_receipt_ref",
+      "reauthorize on sensitive display/outbound and after resume",
+      "AUTH03 baseline blocked means real personal reads DENY"
+    ]
+  },
+  "m02_read_receipt": {
+    "required_by": [
+      "M03TrendRequest.m02_read_receipt_ref",
+      "M03TrendSummary.m02_read_receipt_ref"
+    ],
+    "complete_model_found_in_audited_core_schemas": false,
+    "persistence_table_found_in_audited_core_contracts_sql": false,
+    "related_objects_found": [
+      "m02_fact_current_state",
+      "m02_candidate_eligible_facts",
+      "m02_decision_eligible_facts",
+      "m02_grade0_candidate_facts"
+    ],
+    "conclusion": "Opaque reference exists in M03 DTO, but issuer, payload, retrieval protocol, verification, expiry, revocation and persistence semantics are not defined in the audited SingleSource contracts.",
+    "minimum_semantics_to_decide": [
+      "issuer",
+      "tenant_subject_purpose_field_scope",
+      "exact_fact_version_refs",
+      "known_at_as_of_and_mode",
+      "authorization_epoch_and_guard_receipt_binding",
+      "eligibility_lifecycle_conflict_and_revocation",
+      "integrity_and_audience_verification",
+      "M03 exact value retrieval mechanism",
+      "expiry_and_reuse",
+      "revocation/cache invalidation",
+      "ephemeral versus persisted storage decision"
+    ],
+    "prohibited": [
+      "M04 or LLM fabricates receipt ref",
+      "HFG decision ref masquerades as read receipt",
+      "fact_version_id alone treated as receipt",
+      "SQL candidate view treated as a published ReadPort",
+      "new receipt table created without Owner and CR approval"
+    ]
+  },
+  "m02_eligibility_receipt": {
+    "required_by": "M07CalculationRequest.m02_eligibility_receipt_refs",
+    "complete_model_found_in_audited_core_schemas": false,
+    "related_request": "DeliveryEligibilityRequest",
+    "request_is_receipt": false,
+    "sql_eligibility_objects": [
+      "m02_candidate_eligible_facts",
+      "m02_decision_eligible_facts",
+      "m02_grade0_candidate_facts"
+    ],
+    "conclusion": "Eligibility request and SQL eligibility views do not by themselves constitute an immutable, verifiable M02 eligibility receipt.",
+    "owner_decisions": [
+      "issuer and division of responsibility between M02 and M08",
+      "bound fact versions, subject, purpose, action/operator, grade, policy/rule releases and epoch",
+      "status/reason, validity, revocation and verification",
+      "M07 receipt verification",
+      "reuse existing approved receipt object or propose CR for explicit model"
+    ]
+  },
+  "m03": {
+    "trend_request": {
+      "model": "M03TrendRequest",
+      "fields": [
+        [
+          "contract_kind",
+          "Literal[M03_TREND_REQUEST]"
+        ],
+        [
+          "subject_ref",
+          "SubjectRef"
+        ],
+        [
+          "purpose",
+          "OpaqueValue"
+        ],
+        [
+          "metric_code",
+          "OpaqueValue"
+        ],
+        [
+          "effective_from",
+          "AwareDatetime"
+        ],
+        [
+          "effective_until",
+          "AwareDatetime"
+        ],
+        [
+          "known_at",
+          "AwareDatetime"
+        ],
+        [
+          "as_of",
+          "AwareDatetime"
+        ],
+        [
+          "mode",
+          "HISTORICAL_DISPLAY|CURRENT_DECISION"
+        ],
+        [
+          "max_points",
+          "int 2..500 default 200"
+        ],
+        [
+          "m02_read_receipt_ref",
+          "OpaqueValue"
+        ]
+      ],
+      "absent_context_fields": [
+        "tenant_id",
+        "authorization_epoch",
+        "guard_receipt_ref"
+      ],
+      "rules": [
+        "subject_ref and purpose must match M01 TrustedContext",
+        "authorization metadata carried out-of-band in authenticated server context",
+        "m02_read_receipt_ref must be issued by M02 and bind exact query semantics",
+        "known_at <= as_of",
+        "effective_until > effective_from",
+        "no silent point truncation"
+      ]
+    },
+    "trend_summary": {
+      "model": "M03TrendSummary",
+      "fields": [
+        "summary_ref",
+        "subject_ref",
+        "purpose",
+        "m02_read_receipt_ref",
+        "authorization_epoch",
+        "known_at",
+        "as_of",
+        "source_fact_version_refs",
+        "points",
+        "status",
+        "direction_code",
+        "change_rate_decimal",
+        "clinical_significance",
+        "causal_inference",
+        "action_authorization"
+      ],
+      "statuses": [
+        "DESCRIPTIVE_ONLY",
+        "INSUFFICIENT",
+        "NOT_COMPARABLE",
+        "TRUNCATED"
+      ],
+      "invariants": [
+        "points fact_version_ref subset of source_fact_version_refs",
+        "known_at <= as_of",
+        "blocked trend cannot carry numeric change_rate_decimal",
+        "causal_inference=false",
+        "action_authorization=false",
+        "clinical_significance=REQUIRES_M08_RULE_EVAL"
+      ],
+      "transport_errors_not_status": [
+        "AUTH_DENIED",
+        "EPOCH_MISMATCH",
+        "SCOPE_MISMATCH",
+        "RECEIPT_INVALID",
+        "RECEIPT_EXPIRED",
+        "RECEIPT_REVOKED",
+        "SOURCE_UNAVAILABLE"
+      ]
+    },
+    "trend_point": {
+      "model": "M03TrendPoint",
+      "fields": [
+        "fact_version_ref",
+        "fact_id",
+        "version_no",
+        "metric_code",
+        "value",
+        "unit",
+        "effective_time",
+        "effective_date",
+        "time_precision",
+        "recorded_time",
+        "sample_context",
+        "decision_eligible",
+        "historical_display_allowed",
+        "current_lifecycle_state"
+      ],
+      "rules": [
+        "effective time controls observation ordering",
+        "recorded_time is not a substitute for effective_time",
+        "corrected versions are not duplicate observations",
+        "conflict/withdrawal/current ineligibility blocks current-decision use"
+      ]
+    },
+    "profile_projection": {
+      "model": "M03PersonProfileProjection",
+      "fields": [
+        "projection_ref",
+        "mapping_release_ref",
+        "tenant_id",
+        "subject_ref",
+        "purpose",
+        "authorization_epoch",
+        "guard_receipt_ref",
+        "as_of",
+        "known_at",
+        "expires_at",
+        "source_version_vector",
+        "fields",
+        "rebuildable=true",
+        "writable=false"
+      ],
+      "projected_field_model": "M03ProjectedField",
+      "projected_field_fields": [
+        "field_code",
+        "source_owner",
+        "source_field_path",
+        "source_ref",
+        "source_version_ref",
+        "fact_version_refs",
+        "value",
+        "reference_values",
+        "unit",
+        "purpose",
+        "freshness",
+        "missing_reason",
+        "transform_code"
+      ],
+      "current_mapping_field_count": 11,
+      "unresolved_fields": [
+        "display_name",
+        "contact",
+        "GuardianQualification exact columns",
+        "M03 communication preference dictionary",
+        "PersonStateSnapshot"
+      ],
+      "receipt_gap": "ProfileProjection has Guard and source version vector but no explicit M02ReadReceipt ref; Owner must decide whether one receipt covers all M02 fields or how source proof is bound without a second receipt authority."
+    }
+  },
+  "m07": {
+    "calculation_request": {
+      "model": "M07CalculationRequest",
+      "fields": [
+        [
+          "contract_kind",
+          "Literal[M07_CALCULATION_REQUEST]"
+        ],
+        [
+          "tenant_id",
+          "UUID; must equal TrustedContext"
+        ],
+        [
+          "subject_person_id",
+          "UUID; must equal M01-resolved subject"
+        ],
+        [
+          "operator_code",
+          "BMI|EGFR_CKD_EPI_2021_CR|HOMA1_IR|RMR_MIFFLIN_1990_SIMPLIFIED|TDEE|CHANGE_RATE|METABOLITE_RATIO|DAILY_NUTRIENT_BOUNDS"
+        ],
+        [
+          "operator_release_ref",
+          "OpaqueValue"
+        ],
+        [
+          "fact_version_refs",
+          "tuple[UUID,...], min 1"
+        ],
+        [
+          "operand_bindings",
+          "tuple[M07FactOperand,...], min 1"
+        ],
+        [
+          "m02_eligibility_receipt_refs",
+          "tuple[OpaqueValue,...], min 1"
+        ],
+        [
+          "m08_applicability_receipt_ref",
+          "OpaqueValue"
+        ],
+        [
+          "unit_dictionary_release_ref",
+          "OpaqueValue"
+        ],
+        [
+          "purpose",
+          "OpaqueValue; must equal TrustedContext"
+        ],
+        [
+          "as_of",
+          "AwareDatetime"
+        ],
+        [
+          "canonical_input_sha256",
+          "64-char lowercase SHA-256"
+        ],
+        [
+          "rounding_policy_ref",
+          "OpaqueValue"
+        ]
+      ],
+      "missing_fields_or_context": [
+        "idempotency_key",
+        "authorization_epoch",
+        "guard_receipt_ref"
+      ],
+      "invariants": [
+        "operand_code unique",
+        "operand fact_version_id set exactly equals fact_version_refs",
+        "only approved and non-revoked operator release",
+        "M02 and M08 receipts independently verified",
+        "Decimal exactness and unit/rounding release pinned"
+      ]
+    },
+    "fact_operand": {
+      "model": "M07FactOperand",
+      "fields": [
+        "operand_code",
+        "fact_version_id",
+        "normalized_unit"
+      ]
+    },
+    "calculation_receipt": {
+      "model": "M07CalculationReceipt",
+      "fields": [
+        "receipt_ref",
+        "tenant_id",
+        "subject_person_id",
+        "operator_code",
+        "operator_release_ref",
+        "input_sha256",
+        "output_sha256",
+        "fact_version_refs",
+        "telemetry_aggregate?",
+        "status",
+        "result_decimal",
+        "result_unit",
+        "reason_code?",
+        "clinical_interpretation=REQUIRES_M08_OR_PROFESSIONAL_REVIEW"
+      ],
+      "statuses": [
+        "PASS",
+        "WAIT_INPUT",
+        "WAIT_RULE",
+        "NOT_APPLICABLE",
+        "FAIL"
+      ],
+      "invariants": [
+        "PASS requires finite result_decimal",
+        "non-PASS requires result_decimal null",
+        "fact refs exactly equal request facts"
+      ]
+    },
+    "sql_table": {
+      "table": "fm_v14.m07_calculation_receipts",
+      "fields": [
+        "tenant_id",
+        "subject_person_id",
+        "receipt_ref",
+        "operator_code",
+        "operator_release_ref",
+        "idempotency_key",
+        "input_sha256",
+        "output_sha256",
+        "unit_dictionary_release_ref",
+        "rounding_policy_ref",
+        "purpose",
+        "status",
+        "result_value NUMERIC(38,12)",
+        "result_unit",
+        "reason_code",
+        "output_schema_ref",
+        "output_payload",
+        "created_at"
+      ],
+      "related_input_table": "fm_v14.m07_calculation_fact_inputs",
+      "rls": "FORCE RLS; SELECT requires HEALTH_READ; INSERT by M07 requires CALCULATE; append-only trigger"
+    },
+    "dto_sql_differences": [
+      {
+        "id": "DTO_SQL_01",
+        "difference": "idempotency_key exists in SQL but not Request/Receipt DTO",
+        "decision": "M04-provided stable key or deterministic M07 generation; scope and same-key/different-hash behavior"
+      },
+      {
+        "id": "DTO_SQL_02",
+        "difference": "unit_dictionary_release_ref exists in SQL but not Receipt DTO",
+        "decision": "Receipt must retain unit release provenance"
+      },
+      {
+        "id": "DTO_SQL_03",
+        "difference": "rounding_policy_ref exists in SQL but not Receipt DTO",
+        "decision": "Receipt must retain rounding policy provenance"
+      },
+      {
+        "id": "DTO_SQL_04",
+        "difference": "purpose exists in SQL but not Receipt DTO",
+        "decision": "bind to TrustedContext and preserve receipt provenance"
+      },
+      {
+        "id": "DTO_SQL_05",
+        "difference": "output_schema_ref/output_payload exist in SQL but not Receipt DTO",
+        "decision": "one canonical mapping to result_decimal; prohibit divergent duplicate outputs"
+      },
+      {
+        "id": "DTO_SQL_06",
+        "difference": "DTO result_decimal string is not explicitly bounded to SQL NUMERIC(38,12)",
+        "decision": "Owner sets exact integer/scale range, rounding, overflow and rejection rules"
+      },
+      {
+        "id": "DTO_SQL_07",
+        "difference": "DTO telemetry_aggregate has no explicit SQL mapping in the audited table",
+        "decision": "preserve aggregate receipt chain and schema in approved output representation"
+      },
+      {
+        "id": "DTO_SQL_08",
+        "difference": "DTO fact_version_refs versus SQL m07_calculation_fact_inputs rows",
+        "decision": "require exact bidirectional parity and manifest hash"
+      }
+    ],
+    "specialized_receipts": [
+      {
+        "model": "M07PathwayRatioReceipt",
+        "source": "core_schemas.py",
+        "operators": [
+          "KYN_TRP",
+          "SAM_SAH",
+          "LACTATE_PYRUVATE",
+          "FT3_RT3"
+        ],
+        "fields": [
+          "operator_version",
+          "fact_version_refs pair",
+          "unit_dictionary_release_ref",
+          "sampling_comparability_receipt_ref",
+          "normalized_unit",
+          "scale_factor",
+          "result",
+          "missing_reason",
+          "clinical_significance"
+        ]
+      },
+      {
+        "model": "LongitudinalChangeReceipt",
+        "source": "deep_patch_models.py",
+        "operators": [
+          "CHANGE_RATE or longitudinal/RCV operator mapping pending Owner"
+        ],
+        "fields": [
+          "input_fact_version_refs",
+          "policy_release_ref",
+          "variation_source_ref",
+          "status",
+          "reason_code",
+          "change_fraction",
+          "baseline_mean",
+          "baseline_sd",
+          "rcv_fraction",
+          "statistically_significant",
+          "clinical_significance",
+          "causal_inference=false"
+        ]
+      }
+    ],
+    "operator_response_mapping": "OWNER_DECISION_REQUIRED: determine whether CHANGE_RATE/METABOLITE_RATIO use generic M07CalculationReceipt with typed output payload, a discriminated receipt union, or dedicated Ports; no caller-side guessing."
+  },
+  "owner_decisions": [
+    {
+      "id": "P1E-OD-03",
+      "owners": [
+        "M01",
+        "M02",
+        "M03",
+        "M04"
+      ],
+      "topic": "M02ReadReceipt issuer, scope, exact versions, time, authorization, verification, M03 retrieval mechanism, expiry/reuse/revocation and persistence decision",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "id": "P1E-OD-04",
+      "owners": [
+        "M01",
+        "M03",
+        "M07",
+        "M04"
+      ],
+      "topic": "TrustedContext internal Port transport, request-field matching, Epoch/Guard verification and outbound revalidation",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "id": "P1E-OD-05",
+      "owners": [
+        "M02",
+        "M07",
+        "M08",
+        "M04"
+      ],
+      "topic": "M02EligibilityReceipt authoritative issuer, model, distinction from DeliveryEligibilityRequest/HFG/M08 receipt and revocation semantics",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "id": "P1E-OD-06",
+      "owners": [
+        "M07",
+        "M00_DB_MIGRATION",
+        "QA"
+      ],
+      "topic": "M07CalculationReceipt DTO/SQL field parity, Decimal precision/rounding/output payload/version mapping",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "id": "P1E-OD-07",
+      "owners": [
+        "M07",
+        "M04"
+      ],
+      "topic": "Receipt/Endpoint mapping for CHANGE_RATE, METABOLITE_RATIO and specialized operators",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "id": "P1E-OD-08",
+      "owners": [
+        "M02",
+        "M03",
+        "M01",
+        "M04"
+      ],
+      "topic": "M03PersonProfileProjection M02 read-proof coverage, per-field version vector and cross-owner rebuild consistency",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "id": "P1E-OD-09",
+      "owners": [
+        "M04",
+        "M07"
+      ],
+      "topic": "M07 CalculationRequest idempotency key issuer, scope, same-key/different-hash behavior and retry semantics",
+      "status": "DESIGN_REQUIRED"
+    }
+  ],
+  "contract_tests": [
+    "P1E-CONTRACT-01_M02ReadReceipt_exact_version_and_scope",
+    "P1E-CONTRACT-02_TrustedContext_transport_and_field_match",
+    "P1E-CONTRACT-03_Receipt_expiry_revocation_and_epoch",
+    "P1E-CONTRACT-04_M02EligibilityReceipt_issuer_and_semantics",
+    "P1E-CONTRACT-05_M07_DTO_SQL_decimal_parity",
+    "P1E-CONTRACT-06_M07_idempotency",
+    "P1E-CONTRACT-07_operator_receipt_type_mapping",
+    "P1E-CONTRACT-08_M03_profile_receipt_coverage",
+    "P1E-CONTRACT-09_blocked_calculation_has_no_numeric_value"
+  ],
+  "acceptance": {
+    "existing_p1e_golden_scenarios": 15,
+    "existing_reference_tests": 16,
+    "existing_results_unchanged": "PASS_REFERENCE_ONLY",
+    "added_contract_checks": 9,
+    "added_checks_change_existing_golden_denominator": false,
+    "l2_real_owner_port": "BLOCKED_UNTIL_OWNER_CR_AUTH03_AUTH04_PG16",
+    "l3_m17": "NOT_RUN"
+  },
+  "prohibitions": [
+    "no product code",
+    "no production DDL",
+    "no real patient data",
+    "no new authoritative fact store",
+    "no new persistent receipt table without Owner and CR",
+    "no client or LLM constructed TrustedContext",
+    "no personal data in M16 shared KB",
+    "no diagnostic/causal/action authorization"
+  ],
+  "canonical_detail_document": "04_方案编写工作区/20261104_P1方案统一与开发前规格/04_P1-E_M03-M07真实接口逐字段合同与差异裁决_V1.0候选版.md"
+}
