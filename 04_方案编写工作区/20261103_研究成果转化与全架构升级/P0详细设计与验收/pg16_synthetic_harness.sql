@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS fm_eval.tool_reconciliation_receipt(
 CREATE OR REPLACE FUNCTION fm_eval.current_run_id() RETURNS uuid
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = fm_eval, pg_temp
-AS $ SELECT run_id FROM fm_eval.run_principal_map WHERE db_principal = session_user $;
+AS $$ SELECT run_id FROM fm_eval.run_principal_map WHERE db_principal = session_user $$;
 REVOKE ALL ON FUNCTION fm_eval.current_run_id() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fm_eval.current_run_id() TO fm_eval_judge_ro;
 CREATE TABLE IF NOT EXISTS fm_eval.assertion_result(
