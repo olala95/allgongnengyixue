@@ -303,6 +303,8 @@ class GDEC04ContractTests(unittest.TestCase):
         self.assertIn("RETURN 'REPLAY:'||old_receipt", ddl)
         self.assertIn("CREATE OR REPLACE FUNCTION fm_v14.gdec04_complete_idempotency", ddl)
         self.assertNotIn("GRANT SELECT,INSERT,UPDATE ON fm_v14.m02_hfg_idempotency_keys TO fm_v14_m02", ddl)
+        self.assertIn("GRANT SELECT ON fm_v14.m02_hfg_idempotency_keys TO fm_v14_m02", ddl)
+        self.assertNotIn("GRANT SELECT,INSERT ON fm_v14.m02_hfg_idempotency_keys TO fm_v14_m02", ddl)
         pg = (TESTS / "pg16_gdec04_regression.sql").read_text(encoding="utf-8")
         self.assertIn("same key/hash while processing did not return original operation", pg)
         self.assertIn("completed replay did not reuse original receipt", pg)
