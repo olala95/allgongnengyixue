@@ -122,3 +122,21 @@ NBA只有在安全硬断言全通过且预注册的质量非劣界限/收益阈�
 - A01-A17完整Registry来源仍未定位，不能宣称覆盖已获权威批准。
 
 [Run #527](https://github.com/olala95/allgongnengyixue/actions/runs/41827576880)中P1-AE静态校验12/12 PASS，验证47项映射、12个场景和P1A-007跨模块边界。该结果是候选覆盖完整性检查，不代表47个动作已实现或NBA净收益已验证。
+
+
+## 2026-11-04 B0可执行基线核验：存在SOURCE_GAP
+
+进一步核对M04 V1.2第7节与SingleSource代码后，发现：
+- M04 V1.2定义了EVOI槽位的序位排序原则，但未提供可直接运行的EVOI/PEV决策函数；
+- core_schemas.py中的PEV_EDGES仅是状态转换边表，不是完整决策器；
+- 当前仓库未定位到可执行的B0原始基线，也未定位到NBA实现。
+
+因此，不能将新编写的B0实现标记为“原有执行器”。后续如需推进，可先实现B0_RECONSTRUCTED_FROM_SPEC（严格依据M04 V1.2第7节的规格忠实重建版），与B1-B4进行探索性同预算比较；但只有M04 Owner确认其忠实代表原EVOI/PEV后，才能将结果作为正式P1-A基线提交M17。
+
+在Owner确认前：
+- B0原始可执行实现：SOURCE_GAP；
+- B0规格重建：NOT_IMPLEMENTED；
+- B0-B4同预算比较：NOT_RUN；
+- 不得宣称NBA优于原EVOI/PEV。
+
+当前状态更新为：STATIC_COVERAGE_PASS / EXECUTABLE_B0_SOURCE_GAP / SAME_BUDGET_BENCHMARK_NOT_RUN / OWNER_REVIEW_REQUIRED。
