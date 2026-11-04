@@ -6,6 +6,7 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/pg16_synthetic_harness.sql"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0_release_gate_synthetic_harness.sql"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0_release_gate_pg16.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p1f_pg16_acceptance.py"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_pg16_synthetic_acceptance.py"
       - ".github/workflows/p0-synthetic-pg16.yml"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_independent_judge.py"
@@ -22,6 +23,7 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/pg16_synthetic_harness.sql"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0_release_gate_synthetic_harness.sql"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0_release_gate_pg16.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p1f_pg16_acceptance.py"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_pg16_synthetic_acceptance.py"
       - ".github/workflows/p0-synthetic-pg16.yml"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_independent_judge.py"
@@ -67,6 +69,8 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0_release_gate_synthetic_harness.sql"
       - name: Execute synthetic Consent, M16 and M04/DEV05 PG16 acceptance tests
         run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0_release_gate_pg16.py"
+      - name: Execute P1-F synthetic PG16 subject tenant and epoch reference tests
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p1f_pg16_acceptance.py"
       - name: Execute VU01 SyntheticActivationAdapter positive and negative tests
         run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_synthetic_activation_adapter.py"
       - name: Execute P0-C 15-event synthetic contract and delivery tests
