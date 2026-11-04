@@ -198,5 +198,36 @@ class ReleaseGateStaticTests(unittest.TestCase):
         ids=[x["scenario_id"] for x in report["l1_mock_scenarios"]+report["l2_pg16_reference_scenarios"]]
         self.assertEqual(len(set(ids)),24)
 
+    def test_m16_real_extension_matrix_has_20_cases_and_does_not_claim_execution(self):
+        matrix=read(ROOT/"04_方案编写工作区/20261103_研究成果转化与全架构升级/14_M16真实检索扩展PG16验收矩阵_V1.0.md")
+        ids=re.findall(r"(?m)^\| (M16-PG-\d{3}) \|",matrix)
+        self.assertEqual(len(ids),20)
+        self.assertEqual(len(set(ids)),20)
+        for required in ("pgvector","ParadeDB","Tokenizer","Embedding","HNSW","Hybrid Fusion","Tenant RLS","Recall/Precision","P95","迁移/回滚","NOT_RUN"):
+            self.assertIn(required,matrix)
+        self.assertIn("EXTENSION_PROFILE_UNPINNED",matrix)
+        self.assertIn("execution_allowed=false",matrix)
+
+    def test_medical_safety_review_package_requires_qualified_human_signoff(self):
+        review=read(ROOT/"04_方案编写工作区/20261103_研究成果转化与全架构升级/13_功能医学医学安全与循证专业审查包_V1.0.md")
+        for required in ("临床医学负责人","临床营养负责人","临床药学/药师","循证医学/医学信息专家","红旗症状","高风险人群","药物-营养素","反证","NOT_APPROVED"):
+            self.assertIn(required,review)
+        self.assertIn("不能代替",review)
+        self.assertIn("CRITICAL/HIGH",review)
+
+    def test_release_gate_keeps_professional_review_and_real_m16_execution_blocked(self):
+        gate=json.loads(read(P0/"release_readiness_gate.json"))
+        medical=gate["medical_safety_review"]
+        self.assertEqual(medical["status"],"NOT_APPROVED")
+        self.assertTrue(medical["ai_pre_review_is_not_professional_signoff"])
+        w9=next(x for x in gate["workstreams"] if x["id"]=="W9_MEDICAL_SAFETY_PROFESSIONAL_REVIEW")
+        self.assertEqual(w9["tracking_issue"],5)
+        self.assertEqual(w9["signed_reviews"],0)
+        self.assertFalse(w9["medical_review_approved"])
+        w6=next(x for x in gate["workstreams"] if x["id"]=="W6_M16_CONSENT_M04_DEV05")
+        self.assertEqual(w6["m16_real_extension_acceptance"]["executed"],0)
+        self.assertFalse(w6["m16_real_extension_acceptance"]["candidate_ddl_executed"])
+        self.assertEqual(w6["m16_real_extension_acceptance"]["real_retrieval_acceptance"],"NOT_RUN")
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
