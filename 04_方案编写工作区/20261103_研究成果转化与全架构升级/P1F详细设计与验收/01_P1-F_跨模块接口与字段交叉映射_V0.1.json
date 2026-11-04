@@ -285,16 +285,77 @@
         "m00_audit_log"
       ],
       "p1f_rule": "Audit/event log is not a personal conversation or report archive. No source-text search from M00 audit unless a separately approved data owner contract explicitly says so."
+    },
+    {
+      "module": "F01",
+      "role": "Candidate user ingress, anonymous session and gradual profile capture",
+      "source_file": "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01原子动作契约与合成验收用例_V0.5.json",
+      "review_file": "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01_V0.6静态审查结果与结构化验收用例.json",
+      "candidate_models": {
+        "InboundEvent": [
+          "event_id",
+          "session_id",
+          "client_message_id",
+          "channel",
+          "text",
+          "actor_id",
+          "occurred_at",
+          "received_at",
+          "trace_id",
+          "synthetic_tag"
+        ],
+        "FactWriteProposal": [
+          "proposal_id",
+          "subject_id",
+          "source_event_id",
+          "source_span",
+          "fact_type",
+          "value",
+          "unit",
+          "effective_at",
+          "certainty",
+          "consent_epoch",
+          "expected_fact_version"
+        ]
+      },
+      "candidate_actions": [
+        "F01-01.a01",
+        "F01-05.a01",
+        "F01-05.a04"
+      ],
+      "candidate_event": "ChatMessageAccepted",
+      "current_status": {
+        "f01_meta": "CANDIDATE_NOT_APPROVED",
+        "test_status": "NOT_RUN",
+        "implementation_status": "NOT_IMPLEMENTED"
+      },
+      "open_review_findings": [
+        "F01-A07",
+        "F01-A08",
+        "F01-A11",
+        "F01-A13",
+        "F01-A21",
+        "F01-A22"
+      ],
+      "retention_gap": "F01-A21 OPEN: anonymous session TTL, sensitive-field isolation, log minimization and deletion/revocation linkage not settled.",
+      "m00_event_boundary": {
+        "source_file": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/10_DELIVERABLES/M00-DEV04_工程任务书与验收规格_V1.0.docx",
+        "rule": "Event payload carries minimal opaque object references and versions; no health plaintext, report original or complete dialogue. Sensitive payload keys are negative-test rejects.",
+        "event_catalog_status": "CANDIDATE_ONLY; no ChatMessageAccepted domain event registered/approved."
+      },
+      "p1f_rule": "F01 InboundEvent.text is a candidate ingress input and FactWriteProposal.source_event_id/source_span are candidate provenance pointers. They do not prove durable original-text storage, retention, query API or current authorization. Until F01/M00/M01 Owners approve the content owner/read port/retention/deletion contract, narrative recall remains fail-closed."
     }
   ],
   "source_owner_gap": {
     "status": "BLOCKED_OWNER_UNRESOLVED",
-    "current_registry_scan": "No explicit canonical owner/read port found for raw conversation messages, uploaded report originals, OCR full text/spans or clinician narrative notes.",
+    "current_registry_scan": "Ownership Registry has no explicit canonical raw conversation/report/OCR content-store object or ReadPort. F01 V0.5 proposes InboundEvent.text, ChatMessageAccepted and FactWriteProposal.source_event_id/source_span, but F01 is CANDIDATE_NOT_APPROVED/NOT_IMPLEMENTED and F01 V0.6 retains open retention/idempotency/session findings. M00 DEV04 explicitly limits event payload to minimal references/versions and forbids health plaintext, report original and complete dialogue. Therefore F01 candidate ingress is not a durable narrative archive or retrieval Port.",
     "prohibited_assumptions": [
       "M02 source_ref automatically means report full text is retrievable",
       "M00 audit log is a legal narrative corpus",
       "M04 task log is a patient conversation archive",
-      "M16 shared knowledge index may store personal narratives"
+      "M16 shared knowledge index may store personal narratives",
+      "F01 InboundEvent.text or ChatMessageAccepted automatically means the original message is durably retained and retrievable.",
+      "FactWriteProposal.source_event_id/source_span proves an approved source content store exists."
     ],
     "required_decisions": [
       "source inventory",
@@ -306,7 +367,8 @@
       "retention/deletion",
       "revocation/cache/index consumers",
       "embedding processing location and third-party terms",
-      "assistant/system/tool text exclusion"
+      "assistant/system/tool text exclusion",
+      "F01 anonymous/session message content retention and privacy lifecycle; M00 event reference semantics; source-event resolution ReadPort and versioned source span"
     ]
   },
   "existing_gates": [
@@ -342,6 +404,11 @@
     {
       "id": "G-P0D-02",
       "status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "id": "F01-V0.6-A21",
+      "status": "OPEN",
+      "meaning": "Anonymous session retention, sensitive log minimization and deletion/revocation linkage unresolved."
     }
   ],
   "no_new_persistent_models": [
