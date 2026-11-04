@@ -112,6 +112,9 @@ class ReleaseGateStaticTests(unittest.TestCase):
         self.assertEqual(self.events["global_approval"]["owner_signatures"],[])
         self.assertEqual(self.events["global_approval"]["cr_approvals"],[])
         self.assertFalse(self.events["global_approval"]["production_registration_allowed"])
+        self.assertEqual(self.events["consumer_discovery"]["dev04_catalog_scan"]["domain_events_registered"],0)
+        self.assertEqual(self.events["consumer_discovery"]["source_spec_scan"]["exact_p0c_event_name_mentions_found"],0)
+        self.assertEqual(self.events["consumer_discovery"]["full_repository_port_handler_scan"],"NOT_RUN")
         for event in self.events["events"]:
             with self.subTest(event=event["event_type"]):
                 self.assertEqual(event["source_owner_signoff"]["status"],"PENDING")
