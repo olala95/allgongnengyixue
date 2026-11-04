@@ -271,3 +271,16 @@ P1-F的24个场景仅形成候选注册文件，不直接修改既有25组P0断�
 - 检查覆盖24个场景、23项P1-F候选断言、M04源场景引用、M17既有25组P0断言映射、F01入口候选与M00事件payload边界、AUTH03/M16/M04/M17审批门禁。
 
 此CI不执行PG16业务数据库、AUTH03真实授权、M16检索扩展、AUTH04撤权消费者或M17四角色运行。所有24个场景仍NOT_RUN。
+
+
+## 9. 2026-11-04 L1/L2合成执行证据
+
+本轮新增了独立Mock Owner-Port参考运行器，并将其纳入SingleSource CI：
+
+- L1 Mock：21/24候选场景执行MOCK_ONLY_PASS；PHR-013/014/015因只允许PG16/M17层而保持BLOCKED_GATE。
+- P1-F Mock Runtime专属回归测试：23项通过。
+- L2 PG16参考策略测试：6/6通过，覆盖合成主体/租户RLS、未映射与过期epoch拒绝、epoch推进后的下一次读取及last-sink拒绝、数据库session_user身份绑定、ReadPort角色写入/读取principal map拒绝。
+- SingleSource Run #398：https://github.com/olala95/allgongnengyixue/actions/runs/41817976086
+- PG16 Run #170：https://github.com/olala95/allgongnengyixue/actions/runs/41817976497
+
+这些结果不改变本文件中的Owner/CR阻断，也不把24个候选场景登记为M17正式场景。L1使用Mock Ports，L2使用单独合成RLS参考模型；都不是M01 AUTH03/AUTH04生产兼容、真实M02/M03 Owner ReadPort或临床有效性认证。
