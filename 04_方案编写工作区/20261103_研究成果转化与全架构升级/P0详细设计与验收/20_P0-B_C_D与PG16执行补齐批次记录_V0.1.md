@@ -143,3 +143,38 @@ P0-A、P0-B、P0-C、P1-F的Owner/CR签核与既有数据库只读基线已集�
 https://github.com/olala95/allgongnengyixue/issues/4
 
 **最终裁决：** P0-B/C/D和M16/Consent/M04/DEV05的合成技术参考测试已有显著运行证据；正式Owner/CR批准、真实旧库只读基线、M16真实扩展性能、M04/DEV05批准后候选DDL验收仍未完成。不得关闭P0-A，不得合并PR，不得生产放行。
+
+
+## 8. 2026-11-04 再次重跑结果（优先于第7节旧Run编号）
+
+第7节记录的是Run #137/#73。本节更新为本轮最新提交对应的Run #138/#74，旧证据仍保留作历史记录。
+
+### PG16 Run #138
+- URL：https://github.com/olala95/allgongnengyixue/actions/runs/41815357032
+- PostgreSQL 16.15，Job SUCCESS。
+- M05 Receipt / PG16 / RLS / 权限：40项通过。
+- P0-C候选事件机制：15项通过。
+- SyntheticActivationAdapter：11项通过。
+- 虚拟用户仿真与独立Judge：7项通过。
+- 合计73项通过。
+- 900个SUT证据节点与900个Oracle节点匹配，Independent Judge为PASS / INDEPENDENT_900_NODE_ORACLE_MATCH。
+- Evidence digest：98bb42daad1e8a45542ec900ab755d77181201bbd924c9c26ba8b9f263761b5f。
+- 报告SHA-256：4e8684bc7fc19fe1a0bdce31ae3c7ca1e6cc4dc6ab49f521be4cd169107f32fb。
+- Artifact ID：13314700610。
+
+### P0-D物理角色隔离 Run #74
+- URL：https://github.com/olala95/allgongnengyixue/actions/runs/41815357045
+- Job SUCCESS，12个服务容器隔离检查完成。
+- GroundTruth、Disclosure Broker、Actor、Simulator、SUT、Independent Judge、ResultWriter Client七个角色的网络探测全部PASS。
+- 容器身份、挂载、独立数据库卷、无宿主机端口、允许/禁止网络边及外部出口阻断均通过。
+- 报告SHA-256：8b648ff0f08441f7b15de9da27b2ba4de7b626523d4b76eecf5236bf84e6eb73。
+- Artifact ID：13314577108。
+
+### SingleSource Run #361
+- URL：https://github.com/olala95/allgongnengyixue/actions/runs/41815357184
+- 静态/合同测试97项通过。
+- P0-A诊断39项：22 PASS、8 BLOCKED_CR、7 BLOCKED_OWNER、2 NOT_RUN、0 FAIL。
+- P0-A仍为BLOCKED_CR；既有数据库只读基线仍未执行。
+
+### 当前裁决
+P0-B/C/D在本轮合成PG16和CI隔离范围内取得成功运行证据；不等于Owner/CR正式批准、生产事件注册、生产环境隔离认证或临床有效性认证。P0-A及P1-F正式Owner/CR/M17门禁继续保持未关闭。PR #2保持Draft，不修改main、不合并。
