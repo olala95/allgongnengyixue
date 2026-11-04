@@ -109,3 +109,16 @@ NBA只有在安全硬断言全通过且预注册的质量非劣界限/收益阈�
 - NBA净收益达到预注册门槛，否则保留现有EVOI/PEV不升级。
 
 **当前状态：** COVERAGE_MATRIX_CANDIDATE / REGISTRY_SOURCE_GAP / OWNER_REVIEW_REQUIRED / NOT_RUN。
+
+
+## 2026-11-04 P1-A 47原子动作至12场景候选覆盖补齐
+
+新增候选语义映射：
+- 47个F01 V0.5原子动作均映射到一个或多个P1-A候选场景；
+- 12个P1-A场景均有覆盖记录；
+- P1A-007明确标记为跨模块M07执行合同覆盖，关联`NUTRIENT_ARITHMETIC`与`MEAL_SOLVER`，不虚构F01原子动作；
+- 所有映射均为`CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED`；
+- 12个ActionExecutionContract代码仍未映射到F01执行器/Owner Port，等待M04/A01 Owner确认；
+- A01-A17完整Registry来源仍未定位，不能宣称覆盖已获权威批准。
+
+[Run #527](https://github.com/olala95/allgongnengyixue/actions/runs/41827576880)中P1-AE静态校验12/12 PASS，验证47项映射、12个场景和P1A-007跨模块边界。该结果是候选覆盖完整性检查，不代表47个动作已实现或NBA净收益已验证。
