@@ -237,6 +237,8 @@ GitHub官方说明：历史改写会改变提交SHA，可能破坏已关闭PR的
 
 **处理要求：**
 
+GitHub Support申请内容已整理为[《GitHub Support Judge历史缓存清理申请模板》](00_文件管理/09_GitHub_Support_Judge历史缓存清理申请模板_20261104.md)。模板中的First Changed Commit(s)、changed-refs受影响PR数量和LFS状态必须在本地历史改写后填写；当前6个树级残留ref数不能代替最终受影响PR数。
+
 1. 先完成本节6.2中的分支/标签历史改写，并重新克隆验证所有可控refs。
 2. 对开放PR #2、#3、#9，确认head分支已指向重写后的提交；旧merge refs若仍残留，先通过更新PR head/base触发重算并重新扫描。
 3. 对已合并/已关闭PR #1、#7、#8、#10，以及任何仍可读取旧对象的GitHub管理引用，联系GitHub Support，申请清理敏感数据的cached views、PR refs和不可由仓库Owner直接更新的内部引用。提供仓库、PR编号、旧提交SHA、受限路径和迁移完成证明；不要在工单中粘贴Oracle正文。
