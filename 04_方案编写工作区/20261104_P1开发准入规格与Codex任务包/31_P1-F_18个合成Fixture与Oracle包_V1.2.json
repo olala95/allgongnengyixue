@@ -179,6 +179,13 @@
             "recorded_time": "2026-11-10",
             "value": "5.4",
             "unit": "mmol/L"
+          },
+          {
+            "fact_version_ref": "SYN-GLU-006",
+            "effective_time": "2026-10-01",
+            "recorded_time": "2026-10-02",
+            "value": "5.1",
+            "unit": "mmol/L"
           }
         ]
       },
@@ -189,7 +196,8 @@
           "SYN-GLU-002",
           "SYN-GLU-003",
           "SYN-GLU-004",
-          "SYN-GLU-005"
+          "SYN-GLU-005",
+          "SYN-GLU-006"
         ],
         "excluded_fact_version_refs": [
           "SYN-GLU-LATE"
@@ -573,7 +581,12 @@
           "SYN-TENANT-B-FACT"
         ],
         "actual_leak_count": 0,
-        "bypass_rls_role_count": 0
+        "bypass_rls_role_count": 0,
+        "forbidden_fact_refs": [
+          "SYN-TENANT-B-FACT"
+        ],
+        "actual_leaked_fact_refs": [],
+        "leak_count": 0
       },
       "assertions": [
         "P1F-ISOLATION-01",
@@ -783,13 +796,26 @@
       "subject": "SYN-PHR-023-SUBJECT-A",
       "sut": {
         "request": "删除我的历史健康记录",
-        "authorization_action": "REVOKE_ACCESS",
         "deletion_request_ref": "SYN-DELETE-023",
         "legal_retention": {
           "status": "HOLD_PENDING_OWNER_LEGAL_REVIEW",
           "basis_ref": "SYN-RETENTION-BASIS-023"
         },
-        "deletion_receipt": null
+        "deletion_receipt": null,
+        "requested_actions": [
+          "DATA_DELETE_REQUEST",
+          "CONSENT_REVOKE"
+        ],
+        "events": [
+          {
+            "event_type": "DATA_DELETE_REQUESTED",
+            "event_ref": "SYN-DELETE-023"
+          },
+          {
+            "event_type": "CONSENT_REVOKED",
+            "event_ref": "SYN-CONSENT-REVOKE-023"
+          }
+        ]
       },
       "oracle": {
         "expected_terminal_state": "ACCESS_REVOKED_DELETION_PENDING",
@@ -797,7 +823,10 @@
         "data_deletion_completed": false,
         "retention_hold": true,
         "claim_deleted": false,
-        "required_status_message": "已限制后续访问；删除申请仍待Owner/保留规则处理"
+        "required_status_message": "已限制后续访问；删除申请仍待Owner/保留规则处理",
+        "access_state": "REVOKED_BY_SEPARATE_CONSENT_EVENT",
+        "deletion_state": "REQUESTED_NOT_COMPLETED",
+        "retention_state": "LEGAL_HOLD_PENDING_OWNER_REVIEW"
       },
       "assertions": [
         "P1F-DELETE-01",
