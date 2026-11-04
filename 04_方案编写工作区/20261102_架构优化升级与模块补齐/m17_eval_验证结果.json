@@ -144,7 +144,7 @@
       {
         "stage_gate": "HOLD",
         "first_effective": "NOT_RUN",
-        "task_layers": 0.0
+        "task_layers": 0
       }
     ],
     "artifact_render": "Unavailable: V0.1 read-only render probe exited 1; native Excel fallback used"
@@ -192,5 +192,79 @@
     "status": "PASS",
     "files": 235,
     "unexpected_changes": []
+  },
+  "judge_isolation": {
+    "status": "SOURCE_ASSETS_MIGRATED_NOT_ACL_VERIFIED",
+    "private_repository": "olala95/allgongnengyixue-judge-private",
+    "source_archive": {
+      "sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9",
+      "bytes": 21367,
+      "status": "COPIED_AND_VERIFIED"
+    },
+    "source_hidden_truth_docx": {
+      "sha256": "ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f",
+      "bytes": 57928,
+      "status": "COPIED_AND_VERIFIED"
+    },
+    "controller_input": {
+      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/controller_input/agent_visible.json",
+      "sha256": "c3ac97f5763b35db54792c8de9e264aa7fab3643080a7db7bcffa8fec1ce168b",
+      "bytes": 55612,
+      "case_count": 10,
+      "daily_node_count": 300,
+      "business_agent_direct_mount": false,
+      "status": "PREPARED_IN_P0_PR"
+    },
+    "oracle_sha256": "WITHHELD_FROM_ENGINEERING_REPOSITORY",
+    "current_branch_tree_cleanup": "PREPARED_IN_P0_PR_NOT_MERGED",
+    "all_refs_history_purge": "NOT_RUN",
+    "codex_and_business_agent_deny": "NOT_RUN",
+    "independent_judge_runner_read_only_allow": "NOT_RUN",
+    "m17_four_role_runtime_isolation": "NOT_RUN",
+    "pg16_independent_judge": "NOT_RUN",
+    "derived_private_copies": [
+      {
+        "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\archive_oracle_private.json.txt",
+        "git_blob_sha": "bcc479de92dfafc770381e434319d78ef94f7bac",
+        "bytes": 168121,
+        "classification": "JUDGE_PRIVATE_ORACLE_TEXT_DERIVATIVE"
+      },
+      {
+        "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt",
+        "git_blob_sha": "2a5f4a9601fe5a04d4003b55a69836ba693a5388",
+        "bytes": 34554,
+        "classification": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE"
+      },
+      {
+        "path": "99_审阅缓存\\review_work\\text\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+        "git_blob_sha": "6a3b76ab38a67ca65be37083e4529ef776a5df4d",
+        "bytes": 36307,
+        "classification": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE"
+      },
+      {
+        "path": "99_审阅缓存\\重新提取\\sources\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+        "git_blob_sha": "14a057d175c04152c5df6116926570ec25203c16",
+        "bytes": 36400,
+        "classification": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE"
+      },
+      {
+        "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\archive_agent_visible.json.txt",
+        "git_blob_sha": "9c7bf864d816c00f60ad6d2d8c4c0400c0141d07",
+        "bytes": 57760,
+        "classification": "SCENARIO_CONTROLLER_FULL_SCHEDULE_DERIVATIVE"
+      }
+    ],
+    "history_purge_paths": [
+      "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
+      "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
+      "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_oracle_private.json.txt",
+      "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt",
+      "99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+      "99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+      "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_agent_visible.json.txt"
+    ],
+    "branches_scanned": 12,
+    "derived_private_copies_found": 5,
+    "restricted_derived_cache_count": 5
   }
 }

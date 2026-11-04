@@ -1,0 +1,14 @@
+{
+  "manifest_schema": "scenario-controller-input/1.0",
+  "dataset_id": "health-management-agent-10x30",
+  "dataset_version": "v0.1",
+  "package_role": "SCENARIO_CONTROLLER_ONLY",
+  "source_archive_sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9",
+  "agent_visible_sha256": "c3ac97f5763b35db54792c8de9e264aa7fab3643080a7db7bcffa8fec1ce168b",
+  "bytes": 55612,
+  "case_count": 10,
+  "daily_node_count": 300,
+  "business_agent_direct_mount": false,
+  "business_agent_receives": "one current case/day PatientTurn projection only",
+  "oracle_included": false
+}
