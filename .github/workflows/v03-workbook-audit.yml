@@ -11,6 +11,7 @@ on:
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/11_Codex开发包路线图与验收台账_V0.2候选版.xlsx.inspect.ndjson"
       - "scripts/audit_v03_workbook.py"
       - "scripts/materialize_v03_raci_columns.py"
+      - "scripts/verify_v03_excel_desktop.ps1"
       - ".github/workflows/v03-workbook-audit.yml"
   workflow_dispatch:
 
