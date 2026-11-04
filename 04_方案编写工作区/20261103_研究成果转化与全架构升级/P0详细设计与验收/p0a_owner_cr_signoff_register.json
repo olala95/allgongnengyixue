@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "artifact_id": "P0A-OWNER-CR-SIGNOFF-REGISTER",
   "status": "BLOCKED_OWNER_CR",
-  "diagnostic_run_id": 41819684373,
-  "diagnostic_run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819684373",
+  "diagnostic_run_id": 41821212945,
+  "diagnostic_run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41821212945",
   "diagnostic_summary": {
     "findings": 39,
     "pass": 22,
