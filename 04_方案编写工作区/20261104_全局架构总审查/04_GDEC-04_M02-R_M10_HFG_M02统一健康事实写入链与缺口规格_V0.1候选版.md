@@ -549,4 +549,4 @@ CR-032只负责对象唯一归属与引用边界，不应被用来一次性批�
 - 既有M02/M01 PG16回归16项断言PASS；
 - GDEC-04候选物理合同/SQL回归31个命名断言PASS。
 
-执行回执见GDEC-04工程规格与验收包/tests/execution-results/2026-11-04_run-41845804842.yaml。该结果只证明候选DDL/约束/RLS/角色边界/部分Outbox事务测试通过；不代表76项端到端矩阵完成，不代表M02-R/M10应用服务集成，不代表M00领域事件获批，不代表Independent Judge通过，也不代表生产迁移批准。整体状态继续HOLD。
+执行回执见GDEC-04工程规格与验收包/tests/execution-results/latest_successful_run.yaml。该结果只证明候选DDL/约束/RLS/角色边界/部分Outbox事务测试通过；不代表76项端到端矩阵完成，不代表M02-R/M10应用服务集成，不代表M00领域事件获批，不代表Independent Judge通过，也不代表生产迁移批准。整体状态继续HOLD。
