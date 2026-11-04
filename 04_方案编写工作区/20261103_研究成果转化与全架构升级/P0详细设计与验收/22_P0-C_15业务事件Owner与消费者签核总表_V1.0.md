@@ -76,3 +76,14 @@ M00 DEV04只能批准公共事件基础设施，不能代替业务源Owner批准
 必须由真实责任人完成：源Owner签字、正式CR编号与批准、真实消费者Owner确认、DEV04正式注册、消费者部署与ACK验收。
 
 在所有签核前：不更新DEV04生产allowlist、不发布正式业务事件、不把15个事件状态从PENDING_CR改成APPROVED。
+
+## 7. 2026-11-04合成事件运行证据
+
+PG16 Run #170 中，P0-C候选事件机制测试15/15通过，验证候选目录载入、Outbox/Inbox幂等、事件序列/乱序守卫、事务回滚一致性、敏感Payload拒绝等合成机制。
+
+- Run：https://github.com/olala95/allgongnengyixue/actions/runs/41817976497
+- 这15项是候选事件机制的合成运行测试，不是15个业务事件已获CR、已注册DEV04或已由真实消费者订阅。
+- 新增机器签核登记文件记录15个事件和51个候选消费域扫描目标；51项均为UNVERIFIED_CANDIDATE，不能计作真实消费者清单。
+- 源Owner、M00 DEV04、真实消费者Owner、Security/Privacy和QA签核仍全部PENDING。
+
+因此，P0-C的可靠事件基础机制在合成环境已验证；业务事件批准、生产注册、消费者部署与ACK仍未完成。
