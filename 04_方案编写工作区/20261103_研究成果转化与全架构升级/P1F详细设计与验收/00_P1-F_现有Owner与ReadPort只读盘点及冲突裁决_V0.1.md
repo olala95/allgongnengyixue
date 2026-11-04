@@ -2,7 +2,7 @@
 
 **版本：V0.1-CANDIDATE｜日期：2026-11-04｜分支：research/full-agent-technology-transfer-v1**  
 **基线HEAD：8d8436c0205407d76eda1216c6c860e08c611f84**  
-**状态：READ_ONLY_AUDIT_COMPLETE / OWNER_DECISIONS_OPEN / NOT_APPROVED / NOT_RUN**
+**状态：READ_ONLY_AUDIT_COMPLETE / STATIC_CI_PASS / OWNER_DECISIONS_OPEN / NOT_APPROVED / PG16_NOT_RUN / M17_NOT_RUN**
 
 ## 1. 本文件的结论
 
@@ -259,3 +259,15 @@ P1-F的24个场景仅形成候选注册文件，不直接修改既有25组P0断�
 - 不能将个人真实健康资料用于本次测试。
 
 **本次盘点结论：** P1-F的结构化个人事实、只读投影和共享医学知识的候选合同可被清晰界定；个人叙述语义回忆、M03投影归属冲突、M03缺失语义映射、M16 PathQuery release映射及授权/执行审批仍为明确阻断项。所有阻断均已具体化为Owner决议，而不是留作模糊的“后续优化”。
+
+
+## 8. P1-F静态候选资产CI证据（2026-11-04）
+
+[GitHub Actions Run #41804441151](https://github.com/olala95/allgongnengyixue/actions/runs/41804441151) SUCCESS。
+
+- P1-F静态候选合同校验：STATIC_ASSET_VALID_WITH_RUNTIME_GATES_OPEN；
+- P1-F专属unittest：18/18 PASS；
+- 同一SingleSource工作流四组自动化测试：97项PASS；
+- 检查覆盖24个场景、23项P1-F候选断言、M04源场景引用、M17既有25组P0断言映射、F01入口候选与M00事件payload边界、AUTH03/M16/M04/M17审批门禁。
+
+此CI不执行PG16业务数据库、AUTH03真实授权、M16检索扩展、AUTH04撤权消费者或M17四角色运行。所有24个场景仍NOT_RUN。
