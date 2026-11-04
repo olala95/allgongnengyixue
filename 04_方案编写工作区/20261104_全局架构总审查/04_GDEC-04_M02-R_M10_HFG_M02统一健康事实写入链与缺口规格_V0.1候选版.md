@@ -550,3 +550,19 @@ CR-032只负责对象唯一归属与引用边界，不应被用来一次性批�
 - GDEC-04候选物理合同/SQL回归31个命名断言PASS。
 
 执行回执见GDEC-04工程规格与验收包/tests/execution-results/latest_successful_run.yaml。该结果只证明候选DDL/约束/RLS/角色边界/部分Outbox事务测试通过；不代表76项端到端矩阵完成，不代表M02-R/M10应用服务集成，不代表M00领域事件获批，不代表Independent Judge通过，也不代表生产迁移批准。整体状态继续HOLD。
+
+
+---
+
+## 18. GDEC-04 A—F 工程规格补齐与编号纠错记录（2026-11-04）
+
+本轮对 GDEC-04 六项交付做了第二轮工程复核，补齐字段、状态、Port、错误码、幂等、恢复和跨模块权属。重要纠错：
+
+1. M02-FACT01 V1.1 中 FACT01 下属 F01—F08 是子规格文件；不得将 F03（HealthFact 主模型）误解为独立 FACT03 子域。
+2. SourceEvidenceRef 与 FactVersionSource 明确归 M02 FACT01/F04；M02-R/M10 只拥有各自原始来源对象与核验流程。
+3. 当前可见 V1.1/V1.2 基线未定义独立 FACT03。FACT03 保持 RESERVED/OWNER_DECISION；不得把来源证据对象搬入一个未经批准的 FACT03。
+4. HFG 统一合同升级为 ProposalBatch + ProposalItem + ItemDecisionReceipt + BatchReceipt；显式 INDEPENDENT_ITEMS/ALL_OR_NOTHING、同 key 同 hash 回执复用、异 hash 拒绝和 UNKNOWN 对账。
+5. M10 高频 Device Raw Stream 不再定义为 DailyRecord 子类型；M10 维护 DeviceSyncBatch/游标，原始高频点归 M02 Telemetry 专用合同。
+6. M02-R 增加 ReportDocument 报告级聚合，ReportArtifact/Version 只表示附件及不可变字节版本。
+
+本轮规格均为候选冻结/Owner 审阅状态；未批准 SingleSource、生产 DDL、OpenAPI、临床规则或医疗行动。40 项合成参考模型验收与 PG16 候选合同回归必须保留独立证据；原 76 项端到端矩阵仍 NOT_RUN，真实服务集成和 Independent Judge 仍 HOLD。

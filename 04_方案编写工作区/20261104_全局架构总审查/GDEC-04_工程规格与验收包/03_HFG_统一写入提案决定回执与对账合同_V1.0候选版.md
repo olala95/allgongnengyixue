@@ -1,7 +1,7 @@
 # HFG 统一写入提案、决定回执与对账合同
 
-V1.0候选版｜2026-11-04  
-状态：PROPOSED / OWNER_REVIEW / CR_REQUIRED / NOT_APPROVED / NOT_RUN / HOLD
+V1.1候选基线冻结版｜2026-11-04  
+状态：CANDIDATE_BASELINE_FROZEN / OWNER_SIGNOFF_PENDING / CR_REQUIRED / NOT_APPROVED / HOLD
 
 ## 1. 原则
 
@@ -107,3 +107,92 @@ ReconciliationReceipt记录reconciliation_ref、operation_ref、key hash、reque
 ## 13. 待Owner/CR确认
 
 M02确认FACT02决定对象、proposal持久化权属、事务边界和CAS；M01确认授权重验Port；M00确认事件Envelope/Outbox/错误码；M08确认安全前置；M17确认独立验证和专业审核回执。新增对象、字段、事件、权限均走专项CR。
+
+
+---
+
+## 14. ProposalBatch / ProposalItem / Receipt 完整合同
+
+### 14.1 批量对象
+
+M02-FACT01 V1.1 已明确提出 Proposal Header + Proposal Item、逐项决定和显式部分成功。故 HFG 统一合同必须采用三层对象：
+
+1. **ProposalBatch**：一次提交边界、来源批次、Purpose/Consent、幂等、原子性模式和 item 数。
+2. **ProposalItem**：一个可独立校验/决定/写入的最小事实提案。
+3. **ItemDecisionReceipt + BatchReceipt**：每个 item 一份不可变决定回执，批次再汇总，不用一个 batch status 覆盖各 item 结果。
+
+### 14.2 ProposalBatch 字段
+
+| 字段 | 类型/要求 | 约束 |
+|---|---|---|
+| batch_ref、batch_version | opaque ID/int | 租户内唯一；追加版本 |
+| tenant_ref、subject_ref | opaque ID | 从 M01 可信上下文获得 |
+| producer_module、operation_code | enum/string | M02-R、M10、M07、PROFESSIONAL_ENTRY、DEVICE_ADAPTER |
+| source_batch_ref | opaque ref | 指向原件/日记/设备批次，不复制原文 |
+| purpose_ref、consent_ref、authorization_epoch | ref/ref/int | 提交前与提交时重验 |
+| submitted_by_actor_ref | ActorRef | 可信 Principal/Actor 上下文 |
+| atomicity_mode | enum | INDEPENDENT_ITEMS（默认候选）或 ALL_OR_NOTHING |
+| item_count | int > 0 | 必须等于实际 item 数 |
+| idempotency_key_hash、request_hash | hex64 | 同 key 同 hash 重放返回原 BatchReceipt；同 key 异 hash 拒绝 |
+| schema_release_ref、policy_release_ref | release refs | 冻结本次解析规则和门禁版本 |
+| trace_id、correlation_id | string/ref | 用于跨模块追踪 |
+
+### 14.3 ProposalItem 字段
+
+每个 item 至少包含：`item_ref`、`batch_ref`、`item_index`、`proposal_ref/version`、`fact_type`、`metric_code`、`payload_schema_ref`、`source_module`、`source_ref`、`source_version_ref`、`source_origin`、`source_evidence_refs[]`、`asserted_by_actor_ref`、`recorded_by_actor_ref`、`purpose_ref`、`consent_ref`、`authorization_epoch`、`raw_value/raw_unit`、`normalized_value_candidate/normalized_unit_candidate`、`unit_dictionary_release_ref`、`effective_time/date/period/precision`、`recorded_at/received_at`、`specimen/assay/physiological_context refs`、`expected_version`、`request_hash`。一个 item 只代表一个原子观察/陈述，不允许将不同采样时点、不同指标或不同主体塞入一个 item。
+
+### 14.4 原子性与部分成功
+
+| atomicity_mode | 语义 | 失败处理 |
+|---|---|---|
+| INDEPENDENT_ITEMS | 每个 item 独立验证/决定/提交；默认候选 | 可出现 PARTIAL_ACCEPTED；每个 item 必须有最终或待处理回执 |
+| ALL_OR_NOTHING | 业务明确要求批次整体一致时使用 | 任一 item 不能接受则不提交任何 FactVersion；保留批次决定和回执，整体 ABORTED |
+
+不允许隐式原子性。对同一份报告的多个指标，默认逐字段独立决定；除非专业/业务 Owner 明确声明存在跨字段约束，才使用 ALL_OR_NOTHING。
+
+### 14.5 Decision 与 Receipt 枚举
+
+**DecisionCode（业务决定）**：ACCEPTED、NEEDS_VERIFICATION、CONFLICT、REJECTED。  
+**ProcessingState（处理状态）**：RECEIVED、PROCESSING、WAIT_INPUT、WAIT_RULE、DECIDED、CANCELLED、EXPIRED。  
+**CallerObservation（调用方观察）**：CONFIRMED、UNKNOWN。UNKNOWN 只表示调用方没有收到确定响应，不是服务端的业务决定，不可与 REJECTED 混用。
+
+**ItemDecisionReceipt** 至少包含：`receipt_ref`、`batch_ref`、`item_ref`、`proposal_ref/version`、`request_hash`、`decision_ref`、`decision_code`、`reason_codes[]`、`decided_at`、`decision_actor_ref`、`validation_run_ref`、`policy_release_ref`、`schema_release_ref`、`accepted_fact_version_ref`（仅 ACCEPTED）、`verification_task_ref`（NEEDS_VERIFICATION）、`conflict_ticket_ref`（CONFLICT）、`audit_ref`、`event_ref`、`receipt_hash`、`trace_id`。
+
+**BatchReceipt** 至少包含：`batch_receipt_ref`、`batch_ref/version`、`request_hash`、`atomicity_mode`、`batch_outcome`、`item_count`、`accepted_count`、`verification_count`、`conflict_count`、`rejected_count`、`item_receipt_refs[]`、`completed_at`、`receipt_hash`。汇总状态由 item receipts 计算，不能丢弃 item 级原因。
+
+### 14.6 幂等与 UNKNOWN
+
+幂等作用域候选为 `tenant + subject + producer + operation + idempotency_key_hash`。服务端对 canonical request（排除随机 trace/correlation 字段）计算 request_hash，并保存 canonicalization_release_ref。
+
+- 同 key + 同 hash + 已完成：返回原 BatchReceipt/ItemReceipt/FactVersionRef，不重复写入。
+- 同 key + 同 hash + 处理中：返回 PROCESSING/UNKNOWN 查询引用，不创建第二批。
+- 同 key + 异 hash：返回 IDEMPOTENCY_KEY_REUSE，拒绝并审计。
+- 新 key + 同来源版本 + 同字段：仍需 duplicate detection，不能换 key 绕过。
+- expected_version 落后：STALE_VERSION，重读 head 后重新提案，不使用 last-write-wins。
+
+UNKNOWN 时只能使用原 key/hash 调用 ReconcileProposal。MATCHED_COMMITTED 返回原回执；MATCHED_NOT_COMMITTED 才允许用原 key 安全重试；STILL_PROCESSING 继续查询；HASH_MISMATCH 拒绝；MANUAL_REVIEW/NOT_FOUND_WITHIN_RETENTION 不自动创建新写入。
+
+### 14.7 接口与事务
+
+| Port | 输入 | 输出 |
+|---|---|---|
+| SubmitProposalBatch | ProposalBatch + ProposalItem[] + verified auth context | BatchAcceptedReceipt |
+| GetBatchReceipt | batch_ref + current Purpose | BatchReceipt + item receipts |
+| GetItemDecision | item_ref + current Purpose | ItemDecisionReceipt |
+| ReconcileProposal | 原 key hash + request_hash | ReconciliationReceipt |
+| CancelPendingBatch | batch_ref + reason + trusted actor | CancelReceipt；已提交事实不可撤销覆盖 |
+
+ACCEPTED 的本地事务必须同时提交 FACT02 decision、FACT01 HealthFactVersion、FactHead CAS、FactVersionSource、FactRelation/生命周期事件、M00 Audit 和 Outbox、ItemDecisionReceipt。任一步失败整体回滚。外部 OCR/VLM、LLM、对象存储、专业审核和网络调用均在事务外。
+
+### 14.8 与 M05 Receipt 的边界
+
+HFG DecisionReceipt 是健康事实域的业务决定回执；M05 ToolExecutionReceipt 是外部工具/副作用执行回执。两者不得共用同一对象、状态机或 Owner。HFG 的 UNKNOWN 是数据库提交结果对调用方不可见时的查询/对账问题；不能借 M05 的工具回执伪装成事实已写入。
+
+## 15. 候选合同冻结声明
+
+本文件冻结为 **HFG Unified Proposal/Receipt Contract V1.1 Candidate Baseline**，冻结范围仅为字段语义、批次/条目关系、DecisionCode、Receipt 语义、幂等、UNKNOWN/对账和事务边界。此冻结是供 Owner/CR 审阅的设计基线，不是正式批准：
+
+- 状态：CANDIDATE_BASELINE_FROZEN / OWNER_SIGNOFF_PENDING / CR_REQUIRED / NOT_APPROVED。
+- 未经 M02、M01、M00、M08、M17 Owner 签核和对应 CR 批准，不得将其复制为正式 SingleSource、生产 Schema、OpenAPI 或 DDL。
+- 任何字段、枚举、原子性默认值、幂等作用域或回执语义变化必须提交 CR；不允许在子模块文档中私自变更。
+- 不批准任何临床阈值、来源权重、TTL、诊断规则或医疗行动。

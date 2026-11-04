@@ -39,3 +39,12 @@ V1.0候选交付包｜2026-11-04
 - M00领域事件须由Owner CR注册；现有候选目录只登记测试事件。
 - 本分支对core_contracts.sql做了一处确定性候选修正：删除误放入m00_outbox的M02事实列约束，等待真实PG16验证。
 - 所有测试仅使用合成数据。2026-11-04 GitHub Actions已在一次性PG16.15/tmpfs数据库中通过候选DDL回归；76项端到端矩阵、真实服务集成和Independent Judge仍NOT_RUN。
+
+
+## 第二轮工程补齐说明
+- M02-R 增加 ReportDocument/Artifact 层级、字段字典、核验状态、Port、错误码与恢复规则。
+- M10 明确 DailyRecord 与 DeviceSyncBatch 边界；高频数据由 M02 Telemetry 权威保存。
+- HFG 候选合同冻结为 ProposalBatch/Item + ItemDecisionReceipt/BatchReceipt，仍待 Owner/CR 批准。
+- M02 FACT01—05 字段映射纠正：SourceEvidenceRef/FactVersionSource 属于 FACT01/F04；FACT03 暂未定义；F01—F08 是 FACT01 子规格。
+- M00 补充事件注册门禁、三层幂等、Outbox/Inbox 恢复矩阵。
+- 新增 40 项合成参考模型验收；76 项端到端矩阵仍独立 NOT_RUN。
