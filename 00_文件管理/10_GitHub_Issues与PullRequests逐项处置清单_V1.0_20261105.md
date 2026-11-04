@@ -14,7 +14,7 @@
 - 六个开放PR合计230条文件变更记录，涉及214个不同路径；跨PR存在重复修改。
 - PR #2是150文件、585提交的大型综合候选；PR #3是31文件研究/工作簿候选；PR #9是38文件全局审查/GDEC-04交付；PR #14是7文件P0治理；PR #15只有README；PR #16是3文件M03/M04专项。
 - PR #8已关闭未合并，其4个变更路径全部包含在PR #9中，应视为被PR #9替代的历史PR，不重开。
-- P0 Judge隔离仍是最高阻断：14/14分支tip当前树已清除7个受限路径，但原始DOCX/ZIP仍在6个GitHub PR refs中可见；私有仓库迁移已核验，ACL未独立验证，历史/PR refs清理未完成。
+- P0 Judge隔离仍是最高阻断：2026-11-05实时扫描19/19分支tip树级清洁，但17个PR refs中仍有6个可读取受限路径；本地Stage A只完成部分历史改写，17个归档分块仍可达，Stage A2和远端推送未完成；私有仓库迁移已核验，ACL未独立验证。
 - 不允许把静态测试、合成参考模型或候选PG16测试写成产品E2E、官方M17 PASS、临床有效性或生产放行。
 
 ## 2. 当前开放PR总表
@@ -50,7 +50,7 @@
 
 根据PR #14中的Runbook与source_inventory：
 - 独立私有Judge仓库已存在，原始ZIP/DOCX迁移并完成源SHA256/包结构核验；“创建私有仓库”不应继续作为未完成项。
-- 14/14分支tip的7个受限路径当前不存在。
+- 截至2026-11-04，14/14分支tip的7个受限路径不存在；2026-11-05实时复核扩大到19/19分支tip，仍未发现7条受限路径。
 - 仍未完成：Git历史改写、GitHub管理的旧PR refs清理、ACL独立验证、Judge Runner只读ALLOW、Codex/业务Agent真实身份DENY、四角色物理隔离和M17独立PG16运行。
 - 因此Issue #11必须保持OPEN / P0 HOLD；不得因迁移完成或当前树清洁而关闭。
 
@@ -116,7 +116,7 @@ PR #14的Runbook/source_inventory显示：
 - Oracle派生文本旧refs子集为PR #1、#2、#8。
 - 上述6个refs不是“6个当前开放PR”：#1/#7/#10已合并，#8已关闭未合并，#2/#3仍开放。
 
-**P0仍为OPEN / HOLD。** 在历史改写、所有可控refs清理、GitHub Support处理、旧clone/缓存处置、身份DENY/ALLOW证据和M17隔离验收完成前，不合并会继续传播旧历史的PR。不得恢复DOCX、ZIP或任何Oracle/完整未来场景派生缓存。
+**P0仍为OPEN / HOLD。** Stage A本地预演处理967个提交/27个refs，7条直接路径零命中，但17个归档分块仍可达；650个非受限成员的同路径副本已通过前置保全评估，仍需在新快照Stage A2复核。当前19/19分支tip树级清洁，但17个PR refs中仍有6个可读取受限路径。旧Stage A快照已过期，禁止直接推送。Stage A2、Owner批准后的远端历史改写、GitHub Support处理、旧clone/缓存处置、身份DENY/ALLOW和M17隔离验收完成前，不合并会传播旧历史的PR。不得恢复DOCX、ZIP或任何Oracle/完整未来场景派生缓存。
 
 ### 5.1 PR #14元数据审查提醒
 
@@ -202,7 +202,7 @@ PR #14的Runbook/source_inventory显示：
 
 ## 8. 推荐执行顺序
 
-1. **先完成P0 #11**：核实私有仓库ACL、历史改写、所有refs清理、GitHub Support、旧clone/缓存和真实身份DENY/ALLOW。
+1. **先完成P0 #11**：用当前19分支/17 PR refs新快照执行Stage A2（7条受限路径+17个归档分块），复核650个非受限成员保全；Owner批准后才做远端推送，再处理GitHub Support、ACL、旧clone/缓存和真实身份DENY/ALLOW。
 2. **同步PR #14安全治理文档**：核对14/14分支tip、六个旧PR refs、source_inventory元数据；P0仍HOLD。
 3. **收口PR #9**：GDEC-04文件保持一个候选交付包；将core_contracts.sql独立审查；补充71个Owner/CR物理映射缺口计划。
 4. **收口PR #16**：完成M03/M04与GDEC-03、M00/M02/M08/M11/M17的唯一Owner和任务映射。
@@ -498,3 +498,14 @@ PR #14的Runbook/source_inventory显示：
 | #16 | `04_方案编写工作区/20261104_M03M04长期记忆与自主运行统一整改/01_M03长期记忆与M04自主运行统一架构整改规格_V1.0候选版.md` | KEEP-M03M04候选 | PR #16独立保留；与GDEC-03交叉映射，不重复定义Owner；PROPOSED_NOT_APPROVED/NOT_FOR_CODEX/NO_DDL。 |
 | #16 | `04_方案编写工作区/20261104_M03M04长期记忆与自主运行统一整改/02_M03M04新增开发任务_Owner决议_CR与11号台账V0.4映射_V0.1.md` | KEEP-M03M04候选 | PR #16独立保留；与GDEC-03交叉映射，不重复定义Owner；PROPOSED_NOT_APPROVED/NOT_FOR_CODEX/NO_DDL。 |
 
+
+
+## 5.2 2026-11-05 Stage A与实时refs复核
+
+本次新增[Judge历史清理Stage A/A2复核记录](11_Judge历史清理阶段A与A2复核记录_V1.0_20261105.md)。
+
+- Stage A本地改写已执行：git-filter-repo 2.47.0处理967个提交，27个refs SHA变化；7条直接路径及已知Blob在本地改写镜像中零命中。
+- Stage A未完成：第03卷8个、第05卷9个，共17个codex-import分块仍可达，包含7个受限成员；因此不能判定全历史清理PASS。
+- 归档保全前置审查：657个成员中7个受限、650个非受限；650个非受限成员在Stage A main历史中有同路径SHA256副本（417个历史版本、233个main tip版本）。Stage A2必须在新快照重验。
+- 2026-11-05实时扫描：19/19分支tip树级清洁；0个标签；17个PR refs中6个仍有受限路径。树级扫描不等于全历史扫描。
+- Stage A快照已过期；Stage A2必须重新冻结和抓取19个分支、0个标签、17个PR refs。旧镜像不得直接推送。
