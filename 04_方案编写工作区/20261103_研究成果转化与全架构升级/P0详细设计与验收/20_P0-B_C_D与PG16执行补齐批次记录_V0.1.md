@@ -48,3 +48,61 @@ PR：#2（Draft；不合并；main不变）
 ## 6. 当前总裁决
 
 本批次已把独立PG16真实数据库测试工作流和测试夹具放入候选分支，并通过静态合同CI；PG16第一次DDL运行暴露SQL语法问题，已修复但最新版本尚无成功运行证据。P0-D运行隔离尚未执行。P0-A继续保持BLOCKED，不得关闭或宣称生产就绪。
+
+
+## 7. 2026-11-04 最新实际运行结果（覆盖本文件第2、4、6节中的旧待运行状态）
+
+本节记录 PR HEAD c135d74ed26efdf1ad1c868444499498f7e51b37 对应的最新 GitHub Actions 证据。以下均为一次性合成测试环境，不连接真实会员库、既有业务库或生产库。
+
+### 7.1 PostgreSQL 16 集成测试：PASS
+
+- 工作流：P0 Synthetic PostgreSQL 16 Acceptance，Run #137。
+- Run URL：https://github.com/olala95/allgongnengyixue/actions/runs/41808875726
+- PostgreSQL：16.15。
+- 四组测试全部通过：
+  - M05 Receipt / PG16 / RLS / 权限测试：40项。
+  - P0-C 候选事件及投递机制测试：15项。
+  - SyntheticActivationAdapter 正向/负向测试：11项。
+  - 虚拟用户多日仿真与独立Judge：7项。
+- 合计：73项测试通过。
+- 独立Judge对900个SUT证据节点与900个Oracle预期节点完成匹配，结果为 PASS / INDEPENDENT_900_NODE_ORACLE_MATCH。
+- Evidence digest：98bb42daad1e8a45542ec900ab755d77181201bbd924c9c26ba8b9f263761b5f。
+- PG16证据报告SHA-256：11e2c14eacca1de712dd5cd9e50bdb0d9a9c6b5deaada6c3f7d7694d776cf939。
+- GitHub Actions Artifact ID：13311182706（p0-pg16-synthetic-evidence，90天保留）。
+
+### 7.2 P0-D物理角色隔离：PASS
+
+- 工作流：P0-D Physical Role Isolation，Run #73。
+- Run URL：https://github.com/olala95/allgongnengyixue/actions/runs/41808875722
+- Compose配置校验、隔离容器启动、容器身份/挂载/数据库卷/无宿主机端口检查全部成功。
+- GroundTruth、Disclosure Broker、Actor、Simulator、SUT、Independent Judge、ResultWriter七个核心角色的网络探测步骤全部成功。
+- 物理隔离证据导出与Artifact上传成功。
+- GitHub Actions Artifact ID：13310814492（p0d-role-isolation-evidence，90天保留）。
+- 该结果证明当前CI合成环境的隔离配置和探测通过，不等同于生产部署安全认证。
+
+### 7.3 SingleSource / P0-A静态合同验证
+
+- 工作流：SingleSource Contract Crosswalk Validator，Run #360。
+- Run URL：https://github.com/olala95/allgongnengyixue/actions/runs/41808876055
+- 测试组：56 + 18 + 5 + 18，共97项，全部通过。
+- P0-A只读诊断：39项发现，22 PASS、8 BLOCKED_CR、7 BLOCKED_OWNER、2 NOT_RUN、0 FAIL。
+- 总体状态仍为 BLOCKED_CR。
+- 静态诊断器输出的 RUNTIME-PG16=NOT_RUN 表示该静态诊断器本身不执行/不导入独立PG16工作流证据；不得据此否定上面已成功的PG16 Run #137。
+- RUNTIME-LEGACY-DB 仍为 NOT_RUN，既有数据库只读基线尚未执行。
+
+### 7.4 仍然没有获得批准或关闭的事项
+
+1. P0-A的CR及Owner签核仍未完成；不得因测试通过而关闭A01-A09。
+2. P0-C的15个业务事件仍为 PENDING_CR、未注册生产目录；本轮验证的是候选目录和合成Outbox/Inbox机制。
+3. P0-B的候选Receipt字段语义、幂等键正式作用域、最终合同投影仍需M04/M05及相关Owner/CR批准。
+4. P0-D的合成评测通过不代表临床有效性认证、真实患者试验或专业人员实际审核。
+5. 既有数据库Schema/Alembic只读基线、Consent兼容性和M16扩展/检索性能仍未执行。
+6. 本轮没有运行候选Consent/M16生产DDL，没有修改main，没有合并PR。
+
+### 7.5 当前裁决
+
+- P0-B：候选合同在隔离PG16合成环境中的核心数据库不变量测试通过；正式合同批准仍待完成。
+- P0-C：候选事件目录及合成Outbox/Inbox机制测试通过；15个生产业务事件仍待CR和源Owner批准。
+- P0-D：合成激活适配器、900节点独立Judge和当前CI物理角色隔离测试通过；不构成生产安全或临床认证。
+- P0-A：继续 BLOCKED_CR，不得关闭。
+- PR #2：继续保持 Draft / NOT_READY_TO_MERGE；main不变。
