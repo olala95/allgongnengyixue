@@ -773,3 +773,19 @@ G-EVAL-01根据Pack00证据在“指定DEV03归档范围”内解除；G-EVAL-02
 7. 新增P1-F候选：个人健康上下文检索覆盖审查与合成验收；不新增P0，不改变PG16、Owner/CR或Codex准入状态。
 
 **本项目约束：** 开发和验收仅使用合成虚拟用户、虚构档案、合成报告、模拟设备和Independent Judge，不招募真实用户。P1-F完成前，不新建向量数据库、正式Schema/DDL或生产RAG索引。
+
+
+## 24. P1-F个人健康上下文检索工程规格与Owner边界裁决（2026-11-04）
+
+P1-F专项工程规格已形成候选版：
+[06_P1-F_个人健康上下文检索工程规格与合成验收_V0.1候选版.md](06_P1-F_个人健康上下文检索工程规格与合成验收_V0.1候选版.md)。
+
+关键裁决：
+1. 个人健康上下文检索不是统一向量库。个人结构化事实复用M02，个人档案/趋势复用M03，共享医学循证和功能医学通路复用M16；M04继续是唯一检索路由与PEV编排者。
+2. 个人叙述/历史对话语义回忆的原始来源Owner、读取Port、授权、回源、撤权、删除和索引生命周期尚未找到完整合同，状态BLOCKED_OWNER_UNRESOLVED。Owner未确认前不得建立生产个人向量索引或把个人原文写入M16。
+3. READ与RETAIN分离；RETAIN仍走M02既有HFG，不由RAG直接写事实。
+4. M16RetrievalRequest/Receipt/PathQuery仅用于M16已批准非个人知识与通路，不冒充个人事实检索回执；不新增第二事实库、第二知识库或持久化EvidenceBundle。
+5. M01 AUTH03/AUTH04、M16-RETRIEVAL-ADR-01、M04-CR-06等当前审批阻断保持原状态；本规格不改变P0、PG16、Owner/CR或Codex准入状态。
+6. M17新增场景仅为P1-F候选，必须经M17 Owner去重、注册和独立断言验证；继续只使用合成虚拟用户、合成报告和Judge隔离环境。
+
+**状态：** P1-F_SPEC_DRAFTED / OWNER_REVIEW_REQUIRED / CR_NOT_APPROVED / PG16_NOT_RUN / M17_P1F_SCENARIOS_NOT_REGISTERED / NOT_READY_FOR_CODEX。
