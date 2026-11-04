@@ -8,10 +8,8 @@ from pathlib import Path
 
 COMPOSE=sys.argv[1]
 OUT=Path("p0d-role-isolation-evidence.json")
-ROLES=[
- "ground_truth","disclosure_broker","actor","simulator","fixture_store",
- "sut","judge","result_writer_client","mock_gateway",
-]
+ROLES=["ground_truth","disclosure_broker","actor","simulator","sut","judge","result_writer_client"]
+SUPPORTS=["fixture_store","mock_gateway"]
 DATABASES=["oracle_db","sut_db","result_writer_db"]
 
 def run(args):
@@ -47,7 +45,7 @@ def inspect(service):
     }
 
 def main():
-    services=ROLES+DATABASES
+    services=ROLES+SUPPORTS+DATABASES
     report={
       "report_kind":"SYNTHETIC_ONLY_P0D_PHYSICAL_ROLE_ISOLATION",
       "github_run_id":os.getenv("GITHUB_RUN_ID"),
