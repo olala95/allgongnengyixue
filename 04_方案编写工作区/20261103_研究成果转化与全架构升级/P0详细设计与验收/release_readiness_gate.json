@@ -221,8 +221,8 @@
       "candidate_scenarios": 24,
       "proposed_assertions": 23,
       "existing_assertion_coverage": {
-        "direct": 5,
-        "partial": 16,
+        "direct": 4,
+        "partial": 17,
         "gap": 2
       },
       "official_registered_scenarios": 0,
