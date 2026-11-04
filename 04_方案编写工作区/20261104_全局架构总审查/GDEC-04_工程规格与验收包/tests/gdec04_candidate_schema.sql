@@ -363,13 +363,241 @@ CREATE TABLE fm_v14.m02_hfg_batch_receipts (
 );
 CREATE TABLE fm_v14.m02_hfg_idempotency_keys (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, producer_module text NOT NULL, operation_code text NOT NULL,
- idempotency_key_hash text NOT NULL CHECK(idempotency_key_hash ~ '^[0-9a-f]{64}$'),
- request_hash text NOT NULL CHECK(request_hash ~ '^[0-9a-f]{64}$'),
- processing_state text NOT NULL DEFAULT 'COMPLETED',
- original_receipt_ref text NOT NULL,
- created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
- PRIMARY KEY(tenant_id,subject_person_id,producer_module,operation_code,idempotency_key_hash),
+ idempotency_key_hash text NOT NULL CHECK(idempotency_key_hash ~ '^[0-9a-f]{64}
+ALTER TABLE fm_v14.m02_hfg_proposal_batches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_proposal_batches FORCE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_proposal_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_proposal_items FORCE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_item_receipts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_item_receipts FORCE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_batch_receipts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_batch_receipts FORCE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_idempotency_keys ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_idempotency_keys FORCE ROW LEVEL SECURITY;
+CREATE POLICY gdec04_hfg_batch_scope ON fm_v14.m02_hfg_proposal_batches FOR ALL TO fm_v14_m02
+ USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+CREATE POLICY gdec04_hfg_item_scope ON fm_v14.m02_hfg_proposal_items FOR ALL TO fm_v14_m02
+ USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+CREATE POLICY gdec04_hfg_item_receipt_scope ON fm_v14.m02_hfg_item_receipts FOR ALL TO fm_v14_m02
+ USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+CREATE POLICY gdec04_hfg_batch_receipt_scope ON fm_v14.m02_hfg_batch_receipts FOR ALL TO fm_v14_m02
+ USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+CREATE POLICY gdec04_hfg_idempotency_scope ON fm_v14.m02_hfg_idempotency_keys FOR ALL TO fm_v14_m02
+ USING(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'))
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+REVOKE ALL ON fm_v14.m02_hfg_proposal_batches,fm_v14.m02_hfg_proposal_items,fm_v14.m02_hfg_item_receipts,
+ fm_v14.m02_hfg_batch_receipts,fm_v14.m02_hfg_idempotency_keys FROM PUBLIC;
+GRANT SELECT,INSERT ON fm_v14.m02_hfg_proposal_batches,fm_v14.m02_hfg_proposal_items,
+ fm_v14.m02_hfg_item_receipts,fm_v14.m02_hfg_batch_receipts TO fm_v14_m02;
+GRANT SELECT,INSERT ON fm_v14.m02_hfg_idempotency_keys TO fm_v14_m02;
+CREATE TRIGGER gdec04_batch_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_hfg_proposal_batches
+ FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation();
+CREATE TRIGGER gdec04_item_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_hfg_proposal_items
+ FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation();
+CREATE TRIGGER gdec04_item_receipt_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_hfg_item_receipts
+ FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation();
+CREATE TRIGGER gdec04_batch_receipt_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_hfg_batch_receipts
+ FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation();
+
+CREATE OR REPLACE FUNCTION fm_v14.gdec04_reserve_idempotency(
+ p_tenant uuid,p_subject uuid,p_producer text,p_operation text,p_key_hash text,p_request_hash text,p_operation_ref text
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,fm_v14 AS $
+DECLARE old_hash text; old_state text; old_operation text; old_receipt text;
+BEGIN
+ IF NOT fm_v14.has_scope(p_tenant,p_subject,'FACT_WRITE') THEN
+  RAISE EXCEPTION USING ERRCODE='42501', MESSAGE='FACT_WRITE_SCOPE_REQUIRED';
+ END IF;
+ INSERT INTO fm_v14.m02_hfg_idempotency_keys(
+  tenant_id,subject_person_id,producer_module,operation_code,idempotency_key_hash,request_hash,
+  processing_state,operation_ref
+ ) VALUES(p_tenant,p_subject,p_producer,p_operation,p_key_hash,p_request_hash,'PROCESSING',p_operation_ref)
+ ON CONFLICT DO NOTHING;
+ IF FOUND THEN RETURN 'NEW:'||p_operation_ref; END IF;
+ SELECT request_hash,processing_state,operation_ref,original_receipt_ref
+ INTO old_hash,old_state,old_operation,old_receipt
+ FROM fm_v14.m02_hfg_idempotency_keys
+ WHERE tenant_id=p_tenant AND subject_person_id=p_subject AND producer_module=p_producer
+ AND operation_code=p_operation AND idempotency_key_hash=p_key_hash FOR UPDATE;
+ IF NOT FOUND THEN RETURN 'RETRY_LOOKUP'; END IF;
+ IF old_hash IS DISTINCT FROM p_request_hash THEN RETURN 'HASH_MISMATCH'; END IF;
+ IF old_state='DECIDED' THEN RETURN 'REPLAY:'||old_receipt; END IF;
+ IF old_state IN ('CANCELLED','EXPIRED') THEN RETURN 'TERMINAL:'||old_state; END IF;
+ RETURN 'PROCESSING:'||old_operation;
+END $;
+REVOKE ALL ON FUNCTION fm_v14.gdec04_reserve_idempotency(uuid,uuid,text,text,text,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fm_v14.gdec04_reserve_idempotency(uuid,uuid,text,text,text,text,text) TO fm_v14_m02;
+
+CREATE OR REPLACE FUNCTION fm_v14.gdec04_complete_idempotency(
+ p_tenant uuid,p_subject uuid,p_producer text,p_operation text,p_key_hash text,p_request_hash text,p_receipt_ref text
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,fm_v14 AS $
+DECLARE old_hash text; old_state text; old_receipt text;
+BEGIN
+ IF NOT fm_v14.has_scope(p_tenant,p_subject,'FACT_WRITE') THEN
+  RAISE EXCEPTION USING ERRCODE='42501', MESSAGE='FACT_WRITE_SCOPE_REQUIRED';
+ END IF;
+ UPDATE fm_v14.m02_hfg_idempotency_keys
+ SET processing_state='DECIDED',original_receipt_ref=p_receipt_ref,completed_at=clock_timestamp()
+ WHERE tenant_id=p_tenant AND subject_person_id=p_subject AND producer_module=p_producer
+ AND operation_code=p_operation AND idempotency_key_hash=p_key_hash
+ AND request_hash=p_request_hash
+ AND processing_state IN ('RECEIVED','PROCESSING','WAIT_INPUT','WAIT_RULE');
+ IF FOUND THEN RETURN 'COMPLETED'; END IF;
+ SELECT request_hash,processing_state,original_receipt_ref
+ INTO old_hash,old_state,old_receipt
+ FROM fm_v14.m02_hfg_idempotency_keys
+ WHERE tenant_id=p_tenant AND subject_person_id=p_subject AND producer_module=p_producer
+ AND operation_code=p_operation AND idempotency_key_hash=p_key_hash FOR UPDATE;
+ IF NOT FOUND THEN RETURN 'NOT_FOUND'; END IF;
+ IF old_hash IS DISTINCT FROM p_request_hash THEN RETURN 'HASH_MISMATCH'; END IF;
+ IF old_state='DECIDED' AND old_receipt=p_receipt_ref THEN RETURN 'ALREADY_COMPLETED'; END IF;
+ RETURN 'INVALID_STATE:'||old_state;
+END $;
+REVOKE ALL ON FUNCTION fm_v14.gdec04_complete_idempotency(uuid,uuid,text,text,text,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fm_v14.gdec04_complete_idempotency(uuid,uuid,text,text,text,text,text) TO fm_v14_m02;
+
+CREATE OR REPLACE FUNCTION fm_v14.gdec04_assert_registered_event(p_event_type text,p_schema_version integer,p_payload jsonb)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,fm_v14 AS $$
+DECLARE k text;
+BEGIN
+ IF p_event_type<>'m00.test.echo' OR p_schema_version<>1 THEN
+  RAISE EXCEPTION USING ERRCODE='P0001', MESSAGE='UNREGISTERED_EVENT';
+ END IF;
+ FOR k IN SELECT jsonb_object_keys(p_payload) LOOP
+  IF k NOT IN ('object_ref','aggregate_version','reason_code','authorization_epoch') THEN
+   RAISE EXCEPTION USING ERRCODE='P0001', MESSAGE='EVENT_PAYLOAD_FORBIDDEN';
+  END IF;
+ END LOOP;
+END $$;
+REVOKE ALL ON FUNCTION fm_v14.gdec04_assert_registered_event(text,integer,jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fm_v14.gdec04_assert_registered_event(text,integer,jsonb) TO fm_v14_m00;
+
+-- FACT01/F04 append-only source evidence association.
+CREATE TABLE fm_v14.m02_fact_version_sources (
+ tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, fact_version_ref uuid NOT NULL,
+ evidence_id uuid NOT NULL, source_role text NOT NULL, linked_by_actor_ref text NOT NULL,
+ linked_at timestamptz NOT NULL DEFAULT clock_timestamp(), reason_code text NOT NULL,
+ PRIMARY KEY(tenant_id,fact_version_ref,evidence_id),
+ FOREIGN KEY(tenant_id,evidence_id) REFERENCES fm_v14.m02_fact_source_evidence(tenant_id,evidence_id),
  FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id)
+);
+ALTER TABLE fm_v14.m02_fact_version_sources ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_fact_version_sources FORCE ROW LEVEL SECURITY;
+CREATE POLICY gdec04_fact_version_sources_scope ON fm_v14.m02_fact_version_sources FOR ALL TO fm_v14_m02
+ USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+REVOKE ALL ON fm_v14.m02_fact_version_sources FROM PUBLIC;
+GRANT SELECT,INSERT ON fm_v14.m02_fact_version_sources TO fm_v14_m02;
+CREATE TRIGGER gdec04_fact_version_sources_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_fact_version_sources
+ FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation();
+),
+ request_hash text NOT NULL CHECK(request_hash ~ '^[0-9a-f]{64}
+ALTER TABLE fm_v14.m02_hfg_proposal_batches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_proposal_batches FORCE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_proposal_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_proposal_items FORCE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_item_receipts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_item_receipts FORCE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_batch_receipts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_batch_receipts FORCE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_idempotency_keys ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_hfg_idempotency_keys FORCE ROW LEVEL SECURITY;
+CREATE POLICY gdec04_hfg_batch_scope ON fm_v14.m02_hfg_proposal_batches FOR ALL TO fm_v14_m02
+ USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+CREATE POLICY gdec04_hfg_item_scope ON fm_v14.m02_hfg_proposal_items FOR ALL TO fm_v14_m02
+ USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+CREATE POLICY gdec04_hfg_item_receipt_scope ON fm_v14.m02_hfg_item_receipts FOR ALL TO fm_v14_m02
+ USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+CREATE POLICY gdec04_hfg_batch_receipt_scope ON fm_v14.m02_hfg_batch_receipts FOR ALL TO fm_v14_m02
+ USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+CREATE POLICY gdec04_hfg_idempotency_scope ON fm_v14.m02_hfg_idempotency_keys FOR ALL TO fm_v14_m02
+ USING(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'))
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+REVOKE ALL ON fm_v14.m02_hfg_proposal_batches,fm_v14.m02_hfg_proposal_items,fm_v14.m02_hfg_item_receipts,
+ fm_v14.m02_hfg_batch_receipts,fm_v14.m02_hfg_idempotency_keys FROM PUBLIC;
+GRANT SELECT,INSERT ON fm_v14.m02_hfg_proposal_batches,fm_v14.m02_hfg_proposal_items,
+ fm_v14.m02_hfg_item_receipts,fm_v14.m02_hfg_batch_receipts TO fm_v14_m02;
+GRANT SELECT,INSERT,UPDATE ON fm_v14.m02_hfg_idempotency_keys TO fm_v14_m02;
+CREATE TRIGGER gdec04_batch_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_hfg_proposal_batches
+ FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation();
+CREATE TRIGGER gdec04_item_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_hfg_proposal_items
+ FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation();
+CREATE TRIGGER gdec04_item_receipt_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_hfg_item_receipts
+ FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation();
+CREATE TRIGGER gdec04_batch_receipt_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_hfg_batch_receipts
+ FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation();
+
+CREATE OR REPLACE FUNCTION fm_v14.gdec04_reserve_idempotency(
+ p_tenant uuid,p_subject uuid,p_producer text,p_operation text,p_key_hash text,p_request_hash text,p_receipt_ref text
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,fm_v14 AS $$
+DECLARE old_hash text; old_receipt text;
+BEGIN
+ INSERT INTO fm_v14.m02_hfg_idempotency_keys(tenant_id,subject_person_id,producer_module,operation_code,idempotency_key_hash,request_hash,original_receipt_ref)
+ VALUES(p_tenant,p_subject,p_producer,p_operation,p_key_hash,p_request_hash,p_receipt_ref)
+ ON CONFLICT DO NOTHING;
+ IF FOUND THEN RETURN 'NEW'; END IF;
+ SELECT request_hash,original_receipt_ref INTO old_hash,old_receipt
+ FROM fm_v14.m02_hfg_idempotency_keys
+ WHERE tenant_id=p_tenant AND subject_person_id=p_subject AND producer_module=p_producer
+ AND operation_code=p_operation AND idempotency_key_hash=p_key_hash FOR UPDATE;
+ IF old_hash=p_request_hash THEN RETURN 'REPLAY:'||old_receipt; END IF;
+ RETURN 'HASH_MISMATCH';
+END $$;
+REVOKE ALL ON FUNCTION fm_v14.gdec04_reserve_idempotency(uuid,uuid,text,text,text,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fm_v14.gdec04_reserve_idempotency(uuid,uuid,text,text,text,text,text) TO fm_v14_m02r,fm_v14_m10,fm_v14_m02;
+
+CREATE OR REPLACE FUNCTION fm_v14.gdec04_assert_registered_event(p_event_type text,p_schema_version integer,p_payload jsonb)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,fm_v14 AS $$
+DECLARE k text;
+BEGIN
+ IF p_event_type<>'m00.test.echo' OR p_schema_version<>1 THEN
+  RAISE EXCEPTION USING ERRCODE='P0001', MESSAGE='UNREGISTERED_EVENT';
+ END IF;
+ FOR k IN SELECT jsonb_object_keys(p_payload) LOOP
+  IF k NOT IN ('object_ref','aggregate_version','reason_code','authorization_epoch') THEN
+   RAISE EXCEPTION USING ERRCODE='P0001', MESSAGE='EVENT_PAYLOAD_FORBIDDEN';
+  END IF;
+ END LOOP;
+END $$;
+REVOKE ALL ON FUNCTION fm_v14.gdec04_assert_registered_event(text,integer,jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fm_v14.gdec04_assert_registered_event(text,integer,jsonb) TO fm_v14_m00;
+
+-- FACT01/F04 append-only source evidence association.
+CREATE TABLE fm_v14.m02_fact_version_sources (
+ tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, fact_version_ref uuid NOT NULL,
+ evidence_id uuid NOT NULL, source_role text NOT NULL, linked_by_actor_ref text NOT NULL,
+ linked_at timestamptz NOT NULL DEFAULT clock_timestamp(), reason_code text NOT NULL,
+ PRIMARY KEY(tenant_id,fact_version_ref,evidence_id),
+ FOREIGN KEY(tenant_id,evidence_id) REFERENCES fm_v14.m02_fact_source_evidence(tenant_id,evidence_id),
+ FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id)
+);
+ALTER TABLE fm_v14.m02_fact_version_sources ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_fact_version_sources FORCE ROW LEVEL SECURITY;
+CREATE POLICY gdec04_fact_version_sources_scope ON fm_v14.m02_fact_version_sources FOR ALL TO fm_v14_m02
+ USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+REVOKE ALL ON fm_v14.m02_fact_version_sources FROM PUBLIC;
+GRANT SELECT,INSERT ON fm_v14.m02_fact_version_sources TO fm_v14_m02;
+CREATE TRIGGER gdec04_fact_version_sources_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_fact_version_sources
+ FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation();
+),
+ processing_state text NOT NULL DEFAULT 'PROCESSING'
+  CHECK(processing_state IN ('RECEIVED','PROCESSING','WAIT_INPUT','WAIT_RULE','DECIDED','CANCELLED','EXPIRED')),
+ operation_ref text NOT NULL,
+ original_receipt_ref text,
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ completed_at timestamptz,
+ PRIMARY KEY(tenant_id,subject_person_id,producer_module,operation_code,idempotency_key_hash),
+ FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id),
+ CHECK((processing_state='DECIDED' AND original_receipt_ref IS NOT NULL AND completed_at IS NOT NULL)
+    OR (processing_state<>'DECIDED' AND original_receipt_ref IS NULL AND completed_at IS NULL))
 );
 ALTER TABLE fm_v14.m02_hfg_proposal_batches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fm_v14.m02_hfg_proposal_batches FORCE ROW LEVEL SECURITY;
