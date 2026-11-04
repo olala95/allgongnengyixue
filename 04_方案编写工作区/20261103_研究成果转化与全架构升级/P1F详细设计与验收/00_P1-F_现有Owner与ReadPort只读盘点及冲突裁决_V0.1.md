@@ -280,7 +280,7 @@ P1-F的24个场景仅形成候选注册文件，不直接修改既有25组P0断�
 - L1 Mock：21/24候选场景执行MOCK_ONLY_PASS；PHR-013/014/015因只允许PG16/M17层而保持BLOCKED_GATE。
 - P1-F Mock Runtime专属回归测试：23项通过。
 - L2 PG16参考策略测试：6/6通过，覆盖合成主体/租户RLS、未映射与过期epoch拒绝、epoch推进后的下一次读取及last-sink拒绝、数据库session_user身份绑定、ReadPort角色写入/读取principal map拒绝。
-- SingleSource Run #398：https://github.com/olala95/allgongnengyixue/actions/runs/41817976086
+- SingleSource Run #473：https://github.com/olala95/allgongnengyixue/actions/runs/41821212945
 - PG16 Run #170：https://github.com/olala95/allgongnengyixue/actions/runs/41817976497
 
 这些结果不改变本文件中的Owner/CR阻断，也不把24个候选场景登记为M17正式场景。L1使用Mock Ports，L2使用单独合成RLS参考模型；都不是M01 AUTH03/AUTH04生产兼容、真实M02/M03 Owner ReadPort或临床有效性认证。
