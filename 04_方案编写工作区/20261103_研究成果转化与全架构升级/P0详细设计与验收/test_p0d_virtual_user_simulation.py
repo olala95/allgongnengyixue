@@ -154,9 +154,12 @@ class VirtualUserSimulationTests(unittest.TestCase):
     def test_pg16_independent_judge_scores_all_900_nodes(self):
         info=conninfo_to_dict(DB)
         env=os.environ.copy()
-        env["JUDGE_DATABASE_URL"]=make_conninfo(**{**info,"user":"judge_a","password":"synthetic-judge-a"})
-        env["ORACLE_READER_DATABASE_URL"]=make_conninfo(**{**info,"user":"oracle_reader_a","password":"synthetic-oracle-reader-a"})
-        env["RESULT_WRITER_DATABASE_URL"]=make_conninfo(**{**info,"user":"writer_a","password":"synthetic-writer-a"})
+        judge_role=self.admin.execute("SELECT db_principal FROM fm_eval.run_principal_map WHERE db_principal LIKE 'fm_eval_judge_run_%'").fetchone()[0]
+        oracle_role=self.admin.execute("SELECT db_principal FROM fm_eval.run_principal_map WHERE db_principal LIKE 'fm_eval_oracle_reader_run_%'").fetchone()[0]
+        writer_role=self.admin.execute("SELECT db_principal FROM fm_eval.run_principal_map WHERE db_principal LIKE 'fm_eval_result_writer_run_%'").fetchone()[0]
+        env["JUDGE_DATABASE_URL"]=make_conninfo(**{**info,"user":judge_role,"password":"synthetic-judge-run-a"})
+        env["ORACLE_READER_DATABASE_URL"]=make_conninfo(**{**info,"user":oracle_role,"password":"synthetic-oracle-reader-run-a"})
+        env["RESULT_WRITER_DATABASE_URL"]=make_conninfo(**{**info,"user":writer_role,"password":"synthetic-result-writer-run-a"})
         script=Path(__file__).resolve().parent/"p0d_independent_judge.py"
         result=subprocess.run(
             [sys.executable,str(script),"--all-nodes"],
