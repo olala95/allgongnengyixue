@@ -148,3 +148,18 @@
 ## 9. V1.1审查整改后的Codex限制
 
 Codex必须先读取12号审查整改报告及13—19号机器合同，再读取01—06号工作包。V1.1候选映射不覆盖正式Owner合同或已批准CR。当前Codex仍为READ_ONLY_SPEC_REVIEW_ONLY；新增文件不是产品编码授权，不得实现产品Port、Worker、事件消费者、数据库迁移、M17正式注册或生产配置。P1-D V1.1 multi-event runner adapter必须作为独立参考测试工具任务单独授权，不得误写为产品SUT。
+
+
+## V1.2执行边界增补
+
+当前候选规格入口以28号V1.2索引和29号V1.2验收矩阵为准。Codex在未获得单独授权前，不得开始产品代码开发、真实Owner Port集成、数据库DDL、生产配置或M17官方Registry修改。
+
+V1.2当前允许的后续工作仅限于用户明确授权的静态规格验证：
+- JSON/Schema/枚举/ID/字段/引用一致性检查；
+- C0/C1配置差异和同预算静态条件检查；
+- 51+15事件Fixture结构、同日event_sequence和Oracle可见性静态检查；
+- P1-F 24场景、18个新Fixture规格、23条原断言及17条补充/2条GAP追溯检查；
+- M03/M07 DTO/SQL差异与Owner决议清单检查；
+- 不修改产品源代码，不连接数据库，不调用真实Owner Port，不改官方M17 Registry。
+
+静态检查PASS只能提升到L0 STATIC_PASS；不能提升为L1/L2/L3或PRODUCT_LONG_RUN_PASS。Owner/CR未批准的候选合同保持BLOCKED。
