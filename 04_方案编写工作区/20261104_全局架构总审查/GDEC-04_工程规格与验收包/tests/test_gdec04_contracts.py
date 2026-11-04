@@ -245,7 +245,7 @@ class GDEC04ContractTests(unittest.TestCase):
     def test_field_crosswalk_source_owner_is_resolved_per_field(self) -> None:
         with (TESTS / "fact01_05_field_crosswalk.csv").open(encoding="utf-8-sig", newline="") as stream:
             rows = list(csv.DictReader(stream))
-        self.assertEqual(len(rows), 216)
+        self.assertEqual(len(rows), 219)
         for row in rows:
             self.assertTrue(row["source_owner"].strip(), row)
             self.assertNotEqual(row["source_owner"], "source-owner-reference", row)
@@ -260,7 +260,7 @@ class GDEC04ContractTests(unittest.TestCase):
     def test_field_crosswalk_has_explicit_physical_column_mapping(self) -> None:
         with (TESTS / "fact01_05_field_crosswalk.csv").open(encoding="utf-8-sig", newline="") as stream:
             rows = list(csv.DictReader(stream))
-        self.assertEqual(len(rows), 216)
+        self.assertEqual(len(rows), 219)
         self.assertIn("physical_column_mapping", rows[0])
         unmapped = 0
         for row in rows:
@@ -292,6 +292,20 @@ class GDEC04ContractTests(unittest.TestCase):
         self.assertEqual(actual, expected)
         self.assertTrue(all(row["required_owner_decision"].strip() for row in gaps))
         self.assertTrue(all(row["approval_status"] in {"CANDIDATE_OWNER_REVIEW", "RESERVED_OWNER_DECISION"} for row in gaps))
+
+
+    def test_hfg_idempotency_distinguishes_processing_from_completed_replay(self) -> None:
+        ddl = (TESTS / "gdec04_candidate_schema.sql").read_text(encoding="utf-8")
+        self.assertIn("processing_state text NOT NULL DEFAULT 'PROCESSING'", ddl)
+        self.assertIn("operation_ref text NOT NULL", ddl)
+        self.assertIn("original_receipt_ref text", ddl)
+        self.assertIn("RETURN 'PROCESSING:'||old_operation", ddl)
+        self.assertIn("RETURN 'REPLAY:'||old_receipt", ddl)
+        self.assertIn("CREATE OR REPLACE FUNCTION fm_v14.gdec04_complete_idempotency", ddl)
+        self.assertNotIn("GRANT SELECT,INSERT,UPDATE ON fm_v14.m02_hfg_idempotency_keys TO fm_v14_m02", ddl)
+        pg = (TESTS / "pg16_gdec04_regression.sql").read_text(encoding="utf-8")
+        self.assertIn("same key/hash while processing did not return original operation", pg)
+        self.assertIn("completed replay did not reuse original receipt", pg)
 
 
 if __name__ == "__main__":
