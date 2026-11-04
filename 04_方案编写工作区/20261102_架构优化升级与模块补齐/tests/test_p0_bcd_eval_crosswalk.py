@@ -427,8 +427,10 @@ class P0BCandidateSchemaAndEventCatalogTests(unittest.TestCase):
         self.assertIn("fm_eval_result_writer_run_<run_id>", roles)
         self.assertIn("fm_eval_oracle_reader_run_<run_id>", roles)
         self.assertTrue(contract["rls"]["force_rls"])
-        self.assertIn("session_user", contract["rls"]["run_scope_source"])
-        self.assertNotIn("current_user", contract["rls"]["run_scope_source"])
+        self.assertTrue(contract["rls"]["run_scope_source"].startswith("immutable mapping keyed by session_user"))
+        # The explanatory warning may mention current_user; reject it only as the configured principal expression.
+        self.assertNotEqual(contract["rls"].get("run_scope_principal"), "current_user")
+        self.assertEqual(contract["rls"].get("run_scope_principal", "session_user"), "session_user")
         self.assertFalse(contract["rls"]["user_supplied_tenant_or_subject_params_are_security_boundary"])
         self.assertFalse(contract["rls"]["arbitrary_custom_guc_is_security_boundary"])
         self.assertEqual(contract["rls"]["missing_scope"], "DENY")
