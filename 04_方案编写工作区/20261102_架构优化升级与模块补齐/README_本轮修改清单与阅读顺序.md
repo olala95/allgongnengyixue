@@ -84,7 +84,7 @@ DEV03历史原版为7个PG用例，Slice0为9个；现场必须按实际仓库�
 
 13号文件是原10项新增任务的42项映射；P06-05由03号M16审查和04号去重修订报告增补，V0.3最终为43项候选任务。V0.3候选台账：43项任务、129条EV、79条用例映射、37条独立断言、14项DoD；Pack0—10分布为4/3/3/3/3/3/5/6/4/5/4。原V0.2保持不变。V0.3文件SHA256：`4e0ff266e359fcde9714dd643e25b3910b79ada736fddbba2d4a2528824ecfae`；对应SHA256侧车文件见本目录。P06-05及其余新增任务均为NOT_APPROVED / NOT_RUN / HOLD；Pack10 MCP为可选扩展。V0.3不代表Owner/CR批准，也不代表PG16、Agent、OCR或四角色仿真已经运行。
 
-本轮仍未解决：M16权威规格文件选择、各Owner/CR签核、真实PG16/Agent/M17运行验证和Excel桌面应用实开验证。未完成这些门禁前不得把V0.3视为正式开发放行基线。
+本轮仍未解决：M16权威规格文件选择、各Owner/CR签核、真实PG16/Agent/M17运行验证和WPS桌面应用实开验证。未完成这些门禁前不得把V0.3视为正式开发放行基线。
 
 
 本次新增[《功能医学健康管理 Agent 七大方向国际研究对标与架构升级补充规格 V1.0 候选版》](../20261104_七大方向国际研究对标/01_七大方向国际研究对标与架构升级补充规格_V1.0候选版.md)，基于 ARCH-20261102-V1.4-CANDIDATE，不另建 Agent 模块，不改变现有 Owner、SingleSource、数据库、事件或生产权限合同。
@@ -116,7 +116,7 @@ DEV03历史原版为7个PG用例，Slice0为9个；现场必须按实际仓库�
 本轮已完成V0.2原始工作簿逐表读取、32任务/96 EV三层结构检查、68条用例映射与14条来源索引区分、25条断言和12项DoD核对；并根据V0.2原始任务、13号映射和R7 V0.2重建43项候选任务依赖图。发现并修订13号映射中的P00-04前置和P09-05遗漏P06-05问题。
 
 - [07_11号V0.3开发台账逐项核验与修订清单 V0.1](../20261104_七大方向国际研究对标/07_11号V0.3开发台账逐项核验与修订清单_V0.1.md)
-- V0.3仍待逐行机器可读导出、Owner单一问责字段拆分、Excel桌面实开/保存验证及Owner/CR签核。
+- V0.3仍待逐行机器可读导出、Owner单一问责字段拆分、WPS桌面实开/保存验证及Owner/CR签核。
 - 本轮不修改V0.3 XLSX；V0.3仍为NOT_APPROVED / NOT_RUN / HOLD，不可标记CODEX_READY。
 
 
@@ -124,26 +124,26 @@ DEV03历史原版为7个PG用例，Slice0为9个；现场必须按实际仓库�
 
 新增[08_V0.3唯一Owner候选RACI映射与签核表_V0.1](../20261104_七大方向国际研究对标/08_V0.3唯一Owner候选RACI映射与签核表_V0.1.md)，覆盖43项候选任务，每项只设置一个AccountableOwner候选，并拆分贡献者、审核者和独立验收角色。43个任务ID唯一。
 
-这只是责任结构候选建议，不是实际Owner任命或签核。QA/DBA/安全/专业审核身份仍须真实Owner指派；候选Owner确认前全部PENDING。V0.3 XLSX尚未写回该字段，也尚未完成XLSX逐行核对、机器可读导出和Excel实开验证，B1仍为PARTIAL。
+这只是责任结构候选建议，不是实际Owner任命或签核。QA/DBA/安全/专业审核身份仍须真实Owner指派；候选Owner确认前全部PENDING。V0.3 XLSX尚未写回该字段，也尚未完成XLSX逐行核对、机器可读导出和WPS实开验证，B1仍为PARTIAL。
 
 
 ## B1补充：V0.3机器可读导出合同
 
-新增[09_V0.3逐行机器可读导出与一致性校验规格_V0.1](../20261104_七大方向国际研究对标/09_V0.3逐行机器可读导出与一致性校验规格_V0.1.md)，定义XLSX自动导出NDJSON、逐行检查、依赖图、RACI一致性、EV分层、公式范围和Excel实开验证。注意：目前仅规格完成，导出程序尚未实现/运行，B1该子项仍NOT_RUN。
+新增[09_V0.3逐行机器可读导出与一致性校验规格_V0.1](../20261104_七大方向国际研究对标/09_V0.3逐行机器可读导出与一致性校验规格_V0.1.md)，定义XLSX自动导出NDJSON、逐行检查、依赖图、RACI一致性、EV分层、公式范围和WPS实开验证。注意：目前仅规格完成，导出程序尚未实现/运行，B1该子项仍NOT_RUN。
 
 
 ## B1最新执行结果（2026-11-04，覆盖本README中此前“机器导出待运行”的状态）
 
 V0.3真实XLSX已通过GitHub Actions自动解析，生成NDJSON/JSON/Markdown审计证据；43项任务、129条EV、79条用例、37条断言、14项DoD全部逐行导出并核验。候选RACI字段已写入工作簿，原Owner列保留为历史追溯字段，确认/审批字段保持空白或PENDING。
 
-当前自动静态审计为PASS_WITH_WARNINGS（38项检查、0 BLOCKER、0 ERROR、1项Excel桌面实开验证NOT_RUN）。开发放行状态为HOLD_OWNER_CR_APPROVAL_AND_EXCEL_REVIEW：43项真实Owner决议待确认，43项独立验收者尚未正式任命，43项CR判断待决议，43项任务均NOT_APPROVED。V0.3仍是候选工作簿，未合入main，不得交Codex正式开发。
+当前自动静态审计为PASS_WITH_WARNINGS（38项检查、0 BLOCKER、0 ERROR、1项WPS桌面实开验证NOT_RUN）。开发放行状态为HOLD_OWNER_CR_APPROVAL_AND_EXCEL_REVIEW：43项真实Owner决议待确认，43项独立验收者尚未正式任命，43项CR判断待决议，43项任务均NOT_APPROVED。V0.3仍是候选工作簿，未合入main，不得交Codex正式开发。
 
 
-Excel桌面兼容性已提供本机验证入口：scripts/verify_v03_excel_desktop.ps1。该脚本已通过Windows runner PowerShell语法解析检查，但尚未在安装Microsoft Excel的电脑上实际运行。该脚本需要在安装Microsoft Excel的Windows电脑上运行；只读打开原件、执行公式重算、另存副本并重开核验，输出JSON证据。当前未获得本机运行结果，Excel桌面验证仍NOT_RUN，Codex开发准入仍HOLD。
+WPS桌面兼容性已提供本机验证入口：scripts/verify_v03_wps_desktop.ps1。该脚本已通过Windows runner PowerShell语法解析检查，但尚未在安装WPS Office的电脑上实际运行。该脚本需要在安装WPS Office的Windows电脑上运行；只读打开原件、执行公式重算、另存副本并重开核验，输出JSON证据。2026-11-04本机已确认COM实际供应方为WPS（Name字段虽显示Microsoft Excel，但Path/Caption/进程均指向Kingsoft WPS）；只读打开六张表通过，但模块开发包的WPS ListObjects.Count为0，未识别T_1。诊断副本创建T_1_DIAG并保存成功，原件未修改。正式候选工作簿的WPS重算/另存/关闭后重读仍NOT_RUN，Codex开发准入仍HOLD。
 
 
 ## B1补充：V0.3机器导出首次运行结果
 
 GitHub Actions已真实执行候选RACI列写回与只读审计，产出NDJSON/JSON/Markdown/Hash证据。结果为38项检查中37 PASS、0 FAIL、1 NOT_RUN（唯一未运行项为Windows桌面Excel实开/保存）。43项任务、129 EV、79用例、37断言、14 DoD均已抽取；43项RACI ID与XLSX双向一致。
 
-当前审计状态PASS_WITH_WARNINGS，但放行门仍HOLD：真实Owner确认0/43、IndependentEvaluator确认0/43、CR待决43/43、批准0/43。Excel桌面验证尚未运行。B1整体仍PARTIAL。
+当前审计状态PASS_WITH_WARNINGS，但放行门仍HOLD：真实Owner确认0/43、IndependentEvaluator确认0/43、CR待决43/43、批准0/43。WPS桌面验证尚未运行。B1整体仍PARTIAL。
