@@ -136,7 +136,7 @@
   },
   {
     "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\archive_oracle_private.json.txt",
-    "sha256": "",
+    "sha256": null,
     "git_blob_sha": "bcc479de92dfafc770381e434319d78ef94f7bac",
     "bytes": 168121,
     "content_class": "JUDGE_PRIVATE_ORACLE_TEXT_DERIVATIVE",
@@ -147,7 +147,7 @@
   },
   {
     "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt",
-    "sha256": "",
+    "sha256": null,
     "git_blob_sha": "2a5f4a9601fe5a04d4003b55a69836ba693a5388",
     "bytes": 34554,
     "content_class": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
@@ -158,7 +158,7 @@
   },
   {
     "path": "99_审阅缓存\\review_work\\text\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
-    "sha256": "",
+    "sha256": null,
     "git_blob_sha": "6a3b76ab38a67ca65be37083e4529ef776a5df4d",
     "bytes": 36307,
     "content_class": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
@@ -169,12 +169,23 @@
   },
   {
     "path": "99_审阅缓存\\重新提取\\sources\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
-    "sha256": "",
+    "sha256": null,
     "git_blob_sha": "14a057d175c04152c5df6116926570ec25203c16",
     "bytes": 36400,
     "content_class": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
     "storage_class": "JUDGE_PRIVATE_DERIVATIVE",
     "migration_status": "NOT_COPIED_DUPLICATE_SOURCE",
+    "history_purge_status": "PENDING_ALL_REFS_REWRITE",
+    "access_control_status": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  {
+    "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\archive_agent_visible.json.txt",
+    "sha256": null,
+    "git_blob_sha": "9c7bf864d816c00f60ad6d2d8c4c0400c0141d07",
+    "bytes": 57760,
+    "content_class": "SCENARIO_CONTROLLER_FULL_SCHEDULE_DERIVATIVE",
+    "storage_class": "CONTROLLER_ONLY_DERIVATIVE",
+    "migration_status": "DUPLICATE_CONTROLLER_INPUT_NOT_COPIED",
     "history_purge_status": "PENDING_ALL_REFS_REWRITE",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED"
   }
