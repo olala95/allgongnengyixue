@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 
 
 VALID_STATUSES = {"PASS", "FAIL", "BLOCKED_OWNER", "BLOCKED_CR", "NOT_RUN"}
-VALIDATION_VERSION = "0.4.0"
+VALIDATION_VERSION = "0.5.0"
 
 CR033_XLSX = Path(
     "02_架构与跨模块契约/03_CR033_身份字段/"
@@ -1550,6 +1550,209 @@ def build_contract_inventory(
     }
 
 
+def check_global_field_port_event_crosswalk(
+    crosswalk: dict[str, Any] | None,
+) -> list[dict[str, Any]]:
+    """Require content, source coverage and Owner approval; file presence is never enough."""
+    code = "P0A-24-FIELD-PORT-EVENT-CROSSWALK"
+    if not isinstance(crosswalk, dict):
+        return [make_finding(
+            code, "BLOCKED_OWNER", "全局字段/Port/Event Crosswalk尚未建立",
+            "未找到可读取的p0a_global_contract_crosswalk.json；基础对象清点不能替代字段级双向映射。",
+            evidence=["global_crosswalk=missing_or_unreadable"],
+            action="建立候选Crosswalk，逐项登记Object、Field、Port、Event来源与目标；由M00及相关模块Owner确认覆盖和处置。",
+        )]
+
+    required_sections = ("objects", "fields", "ports", "events")
+    missing_sections = [name for name in required_sections if name not in crosswalk]
+    if missing_sections:
+        return [make_finding(
+            code, "BLOCKED_OWNER", "全局Crosswalk内容尚未完整",
+            "文件存在，但缺少必需的Object/Field/Port/Event映射分区；不得因文件存在而解除P0A-24。",
+            evidence=["missing_sections=" + ",".join(missing_sections)],
+            action="补齐四类映射分区及逐项覆盖证据；不得以空文件或占位文件满足验收。",
+        )]
+
+    structural_problems: list[str] = []
+    owner_blockers: list[str] = []
+    cr_blockers: list[str] = []
+    unresolved: list[str] = []
+    valid_dispositions = {
+        "EXACT", "TRANSFORMED", "DERIVED", "INTENTIONAL_DIVERGENCE",
+        "OUT_OF_SCOPE", "OWNER_DECISION", "CR_REQUIRED",
+    }
+    section_specific = {
+        "objects": (),
+        "fields": ("source_field", "target_field"),
+        "ports": ("port_id",),
+        "events": ("event_type",),
+    }
+    coverage = crosswalk.get("coverage")
+    if not isinstance(coverage, dict):
+        owner_blockers.append("缺少coverage逐类源清单覆盖证明")
+        coverage = {}
+
+    for section in required_sections:
+        rows = crosswalk.get(section)
+        if not isinstance(rows, list):
+            structural_problems.append(section + "必须是数组")
+            continue
+        for index, row in enumerate(rows):
+            label = section + "[" + str(index) + "]"
+            if not isinstance(row, dict):
+                structural_problems.append(label + "不是对象")
+                continue
+            required = {
+                "source_ref", "target_ref", "disposition", "owner",
+                "approval_status", "evidence_ref",
+            } | set(section_specific[section])
+            missing = sorted(required - set(row))
+            if missing:
+                structural_problems.append(label + "缺少字段=" + ",".join(missing))
+                continue
+            if not isinstance(row.get("source_ref"), str) or not row["source_ref"].strip():
+                structural_problems.append(label + " source_ref为空或类型错误")
+            if not isinstance(row.get("owner"), str) or not row["owner"].strip():
+                structural_problems.append(label + " owner为空或类型错误")
+            if not isinstance(row.get("evidence_ref"), str) or not row["evidence_ref"].strip():
+                structural_problems.append(label + " evidence_ref为空或类型错误")
+            disposition = row.get("disposition")
+            if disposition not in valid_dispositions:
+                structural_problems.append(label + " disposition非法=" + repr(disposition))
+            target = row.get("target_ref")
+            if disposition != "OUT_OF_SCOPE" and not (
+                (isinstance(target, str) and target.strip())
+                or (isinstance(target, list) and bool(target))
+            ):
+                structural_problems.append(label + " target_ref缺失（仅OUT_OF_SCOPE可为空）")
+            for specific in section_specific[section]:
+                value = row.get(specific)
+                if not isinstance(value, str) or not value.strip():
+                    structural_problems.append(label + " " + specific + "为空或类型错误")
+
+            approval = str(row.get("approval_status", "")).upper()
+            if approval == "APPROVED" and disposition not in {"OWNER_DECISION", "CR_REQUIRED"}:
+                continue
+            if approval in {"PENDING_CR", "OPEN_NOT_APPROVED", "CR_REQUIRED"} or disposition == "CR_REQUIRED":
+                cr_blockers.append(label + "：" + str(row.get("source_ref")) + " 尚待CR")
+            elif approval in {"PENDING_OWNER", "OWNER_DECISION", "NOT_APPROVED"} or disposition == "OWNER_DECISION":
+                owner_blockers.append(label + "：" + str(row.get("source_ref")) + " 尚待Owner")
+            else:
+                structural_problems.append(label + " approval_status非法=" + repr(approval))
+
+        section_coverage = coverage.get(section)
+        if not isinstance(section_coverage, dict):
+            owner_blockers.append(section + "缺少源清单覆盖统计")
+            continue
+        required_counts = (
+            "inventory_complete", "source_item_count",
+            "mapped_source_item_count", "unmapped_source_item_count",
+        )
+        if any(key not in section_coverage for key in required_counts):
+            owner_blockers.append(section + "覆盖统计不完整")
+            continue
+        if not isinstance(section_coverage.get("inventory_complete"), bool):
+            structural_problems.append(section + ".inventory_complete必须为boolean")
+            continue
+        counts = [section_coverage.get(key) for key in required_counts[1:]]
+        if any(type(value) is not int or value < 0 for value in counts):
+            structural_problems.append(section + "覆盖计数必须为非负整数")
+            continue
+        source_count, mapped_count, unmapped_count = counts
+        if mapped_count != len(rows):
+            structural_problems.append(
+                section + " mapped_source_item_count与映射行数不一致"
+            )
+        if source_count != mapped_count + unmapped_count:
+            structural_problems.append(
+                section + " source_item_count不等于mapped+unmapped"
+            )
+        if not section_coverage["inventory_complete"]:
+            owner_blockers.append(section + "源清单尚未证明完整")
+        if unmapped_count:
+            unresolved.append(section + "未映射源项=" + str(unmapped_count))
+
+    if structural_problems:
+        return [make_finding(
+            code, "FAIL", "全局Crosswalk存在结构性错误",
+            "映射行、目标引用、字段标识、处置状态或源清单计数不符合候选验证合同。",
+            evidence=structural_problems[:60],
+            action="修复Crosswalk结构和计数；不得通过删除未映射源项来获得PASS。",
+        )]
+
+    if unresolved:
+        owner_blockers.extend(unresolved)
+
+    approval_gate = crosswalk.get("approval_gate")
+    signatures = crosswalk.get("owner_signatures")
+    if not isinstance(approval_gate, list) or not approval_gate:
+        owner_blockers.append("approval_gate缺少必需Owner列表")
+        approval_gate = []
+    if not isinstance(signatures, list):
+        owner_blockers.append("owner_signatures不是数组")
+        signatures = []
+
+    signed_owners: set[str] = set()
+    for index, signature in enumerate(signatures):
+        if not isinstance(signature, dict):
+            structural_problems.append("owner_signatures[" + str(index) + "]不是对象")
+            continue
+        required_signature = {"owner", "signed_by", "signed_at", "decision_ref"}
+        missing = sorted(required_signature - set(signature))
+        if missing:
+            structural_problems.append(
+                "owner_signatures[" + str(index) + "]缺少字段=" + ",".join(missing)
+            )
+            continue
+        owner = signature.get("owner")
+        if not all(isinstance(signature.get(key), str) and signature[key].strip()
+                   for key in required_signature):
+            structural_problems.append("owner_signatures[" + str(index) + "]存在空签核字段")
+            continue
+        signed_owners.add(owner)
+
+    if structural_problems:
+        return [make_finding(
+            code, "FAIL", "全局Crosswalk签核记录结构无效",
+            "签核记录缺少Owner、签核人、时间或决议引用。",
+            evidence=structural_problems[:60],
+        )]
+
+    missing_signers = [
+        str(owner) for owner in approval_gate
+        if not isinstance(owner, str) or not owner.strip() or owner not in signed_owners
+    ]
+    if missing_signers:
+        owner_blockers.append("缺少Owner签核=" + ",".join(missing_signers))
+
+    top_status = str(crosswalk.get("status", "MISSING")).upper()
+    if top_status != "APPROVED":
+        owner_blockers.append("Crosswalk整体状态=" + top_status)
+
+    if cr_blockers:
+        return [make_finding(
+            code, "BLOCKED_CR", "全局Crosswalk仍有CR待批准",
+            "字段/接口/事件映射存在必须经正式CR批准的处置，不能由静态映射文件自行批准。",
+            evidence=cr_blockers[:60] + owner_blockers[:20],
+            action="先取得对应CR批准，再由源模块Owner确认映射；未批准项继续保持不可执行。",
+        )]
+    if owner_blockers:
+        return [make_finding(
+            code, "BLOCKED_OWNER", "全局字段/Port/Event双向Crosswalk尚未完成Owner签核",
+            "文件存在或映射行数量完整，不代表源清单完整、语义正确或Owner已批准。",
+            evidence=owner_blockers[:60],
+            action="由M00及各源模块Owner逐项确认对象、字段、Port、Event的双向映射、显式差异、覆盖计数和签核记录。",
+        )]
+    return [make_finding(
+        code, "PASS", "全局字段/Port/Event双向Crosswalk通过",
+        "四类映射均完成源清单覆盖、逐项处置、CR/Owner签核和证据引用。",
+        evidence=["objects=" + str(len(crosswalk["objects"])),
+                  "fields=" + str(len(crosswalk["fields"])),
+                  "ports=" + str(len(crosswalk["ports"])),
+                  "events=" + str(len(crosswalk["events"]))],
+    )]
+
+
 def check_global_contract_inventory(inventory: dict[str, Any]) -> list[dict[str, Any]]:
     structural_problems: list[str] = []
     if inventory.get("model_missing_python"):
@@ -1580,17 +1783,6 @@ def check_global_contract_inventory(inventory: dict[str, Any]) -> list[dict[str,
         "Manifest模型、Python类、JSON Schema定义和SQL物理表的基础清点已执行。",
         evidence=evidence,
     )]
-    if not inventory.get("global_field_crosswalk_file_exists"):
-        findings.append(make_finding(
-            "P0A-24-FIELD-PORT-EVENT-CROSSWALK", "BLOCKED_OWNER", "全局字段/Port/Event双向Crosswalk尚未完成",
-            "当前已有身份、深层补丁和M03局部字段映射，但没有覆盖全部公共模型、SQL列、API/Port及Event字段的统一双向映射。",
-            evidence=[
-                "模型类与JSON Schema定义数量已清点，但不代表模型字段已逐列映射。",
-                "SQL物理列、Port/API字段、Event Payload字段仍需各Owner逐项确认。",
-                "global_port_event_field_mapping=NOT_ESTABLISHED",
-            ],
-            action="由M00与各模块Owner完成Canonical Object/Field/Port/Event Crosswalk，明确INTENTIONAL_DIVERGENCE、OWNER_DECISION及CR_REQUIRED。",
-        ))
     return findings
 
 
@@ -1667,6 +1859,7 @@ class ContractCrosswalkValidator:
         change_impact_map = load_json(self.contract_dir / "p0a_change_impact_map.json")
         deep_crosswalk = load_json(self.contract_dir / "deep_patch_field_crosswalk.json")
         m03_field_map = load_json(self.contract_dir / "m03_projection_field_map.json")
+        global_crosswalk = load_json(self.contract_dir / "p0a_global_contract_crosswalk.json")
 
 
         python_source = read_text(self.contract_dir / "core_schemas.py")
@@ -1812,6 +2005,9 @@ class ContractCrosswalkValidator:
             (self.contract_dir / "p0a_global_contract_crosswalk.json").is_file(),
         )
         self.findings.extend(check_global_contract_inventory(inventory))
+        self.findings.extend(check_global_field_port_event_crosswalk(
+            global_crosswalk if isinstance(global_crosswalk, dict) else None
+        ))
 
         self.findings.append(make_finding(
             "RUNTIME-PG16", "NOT_RUN", "PG16隔离运行验收未由静态校验器执行",

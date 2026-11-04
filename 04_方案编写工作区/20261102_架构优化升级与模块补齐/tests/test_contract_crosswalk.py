@@ -1,4 +1,4 @@
-"""Positive and negative tests for P0-A technical resolution validator v0.4."""
+"""Positive and negative tests for P0-A technical resolution validator v0.5."""
 from __future__ import annotations
 
 import copy
@@ -58,6 +58,57 @@ def reconciliation_row(source, targets, disposition="DIRECT_CANONICAL"):
         "test_ids": ["CR033-SYNTH-001"],
         "approval_status": "PENDING_OWNER",
     }
+
+
+def approved_global_crosswalk():
+    common = {
+        "disposition": "EXACT",
+        "owner": "M00",
+        "approval_status": "APPROVED",
+        "evidence_ref": "synthetic-evidence:crosswalk-test",
+    }
+    sections = {
+        "objects": [{
+            **common, "source_ref": "manifest:model:AccountRef",
+            "target_ref": "python:AccountRef",
+        }],
+        "fields": [{
+            **common, "source_ref": "python:AccountRef.value",
+            "source_field": "value", "target_ref": "sql:m01_accounts.account_ref",
+            "target_field": "account_ref",
+        }],
+        "ports": [{
+            **common, "port_id": "M01.SubjectPort",
+            "source_ref": "port:M01.SubjectPort", "target_ref": "model:TrustedContext",
+        }],
+        "events": [{
+            **common, "event_type": "m00.test.echo",
+            "source_ref": "event-catalog:m00.test.echo", "target_ref": "schema:test-event",
+        }],
+    }
+    return {
+        "schema_version": "1.0",
+        "decision_id": "P0A-24-SYNTHETIC-TEST",
+        "status": "APPROVED",
+        **sections,
+        "coverage": {
+            name: {
+                "inventory_complete": True,
+                "source_item_count": len(rows),
+                "mapped_source_item_count": len(rows),
+                "unmapped_source_item_count": 0,
+            }
+            for name, rows in sections.items()
+        },
+        "approval_gate": ["M00"],
+        "owner_signatures": [{
+            "owner": "M00", "signed_by": "synthetic-test-reviewer",
+            "signed_at": "2026-11-04T00:00:00Z",
+            "decision_ref": "SYNTHETIC-TEST-ONLY",
+        }],
+    }
+
+
 
 
 class RegistryTests(unittest.TestCase):
@@ -666,7 +717,47 @@ DO $ DECLARE t text; BEGIN
         findings = validator.check_change_impact_map(decision, "def test_missing_projection_writer_key_fails(self):\n    pass\n")
         self.assertEqual(findings[0]["status"], "FAIL")
 
-    def test_global_inventory_blocks_without_global_crosswalk(self):
+    def test_global_crosswalk_missing_is_blocked(self):
+        findings = validator.check_global_field_port_event_crosswalk(None)
+        self.assertEqual(findings[0]["status"], "BLOCKED_OWNER")
+
+    def test_global_crosswalk_file_presence_or_empty_placeholder_does_not_pass(self):
+        findings = validator.check_global_field_port_event_crosswalk({
+            "schema_version": "1.0", "decision_id": "placeholder",
+            "status": "PROPOSED_NOT_APPROVED",
+        })
+        self.assertEqual(findings[0]["status"], "BLOCKED_OWNER")
+
+    def test_global_crosswalk_unmapped_source_items_remain_blocked(self):
+        crosswalk = approved_global_crosswalk()
+        crosswalk["coverage"]["fields"]["unmapped_source_item_count"] = 1
+        crosswalk["coverage"]["fields"]["source_item_count"] = 2
+        findings = validator.check_global_field_port_event_crosswalk(crosswalk)
+        self.assertEqual(findings[0]["status"], "BLOCKED_OWNER")
+
+    def test_global_crosswalk_pending_cr_remains_blocked(self):
+        crosswalk = approved_global_crosswalk()
+        crosswalk["fields"][0]["approval_status"] = "PENDING_CR"
+        findings = validator.check_global_field_port_event_crosswalk(crosswalk)
+        self.assertEqual(findings[0]["status"], "BLOCKED_CR")
+
+    def test_global_crosswalk_invalid_field_row_fails(self):
+        crosswalk = approved_global_crosswalk()
+        del crosswalk["fields"][0]["target_field"]
+        findings = validator.check_global_field_port_event_crosswalk(crosswalk)
+        self.assertEqual(findings[0]["status"], "FAIL")
+
+    def test_global_crosswalk_requires_all_owner_signatures(self):
+        crosswalk = approved_global_crosswalk()
+        crosswalk["approval_gate"] = ["M00", "M01"]
+        findings = validator.check_global_field_port_event_crosswalk(crosswalk)
+        self.assertEqual(findings[0]["status"], "BLOCKED_OWNER")
+
+    def test_global_crosswalk_pass_requires_complete_signed_coverage(self):
+        findings = validator.check_global_field_port_event_crosswalk(approved_global_crosswalk())
+        self.assertEqual(findings[0]["status"], "PASS")
+
+    def test_global_inventory_reports_only_object_level_inventory(self):
         inventory = {
             "manifest_model_count": 94, "python_class_count": 94, "schema_definition_count": 94,
             "model_missing_python": [], "model_missing_schema": [], "sql_create_table_count": 84,
@@ -675,7 +766,8 @@ DO $ DECLARE t text; BEGIN
             "m03_projection_field_rows": 11, "global_field_crosswalk_file_exists": False,
         }
         findings = validator.check_global_contract_inventory(inventory)
-        self.assertTrue(any(item["status"] == "BLOCKED_OWNER" for item in findings))
+        self.assertEqual(findings[0]["status"], "PASS")
+        self.assertFalse(any(item["code"] == "P0A-24-FIELD-PORT-EVENT-CROSSWALK" for item in findings))
 
 
 
