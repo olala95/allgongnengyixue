@@ -268,7 +268,7 @@
     "restricted_derived_cache_count": 5,
     "branch_tip_scan": {
       "checked_at": "2026-11-04",
-      "branches_scanned": 12,
+      "branches_scanned": 14,
       "branches_with_any_of_7_restricted_paths": 0,
       "restricted_paths_checked": 7,
       "status": "PASS_CURRENT_TREES_ONLY_NOT_HISTORY"
@@ -280,7 +280,7 @@
     },
     "github_pull_request_refs": {
       "scanned": true,
-      "total_refs": 11,
+      "total_refs": 13,
       "refs_with_restricted_paths": 6,
       "refs_with_restricted_paths_list": [
         {
@@ -325,14 +325,17 @@
         "refs/pull/3/head",
         "refs/pull/9/head",
         "refs/pull/9/merge",
-        "refs/pull/13/head"
+        "refs/pull/13/head",
+        "refs/pull/14/head",
+        "refs/pull/14/merge"
       ],
       "cleanup_status": "NOT_RUN_GITHUB_MANAGED_REFS_REQUIRE_HISTORY_REWRITE_AND_SUPPORT_PURGE"
     },
     "open_prs": [
       2,
       3,
-      9
+      9,
+      14
     ],
     "merged_or_closed_prs": [
       1,
