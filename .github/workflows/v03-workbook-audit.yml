@@ -71,6 +71,8 @@ jobs:
             echo "Candidate schema and audit artifacts unchanged; no commit required."
           else
             git commit -m "ci: materialize candidate RACI fields and publish audit"
+            git fetch origin "${{ github.ref_name }}"
+            git rebase "origin/${{ github.ref_name }}"
             git push origin "HEAD:${{ github.ref_name }}"
           fi
 
