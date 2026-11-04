@@ -144,7 +144,7 @@
     },
     {
       "id": "W8_P1AE_STATIC_ASSETS",
-      "status": "STATIC_ASSETS_VALID_OWNER_AND_RUNTIME_GATES_OPEN",
+      "status": "PASS_STATIC_ASSET_AND_CROSSWALK_VALIDATION_OWNER_REVIEW_OPEN",
       "scenario_count": 48,
       "f01_action_count": 47,
       "validator_tests": 8,
@@ -203,7 +203,12 @@
         "artifact_id": 13318706898,
         "artifact_name": "p1d-60-90-day-reference-report",
         "artifact_digest": "sha256:e5f5a6da0ed9a48b72bd12ef39bbd1f48b262bf8492719b337b1a3b771ce4de3",
-        "artifact_expires_at": "2026-12-04T12:00:24Z"
+        "artifact_expires_at": "2026-12-04T12:00:24Z",
+        "revalidated_by_run_id": 41827576880,
+        "revalidated_by_run_number": 527,
+        "revalidated_by_run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41827576880",
+        "latest_artifact_id": 13319179380,
+        "latest_artifact_digest": "sha256:4256b7fc9559e7a4205ca52ce1b9d2ea85b0f6e36f2b0c459743ab7a82c7b768"
       },
       "remaining": [
         "P1-D 60/90-day results are reference state-machine simulation only, not product Agent runtime",
@@ -239,6 +244,41 @@
         "M16 approved retrieval/release profile",
         "M17 Judge RLS and immutable result store"
       ]
+    },
+    {
+      "id": "W12_P1_ABC_E_REFERENCE_AND_ACTION_CROSSWALK",
+      "status": "PASS_REFERENCE_ONLY_OWNER_REVIEW_AND_PRODUCT_RUNTIME_NOT_RUN",
+      "evidence": {
+        "run_id": 41827576880,
+        "run_number": 527,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41827576880",
+        "head_sha": "ae5f5da2dc81dbc06432c1bd4cb78fb818a2b7b4",
+        "p1a_candidate_scenarios": 12,
+        "p1a_f01_actions": 47,
+        "p1a_action_coverage_tests": 12,
+        "p1a_scenario_mapping": "47_F01_ACTIONS_TO_12_CANDIDATE_SCENARIOS",
+        "p1a_007_scope": "CROSS_MODULE_M07_EXECUTION_CONTRACT",
+        "p1a_action_execution_contract_codes_mapped": 0,
+        "p1b_scenarios": 10,
+        "p1b_reference_tests": 14,
+        "p1c_scenarios": 10,
+        "p1c_reference_tests": 15,
+        "p1e_scenarios": 15,
+        "p1e_reference_tests": 16,
+        "all_reference_suites": "PASS_REFERENCE_ONLY",
+        "artifact_id": 13320211753,
+        "artifact_name": "p1-bce-reference-reports",
+        "artifact_digest": "sha256:9a2514cca971e814b7087d006a2447192eba5f8ad06947a5e7315636e3d48a2a",
+        "artifact_expires_at": "2026-12-04T12:14:52Z"
+      },
+      "remaining": [
+        "P1-A inferred semantic mapping requires M04/A01 Owner review; complete A01-A17 source registry remains unlocated",
+        "12 ActionExecutionContract-to-F01 executor/Owner-Port mappings remain intentionally unmapped",
+        "P1-B actual M04 dependency index, event consumer, M11 plan invalidation and physical Judge integration not run",
+        "P1-C C0-C4 same-model/same-budget architecture ablation and independent Judge not run",
+        "P1-E real M03/M07 Owner Port, current authorization/RLS, physical independent recalculation and performance tests not run",
+        "Official M17 scenario registration and Owner approval remain pending"
+      ]
     }
   ],
   "pg16_run": {
@@ -265,24 +305,36 @@
     "artifact_sha256": "142ba6a5d4dbdb1ad0b22b01abed2a1273eb70a0c9246eda0676c2a29d7b4a80"
   },
   "singlesource_run": {
-    "run_id": 41825509780,
-    "run_number": 495,
-    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41825509780",
-    "head_sha": "8dd4ac5972def9b1f382c297b21daaf1073a26c0",
+    "run_id": 41827576880,
+    "run_number": 527,
+    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41827576880",
+    "head_sha": "ae5f5da2dc81dbc06432c1bd4cb78fb818a2b7b4",
     "p1ae_candidate_scenarios": 48,
-    "p1ae_static_tests": 8,
+    "p1ae_static_tests": 12,
+    "p1a_f01_actions": 47,
+    "p1a_scenario_mapping": "47_TO_12_CANDIDATE_SCENARIOS",
+    "p1a_action_execution_contract_codes_mapped": 0,
+    "p1b_reference_scenarios": 10,
+    "p1b_reference_tests": 14,
+    "p1c_reference_scenarios": 10,
+    "p1c_reference_tests": 15,
+    "p1d_reference_60d_nodes": 1800,
+    "p1d_reference_90d_nodes": 2700,
+    "p1d_reference_tests": 14,
+    "p1e_reference_scenarios": 15,
+    "p1e_reference_tests": 16,
+    "p1bce_reference_status": "PASS_REFERENCE_ONLY",
+    "p1bce_report_artifact_id": 13320211753,
+    "p1bce_report_artifact_digest": "sha256:9a2514cca971e814b7087d006a2447192eba5f8ad06947a5e7315636e3d48a2a",
+    "p1d_reference_status": "PASS_REFERENCE_ONLY_PRODUCT_RUNTIME_NOT_RUN",
+    "p1d_report_artifact_id": 13319179380,
+    "p1d_report_artifact_digest": "sha256:4256b7fc9559e7a4205ca52ce1b9d2ea85b0f6e36f2b0c459743ab7a82c7b768",
     "p1f_static_tests": 18,
     "p1f_l1_mock_pass": 21,
     "p1f_l1_blocked": 3,
     "p1f_mock_regression_tests": 23,
-    "p1d_reference_60d_nodes": 1800,
-    "p1d_reference_90d_nodes": 2700,
-    "p1d_reference_tests": 14,
-    "p1d_reference_status": "PASS_REFERENCE_ONLY_PRODUCT_RUNTIME_NOT_RUN",
-    "p1d_report_artifact_id": 13318706898,
-    "p1d_report_artifact_digest": "sha256:e5f5a6da0ed9a48b72bd12ef39bbd1f48b262bf8492719b337b1a3b771ce4de3",
-    "p1f_mock_artifact_id": 13319455622,
-    "p1f_mock_artifact_sha256": "b27d3d004c5fa53d44ef9ce6711ab457395f0fcba099254c4a4b2a8fc9794f80",
+    "p1f_mock_artifact_id": 13320131964,
+    "p1f_mock_artifact_sha256": "d54983a910cacc9728a9e336d1c29ada0dcc657eb5438a47d3500409864ce555",
     "p0a_diagnostic_status": "BLOCKED_CR"
   },
   "blockers": [
@@ -294,8 +346,9 @@
     "M16 real extension/tokenizer/embedding/RLS/retrieval benchmark approval and execution",
     "M04/DEV05 formal Owner/CR approval and approved candidate DDL migration/rollback test",
     "Functional-medicine professional evidence/safety review and Security/Privacy/QA final approval",
-    "P1-A/B/C/E runtime/reference evaluation, P1-D product Agent runtime and 90-day architecture ablation (reference harness passed only)",
-    "P1-A official A01-A17 Action Registry source/Owner identification"
+    "P1-A/B/C/E product Agent runtime and Owner-Port integration, P1-C architecture ablation, P1-E physical independent Judge (reference suites passed only)",
+    "P1-A official A01-A17 Action Registry source/Owner identification",
+    "P1-A/B/C/E Owner review and official M17 registration; A01-A17 Action Registry source remains unlocated; 12 ActionExecutionContract executor mappings remain pending"
   ],
   "safety_boundary": {
     "consent_sensitive_access": "DENY_ALL_UNTIL_APPROVED",
