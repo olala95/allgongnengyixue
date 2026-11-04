@@ -85,3 +85,21 @@ PG16 Run #137与Run #138均在一次性PostgreSQL 16.15合成数据库执行，P
 ## 7. 放行条件
 
 P0-B正式合同只有在上述Owner签核、正式CR批准、Schema进入SingleSource、M04映射通过、故障注入测试补齐、数据库与权限验收通过后才能标记APPROVED。当前状态仍为CANDIDATE / NOT_APPROVED；不得创建生产表、API或开放不可对账的副作用工具。
+
+## 8. 2026-11-04 PG16补充故障恢复证据
+
+最新PG16 Run #170 在PostgreSQL 16.15一次性合成数据库执行成功：
+
+- Run：https://github.com/olala95/allgongnengyixue/actions/runs/41817976497
+- 本批PG16工作流合计97项测试通过，包含原始40项PG16集成测试、18项新增Release Gate测试、6项P1-F PG16参考测试、15项P0-C事件测试、11项SyntheticActivationAdapter测试和7项虚拟用户/Independent Judge测试。
+- 新增的18项Release Gate测试中，2项专门验证外部Mock Provider已提交副作用、M05 Receipt Archive写入失败、相同幂等键恢复查询和追加式ReconciliationReceipt，确认不会再次执行外部副作用；另1项验证相同幂等键异参冲突拒绝。
+- Evidence report SHA-256：1867980212bea0e7bed4cefcd046ab4426bcdfd1015e2eef7bf6b31f607e7b23。
+- Artifact ID：13316165223。
+- 900节点Independent Judge仍为PASS / INDEPENDENT_900_NODE_ORACLE_MATCH。
+
+这补上了“外部服务已执行但Receipt存储失败”的合成恢复路径。它仍是Mock Provider和候选合同测试，不是实际第三方服务或生产Receipt Archive故障演练。
+
+## 9. 当前决议状态
+
+- 技术决议提案与测试证据已形成；M05/M04/M01/M00/Security/Privacy/QA的Owner签核和正式CR仍未完成。
+- 因此本文件仍为CANDIDATE / NOT_APPROVED；不得将测试通过解释为正式Receipt合同已批准。
