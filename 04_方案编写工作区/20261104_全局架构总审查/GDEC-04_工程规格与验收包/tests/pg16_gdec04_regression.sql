@@ -135,6 +135,10 @@ BEGIN
 END
 $assert_test_objects$;
 
+-- Apply the proposed M02-R/M10/HFG/FACT03/FACT05 physical contract fixture.
+-- It is confined to this transaction and the synthetic PG16 database.
+\ir gdec04_candidate_schema.sql
+
 -- M02 FACT01 + FACT02 + M00 same-transaction integration using synthetic identities.
 INSERT INTO fm_v14.m01_subjects VALUES
  ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000011','gdec04-synthetic-subject',1);
@@ -156,6 +160,134 @@ SELECT set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000001',true
  set_config('fm_v14.policy_release_ref','gdec04-policy',true),
  set_config('fm_v14.eligibility_ref','gdec04-eligibility',true),
  set_config('fm_v14.trace_id','gdec04-synthetic-trace',true);
+
+-- M02-R role: receive immutable report version, parse run, extracted field and source evidence.
+SET LOCAL ROLE fm_v14_m02r;
+INSERT INTO fm_v14.m02r_report_artifacts(tenant_id,subject_person_id,artifact_id,source_actor_ref,received_by_actor_ref)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000081','gdec04-synthetic-source','gdec04-m02r-service');
+INSERT INTO fm_v14.m02r_report_artifact_versions(tenant_id,subject_person_id,artifact_id,artifact_version_id,version_no,
+ sha256,object_locator_ref,media_type,byte_size,artifact_state,purpose_ref,consent_ref,authorization_epoch,received_at)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000081',
+ '00000000-0000-4000-8000-000000000082',1,repeat('a',64),'object-locator-syn-081','application/pdf',2048,
+ 'PARSED','GDEC04_SYNTHETIC','00000000-0000-4000-8000-000000000033',1,clock_timestamp());
+INSERT INTO fm_v14.m02r_parse_runs(tenant_id,subject_person_id,parse_run_id,artifact_version_id,parser_release_ref,
+ ocr_engine_release_ref,vlm_engine_release_ref,prompt_release_ref,schema_release_ref,run_no,input_hash,output_hash)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000083',
+ '00000000-0000-4000-8000-000000000082','parser-syn-v1','ocr-syn-v1','vlm-syn-v1','prompt-syn-v1','schema-syn-v1',
+ 1,repeat('b',64),repeat('c',64));
+INSERT INTO fm_v14.m02r_parse_run_events(tenant_id,subject_person_id,parse_event_id,parse_run_id,state,reason_code)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000084',
+ '00000000-0000-4000-8000-000000000083','SUCCEEDED','SYNTHETIC_PARSE_OK');
+INSERT INTO fm_v14.m02r_extracted_fields(tenant_id,subject_person_id,extracted_field_id,artifact_version_id,parse_run_id,
+ page_index,region_ref,metric_code_candidate,raw_value_candidate,raw_unit_candidate,normalized_value_candidate,
+ normalized_unit_candidate,ocr_result_ref,vlm_result_ref,engine_agreement_state,extraction_confidence,field_state)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000085',
+ '00000000-0000-4000-8000-000000000082','00000000-0000-4000-8000-000000000083',
+ 1,'page-1-region-1','SYNTHETIC_METRIC','5.6','synthetic-unit','5.6','synthetic-unit',
+ 'ocr-result-syn','vlm-result-syn','MATCH',0.99,'CONSENSUS_MATCH');
+INSERT INTO fm_v14.m02_fact_source_evidence(tenant_id,subject_person_id,evidence_id,source_module,source_object_ref,
+ source_version_ref,evidence_kind,source_origin,source_hash,source_check_state)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000086',
+ 'M02-R','00000000-0000-4000-8000-000000000081','00000000-0000-4000-8000-000000000082',
+ 'REPORT_ARTIFACT','LAB_REPORT',repeat('a',64),'SOURCE_UNVERIFIED');
+DO $m02r_assert$
+BEGIN
+ IF (SELECT count(*) FROM fm_v14.m02r_report_artifact_versions)<>1 THEN RAISE EXCEPTION 'G04-PG-018 M02-R artifact version'; END IF;
+ IF (SELECT count(*) FROM fm_v14.m02r_extracted_fields WHERE field_state='CONSENSUS_MATCH')<>1 THEN RAISE EXCEPTION 'G04-PG-019 M02-R extracted field'; END IF;
+ IF has_table_privilege(current_user,'fm_v14.m02_health_facts','INSERT') THEN RAISE EXCEPTION 'G04-PG-020 M02-R must not write FACT01'; END IF;
+ IF has_table_privilege(current_user,'fm_v14.m02_hfg_proposals','INSERT') THEN RAISE EXCEPTION 'G04-PG-021 M02-R must submit via HFG Port'; END IF;
+END
+$m02r_assert$;
+DO $m02r_rls$
+DECLARE n integer;
+BEGIN
+ PERFORM set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000002',true);
+ PERFORM set_config('fm_v14.subject_person_id','00000000-0000-4000-8000-000000000022',true);
+ SELECT count(*) INTO n FROM fm_v14.m02r_report_artifacts;
+ IF n<>0 THEN RAISE EXCEPTION 'G04-PG-022 M02-R cross-tenant/subject RLS leak'; END IF;
+ PERFORM set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000001',true);
+ PERFORM set_config('fm_v14.subject_person_id','00000000-0000-4000-8000-000000000011',true);
+END
+$m02r_rls$;
+
+-- M10 role: immutable daily record versions, mutable CAS head, and device batch.
+SET LOCAL ROLE fm_v14_m10;
+INSERT INTO fm_v14.m10_daily_records(tenant_id,subject_person_id,record_id,record_type)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000091','FOOD_INTAKE');
+INSERT INTO fm_v14.m10_daily_record_versions(tenant_id,subject_person_id,record_id,record_version_ref,record_version,
+ source_origin,effective_time,effective_time_precision,recorded_at,received_at,idempotency_key,request_hash,payload)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000091',
+ '00000000-0000-4000-8000-000000000092',1,'USER_SELF_REPORT',clock_timestamp(),'SECOND',
+ clock_timestamp(),clock_timestamp(),'daily-syn-key-001',repeat('d',64),'{"fixture":"synthetic-meal-v1"}'::jsonb);
+INSERT INTO fm_v14.m10_daily_record_heads(tenant_id,subject_person_id,record_id,current_version_ref,current_version_no)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000091',
+ '00000000-0000-4000-8000-000000000092',1);
+INSERT INTO fm_v14.m10_daily_record_versions(tenant_id,subject_person_id,record_id,record_version_ref,record_version,
+ source_origin,effective_time,effective_time_precision,recorded_at,received_at,idempotency_key,request_hash,
+ supersedes_record_version_ref,payload)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000091',
+ '00000000-0000-4000-8000-000000000093',2,'USER_SELF_REPORT',clock_timestamp(),'SECOND',
+ clock_timestamp(),clock_timestamp(),'daily-syn-key-002',repeat('e',64),
+ '00000000-0000-4000-8000-000000000092','{"fixture":"synthetic-meal-v2"}'::jsonb);
+DO $m10_cas$
+DECLARE n integer;
+BEGIN
+ UPDATE fm_v14.m10_daily_record_heads
+ SET current_version_ref='00000000-0000-4000-8000-000000000093',
+     current_version_no=2,updated_at=clock_timestamp()
+ WHERE record_id='00000000-0000-4000-8000-000000000091' AND current_version_no=1;
+ GET DIAGNOSTICS n=ROW_COUNT;
+ IF n<>1 THEN RAISE EXCEPTION 'G04-PG-023 M10 CAS update failed'; END IF;
+ IF has_table_privilege(current_user,'fm_v14.m02_health_facts','INSERT') THEN RAISE EXCEPTION 'G04-PG-024 M10 must not write FACT01'; END IF;
+ IF has_table_privilege(current_user,'fm_v14.m02_hfg_proposals','INSERT') THEN RAISE EXCEPTION 'G04-PG-025 M10 must submit via HFG Port'; END IF;
+END
+$m10_cas$;
+INSERT INTO fm_v14.m10_device_sync_batches(tenant_id,subject_person_id,device_ref,batch_ref,payload_hash,source_cursor)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'device-syn-001','batch-syn-001',repeat('f',64),'cursor-syn-001');
+
+-- HFG/FACT02, FACT03, FACT05 and reconciliation objects are written only by M02.
+SET LOCAL ROLE fm_v14_m02;
+INSERT INTO fm_v14.m02_hfg_proposals(tenant_id,subject_person_id,proposal_id,proposal_version,source_module,
+ source_ref,source_version_ref,idempotency_key,request_hash,proposal_state,proposal_payload)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000101',1,'M02-R',
+ '00000000-0000-4000-8000-000000000081','00000000-0000-4000-8000-000000000085',
+ 'hfg-syn-key-001',repeat('1',64),'SUBMITTED','{"fact_type":"LAB_RESULT","metric_code":"SYNTHETIC_METRIC"}'::jsonb);
+INSERT INTO fm_v14.m02_fact_snapshot_manifests(tenant_id,subject_person_id,snapshot_id,task_ref,purpose_ref,
+ authorization_epoch,known_at,manifest_hash)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000102',
+ 'task-syn-001','GDEC04_SYNTHETIC',1,clock_timestamp(),repeat('2',64));
+INSERT INTO fm_v14.m02_fact_snapshot_members(tenant_id,subject_person_id,snapshot_id,fact_version_ref,fact_hash,source_evidence_ref)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000102',
+ 'fact-version-syn-001',repeat('3',64),'00000000-0000-4000-8000-000000000086');
+INSERT INTO fm_v14.m02_hfg_reconciliation_receipts(tenant_id,subject_person_id,reconciliation_id,operation_ref,
+ idempotency_key_hash,request_hash,resolution_code,original_receipt_ref,checked_at)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000103',
+ 'proposal-syn-001',repeat('4',64),repeat('1',64),'MATCHED_NOT_COMMITTED','decision-syn-001',clock_timestamp());
+DO $hfg_assert$
+BEGIN
+ IF (SELECT count(*) FROM fm_v14.m02_hfg_proposals)<>1 THEN RAISE EXCEPTION 'G04-PG-026 FACT02 proposal persistence'; END IF;
+ IF (SELECT count(*) FROM fm_v14.m02_fact_source_evidence)<>1 THEN RAISE EXCEPTION 'G04-PG-027 FACT03 source evidence'; END IF;
+ IF (SELECT count(*) FROM fm_v14.m02_fact_snapshot_members)<>1 THEN RAISE EXCEPTION 'G04-PG-028 FACT05 reference manifest'; END IF;
+ IF (SELECT count(*) FROM fm_v14.m02_hfg_reconciliation_receipts)<>1 THEN RAISE EXCEPTION 'G04-PG-029 reconciliation receipt'; END IF;
+END
+$hfg_assert$;
+
+RESET ROLE;
+DO $immutable_assert$
+BEGIN
+ BEGIN
+  UPDATE fm_v14.m02r_report_artifact_versions SET artifact_state='WITHDRAWN';
+  RAISE EXCEPTION 'G04-PG-030 report artifact version mutation unexpectedly allowed';
+ EXCEPTION WHEN SQLSTATE '55000' THEN NULL;
+ END;
+ BEGIN
+  UPDATE fm_v14.m10_daily_record_versions SET payload='{"mutated":true}'::jsonb;
+  RAISE EXCEPTION 'G04-PG-031 daily record version mutation unexpectedly allowed';
+ EXCEPTION WHEN SQLSTATE '55000' THEN NULL;
+ END;
+END
+$immutable_assert$;
+
 SET LOCAL ROLE fm_v14_m02;
 INSERT INTO fm_v14.m02_hfg_decisions(tenant_id,decision_id,subject_person_id,proposal_ref,idempotency_key,request_hash,outcome,submitted_by_actor_ref)
 VALUES(fm_v14.ctx_tenant(),'00000000-0000-4000-8000-000000000044',fm_v14.ctx_subject(),
