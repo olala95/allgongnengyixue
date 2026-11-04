@@ -318,6 +318,45 @@ class Pg16Acceptance(unittest.TestCase):
                 self.assertEqual(column_map[name],"NO",f"{table}.{name} must be NOT NULL")
             self.assertFalse(schema.get("additionalProperties",True),table)
 
+    def test_pg16_m05_all_receipt_status_enum_values_have_valid_examples(self):
+        examples=[
+          {"tool_status":"NOT_STARTED","transport_status":"NOT_STARTED","protocol_status":"NOT_APPLICABLE",
+           "sanitization_status":"NOT_RUN","schema_validation_status":"NOT_RUN",
+           "side_effect_status":"NOT_EXECUTED","reconciliation_status":"NOT_REQUIRED",
+           "ended_at":None,"result_hash":None,"result_ref":None},
+          {"tool_status":"FAILED","transport_status":"FAILED","protocol_status":"INVALID",
+           "sanitization_status":"REJECTED","schema_validation_status":"FAILED",
+           "side_effect_status":"NOT_EXECUTED","error_code":"PROTOCOL_INVALID"},
+          {"tool_status":"FAILED","transport_status":"CANCELLED","protocol_status":"NOT_APPLICABLE",
+           "sanitization_status":"NOT_RUN","schema_validation_status":"NOT_RUN",
+           "side_effect_status":"NOT_EXECUTED","error_code":"TOOL_CANCELLED"},
+          {"tool_status":"SUCCEEDED","transport_status":"CONNECTED","protocol_status":"VALID",
+           "sanitization_status":"REDACTED","schema_validation_status":"PASSED",
+           "side_effect_status":"NOT_APPLICABLE"},
+        ]
+        with connect_as("sut_a","synthetic-sut-a") as sut:
+            for example in examples:
+                row=insert_receipt(sut,**example)
+                self.assertIsNotNone(sut.execute(
+                  "SELECT receipt_ref FROM fm_eval.tool_execution_receipt WHERE receipt_ref=%s",
+                  (row["receipt_ref"],),
+                ).fetchone())
+
+    def test_pg16_m05_unknown_and_error_reconciliation_observations_remain_unresolved(self):
+        for observed in ("UNKNOWN","ERROR"):
+            with connect_as("sut_a","synthetic-sut-a") as sut:
+                original=insert_receipt(
+                  sut,tool_status="UNKNOWN",transport_status="UNKNOWN",protocol_status="UNKNOWN",
+                  ended_at=None,result_hash=None,result_ref=None,sanitization_status="NOT_RUN",
+                  schema_validation_status="NOT_RUN",side_effect_status="UNKNOWN",reconciliation_status="UNRESOLVED",
+                )
+            with connect_as("reconciler_a","synthetic-reconciler-a") as reconciler:
+                result=insert_reconciliation(
+                  reconciler,original,observed_external_status=observed,
+                  reconciliation_status="UNRESOLVED",
+                )
+                self.assertEqual(result["reconciliation_status"],"UNRESOLVED")
+
     def test_pg16_m05_duplicate_invocation_id_is_rejected(self):
         invocation="same-invocation-"+uuid.uuid4().hex
         with connect_as("sut_a","synthetic-sut-a") as sut:
