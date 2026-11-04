@@ -706,3 +706,11 @@ P1-F与P1-E不同：P1-E研究“数据分析/统计能力是否完整”，P1-F
 16. He J et al. Retrieval-augmented generation in biomedicine: a survey of technologies, datasets, and clinical applications. Artificial Intelligence Review (2026). https://doi.org/10.1007/s10462-026-11743-y
 
 **项目级最终状态：** RESEARCH_SUPPLEMENT_ADDED / P1-F_DESIGN_CANDIDATE / NOT_APPROVED / NOT_READY_FOR_CODEX。任何文档候选、合成评测设计或静态检查都不等于PG16、四角色隔离、真实Owner Port或生产RAG已经运行通过。
+
+
+## 15. P1-F工程规格转化结果
+
+本研究报告已转化为候选工程规格：
+[06_P1-F_个人健康上下文检索工程规格与合成验收_V0.1候选版.md](06_P1-F_个人健康上下文检索工程规格与合成验收_V0.1候选版.md)。
+
+该规格明确复用M02/M03/M04/M16现有合同，个人叙述Owner保持未决，定义M01授权与撤权、M17候选场景、CR触发条件和PG16验收门禁。研究报告中的建议不构成工程审批；所有Owner签核、CR和运行证据仍待完成。
