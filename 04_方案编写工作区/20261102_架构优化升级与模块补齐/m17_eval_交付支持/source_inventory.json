@@ -21,7 +21,7 @@
     "migration_status": "COPIED_AND_SHA256_VERIFIED",
     "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_12_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
@@ -30,7 +30,9 @@
       "refs/pull/7/head",
       "refs/pull/8/head",
       "refs/pull/10/head"
-    ]
+    ],
+    "pr_ref_audit_checked_at": "2026-11-04",
+    "pr_ref_scan_count": 13
   },
   {
     "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
@@ -60,7 +62,7 @@
     "migration_status": "COPIED_AND_SHA256_VERIFIED",
     "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_12_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
@@ -69,7 +71,9 @@
       "refs/pull/7/head",
       "refs/pull/8/head",
       "refs/pull/10/head"
-    ]
+    ],
+    "pr_ref_audit_checked_at": "2026-11-04",
+    "pr_ref_scan_count": 13
   },
   {
     "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理Agent_F01_V0.6静态审查结果与结构化验收用例.json",
@@ -164,13 +168,15 @@
     "migration_status": "NOT_COPIED_DUPLICATE_SOURCE",
     "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_12_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
       "refs/pull/2/merge",
       "refs/pull/8/head"
-    ]
+    ],
+    "pr_ref_audit_checked_at": "2026-11-04",
+    "pr_ref_scan_count": 13
   },
   {
     "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt",
@@ -182,13 +188,15 @@
     "migration_status": "NOT_COPIED_DUPLICATE_SOURCE",
     "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_12_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
       "refs/pull/2/merge",
       "refs/pull/8/head"
-    ]
+    ],
+    "pr_ref_audit_checked_at": "2026-11-04",
+    "pr_ref_scan_count": 13
   },
   {
     "path": "99_审阅缓存\\review_work\\text\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
@@ -200,13 +208,15 @@
     "migration_status": "NOT_COPIED_DUPLICATE_SOURCE",
     "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_12_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
       "refs/pull/2/merge",
       "refs/pull/8/head"
-    ]
+    ],
+    "pr_ref_audit_checked_at": "2026-11-04",
+    "pr_ref_scan_count": 13
   },
   {
     "path": "99_审阅缓存\\重新提取\\sources\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
@@ -218,13 +228,15 @@
     "migration_status": "NOT_COPIED_DUPLICATE_SOURCE",
     "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_12_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
       "refs/pull/2/merge",
       "refs/pull/8/head"
-    ]
+    ],
+    "pr_ref_audit_checked_at": "2026-11-04",
+    "pr_ref_scan_count": 13
   },
   {
     "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\archive_agent_visible.json.txt",
@@ -236,12 +248,14 @@
     "migration_status": "DUPLICATE_CONTROLLER_INPUT_NOT_COPIED",
     "history_purge_status": "PENDING_GIT_HISTORY_REWRITE_AND_GITHUB_PR_REF_PURGE",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
-    "current_tree_status": "ABSENT_FROM_ALL_12_BRANCH_TIPS",
+    "current_tree_status": "ABSENT_FROM_ALL_14_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
       "refs/pull/1/head",
       "refs/pull/2/merge",
       "refs/pull/8/head"
-    ]
+    ],
+    "pr_ref_audit_checked_at": "2026-11-04",
+    "pr_ref_scan_count": 13
   }
 ]
