@@ -165,30 +165,25 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 
 ### 6.2 镜像仓库历史改写命令（只在上述条件全部满足后执行）
 
+GitHub官方流程要求使用 `git-filter-repo` 2.47或更新版本，并使用 `--sensitive-data-removal`。以下命令只供Owner在本地Windows终端执行；ChatGPT不会替你执行force-push。
+
 ```powershell
-$RepoUrl = 'https://github.com/olala95/allgongnengyixue.git'
-$Work = Join-Path $env:USERPROFILE 'judge-history-purge'
-$Mirror = Join-Path $Work 'allgongnengyixue.git'
-New-Item -ItemType Directory -Force $Work | Out-Null
-
-git clone --mirror $RepoUrl $Mirror
-Set-Location $Mirror
-
- # GitHub官方要求使用git-filter-repo 2.47或更新版本，以支持--sensitive-data-removal。
+# 1. 安装并确认版本（需要2.47或更新版本）
 py -m pip install --user --upgrade git-filter-repo
 git filter-repo --version
 
-# 镜像克隆并确认 refs 范围
+# 2. 创建独立镜像备份；不要在日常开发clone上直接操作
 $RepoUrl = 'https://github.com/olala95/allgongnengyixue.git'
 $Work = Join-Path $env:USERPROFILE 'judge-history-purge'
 $Mirror = Join-Path $Work 'allgongnengyixue.git'
 New-Item -ItemType Directory -Force $Work | Out-Null
 git clone --mirror $RepoUrl $Mirror
 Set-Location $Mirror
+
+# 3. 记录实际抓取到的refs；与Owner事先保存的14个分支/标签清单核对
 git for-each-ref --format='%(refname)' refs/heads refs/tags refs/pull
 
-# 执行前确认14个分支与标签清单；检查git-filter-repo将改写的refs
-# 仅当Owner已批准关闭/重建开放PR并确认备份后，才执行下列不可逆历史改写。
+# 4. 仅在Owner批准关闭/重建开放PR、确认备份和维护窗口后执行
 git filter-repo --sensitive-data-removal --force --invert-paths `
   --path '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip' `
   --path '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx' `
@@ -198,12 +193,20 @@ git filter-repo --sensitive-data-removal --force --invert-paths `
   --path '99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt' `
   --path '99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt'
 
-# 检查changed-refs、First Changed Commit(s)和LFS提示后再推送。
-# git-filter-repo可能移除origin，显式恢复；GitHub refs/pull/*是只读的，push失败属预期。
-if (-not (git remote | Select-String '^origin
+# 5. 在推送前检查First Changed Commit(s)、LFS orphan提示和changed-refs
+Get-Content .git/filter-repo/changed-refs
+Select-String -Path .git/filter-repo/changed-refs -Pattern '^refs/pull/\d+/head$'
+
+# 6. git-filter-repo通常会移除origin；显式恢复
+if (-not (git remote | Where-Object { $_ -eq 'origin' })) { git remote add origin $RepoUrl }
+
+# 7. 推送改写后的所有refs；GitHub的refs/pull/*为只读，相关推送失败属预期
+git push --force --mirror origin
 ```
 
-**禁止**使用未经核对的 `git push --mirror`，以免把远端其他refs删除。执行前必须保存分支/标签清单和原始SHA；执行后核对所有分支、标签及PR。
+**执行纪律：** `git push --force --mirror` 是不可逆的远端历史替换操作。执行前必须保存原始分支/标签/refs清单、镜像备份和当前main SHA；只允许在Owner批准的维护窗口执行。GitHub官方流程预期 `refs/pull/*` 推送失败；除这些GitHub管理的只读引用外，其他refs推送失败都必须先排查，不能直接忽略。不要把本地备份镜像推送到其他仓库。
+
+GitHub官方说明：历史改写会改变提交SHA，可能破坏已关闭PR的diff视图、影响开放PR评论，并要求所有旧clone重新克隆或按指引清理；完成分支/标签推送后，还需按 `changed-refs` 统计受影响PR，再向GitHub Support申请清理缓存和PR引用。Support只会处理其认定为敏感的数据；本项目使用合成数据，是否符合其处理标准需由Support确认。
 
 ### 6.3 历史改写后的验证
 
