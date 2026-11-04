@@ -158,3 +158,29 @@ GitHub Actions run #107（commit `4b84bea56ba7b936dc9962b2f68d222796e09246`）�
 
 当前尚未创建完整的`p0a_global_contract_crosswalk.json`；V0.5只修复“文件存在即可解除阻断”的潜在误判路径，不会自动生成或批准任何字段、Port、Event映射。P0A-24仍须由M00与各模块Owner完成逐项Crosswalk。
 
+## P0A-24全局Object/Field/Port/Event候选清单（2026-11-04）
+
+新增`p0a_global_contract_crosswalk.json`，当前候选盘点为：
+- 94个Manifest模型、1,111个核心模型字段；
+- 13个DEV04 EventEnvelope字段；
+- 108条Owner Registry对象；
+- core_contracts.sql、M04扩展和DEV05扩展共90个CREATE TABLE；
+- 293条对象源清单映射行、1,124条字段源清单映射行；
+- 8个已发现Port标识、4个Event示例（含3个明确未注册业务事件）。
+
+这不是Owner批准的正式Crosswalk：
+- SQL字段同名只作为线索，不视为语义映射；
+- 逻辑对象、JSONB快照、临时模型、读投影与物理表的关系仍须Owner确认；
+- Port与业务Event源清单均明确标记为不完整；
+- 所有映射保持PENDING_OWNER/PENDING_CR，签名数组为空。
+
+新增只读源清单检查器：`validate_p0a_global_crosswalk_inventory.py`。它核对Manifest/JSON Schema模型数、模型字段数、Registry对象数、SQL表数、EventEnvelope字段数和Crosswalk逐项覆盖；不修改文件、不批准映射、不执行DDL。
+
+从仓库根目录运行：
+
+~~~bash
+python "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/validate_p0a_global_crosswalk_inventory.py"
+~~~
+
+GitHub Actions已将该检查置于单元测试和只读静态诊断之前。检查PASS只证明源清单计数和引用覆盖一致，不代表Port/Event完整、SQL语义映射完成或Owner/CR批准。
+
