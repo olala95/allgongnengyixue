@@ -32,6 +32,10 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Validate P0-A24 global inventory coverage
+        run: |
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/validate_p0a_global_crosswalk_inventory.py"
+
       - name: Run validator unit tests
         run: |
           python -m unittest discover \
