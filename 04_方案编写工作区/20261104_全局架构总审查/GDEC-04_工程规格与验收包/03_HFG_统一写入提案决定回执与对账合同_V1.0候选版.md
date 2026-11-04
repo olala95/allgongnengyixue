@@ -172,6 +172,28 @@ M02-FACT01 V1.1 已明确提出 Proposal Header + Proposal Item、逐项决定�
 
 UNKNOWN 时只能使用原 key/hash 调用 ReconcileProposal。MATCHED_COMMITTED 返回原回执；MATCHED_NOT_COMMITTED 才允许用原 key 安全重试；STILL_PROCESSING 继续查询；HASH_MISMATCH 拒绝；MANUAL_REVIEW/NOT_FOUND_WITHIN_RETENTION 不自动创建新写入。
 
+#### 14.6.1 IdempotencyRecord 持久化字段与状态迁移
+
+IdempotencyRecord 至少持久化：
+- 唯一作用域：tenant_id、subject_person_id、producer_module、operation_code、idempotency_key_hash。
+- 内容绑定：request_hash；同一幂等键不能绑定第二个请求内容。
+- 处理中定位：operation_ref；在尚未产生最终回执时，重试方通过它查询原操作。
+- 服务端状态：processing_state = RECEIVED / PROCESSING / WAIT_INPUT / WAIT_RULE / DECIDED / CANCELLED / EXPIRED。
+- 结果引用：original_receipt_ref；仅 DECIDED 时非空。
+- 时间：created_at；completed_at 仅在 DECIDED 时非空。
+
+状态规则：
+1. 新键：插入 PROCESSING 记录并返回 NEW + operation_ref。
+2. 同 key + 同 hash + 活跃处理中状态：返回 PROCESSING + 原 operation_ref；不得返回一个尚不存在的 receipt，也不得创建第二个 operation。
+3. 同 key + 同 hash + DECIDED：返回 REPLAY + original_receipt_ref。
+4. 同 key + 异 hash：返回 HASH_MISMATCH/IDEMPOTENCY_KEY_REUSE，拒绝并审计。
+5. CANCELLED/EXPIRED：返回终态，不得自动创建新 operation；需要显式新命令和新幂等键。
+6. 完成操作必须由 HFG 完成 Port/受控函数将 processing_state 转为 DECIDED，并在同一更新中写入 original_receipt_ref/completed_at。应用角色不拥有幂等表的直接 UPDATE 权限。
+7. M02-R/M10 只能通过 HFG Port 提交和查询，不得直接执行 HFG 幂等数据库函数。
+
+UNKNOWN 是调用方观察状态，不是 IdempotencyRecord 的服务端 processing_state。服务端已 DECIDED 而调用方超时，必须通过原 key/hash 返回原回执；服务端仍处理中则返回原 operation_ref。
+
+
 ### 14.7 接口与事务
 
 | Port | 输入 | 输出 |
