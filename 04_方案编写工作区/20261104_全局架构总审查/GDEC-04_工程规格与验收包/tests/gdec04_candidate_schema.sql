@@ -505,20 +505,3 @@ ALTER TABLE fm_v14.m02_hfg_batch_receipts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fm_v14.m02_hfg_batch_receipts FORCE ROW LEVEL SECURITY;
 ALTER TABLE fm_v14.m02_hfg_idempotency_keys ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fm_v14.m02_hfg_idempotency_keys FORCE ROW LEVEL SECURITY;
-CREATE POLICY gdec04_hfg_batch_scope ON fm_v14.m02_hfg_proposal_batches FOR ALL TO fm_v14_m02
- USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
- WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
-CREATE POLICY gdec04_hfg_item_scope ON fm_v14.m02_hfg_proposal_items FOR ALL TO fm_v14_m02
- USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
- WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
-CREATE POLICY gdec04_hfg_item_receipt_scope ON fm_v14.m02_hfg_item_receipts FOR ALL TO fm_v14_m02
- USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
- WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
-CREATE POLICY gdec04_hfg_batch_receipt_scope ON fm_v14.m02_hfg_batch_receipts FOR ALL TO fm_v14_m02
- USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
- WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
-CREATE POLICY gdec04_hfg_idempotency_scope ON fm_v14.m02_hfg_idempotency_keys FOR ALL TO fm_v14_m02
- USING(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'))
- WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
-REVOKE ALL ON fm_v14.m02_hfg_proposal_batches,fm_v14.m02_hfg_proposal_items,fm_v14.m02_hfg_item_receipts,
- fm_v14.m02_hfg_batch_receipts,fm_v14.m02_hfg_idempotency_keys FROM PUBLIC;
