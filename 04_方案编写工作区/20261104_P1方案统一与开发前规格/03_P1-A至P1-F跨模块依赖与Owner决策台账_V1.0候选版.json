@@ -288,7 +288,15 @@
             "source_version_vector",
             "causal_inference=false",
             "action_authorization=false"
-          ]
+          ],
+          "flow": [
+            "M01 Guard生成可信上下文",
+            "M04在TrustedContext下调用M02权威ReadPort，取得精确fact_version集合和M02ReadReceipt",
+            "M04提交M03TrendRequest并绑定m02_read_receipt_ref",
+            "M03校验Receipt与subject/purpose/authorization_epoch/窗口一致后，生成只读投影或趋势",
+            "M03响应回传精确source_fact_version_refs、source_version_vector与状态"
+          ],
+          "owner_decision_required": "M02/M03 Owner需确认M02ReadReceipt的范围、有效期、重用策略和M03回源方式；不得绕过M02权威ReadPort"
         },
         "M07_CalculationPort": {
           "request": "M07CalculationRequest",
