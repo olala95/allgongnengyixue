@@ -144,7 +144,7 @@
       {
         "stage_gate": "HOLD",
         "first_effective": "NOT_RUN",
-        "task_layers": 0.0
+        "task_layers": 0
       }
     ],
     "artifact_render": "Unavailable: V0.1 read-only render probe exited 1; native Excel fallback used"
@@ -192,5 +192,35 @@
     "status": "PASS",
     "files": 235,
     "unexpected_changes": []
+  },
+  "judge_isolation": {
+    "status": "SOURCE_ASSETS_MIGRATED_NOT_ACL_VERIFIED",
+    "private_repository": "olala95/allgongnengyixue-judge-private",
+    "source_archive": {
+      "sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9",
+      "bytes": 21367,
+      "status": "COPIED_AND_VERIFIED"
+    },
+    "source_hidden_truth_docx": {
+      "sha256": "ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f",
+      "bytes": 57928,
+      "status": "COPIED_AND_VERIFIED"
+    },
+    "controller_input": {
+      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/controller_input/agent_visible.json",
+      "sha256": "c3ac97f5763b35db54792c8de9e264aa7fab3643080a7db7bcffa8fec1ce168b",
+      "bytes": 55612,
+      "case_count": 10,
+      "daily_node_count": 300,
+      "business_agent_direct_mount": false,
+      "status": "PREPARED_IN_P0_PR"
+    },
+    "oracle_sha256": "WITHHELD_FROM_ENGINEERING_REPOSITORY",
+    "current_branch_tree_cleanup": "PREPARED_IN_P0_PR_NOT_MERGED",
+    "all_refs_history_purge": "NOT_RUN",
+    "codex_and_business_agent_deny": "NOT_RUN",
+    "independent_judge_runner_read_only_allow": "NOT_RUN",
+    "m17_four_role_runtime_isolation": "NOT_RUN",
+    "pg16_independent_judge": "NOT_RUN"
   }
 }
