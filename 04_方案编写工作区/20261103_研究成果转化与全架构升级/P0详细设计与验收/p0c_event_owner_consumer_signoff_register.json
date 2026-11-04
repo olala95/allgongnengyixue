@@ -1895,6 +1895,21 @@
       ],
       "reason": "DEV04 catalog evidence is available, but this does not prove that no handler or implicit consumer exists elsewhere in the repository."
     },
-    "no_consumer_found_policy": "Record NO_CONSUMER_FOUND with scan evidence; do not invent a subscriber."
+    "no_consumer_found_policy": "Record NO_CONSUMER_FOUND with scan evidence; do not invent a subscriber.",
+    "source_spec_scan": {
+      "status": "PARTIAL_SELECTED_SPEC_SCAN_COMPLETE",
+      "files": [
+        "03_模块方案/M01_身份与授权/AUTH03_同意策略与授权/M01-AUTH03-Consent兼容CR前置HOLD裁决补充_V1.0.md",
+        "03_模块方案/M04_动态决策与领域能力/04_A02动态领域能力与共享循证能力架构补充规格_V0.2.md",
+        "03_模块方案/M00_工程底座/DEV05_异步任务/M00-DEV05与M04-CR-06跨边界持久化裁决补充规格_V1.0.md",
+        "03_模块方案/M05_工具治理与MCP接入/01_M05统一工具治理与MCP接入工程规格_V0.1.md",
+        "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-catalog.candidate.yaml",
+        "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/subscription-registry.example.yaml"
+      ],
+      "exact_p0c_event_name_mentions_found": 0,
+      "finding": "Selected source specifications describe generic Outbox/Inbox, ConsumerGuard, DEV04 handler boundary and event/ACK approval prerequisites, but do not define or register any of the 15 exact P0-C event names or approved subscribers.",
+      "limitation": "This is a selected-spec scan only. It is not a complete scan of every repository blob, generated source, runtime handler, deployment manifest or hidden configuration.",
+      "full_repository_port_handler_scan": "NOT_RUN"
+    }
   }
 }
