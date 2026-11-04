@@ -247,6 +247,9 @@ class P0BCandidateSchemaAndEventCatalogTests(unittest.TestCase):
         invalid_identity["actor_ref"] = None
         invalid_identity["service_ref"] = None
         self.assertTrue(list(validator.iter_errors(invalid_identity)))
+        invalid_initial_state = deepcopy(sample)
+        invalid_initial_state["reconciliation_status"] = "RESOLVED_EXECUTED"
+        self.assertTrue(list(validator.iter_errors(invalid_initial_state)))
 
     def test_reconciliation_schema_requires_original_reference_and_consistent_result(self):
         import jsonschema
@@ -275,6 +278,9 @@ class P0BCandidateSchemaAndEventCatalogTests(unittest.TestCase):
         self.assertEqual(list(validator.iter_errors(sample)), [])
         invalid = dict(sample, reconciliation_status="UNRESOLVED")
         self.assertTrue(list(validator.iter_errors(invalid)))
+        missing_operation = dict(sample)
+        missing_operation.pop("external_operation_ref")
+        self.assertTrue(list(validator.iter_errors(missing_operation)))
 
     def test_p0c_candidate_event_catalog_has_15_unregistered_events(self):
         events = self.event_catalog["events"]
@@ -292,6 +298,9 @@ class P0BCandidateSchemaAndEventCatalogTests(unittest.TestCase):
             self.assertTrue(event["source_transactional_outbox_required"])
             self.assertFalse(event["handler_external_network_allowed"])
             self.assertFalse(event["real_user_required"])
+            payload_names = {field["name"].lower() for field in event["payload_fields"]}
+            forbidden_fragments = {"patient_name", "phone", "full_report", "diagnosis", "prompt", "token", "password", "credential"}
+            self.assertFalse(any(any(fragment in name for fragment in forbidden_fragments) for name in payload_names))
 
 if __name__ == "__main__":
     unittest.main()
