@@ -186,5 +186,17 @@ class ReleaseGateStaticTests(unittest.TestCase):
         self.assertEqual(register["runtime_evidence"]["pg16"]["status"],"PASS_EXTERNAL_RUN")
         self.assertEqual(register["runtime_evidence"]["legacy_database"]["status"],"NOT_RUN")
 
+    def test_p1f_combined_reference_coverage_covers_24_without_official_m17_pass(self):
+        report=json.loads(read(P0/"p1f_combined_reference_coverage.json"))
+        self.assertEqual(report["reference_coverage_count"],24)
+        self.assertEqual(len(report["l1_mock_scenarios"]),21)
+        self.assertEqual(len(report["l2_pg16_reference_scenarios"]),3)
+        self.assertEqual(report["official_m17_registered_count"],0)
+        self.assertEqual(report["official_scenario_pass_count"],0)
+        self.assertFalse(report["real_owner_ports_integrated"])
+        self.assertFalse(report["auth03_auth04_formal_cr_approved"])
+        ids=[x["scenario_id"] for x in report["l1_mock_scenarios"]+report["l2_pg16_reference_scenarios"]]
+        self.assertEqual(len(set(ids)),24)
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
