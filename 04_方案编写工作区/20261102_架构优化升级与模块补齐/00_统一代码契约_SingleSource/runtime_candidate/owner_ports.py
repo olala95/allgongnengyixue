@@ -196,6 +196,11 @@ class M03ReadPortAdapter:
             raise PortContractViolation("M03 projection violates requested bitemporal boundary")
         if projection.expires_at <= datetime.now(timezone.utc):
             raise PortContractViolation("M03 projection has expired")
+        post_guard = await _authorize(
+            self.guard, context, action="HEALTH_READ", resource="M03_PROFILE_PROJECTION"
+        )
+        if post_guard.authorization_epoch != guard_receipt.authorization_epoch:
+            raise AuthorizationDenied("authorization changed while M03 profile read was in flight")
         return projection
 
     async def read_trend(
@@ -238,6 +243,11 @@ class M03ReadPortAdapter:
             or summary.action_authorization is not False
         ):
             raise PortContractViolation("M03 trend response is not bound to the authorized request")
+        post_guard = await _authorize(
+            self.guard, context, action="HEALTH_READ", resource="M03_TREND_SUMMARY"
+        )
+        if post_guard.authorization_epoch != guard_receipt.authorization_epoch:
+            raise AuthorizationDenied("authorization changed while M03 trend read was in flight")
         return summary
 
 
@@ -270,7 +280,7 @@ class M07CalculationPortAdapter:
         ):
             raise AuthorizationDenied("M07 request identity or purpose mismatch")
 
-        await _authorize(
+        guard_receipt = await _authorize(
             self.guard,
             context,
             action="CALCULATE",
@@ -301,4 +311,12 @@ class M07CalculationPortAdapter:
             raise PortContractViolation("M07 PASS receipt must contain an exact decimal result")
         if receipt.status != "PASS" and receipt.result_decimal is not None:
             raise PortContractViolation("blocked M07 calculation cannot return a numeric result")
+        post_guard = await _authorize(
+            self.guard,
+            context,
+            action="CALCULATE",
+            resource=f"M07_CALCULATION:{request.operator_code}",
+        )
+        if post_guard.authorization_epoch != guard_receipt.authorization_epoch:
+            raise AuthorizationDenied("authorization changed while M07 calculation was in flight")
         return receipt
