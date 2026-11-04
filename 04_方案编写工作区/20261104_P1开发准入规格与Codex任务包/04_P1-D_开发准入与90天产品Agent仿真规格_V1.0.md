@@ -103,3 +103,10 @@ P1-D复用P1-C C0-C4定义，主实验固定B0原EVOI/PEV，避免同时改变NB
 任一硬断言失败立即停止该架构Journey并保留证据；不自动重启或重置预算。若复杂架构失败或无净收益，回退C0并重新核验依赖与授权。历史Checkpoint和失败Artifact不可覆盖。
 
 **当前结论：** 90天参考仿真PASS；真实产品SUT、C0-C4长周期消融、Journey预算Owner决议和L3 Judge均未完成。
+
+
+## 12. V1.1多事件序列整改附录
+
+17号Fixture保留原10 Persona、3 Seeds、90天和2700个Persona-Day日节点分母，原51条事件全部保留，并新增15条Worker/Lease/Fencing/Checkpoint、M05 UNKNOWN/ReconciliationReceipt、M07 Receipt/Operator失效事件。同一Persona同一天允许多个事件，按persona_id + day + event_sequence升序处理；每个事件有独立子步骤/Oracle，同一天仍聚合为一个日节点。
+
+**兼容性阻断：** V1.0 Runner的event_index以(persona_id, day)为唯一键，重复日事件会被拒绝，且REFERENCE_TRANSITIONS不含新增类型。必须先实现multi-event adapter并测试；V1.1 Fixture当前NOT_RUN，不能用V1.0 PASS证明V1.1通过。M05 UNKNOWN先对账；Lease过期、旧Fencing Token、Checkpoint CAS冲突不得写旧状态；M07依赖失效只重算受影响子图。
