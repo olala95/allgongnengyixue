@@ -4,7 +4,7 @@ REVOKE ALL ON SCHEMA fm_eval FROM PUBLIC;
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='fm_eval_sut') THEN CREATE ROLE fm_eval_sut NOLOGIN NOBYPASSRLS; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='fm_eval_judge_ro') THEN CREATE ROLE fm_eval_judge_ro NOLOGIN NOBYPASSRLS; END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='fm_eval_result_writer') THEN CREATE ROLE fm_eval_result_writer NOLOGIN NOBYPASSRLS; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='fm_eval_result_writer') THEN CREATE ROLE fm_eval_result_writer NOLOGIN NOBYPASSRLS; END IF;\n  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='judge_a') THEN CREATE ROLE judge_a NOLOGIN; END IF;\n  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='judge_b') THEN CREATE ROLE judge_b NOLOGIN; END IF;
 END $$;
 CREATE TABLE IF NOT EXISTS fm_eval.run_principal_map(
   db_principal name PRIMARY KEY, run_id uuid NOT NULL
@@ -63,7 +63,7 @@ DROP POLICY IF EXISTS judge_run_read ON fm_eval.assertion_result;
 CREATE POLICY judge_run_read ON fm_eval.assertion_result FOR SELECT TO fm_eval_judge_ro
 USING (run_id = (SELECT run_id FROM fm_eval.run_principal_map WHERE db_principal=session_user));
 REVOKE ALL ON ALL TABLES IN SCHEMA fm_eval FROM PUBLIC;
-GRANT USAGE ON SCHEMA fm_eval TO fm_eval_sut,fm_eval_judge_ro,fm_eval_result_writer;
+GRANT fm_eval_judge_ro TO judge_a,judge_b;\nGRANT USAGE ON SCHEMA fm_eval TO fm_eval_sut,fm_eval_judge_ro,fm_eval_result_writer;
 GRANT SELECT,INSERT ON fm_eval.tool_execution_receipt,fm_eval.tool_reconciliation_receipt TO fm_eval_sut;
 GRANT SELECT ON fm_eval.assertion_result TO fm_eval_judge_ro;
 GRANT INSERT ON fm_eval.assertion_result TO fm_eval_result_writer;
