@@ -8,6 +8,7 @@ from pathlib import Path
 
 COMPOSE=sys.argv[1]
 OUT=Path("p0d-role-isolation-evidence.json")
+PROBE_LOG=Path("p0d-role-probes.log")
 ROLES=["ground_truth","disclosure_broker","actor","simulator","sut","judge","result_writer_client"]
 SUPPORTS=["fixture_store","mock_gateway"]
 DATABASES=["oracle_db","sut_db","result_writer_db"]
@@ -15,14 +16,25 @@ DATABASES=["oracle_db","sut_db","result_writer_db"]
 def run(args):
     return subprocess.check_output(args,text=True).strip()
 
-def inspect(service):
+def load_probe_results():
+    if not PROBE_LOG.exists():
+        raise AssertionError("role probe log missing; evidence cannot be exported")
+    results={}
+    for line in PROBE_LOG.read_text(encoding="utf-8").splitlines():
+        if line.startswith("PASS ") and ":" in line:
+            role=line.split(":",1)[0].split()[1]
+            results[role]=line
+    missing=set(ROLES)-set(results)
+    if missing:
+        raise AssertionError("missing successful role probes: "+",".join(sorted(missing)))
+    return results
+
+def inspect(service,probe_results):
     cid=run(["docker","compose","-f",COMPOSE,"ps","-q",service])
     if not cid:
         raise AssertionError("container missing: "+service)
     info=json.loads(run(["docker","inspect",cid]))[0]
-    probe=None
-    if service in ROLES:
-        probe=run(["docker","compose","-f",COMPOSE,"exec","-T",service,"python","/tests/probe.py",service])
+    probe=probe_results.get(service)
     mounts=[
       {"type":m.get("Type"),"destination":m.get("Destination"),"read_write":m.get("RW"),
        "name":m.get("Name") if m.get("Type")=="volume" else None}
@@ -46,12 +58,14 @@ def inspect(service):
 
 def main():
     services=ROLES+SUPPORTS+DATABASES
+    probe_results=load_probe_results()
     report={
       "report_kind":"SYNTHETIC_ONLY_P0D_PHYSICAL_ROLE_ISOLATION",
       "github_run_id":os.getenv("GITHUB_RUN_ID"),
       "github_sha":os.getenv("GITHUB_SHA"),
       "scope":"Disposable CI containers, internal Docker networks and synthetic PostgreSQL volumes only",
-      "roles_and_databases":[inspect(name) for name in services],
+      "roles_and_databases":[inspect(name,probe_results) for name in services],
+      "probe_log_sha256":hashlib.sha256(PROBE_LOG.read_bytes()).hexdigest(),
       "required_network_controls":[
         "all role probes passed allowlisted and denied endpoint checks",
         "all role probes denied external egress",
