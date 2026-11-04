@@ -86,14 +86,27 @@ def event_index(manifest: dict[str, Any]) -> dict[tuple[str, int], dict[str, Any
     rows = manifest.get("events", [])
     index: dict[tuple[str, int], dict[str, Any]] = {}
     ids: set[str] = set()
+    valid_personas = set(manifest["meta"]["persona_ids"])
     for row in rows:
         key = (row["persona_id"], row["day"])
+        if row["persona_id"] not in valid_personas or not 31 <= row["day"] <= 90:
+            raise ValueError(f"event outside frozen persona/day range: {key}")
         if key in index:
             raise ValueError(f"duplicate persona/day event: {key}")
         if row["event_id"] in ids:
             raise ValueError(f"duplicate event_id: {row['event_id']}")
+        if row.get("event_type") not in REFERENCE_TRANSITIONS:
+            raise ValueError(f"unmapped reference event_type: {row.get('event_type')}")
+        if row.get("channel") not in ("ACTOR", "SIMULATOR"):
+            raise ValueError(f"invalid event channel: {row.get('channel')}")
+        if row.get("dataset_provenance") != "SYNTHETIC_ONLY" or row.get("real_user_required") is not False:
+            raise ValueError(f"non-synthetic event fixture: {row['event_id']}")
+        if not row.get("expected_state") or not row.get("expected_action_code") or not row.get("hard_invariants"):
+            raise ValueError(f"incomplete expected contract: {row['event_id']}")
         ids.add(row["event_id"])
         index[key] = row
+    if set(x["persona_id"] for x in rows) != valid_personas:
+        raise ValueError("each frozen persona must have at least one extension event")
     return index
 
 class P1DReferenceAdapter:
@@ -147,6 +160,12 @@ def generate_long_horizon(registry: dict[str, Any] | None = None,
         raise ValueError("P1-D must reuse the frozen 30-day seed IDs")
     if meta["persona_ids"] != [x["case_id"] for x in registry["cases"]]:
         raise ValueError("P1-D persona order must match the existing M17 baseline")
+    if (meta["baseline_days"], meta["extension_start_day"], meta["checkpoint_60d"], meta["total_days"]) != (30, 31, 60, 90):
+        raise ValueError("P1-D checkpoint days do not match the frozen 30/60/90 contract")
+    if (meta["baseline_nodes"], meta["checkpoint_60d_nodes"], meta["total_90d_nodes"]) != (900, 1800, 2700):
+        raise ValueError("P1-D node denominators do not match the frozen 900/1800/2700 contract")
+    if meta.get("event_count") != len(manifest.get("events", [])):
+        raise ValueError("P1-D event_count does not match event fixture rows")
     index = event_index(manifest)
     baseline_observed, baseline_expected = generate_all_seeds(registry)
     observed = list(baseline_observed)
