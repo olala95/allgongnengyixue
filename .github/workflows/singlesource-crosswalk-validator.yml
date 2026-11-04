@@ -30,6 +30,8 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1增量能力与长期评测/**"
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1ae_candidate_validator.py"
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1ae_candidate_validation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1d_90day_synthetic_simulation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1d_90day_synthetic_simulation.py"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/06_P1-F_个人健康上下文检索工程规格与合成验收_V0.1候选版.md"
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_contract_validator.py"
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1f_contract_validation.py"
@@ -77,6 +79,8 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1增量能力与长期评测/**"
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1ae_candidate_validator.py"
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1ae_candidate_validation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1d_90day_synthetic_simulation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1d_90day_synthetic_simulation.py"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/06_P1-F_个人健康上下文检索工程规格与合成验收_V0.1候选版.md"
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_contract_validator.py"
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1f_contract_validation.py"
@@ -152,6 +156,11 @@ jobs:
         run: |
           python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1ae_candidate_validator.py"
           python -m unittest discover -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" -p "test_p1ae_candidate_validation.py" -v
+
+      - name: Run P1-D 60/90-day synthetic long-horizon reference harness
+        run: |
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1d_90day_synthetic_simulation.py"
+          python -m unittest discover -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" -p "test_p1d_90day_synthetic_simulation.py" -v
 
       - name: Run P1-F L1 synthetic Owner-Port mock runtime acceptance
         run: |
