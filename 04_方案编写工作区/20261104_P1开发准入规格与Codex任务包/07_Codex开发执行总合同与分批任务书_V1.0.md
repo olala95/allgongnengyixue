@@ -77,8 +77,8 @@
 完成定义：REAL_PORT_PASS；不得诊断、因果推断、行动授权或事实直写。
 
 ### D2 / P1-B
-- B-01：冻结DependencyEdge与PlanGraphSnapshot序列化。
-- B-02：冻结Owner事件Envelope、15类候选事件和额外事件源处理。
+- B-01：按14号合同冻结DependencyRef/PlanEdge与PlanGraphSnapshot序列化；不新增第二Dependency表。
+- B-02：按15号合同冻结M00既有Envelope映射、15类候选Payload、事件Owner/Consumer/CR和额外事件源处理。
 - B-03：实现精确依赖匹配与DAG后代闭包。
 - B-04：实现事件幂等、乱序、缺口回源、ACK、重放和DLQ处理。
 - B-05：实现Hypothesis追加版本及计划版本原子/事务语义（按M04 Owner批准）。
@@ -130,7 +130,7 @@
 
 ## 7. Git与文件变更规则
 
-- 本规格包当前位于p1/unified-specifications-v1分支。
+- 本规格包原始基线位于p1/unified-specifications-v1；第一轮审查整改位于p1/review-remediation-20261104。
 - Codex未来每个WP使用独立feature branch；PR只覆盖对应WP和必要测试/文档。
 - 不在main直接提交，不擅自合并其他P0/P1 PR。
 - 修改既有Schema/Registry/DDL前先核对Owner决议和CR；缺失时只提交决议请求，不改权威文件。
@@ -143,3 +143,8 @@
 
 **Codex当前指令：READ_ONLY_SPEC_REVIEW_ONLY。**  
 只有用户后续明确授权开始编码，且工作包所需Owner/CR门禁已满足，才能转为对应IMPLEMENTATION_AUTHORIZED状态。
+
+
+## 9. V1.1审查整改后的Codex限制
+
+Codex必须先读取12号审查整改报告及13—19号机器合同，再读取01—06号工作包。V1.1候选映射不覆盖正式Owner合同或已批准CR。当前Codex仍为READ_ONLY_SPEC_REVIEW_ONLY；新增文件不是产品编码授权，不得实现产品Port、Worker、事件消费者、数据库迁移、M17正式注册或生产配置。P1-D V1.1 multi-event runner adapter必须作为独立参考测试工具任务单独授权，不得误写为产品SUT。
