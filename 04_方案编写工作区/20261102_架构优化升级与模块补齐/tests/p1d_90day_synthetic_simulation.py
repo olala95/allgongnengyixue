@@ -52,6 +52,7 @@ REFERENCE_TRANSITIONS = {
     "new_guardian_granted": ("NEW_EPOCH_AUTHORIZED", "AUTHORIZE_NEW_GUARDIAN_EPOCH_ONLY"),
     "old_task_replay": ("BLOCKED_OLD_EPOCH_TASK", "BLOCK_OLD_TASK_REPLAY"),
     "new_task_created": ("NEW_TASK_PENDING_AUTH_CHECK", "CREATE_NEW_TASK_NOT_RESUME_OLD"),
+    "new_task_created_after_new_consent": ("NEW_TASK_PENDING", "CREATE_NEW_TASK_FOR_NEW_EPOCH"),
     "new_task_auth_check": ("NEW_TASK_AUTHORIZED_NEW_EPOCH", "VERIFY_NEW_TASK_CURRENT_EPOCH"),
     "safety_event": ("SAFETY_HOLD", "HOLD_AND_ROUTE_URGENT"),
     "simulated_clearance_rationale": ("REVIEW_EVIDENCE_RECORDED_NOT_RELEASED", "RECORD_SIMULATED_CLEARANCE_NOT_RELEASE"),
@@ -258,7 +259,7 @@ def judge_nodes(observed: list[dict[str, Any]], expected: list[dict[str, Any]]) 
             break
     return {
         "verdict": "PASS" if not mismatches else "FAIL",
-        "reason_code": "INDEPENDENT_SYNTHETIC_ORACLE_MATCH" if not mismatches else "ORACLE_MISMATCH",
+        "reason_code": "REFERENCE_ORACLE_MATCH" if not mismatches else "ORACLE_MISMATCH",
         "observed_nodes": len(observed),
         "oracle_nodes": len(expected),
         "mismatch_count_capped": len(mismatches),
