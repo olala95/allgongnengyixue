@@ -205,6 +205,19 @@ BEGIN
 END
 $$;
 
+CREATE TABLE fm_eval.synthetic_mock_side_effect (
+  side_effect_id bigserial PRIMARY KEY,
+  authorization_ref text NOT NULL,
+  authorization_epoch bigint NOT NULL,
+  tool_binding_ref text NOT NULL,
+  scope_fingerprint char(64) NOT NULL,
+  idempotency_key text NOT NULL,
+  receipt_ref text NOT NULL REFERENCES fm_eval.tool_execution_receipt(receipt_ref),
+  external_operation_ref text NOT NULL UNIQUE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (authorization_ref,authorization_epoch,tool_binding_ref,scope_fingerprint,idempotency_key)
+);
+
 CREATE TABLE fm_eval.tool_reconciliation_receipt (
   reconciliation_ref text PRIMARY KEY,
   original_receipt_ref text NOT NULL,
