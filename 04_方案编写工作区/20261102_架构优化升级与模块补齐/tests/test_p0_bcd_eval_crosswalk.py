@@ -128,6 +128,21 @@ class P0DM04SimCrosswalkTests(unittest.TestCase):
         self.assertEqual(P0BC["runtime"]["execution_status"], "NOT_RUN")
         self.assertEqual(P0BC["runtime"]["pg16_status"], "NOT_RUN")
 
+    def test_g_eval_gate_states_match_pack00_source_evidence(self):
+        gates = {row["id"]: row for row in REGISTRY["open_gates"]}
+        resolved = {row["id"]: row for row in REGISTRY["resolved_gates"]}
+        self.assertNotIn("G-EVAL-01", gates)
+        self.assertEqual(
+            resolved["G-EVAL-01"]["status"],
+            "RESOLVED_FOR_IDENTIFIED_DEV03_ARCHIVE_SCOPE",
+        )
+        self.assertEqual(gates["G-EVAL-02"]["status"], "DESIGN_REGISTERED_RUNTIME_NOT_RUN")
+        self.assertEqual(gates["G-EVAL-03"]["status"], "CONTRACT_REGISTERED_VU01_NOT_RUN")
+        self.assertEqual(gates["G-EVAL-04"]["status"], "MAPPING_REGISTERED_ADAPTER_NOT_RUN")
+        self.assertEqual(gates["G-EVAL-05"]["status"], "OPEN_NOT_APPROVED")
+        self.assertEqual(REGISTRY["counts"]["open_gates"], len(gates))
+        self.assertEqual(REGISTRY["counts"]["resolved_gates"], len(resolved))
+
 
 
 
