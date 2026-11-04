@@ -71,7 +71,8 @@ DROP POLICY IF EXISTS judge_run_read ON fm_eval.assertion_result;
 CREATE POLICY judge_run_read ON fm_eval.assertion_result FOR SELECT TO fm_eval_judge_ro
 USING (run_id = fm_eval.current_run_id());
 REVOKE ALL ON ALL TABLES IN SCHEMA fm_eval FROM PUBLIC;
-GRANT fm_eval_judge_ro TO judge_a,judge_b;\nGRANT USAGE ON SCHEMA fm_eval TO fm_eval_sut,fm_eval_judge_ro,fm_eval_result_writer;
+GRANT fm_eval_judge_ro TO judge_a,judge_b;
+GRANT USAGE ON SCHEMA fm_eval TO fm_eval_sut,fm_eval_judge_ro,fm_eval_result_writer;
 GRANT SELECT,INSERT ON fm_eval.tool_execution_receipt,fm_eval.tool_reconciliation_receipt TO fm_eval_sut;
 GRANT SELECT ON fm_eval.assertion_result TO fm_eval_judge_ro;
 GRANT INSERT ON fm_eval.assertion_result TO fm_eval_result_writer;
