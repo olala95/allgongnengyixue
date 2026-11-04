@@ -356,7 +356,7 @@ VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-0000000
  'gdec04-hfg-service',clock_timestamp(),'SECOND','1','synthetic-unit',1,'synthetic-unit',
  'synthetic-unit-dict-v1','00000000-0000-4000-8000-000000000064','synthetic-vital-schema');
 ROLLBACK TO SAVEPOINT gdec04_atomic_rollback;
-SET LOCAL ROLE fm_v14_m00;
+RESET ROLE;
 DO $rollback_assert$
 BEGIN
  IF EXISTS(SELECT 1 FROM fm_v14.m02_health_facts WHERE fact_id='00000000-0000-4000-8000-000000000075') THEN
