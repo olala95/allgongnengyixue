@@ -44,6 +44,20 @@ events:
     payload_keys: [object_ref, aggregate_version, reason_code]
     subscribers: [hfg.proposal_router, m04.dependency_revalidator, m17.audit_evidence]
     approval_state: "PROPOSED"
+  - event_type: "m10.device_sync.completed"
+    producer: "M10"
+    aggregate_type: "device_sync_batch"
+    aggregate_version_source: "batch_version"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [m02.telemetry_reconciliation, m17.audit_evidence]
+    approval_state: "PROPOSED"
+  - event_type: "m10.device_sync.conflict"
+    producer: "M10"
+    aggregate_type: "device_sync_batch"
+    aggregate_version_source: "batch_version"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [m02.device_batch_reconciliation, m17.audit_evidence]
+    approval_state: "PROPOSED"
   - event_type: "m02.hfg_proposal.submitted"
     producer: "FACT02/HFG"
     aggregate_type: "hfg_proposal"
