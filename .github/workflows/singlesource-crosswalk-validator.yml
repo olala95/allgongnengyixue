@@ -19,10 +19,16 @@ on:
     branches:
       - main
     paths:
-      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/**"
-      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_contract_crosswalk.py"
+      - "04_方案编写工作区/20261102_架构优化与模块补齐/00_统一代码契约_SingleSource/**"
+      - "04_方案编写工作区/20261102_架构优化与模块补齐/tests/test_contract_crosswalk.py"
+      - "04_方案编写工作区/20261102_架构优化与模块补齐/tests/test_p0_bcd_eval_crosswalk.py"
+      - "04_方案编写工作区/20261102_架构优化与模块补齐/m17_eval_交付支持/**"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/02_P0-B_*.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/03_P0-C_*.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/04_P0-D_*.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/12_P0-B_P0-C到M17独立断言完整映射表_V1.0候选版.json"
+      - "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
       - ".github/workflows/singlesource-crosswalk-validator.yml"
-
 permissions:
   contents: read
 
@@ -51,8 +57,8 @@ jobs:
 
       - name: Run P0-B/P0-C/P0-D M17 crosswalk tests
         run: |
-          python -m unittest discover \\
-            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \\
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
             -p "test_p0_bcd_eval_crosswalk.py" -v
 
       - name: Generate read-only P0-A diagnostic report
