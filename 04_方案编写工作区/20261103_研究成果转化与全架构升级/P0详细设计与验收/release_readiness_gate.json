@@ -73,7 +73,17 @@
       "l1_blocked": 3,
       "l2_pg16_reference_tests": 6,
       "official_m17_scenarios_registered": 0,
-      "real_owner_ports_integrated": false
+      "real_owner_ports_integrated": false,
+      "pg16_reference_evidence": {
+        "status": "REFERENCE_PASS_NOT_OFFICIAL_M17_ACCEPTANCE",
+        "tests_passed": 6,
+        "scenarios_reference_pass": [
+          "P1F-PHR-013",
+          "P1F-PHR-014",
+          "P1F-PHR-015"
+        ],
+        "official_scenario_status": "NOT_RUN"
+      }
     },
     {
       "id": "W6_M16_CONSENT_M04_DEV05",
@@ -146,5 +156,11 @@
     "real_user_testing": "NOT_USED",
     "merge_main": "PROHIBITED_UNTIL_GATES_CLOSED"
   },
-  "tracking_issue_url": "https://github.com/olala95/allgongnengyixue/issues/4"
+  "tracking_issue_url": "https://github.com/olala95/allgongnengyixue/issues/4",
+  "signoff_registers": {
+    "p0a": "p0a_owner_cr_signoff_register.json",
+    "p0b": "p0b_m05_receipt_owner_signoff_register.json",
+    "p0c": "p0c_event_owner_consumer_signoff_register.json",
+    "p1f_pg16_reference": "p1f_pg16_reference_evidence.json"
+  }
 }
