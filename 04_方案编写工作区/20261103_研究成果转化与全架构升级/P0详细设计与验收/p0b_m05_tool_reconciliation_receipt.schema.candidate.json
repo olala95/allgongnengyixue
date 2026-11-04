@@ -132,7 +132,10 @@
             "type": "string",
             "minLength": 1
           }
-        }
+        },
+        "required": [
+          "external_operation_ref"
+        ]
       }
     },
     {
@@ -188,6 +191,44 @@
         "properties": {
           "reconciliation_status": {
             "const": "REJECTED_INTEGRITY_FAILURE"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "observed_external_status": {
+            "const": "UNKNOWN"
+          }
+        },
+        "required": [
+          "observed_external_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reconciliation_status": {
+            "const": "UNRESOLVED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "observed_external_status": {
+            "const": "ERROR"
+          }
+        },
+        "required": [
+          "observed_external_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reconciliation_status": {
+            "const": "UNRESOLVED"
           }
         }
       }
