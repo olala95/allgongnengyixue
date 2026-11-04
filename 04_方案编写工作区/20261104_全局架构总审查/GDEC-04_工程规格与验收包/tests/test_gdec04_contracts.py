@@ -175,6 +175,14 @@ class GDEC04ContractTests(unittest.TestCase):
         for token in ["fm_v14_synthetic_gdec04_", "server_version_num", "ROLLBACK", "m00_outbox", "m02_health_facts"]:
             self.assertIn(token, sql)
 
+    def test_ci_pg16_service_is_disposable_tmpfs(self) -> None:
+        repo_root = ROOT.parents[2]
+        workflow = (repo_root / ".github" / "workflows" / "gdec04-static-contracts.yml").read_text(encoding="utf-8")
+        self.assertIn("image: postgres:16", workflow)
+        self.assertIn("--tmpfs /var/lib/postgresql/data", workflow)
+        self.assertIn("fm_v14_synthetic_gdec04_ci", workflow)
+        self.assertIn("actions/upload-artifact@v4", workflow)
+
     def test_runner_is_disposable_and_loopback_only(self) -> None:
         script = (ROOT / "run_gdec04_pg16_acceptance.ps1").read_text(encoding="utf-8")
         for token in ["--tmpfs", "127.0.0.1", "postgres:16", "fm_v14_synthetic_gdec04_", "--rm"]:
