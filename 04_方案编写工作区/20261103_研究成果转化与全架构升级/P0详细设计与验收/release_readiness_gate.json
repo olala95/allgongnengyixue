@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "FM_AGENT_SEVEN_WORKSTREAM_RELEASE_READINESS",
+  "updated_at": "2026-11-04",
+  "branch": "research/full-agent-technology-transfer-v1",
+  "pull_request": 2,
+  "overall_status": "NOT_READY_TO_MERGE",
+  "production_release_allowed": false,
+  "real_user_data_used": false,
+  "main_modified": false,
+  "workstreams": [
+    {
+      "id": "W1_P0D_ISOLATION",
+      "status": "PASS_EVIDENCE_RUN_74",
+      "latest_rerun": "RUN_99_PENDING_AT_REPORT_TIME",
+      "evidence": {
+        "run_id": 41815357045,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41815357045",
+        "artifact_id": 13314577108,
+        "sha256": "8b648ff0f08441f7b15de9da27b2ba4de7b626523d4b76eecf5236bf84e6eb73",
+        "role_probes": 7
+      }
+    },
+    {
+      "id": "W2_P0A_OWNER_CR",
+      "status": "BLOCKED_OWNER_CR",
+      "diagnostics": {
+        "findings": 39,
+        "pass": 22,
+        "blocked_cr": 8,
+        "blocked_owner": 7,
+        "not_run": 2,
+        "fail": 0
+      },
+      "tracking_issue": 4,
+      "owner_signatures": [],
+      "cr_approvals": []
+    },
+    {
+      "id": "W3_P0B_RECEIPT",
+      "status": "TECHNICAL_PROPOSAL_READY_APPROVAL_PENDING",
+      "technical_decisions": 12,
+      "core_pg16_test_group": 40,
+      "additional_recovery_tests": 2,
+      "owner_signatures": [],
+      "formal_cr_approved": false
+    },
+    {
+      "id": "W4_P0C_EVENTS",
+      "status": "RUNTIME_MECHANISM_PASS_OWNER_CONSUMER_PENDING",
+      "event_count": 15,
+      "synthetic_event_tests": 15,
+      "candidate_consumer_scan_targets": 51,
+      "verified_consumers": 0,
+      "source_owner_signatures": 0,
+      "consumer_owner_signatures": 0,
+      "production_registered": false
+    },
+    {
+      "id": "W5_P1F_RUNTIME",
+      "status": "L1_MOCK_21_PASS_3_BLOCKED_L2_REFERENCE_6_PASS",
+      "manifest_scenarios": 24,
+      "l1_mock_pass": 21,
+      "l1_blocked": 3,
+      "l2_pg16_reference_tests": 6,
+      "official_m17_scenarios_registered": 0,
+      "real_owner_ports_integrated": false
+    },
+    {
+      "id": "W6_M16_CONSENT_M04_DEV05",
+      "status": "SYNTHETIC_REFERENCE_PASS_REAL_GATE_PENDING",
+      "additional_pg16_tests": 18,
+      "consent_fail_closed_tests": 2,
+      "m16_reference_tests": 6,
+      "m04_dev05_reference_tests": 8,
+      "m05_recovery_tests": 2,
+      "legacy_consent_baseline": "NOT_RUN",
+      "m16_candidate_ddl_executed": false,
+      "m04_dev05_candidate_ddl_executed": false
+    },
+    {
+      "id": "W7_RELEASE_READINESS",
+      "status": "CHECKLIST_CREATED_RELEASE_BLOCKED",
+      "merge_allowed": false,
+      "production_release_allowed": false
+    }
+  ],
+  "pg16_run": {
+    "run_id": 41817976497,
+    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41817976497",
+    "pg_version": "16.15",
+    "total_tests": 97,
+    "groups": {
+      "core_pg16": 40,
+      "release_gate": 18,
+      "p1f_reference": 6,
+      "p0c_events": 15,
+      "synthetic_activation": 11,
+      "virtual_users_and_judge": 7
+    },
+    "evidence_nodes": 900,
+    "oracle_nodes": 900,
+    "judge_verdict": "PASS",
+    "judge_reason_code": "INDEPENDENT_900_NODE_ORACLE_MATCH",
+    "evidence_digest": "98bb42daad1e8a45542ec900ab755d77181201bbd924c9c26ba8b9f263761b5f",
+    "report_sha256": "1867980212bea0e7bed4cefcd046ab4426bcdfd1015e2eef7bf6b31f607e7b23",
+    "artifact_id": 13316165223
+  },
+  "singlesource_run": {
+    "run_id": 41817976086,
+    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41817976086",
+    "tests": 133,
+    "p1f_l1_mock_pass": 21,
+    "p1f_l1_blocked": 3,
+    "p1f_mock_regression_tests": 23,
+    "release_gate_static_tests": 13,
+    "p0a_diagnostic_status": "BLOCKED_CR"
+  },
+  "blockers": [
+    "P0-A Owner signatures and formal CR approvals",
+    "P0-B formal Receipt contract approval",
+    "P0-C source Owner and real consumer Owner signoffs plus DEV04 registration",
+    "P1-F three PG16/M17-gated scenarios and official M17 registration",
+    "AUTH03 legacy database read-only Schema/Alembic baseline",
+    "M16 real extension/tokenizer/embedding/RLS/retrieval benchmark approval and execution",
+    "M04/DEV05 formal Owner/CR approval and approved candidate DDL migration/rollback test",
+    "Security/Privacy/QA final approval and production release review"
+  ],
+  "safety_boundary": {
+    "consent_sensitive_access": "DENY_ALL_UNTIL_APPROVED",
+    "m16_candidate_ddl": "NOT_EXECUTED",
+    "m04_dev05_candidate_ddl": "NOT_EXECUTED",
+    "legacy_database_access": "NOT_CONNECTED",
+    "real_patient_data": "NOT_USED",
+    "real_user_testing": "NOT_USED",
+    "merge_main": "PROHIBITED_UNTIL_GATES_CLOSED"
+  },
+  "tracking_issue_url": "https://github.com/olala95/allgongnengyixue/issues/4"
+}
