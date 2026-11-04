@@ -160,6 +160,7 @@ jobs:
       - name: Run P1-D 60/90-day synthetic long-horizon reference harness
         run: |
           python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1d_90day_synthetic_simulation.py"
+          python -c "import json; json.load(open('p1d-90day-reference-report.json', encoding='utf-8'))"
           python -m unittest discover -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" -p "test_p1d_90day_synthetic_simulation.py" -v
 
       - name: Upload P1-D 60/90-day synthetic reference report
