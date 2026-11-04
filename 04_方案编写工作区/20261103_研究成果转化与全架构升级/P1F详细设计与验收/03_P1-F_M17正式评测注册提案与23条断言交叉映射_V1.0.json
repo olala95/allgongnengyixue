@@ -80,8 +80,8 @@
     "candidate_scenarios_with_m04_case_refs": 6
   },
   "assertion_coverage_summary": {
-    "direct": 5,
-    "partial": 16,
+    "direct": 4,
+    "partial": 17,
     "gap": 2,
     "note": "DIRECT表示既有断言的主语义直接覆盖；PARTIAL表示只能覆盖部分安全性质；GAP表示现有25条断言无直接对应。DIRECT也不代表PHR场景已经注册或执行。"
   },
@@ -321,8 +321,8 @@
         "AUTH-01",
         "AUTH-02"
       ],
-      "coverage_grade": "DIRECT",
-      "coverage_note": "撤权提交后新事务拒绝及旧快照不得作为新出站授权已有直接覆盖；缓存竞态需独立断言。",
+      "coverage_grade": "PARTIAL",
+      "coverage_note": "AUTH-01/02直接覆盖撤权后新事务拒绝及旧快照不得作为新出站授权；但缓存命中不得绕过Guard的独立断言仍需补充。",
       "registration_disposition": "OWNER_DECISION_REQUIRED",
       "official_status": "NOT_REGISTERED"
     },
