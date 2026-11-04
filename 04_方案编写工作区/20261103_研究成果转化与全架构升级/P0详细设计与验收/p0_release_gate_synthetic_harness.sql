@@ -195,7 +195,7 @@ CREATE TABLE fm_release_gate.task_checkpoint (
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   PRIMARY KEY(tenant_ref,checkpoint_ref),
   CHECK((worker_work_id IS NULL AND lease_fencing_token IS NULL)
-     OR (worker_work_id IS NOT NULL AND lease_fencing_token>0))
+     OR (worker_work_id IS NOT NULL AND lease_fencing_token IS NOT NULL AND lease_fencing_token>0))
 );
 
 CREATE TABLE fm_release_gate.execution_attempt_event (
