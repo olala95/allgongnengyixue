@@ -246,3 +246,34 @@ P0-C新增：
 
 P0-A新增Python↔JSON Schema字段对齐审计，Run #194确认94/94模型、1,111/1,111字段通过；SQL语义映射仍OWNER_DECISION。
 
+## 10. G-EVAL-01至05状态对齐与P0-D安全设计新增（Run #227）
+
+Pack00原始执行回执已核对，G-EVAL状态修订如下：
+
+| Gate | 当前状态 | 本轮新增/已有证据 | 仍未完成 |
+|---|---|---|---|
+| G-EVAL-01 | RESOLVED_FOR_IDENTIFIED_DEV03_ARCHIVE_SCOPE | P00-01、pack00_repo_inventory、源码迁移头m00_0001 | 只针对指定DEV03归档；真实DB revision仍NOT_RUN |
+| G-EVAL-02 | DESIGN_REGISTERED_RUNTIME_NOT_RUN | judge_read_queries.sql、19号Judge RLS与不可变结果存储设计、候选机器合同 | Owner批准、PG16 RLS和结果存储实测 |
+| G-EVAL-03 | CONTRACT_REGISTERED_VU01_NOT_RUN | F01-MAP-04、17号SyntheticActivationAdapter设计与机器合同 | 适配器实现、VU01正向闭环和负向回归 |
+| G-EVAL-04 | MAPPING_REGISTERED_ADAPTER_NOT_RUN | f01_v14_state_mapping.json六类映射 | 可执行适配器、逐项Owner审阅和VU回归 |
+| G-EVAL-05 | OPEN_NOT_APPROVED | 18号四角色物理隔离与医学Oracle安全设计及机器合同 | Security/Privacy/QA独立签核、容器和网络隔离实测 |
+
+新增候选合同：
+- p0d_synthetic_activation_adapter.contract.candidate.json；
+- p0d_four_role_isolation.contract.candidate.json；
+- p0d_judge_rls_result_store.contract.candidate.json。
+
+这些合同不生成生产角色、RLS策略、数据库表或生产Activation API；所有运行状态仍NOT_RUN。
+
+### Run #227静态验证
+[GitHub Actions Run #227](https://github.com/olala95/allgongnengyixue/actions/runs/41791982666)
+- SingleSource/P0-A：56/56 PASS；
+- P0-B/C/D：18/18 PASS；
+- P0-A Python/Schema字段对齐：5/5 PASS；
+- 合计：79/79自动化单元测试PASS；
+- P0A-24源清单检查PASS；
+- P0A-24 Python/JSON Schema：94/94模型、1,111/1,111字段PASS；
+- P0-A诊断仍BLOCKED_CR（22 PASS、8 BLOCKED_CR、7 BLOCKED_OWNER、2 NOT_RUN、0 FAIL）。
+
+静态PASS不等于Owner签核、PG16、容器隔离或端到端虚拟用户验收。
+
