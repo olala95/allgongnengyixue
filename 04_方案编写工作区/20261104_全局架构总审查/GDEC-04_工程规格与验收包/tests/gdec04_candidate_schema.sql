@@ -95,7 +95,7 @@ CREATE TABLE fm_v14.m02r_extracted_fields (
 -- M10: immutable source record versions plus a mutable CAS head.
 CREATE TABLE fm_v14.m10_daily_records (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, record_id uuid NOT NULL,
- record_type text NOT NULL CHECK(record_type IN ('FOOD_INTAKE','HYDRATION','SYMPTOM','SLEEP','ACTIVITY','VITAL_MEASUREMENT','MEDICATION_STATEMENT','ALLERGY_STATEMENT','HEALTH_HISTORY_STATEMENT','PREFERENCE_STATEMENT','GOAL_INTENT','DIARY_ENTRY','DEVICE_RAW_STREAM')),
+ record_type text NOT NULL CHECK(record_type IN ('FOOD_INTAKE','HYDRATION','SYMPTOM','SLEEP','ACTIVITY','VITAL_MEASUREMENT','MEDICATION_STATEMENT','ALLERGY_STATEMENT','HEALTH_HISTORY_STATEMENT','PREFERENCE_STATEMENT','GOAL_INTENT', 'DIARY_ENTRY')),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(tenant_id,record_id),
  UNIQUE(tenant_id,subject_person_id,record_id),
@@ -234,7 +234,7 @@ BEGIN
   WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
  CREATE POLICY gdec04_evidence_read ON fm_v14.m02_fact_source_evidence FOR SELECT TO fm_v14_m02,fm_v14_m02r,fm_v14_m10
   USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'));
- CREATE POLICY gdec04_evidence_insert ON fm_v14.m02_fact_source_evidence FOR INSERT TO fm_v14_m02,fm_v14_m02r,fm_v14_m10
+ CREATE POLICY gdec04_evidence_insert ON fm_v14.m02_fact_source_evidence FOR INSERT TO fm_v14_m02
   WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
  CREATE POLICY gdec04_snapshot_read ON fm_v14.m02_fact_snapshot_manifests FOR SELECT TO fm_v14_m02,fm_v14_m04
   USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'));
