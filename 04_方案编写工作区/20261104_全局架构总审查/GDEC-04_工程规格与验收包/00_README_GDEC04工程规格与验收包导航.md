@@ -60,7 +60,7 @@ V1.1候选交付包｜2026-11-04
 
 - GitHub Actions：整体PASS；59/59静态合同测试、40/40合成参考模型测试、16项既有M02/M01 PG16断言、40个GDEC-04 PG16命名断言全部通过。
 - PostgreSQL：16.15；一次性 `fm_v14_synthetic_gdec04_ci` 数据库；tmpfs；仅合成数据；不连接生产库。
-- 机器可读字段映射：216行；145项有明确物理列/JSON路径/派生投影；71项明确标记为NOT_MAPPED并要求CR/Owner决议；通用source_owner占位符为0。
+- 机器可读字段映射：219行；147项有明确物理列/JSON路径/派生投影；71项明确标记为NOT_MAPPED并要求CR/Owner决议；通用source_owner占位符为0。
 - 证据：[Run #145](https://github.com/olala95/allgongnengyixue/actions/runs/41860109149)；[PG16执行证据](https://github.com/olala95/allgongnengyixue/actions/runs/41860109149/artifacts/13338364908)。
 - 40项合成测试属于参考模型/合同验证，不是产品服务E2E、临床有效性或真实用户试验。
 - 76项端到端场景仍全部NOT_RUN；M02-R/M10真实服务集成、M00领域事件Owner/CR注册、Publisher/Inbox/DLQ全链路、长周期仿真和Independent Judge仍未执行。
