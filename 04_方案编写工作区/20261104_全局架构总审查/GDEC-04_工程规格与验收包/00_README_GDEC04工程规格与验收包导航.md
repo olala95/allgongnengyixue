@@ -31,6 +31,7 @@ V1.1候选交付包｜2026-11-04
 - tests/test_gdec04_40_synthetic.py：40项合成参考模型验收（不等于真实服务E2E）。
 - tests/40_synthetic_acceptance_matrix.csv：40项逐条测试与原76项矩阵的映射。
 - tests/fact01_05_field_crosswalk.csv：FACT01—05逐字段机器可读映射。
+- tests/fact01_05_physical_mapping_gaps.csv：71项未映射物理字段的逐项Owner/CR缺口台账。
 - tests/gdec04_candidate_schema.sql：仅在临时PG16事务中创建的候选物理合同/RLS夹具，不是生产迁移。
 - tests/pg16_gdec04_regression.sql：PG16隔离数据库SQL回归。
 - tests/test-manifest.yaml：分层验收和阻断策略。
