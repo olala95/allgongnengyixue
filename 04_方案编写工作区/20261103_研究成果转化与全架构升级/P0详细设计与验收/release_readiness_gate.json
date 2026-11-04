@@ -123,6 +123,25 @@
       "status": "CHECKLIST_CREATED_RELEASE_BLOCKED",
       "merge_allowed": false,
       "production_release_allowed": false
+    },
+    {
+      "id": "W8_P1AE_STATIC_ASSETS",
+      "status": "STATIC_ASSETS_VALID_OWNER_AND_RUNTIME_GATES_OPEN",
+      "scenario_count": 48,
+      "f01_action_count": 47,
+      "validator_tests": 8,
+      "evidence": {
+        "run_id": 41823274130,
+        "run_number": 483,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41823274130",
+        "head_sha": "4fccfbef6ae2a13d5617619d5140cc5d6b10ff5a"
+      },
+      "remaining": [
+        "P1-A/B/C/E runtime/reference scenarios not run",
+        "P1-D 60-day 1800-node and 90-day 2700-node simulations not run",
+        "A01-A17 registry source not located; M04 Owner must identify",
+        "Owner/CR review and M17 official registration pending"
+      ]
     }
   ],
   "pg16_run": {
@@ -149,18 +168,19 @@
     "artifact_sha256": "142ba6a5d4dbdb1ad0b22b01abed2a1273eb70a0c9246eda0676c2a29d7b4a80"
   },
   "singlesource_run": {
-    "run_id": 41821482229,
-    "run_number": 478,
-    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41821482229",
-    "head_sha": "e068cf263808125d77fbc39843a8683d804893c4",
+    "run_id": 41823274130,
+    "run_number": 483,
+    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41823274130",
+    "head_sha": "4fccfbef6ae2a13d5617619d5140cc5d6b10ff5a",
     "p1f_static_tests": 18,
     "p1f_l1_mock_pass": 21,
     "p1f_l1_blocked": 3,
     "p1f_mock_regression_tests": 23,
+    "p1ae_candidate_scenarios": 48,
+    "p1ae_static_tests": 8,
+    "p1ae_status": "STATIC_ASSETS_VALID_OWNER_AND_RUNTIME_GATES_OPEN",
     "p1f_mock_artifact_id": 13317425663,
     "p1f_mock_artifact_sha256": "2e44869d96b72df69e1100a6a0ed46392bd85fe1768e9be725b1a73aaeb46b13",
-    "diagnostic_artifact_id": 13317530391,
-    "diagnostic_artifact_sha256": "6d9e99131f1af32270185ce07ff5b5d4e06dd7e88fbb7f332124f716f3216242",
     "p0a_diagnostic_status": "BLOCKED_CR"
   },
   "blockers": [
@@ -171,8 +191,9 @@
     "AUTH03 legacy database read-only Schema/Alembic baseline",
     "M16 real extension/tokenizer/embedding/RLS/retrieval benchmark approval and execution",
     "M04/DEV05 formal Owner/CR approval and approved candidate DDL migration/rollback test",
-    "P1-A through P1-E synthetic reference evaluation and Owner review",
-    "Functional-medicine professional evidence/safety review and Security/Privacy/QA final approval"
+    "Functional-medicine professional evidence/safety review and Security/Privacy/QA final approval",
+    "P1-A/B/C/E runtime/reference evaluation and P1-D 60d/90d 1800/2700-node simulations",
+    "P1-A official A01-A17 Action Registry source/Owner identification"
   ],
   "safety_boundary": {
     "consent_sensitive_access": "DENY_ALL_UNTIL_APPROVED",
