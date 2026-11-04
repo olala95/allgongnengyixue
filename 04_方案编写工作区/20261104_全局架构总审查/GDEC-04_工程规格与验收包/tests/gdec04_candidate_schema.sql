@@ -95,7 +95,7 @@ CREATE TABLE fm_v14.m02r_extracted_fields (
 -- M10: immutable source record versions plus a mutable CAS head.
 CREATE TABLE fm_v14.m10_daily_records (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, record_id uuid NOT NULL,
- record_type text NOT NULL CHECK(record_type IN ('FOOD_INTAKE','HYDRATION','SYMPTOM','SLEEP','ACTIVITY','VITAL_MEASUREMENT','MEDICATION_STATEMENT','ALLERGY_STATEMENT','HEALTH_HISTORY_STATEMENT','PREFERENCE_STATEMENT','GOAL_INTENT','DEVICE_RAW_STREAM')),
+ record_type text NOT NULL CHECK(record_type IN ('FOOD_INTAKE','HYDRATION','SYMPTOM','SLEEP','ACTIVITY','VITAL_MEASUREMENT','MEDICATION_STATEMENT','ALLERGY_STATEMENT','HEALTH_HISTORY_STATEMENT','PREFERENCE_STATEMENT','GOAL_INTENT','DIARY_ENTRY','DEVICE_RAW_STREAM')),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(tenant_id,record_id),
  UNIQUE(tenant_id,subject_person_id,record_id),
@@ -442,3 +442,22 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION fm_v14.gdec04_assert_registered_event(text,integer,jsonb) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fm_v14.gdec04_assert_registered_event(text,integer,jsonb) TO fm_v14_m00;
+
+-- FACT01/F04 append-only source evidence association.
+CREATE TABLE fm_v14.m02_fact_version_sources (
+ tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, fact_version_ref uuid NOT NULL,
+ evidence_id uuid NOT NULL, source_role text NOT NULL, linked_by_actor_ref text NOT NULL,
+ linked_at timestamptz NOT NULL DEFAULT clock_timestamp(), reason_code text NOT NULL,
+ PRIMARY KEY(tenant_id,fact_version_ref,evidence_id),
+ FOREIGN KEY(tenant_id,evidence_id) REFERENCES fm_v14.m02_fact_source_evidence(tenant_id,evidence_id),
+ FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id)
+);
+ALTER TABLE fm_v14.m02_fact_version_sources ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_fact_version_sources FORCE ROW LEVEL SECURITY;
+CREATE POLICY gdec04_fact_version_sources_scope ON fm_v14.m02_fact_version_sources FOR ALL TO fm_v14_m02
+ USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'))
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+REVOKE ALL ON fm_v14.m02_fact_version_sources FROM PUBLIC;
+GRANT SELECT,INSERT ON fm_v14.m02_fact_version_sources TO fm_v14_m02;
+CREATE TRIGGER gdec04_fact_version_sources_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_fact_version_sources
+ FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation();
