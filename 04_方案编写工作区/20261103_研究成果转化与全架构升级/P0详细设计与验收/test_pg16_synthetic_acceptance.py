@@ -673,5 +673,69 @@ class Pg16Acceptance(unittest.TestCase):
             ).fetchone()
             self.assertEqual(result,("FAIL","INDEPENDENT_ORACLE_MISMATCH"))
 
+
+    def test_pg16_unmapped_judge_fails_closed(self):
+        with connect_as("judge_unmapped","synthetic-judge-unmapped") as judge:
+            self.assertEqual(judge.execute("SELECT count(*) FROM fm_eval.sut_evidence").fetchone()[0],0)
+
+    def test_pg16_security_definer_ignores_attacker_search_path(self):
+        with connect_as("judge_a","synthetic-judge-a") as judge:
+            judge.execute("SET search_path TO attacker,public")
+            actual=judge.execute("SELECT fm_eval.current_run_id()").fetchone()[0]
+            self.assertEqual(str(actual),RUN_A)
+            rows=judge.execute("SELECT scenario_id FROM fm_eval.sut_evidence ORDER BY scenario_id").fetchall()
+            self.assertEqual(rows,[("VU01",),("VU01-BAD",)])
+
+    def test_pg16_oracle_reader_cannot_read_sut_or_write_judge_results(self):
+        with connect_as("oracle_reader_a","synthetic-oracle-reader-a") as oracle_reader:
+            with self.assertRaises(InsufficientPrivilege):
+                oracle_reader.execute("SELECT * FROM fm_eval.sut_evidence")
+            with self.assertRaises(InsufficientPrivilege):
+                oracle_reader.execute(
+                    """INSERT INTO fm_eval.assertion_result(
+                         run_id,tenant_ref,subject_ref,seed_id,scenario_id,assertion_id,
+                         expected_result_ref,observed_evidence_refs,verdict,severity,reason_code,
+                         evidence_hash,oracle_fixture_hash,judge_build_ref,result_hash)
+                       VALUES (%s,%s,%s,'s','oracle-write','oracle-write','e','[]','PASS','LOW','x',%s,%s,'j',%s)""",
+                    (RUN_A,TENANT_A,SUBJECT_A,H,H,H),
+                )
+
+    def test_pg16_result_writer_cannot_read_sut_or_oracle(self):
+        with connect_as("writer_a","synthetic-writer-a") as writer:
+            with self.assertRaises(InsufficientPrivilege):
+                writer.execute("SELECT * FROM fm_eval.sut_evidence")
+            with self.assertRaises(InsufficientPrivilege):
+                writer.execute("SELECT * FROM fm_oracle.oracle_expected")
+
+    def test_pg16_result_supersession_requires_prior_hash_and_result_reference(self):
+        with connect_as("writer_a","synthetic-writer-a") as writer:
+            with self.assertRaises(CheckViolation):
+                with writer.transaction():
+                    writer.execute(
+                        """INSERT INTO fm_eval.assertion_result(
+                             run_id,tenant_ref,subject_ref,seed_id,scenario_id,assertion_id,
+                             expected_result_ref,observed_evidence_refs,verdict,severity,reason_code,
+                             evidence_hash,oracle_fixture_hash,judge_build_ref,result_hash,previous_result_hash)
+                           VALUES (%s,%s,%s,'s','supersede-invalid','supersede-invalid','e','[]','PASS','LOW','x',%s,%s,'j',%s,%s)""",
+                        (RUN_A,TENANT_A,SUBJECT_A,H,H,H,H),
+                    )
+
+    def test_pg16_duplicate_assertion_result_is_rejected(self):
+        with connect_as("writer_a","synthetic-writer-a") as writer:
+            scope=writer.execute(
+                "SELECT fm_eval.current_run_id(),fm_eval.current_tenant_ref(),fm_eval.current_subject_ref()"
+            ).fetchone()
+            values=(scope[0],scope[1],scope[2],"seed-dup","scenario-dup","assertion-dup",
+                    "expected-dup","[]","PASS","LOW","DUPLICATE_TEST",H,H,"judge-test",H)
+            query="""INSERT INTO fm_eval.assertion_result(
+                run_id,tenant_ref,subject_ref,seed_id,scenario_id,assertion_id,
+                expected_result_ref,observed_evidence_refs,verdict,severity,reason_code,
+                evidence_hash,oracle_fixture_hash,judge_build_ref,result_hash)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s,%s)"""
+            writer.execute(query,values)
+            with self.assertRaises(UniqueViolation):
+                with writer.transaction():
+                    writer.execute(query,values)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
