@@ -156,6 +156,20 @@ class GDEC04ContractTests(unittest.TestCase):
         for token in ["metric_code", "source_tier", "lab_ref_low", "tier2b_confirmation"]:
             self.assertIn(token, block)
 
+    def test_candidate_schema_is_guarded_and_has_owner_boundaries(self) -> None:
+        ddl = (TESTS / "gdec04_candidate_schema.sql").read_text(encoding="utf-8")
+        for token in [
+            "fm_v14_synthetic_gdec04_", "server_version_num",
+            "m02r_report_artifact_versions", "m10_daily_record_versions",
+            "m02_hfg_proposals", "m02_fact_source_evidence",
+            "m02_fact_snapshot_manifests", "m02_fact_snapshot_members",
+            "FORCE ROW LEVEL SECURITY", "fm_v14_m02r", "fm_v14_m10",
+            "GDEC04_APPEND_ONLY_OBJECT"
+        ]:
+            self.assertIn(token, ddl)
+        self.assertIn(r"\ir gdec04_candidate_schema.sql",
+                      (TESTS / "pg16_gdec04_regression.sql").read_text(encoding="utf-8"))
+
     def test_pg16_regression_has_hard_guards(self) -> None:
         sql = (TESTS / "pg16_gdec04_regression.sql").read_text(encoding="utf-8")
         for token in ["fm_v14_synthetic_gdec04_", "server_version_num", "ROLLBACK", "m00_outbox", "m02_health_facts"]:
