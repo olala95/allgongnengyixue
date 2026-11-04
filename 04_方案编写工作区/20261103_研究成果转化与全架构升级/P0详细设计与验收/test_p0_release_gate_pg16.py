@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 import psycopg
 from psycopg.errors import CheckViolation, RaiseException, UniqueViolation
+from test_pg16_synthetic_acceptance import H, ARGS_H, connect_as, insert_receipt, insert_reconciliation
 
 DB=os.environ["DATABASE_URL"]
 
@@ -223,6 +224,68 @@ class AdditionalReleaseGatePg16Tests(unittest.TestCase):
             self.conn.execute(
               "INSERT INTO fm_release_gate.execution_attempt_event(tenant_ref,attempt_ref,event_seq,event_kind) VALUES ('tenant-a',%s,1,'STARTED')",
               (attempt,)
+            )
+
+
+    def test_m05_provider_commit_survives_receipt_archive_failure_and_reconciles_without_reexecution(self):
+        key="provider-idem-"+uuid.uuid4().hex
+        invocation="inv-recovery-"+uuid.uuid4().hex
+        op1=self.conn.execute(
+          "SELECT fm_release_gate.mock_provider_execute(%s,%s)",(key,ARGS_H)
+        ).fetchone()[0]
+
+        # Simulate the Receipt archive rejecting an invalid success/timeout pair
+        # after the independent mock provider has committed its side effect.
+        with self.assertRaises(CheckViolation):
+            with connect_as("sut_a","synthetic-sut-a",autocommit=False) as sut:
+                with sut.transaction():
+                    insert_receipt(
+                      sut,invocation_id=invocation,tool_status="SUCCEEDED",
+                      transport_status="TIMEOUT",protocol_status="UNKNOWN",
+                      side_effect_status="CONFIRMED",external_operation_ref=op1,
+                    )
+
+        # A retry with the same provider idempotency key returns the same
+        # operation reference; it does not execute a second external effect.
+        op2=self.conn.execute(
+          "SELECT fm_release_gate.mock_provider_execute(%s,%s)",(key,ARGS_H)
+        ).fetchone()[0]
+        self.assertEqual(op1,op2)
+        self.assertEqual(self.conn.execute(
+          "SELECT count(*) FROM fm_release_gate.external_provider_ledger WHERE idempotency_key=%s",(key,)
+        ).fetchone()[0],1)
+
+        # Recovery creates an immutable UNKNOWN Receipt for the M04-preallocated
+        # invocation, then appends a separate reconciliation receipt.
+        with connect_as("sut_a","synthetic-sut-a") as sut:
+            original=insert_receipt(
+              sut,invocation_id=invocation,transport_status="UNKNOWN",
+              protocol_status="UNKNOWN",tool_status="UNKNOWN",ended_at=None,
+              result_hash=None,result_ref=None,sanitization_status="NOT_RUN",
+              schema_validation_status="NOT_RUN",side_effect_status="UNKNOWN",
+              external_operation_ref=None,reconciliation_status="PENDING",
+            )
+        with connect_as("reconciler_a","synthetic-reconciler-a") as reconciler:
+            insert_reconciliation(
+              reconciler,original,observed_external_status="EXECUTED",
+              external_operation_ref=op1,reconciliation_status="RESOLVED_EXECUTED",
+            )
+        self.assertEqual(self.conn.execute(
+          "SELECT tool_status,side_effect_status,reconciliation_status FROM fm_eval.tool_execution_receipt WHERE receipt_ref=%s",
+          (original["receipt_ref"],)
+        ).fetchone(),("UNKNOWN","UNKNOWN","PENDING"))
+        self.assertEqual(self.conn.execute(
+          "SELECT count(*) FROM fm_release_gate.external_provider_ledger WHERE idempotency_key=%s",(key,)
+        ).fetchone()[0],1)
+
+    def test_m05_provider_idempotency_rejects_same_key_with_different_arguments(self):
+        key="provider-conflict-"+uuid.uuid4().hex
+        self.conn.execute(
+          "SELECT fm_release_gate.mock_provider_execute(%s,%s)",(key,ARGS_H)
+        )
+        with self.assertRaises(RaiseException):
+            self.conn.execute(
+              "SELECT fm_release_gate.mock_provider_execute(%s,%s)",(key,"f"*64)
             )
 
 
