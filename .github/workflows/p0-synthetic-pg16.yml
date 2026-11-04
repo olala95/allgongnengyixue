@@ -65,3 +65,14 @@ jobs:
         run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0c_candidate_event_runtime.py"
       - name: Execute 10 virtual users x 30 days x 3 seeds and independent 900-node Judge
         run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_virtual_user_simulation.py"
+      - name: Export synthetic-only PG16 receipts, events and Judge evidence
+        if: success()
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0_pg16_evidence_export.py"
+      - name: Preserve external PG16 synthetic evidence artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0-pg16-synthetic-evidence
+          path: p0-pg16-synthetic-evidence.json
+          if-no-files-found: error
+          retention-days: 90
