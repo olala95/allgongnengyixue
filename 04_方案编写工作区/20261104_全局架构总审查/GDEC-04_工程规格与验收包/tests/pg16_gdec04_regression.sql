@@ -327,21 +327,37 @@ BEGIN
 END
 $batch_receipt_assert$;
 
--- G04-PG-036/037: processing state, completion, replay and hash mismatch.
+-- G04-PG-036/037: wait-state transitions, completion, replay, terminal and hash mismatch.
 DO $idempotency_replay$
-DECLARE v1 text; v2 text; v3 text; v4 text;
+DECLARE v1 text; v2 text; v3 text; v4 text; v5 text; v6 text; v7 text; v8 text;
 BEGIN
  v1:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'operation-syn-001');
- v2:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'operation-syn-002');
- IF v1<>'NEW:operation-syn-001' OR v2<>'PROCESSING:operation-syn-001' THEN
-  RAISE EXCEPTION 'G04-PG-036 same key/hash while processing did not return original operation';
- END IF;
- v3:=fm_v14.gdec04_complete_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'receipt-syn-001');
- IF v3<>'COMPLETED' THEN RAISE EXCEPTION 'G04-PG-036 processing operation did not complete'; END IF;
- v4:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'operation-syn-003');
- IF v4<>'REPLAY:receipt-syn-001' THEN RAISE EXCEPTION 'G04-PG-036 completed replay did not reuse original receipt'; END IF;
+ IF v1<>'NEW:operation-syn-001' THEN RAISE EXCEPTION 'G04-PG-036 new idempotency reservation failed'; END IF;
+ v2:=fm_v14.gdec04_transition_idempotency_state(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'WAIT_INPUT');
+ v3:=fm_v14.gdec04_transition_idempotency_state(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'WAIT_RULE');
+ IF v2<>'UPDATED:WAIT_INPUT' OR v3<>'UPDATED:WAIT_RULE' THEN RAISE EXCEPTION 'G04-PG-036 wait-state transition failed'; END IF;
+ v4:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'operation-syn-002');
+ IF v4<>'PROCESSING:operation-syn-001' THEN RAISE EXCEPTION 'G04-PG-036 same key/hash while waiting did not return original operation'; END IF;
+ v5:=fm_v14.gdec04_transition_idempotency_state(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'PROCESSING');
+ IF v5<>'UPDATED:PROCESSING' THEN RAISE EXCEPTION 'G04-PG-036 wait-to-processing transition failed'; END IF;
+ v6:=fm_v14.gdec04_complete_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'receipt-syn-001');
+ IF v6<>'COMPLETED' THEN RAISE EXCEPTION 'G04-PG-036 processing operation did not complete'; END IF;
+ v7:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'operation-syn-003');
+ v8:=fm_v14.gdec04_transition_idempotency_state(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M02-R','REPORT_IMPORT',repeat('c',64),repeat('d',64),'CANCELLED');
+ IF v7<>'REPLAY:receipt-syn-001' OR v8<>'INVALID_STATE:DECIDED' THEN RAISE EXCEPTION 'G04-PG-036 completed replay or terminal guard failed'; END IF;
 END
 $idempotency_replay$;
+DO $idempotency_terminal$
+DECLARE v1 text; v2 text; v3 text;
+BEGIN
+ v1:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M10','DAILY_RECORD_IMPORT',repeat('f',64),repeat('1',64),'operation-syn-cancel-001');
+ v2:=fm_v14.gdec04_transition_idempotency_state(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M10','DAILY_RECORD_IMPORT',repeat('f',64),repeat('1',64),'CANCELLED');
+ v3:=fm_v14.gdec04_reserve_idempotency(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'M10','DAILY_RECORD_IMPORT',repeat('f',64),repeat('1',64),'operation-syn-cancel-002');
+ IF v1<>'NEW:operation-syn-cancel-001' OR v2<>'UPDATED:CANCELLED' OR v3<>'TERMINAL:CANCELLED' THEN
+  RAISE EXCEPTION 'G04-PG-037 cancelled idempotency operation was not terminal';
+ END IF;
+END
+$idempotency_terminal$;
 DO $idempotency_mismatch$
 DECLARE v text;
 BEGIN
