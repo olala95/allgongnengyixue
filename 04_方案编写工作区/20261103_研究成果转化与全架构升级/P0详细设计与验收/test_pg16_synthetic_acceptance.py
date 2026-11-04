@@ -3,6 +3,7 @@ Requires DATABASE_URL pointing only to a disposable fm_eval database.
 """
 import os, unittest, uuid, hashlib
 import psycopg
+from psycopg.conninfo import conninfo_to_dict
 from psycopg.errors import UniqueViolation, RaiseException, InsufficientPrivilege
 
 DB=os.environ["DATABASE_URL"]
@@ -44,12 +45,11 @@ class Pg16Acceptance(unittest.TestCase):
             with self.conn.transaction(): self.conn.execute("INSERT INTO fm_eval.tool_reconciliation_receipt(reconciliation_ref,original_receipt_ref,invocation_id,attempt_no,observed_status,reconciliation_status,evidence_hash) VALUES (%s,%s,%s,2,'EXECUTED','RESOLVED_NOT_EXECUTED',%s)",("r3-"+ref,ref,ref,H))
 
     def test_judge_rls_is_run_scoped_and_read_only(self):
-        with self.conn.transaction():
-            self.conn.execute("SET LOCAL ROLE fm_eval_judge_ro")
-            self.conn.execute("SET LOCAL SESSION AUTHORIZATION judge_a")
-            rows=self.conn.execute("SELECT assertion_id FROM fm_eval.assertion_result ORDER BY assertion_id").fetchall()
+        info=conninfo_to_dict(DB); info.update(user="judge_a",password="synthetic-judge-a")
+        with psycopg.connect(**info) as judge:
+            rows=judge.execute("SELECT assertion_id FROM fm_eval.assertion_result ORDER BY assertion_id").fetchall()
             self.assertEqual(rows,[("A-1",)])
             with self.assertRaises(InsufficientPrivilege):
-                self.conn.execute("INSERT INTO fm_eval.assertion_result(run_id,assertion_id,verdict,evidence_hash) VALUES (%s,'inject','PASS',%s)",(RUN_A,H))
+                judge.execute("INSERT INTO fm_eval.assertion_result(run_id,assertion_id,verdict,evidence_hash) VALUES (%s,'inject','PASS',%s)",(RUN_A,H))
 
 if __name__=="__main__": unittest.main(verbosity=2)
