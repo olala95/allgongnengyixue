@@ -308,6 +308,7 @@ CREATE TABLE fm_v14.m02_hfg_proposal_batches (
  request_hash text NOT NULL CHECK(request_hash ~ '^[0-9a-f]{64}$'),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(tenant_id,batch_id),
+ UNIQUE(tenant_id,subject_person_id,batch_id),
  UNIQUE(tenant_id,subject_person_id,producer_module,operation_code,idempotency_key_hash),
  FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id)
 );
@@ -322,6 +323,7 @@ CREATE TABLE fm_v14.m02_hfg_proposal_items (
  request_hash text NOT NULL CHECK(request_hash ~ '^[0-9a-f]{64}$'),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(tenant_id,batch_id,item_id),
+ UNIQUE(tenant_id,subject_person_id,batch_id,item_id),
  UNIQUE(tenant_id,batch_id,item_index),
  FOREIGN KEY(tenant_id,subject_person_id,batch_id) REFERENCES fm_v14.m02_hfg_proposal_batches(tenant_id,subject_person_id,batch_id)
 );
