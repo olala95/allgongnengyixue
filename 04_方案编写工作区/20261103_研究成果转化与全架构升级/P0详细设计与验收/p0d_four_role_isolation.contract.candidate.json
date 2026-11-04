@@ -167,6 +167,30 @@
       "to": "SYSTEM_UNDER_TEST_DATABASE",
       "data": "INSERT/UPDATE/DELETE/DDL",
       "allowed": false
+    },
+    {
+      "from": "GROUND_TRUTH_TWIN",
+      "to": "ORACLE_PRIVATE",
+      "data": "write current run synthetic truth and future event schedule",
+      "allowed": true
+    },
+    {
+      "from": "REPORT_DEVICE_SIMULATOR",
+      "to": "SYNTHETIC_FIXTURE_STORE",
+      "data": "read assigned synthetic report/device fixtures",
+      "allowed": true
+    },
+    {
+      "from": "SYSTEM_UNDER_TEST",
+      "to": "SYSTEM_UNDER_TEST_DATABASE",
+      "data": "application access within its ephemeral synthetic database",
+      "allowed": true
+    },
+    {
+      "from": "SYSTEM_UNDER_TEST",
+      "to": "MOCK_TOOL_GATEWAY",
+      "data": "allowlisted synthetic mock tools only",
+      "allowed": true
     }
   ],
   "isolation_controls": [
@@ -209,5 +233,8 @@
     "network_policy": "NOT_TESTED",
     "negative_isolation_tests": "NOT_RUN",
     "real_user_required": false
-  }
+  },
+  "default_network_policy": "DENY_ALL_UNLESS_EXPLICITLY_ALLOWLISTED",
+  "internet_egress": false,
+  "production_network_routes": false
 }
