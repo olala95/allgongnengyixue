@@ -527,7 +527,7 @@ class ExtendedP0ATests(unittest.TestCase):
         self.assertEqual(findings[0]["status"], "FAIL")
 
     def test_sql_column_change_breaks_declared_mapping(self):
-        sql = "CREATE TABLE sample_table (\\n id uuid NOT NULL,\\n expected_column text\\n);"
+        sql = "CREATE TABLE sample_table (\n id uuid NOT NULL,\n expected_column text\n);"
         mapping = [{"table": "sample_table", "column": "expected_column"}]
         self.assertEqual(validator.check_sql_field_mapping(sql, mapping)[0]["status"], "PASS")
         changed_sql = sql.replace("expected_column", "renamed_column")

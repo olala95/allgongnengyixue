@@ -1171,7 +1171,7 @@ def check_sql_field_mapping(sql_text: str, mappings: list[dict[str, str]]) -> li
         table = row.get("table", "")
         column = row.get("column", "")
         body = sql_table_body(sql_text, table) if table and column else None
-        if body is None or not re.search(r"(?m)^\\s*" + re.escape(column) + r"\\s+", body):
+        if body is None or not re.search(r"(?m)^\s*" + re.escape(column) + r"\s+", body):
             missing.append(f"{table}.{column}")
     if missing:
         return [make_finding(
@@ -1196,7 +1196,7 @@ def check_partition_inheritance(
             "缺少SQL、Registry或partition_ownership_inheritance.json。",
         )]
     matches = list(re.finditer(
-        r"CREATE\\s+TABLE\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+PARTITION\\s+OF\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+DEFAULT",
+        r"CREATE\s+TABLE\s+([A-Za-z_][A-Za-z0-9_]*)\s+PARTITION\s+OF\s+([A-Za-z_][A-Za-z0-9_]*)\s+DEFAULT",
         sql_text, re.IGNORECASE,
     ))
     if not matches:
@@ -1214,7 +1214,7 @@ def check_partition_inheritance(
     rls_global = (
         "ENABLE ROW LEVEL SECURITY" in sql_text
         and "FORCE ROW LEVEL SECURITY" in sql_text
-        and "c.relkind IN ('r','p')" in sql_text.replace(" ", "")
+        and "c.relkindIN('r','p')" in sql_text.replace(" ", "")
     )
     # The global RLS loop intentionally covers all physical and partitioned relations.
     if not rls_global:
@@ -1400,7 +1400,7 @@ def check_event_dependency_mapping(event_catalog_text: str | None) -> list[dict[
             "缺少DEV04 event-catalog候选文件。",
         )]
     matches = list(re.finditer(
-        r"(?m)^\\s*-\\s+event_type:\\s*[\\\"']?([^\\\"'\\s]+)",
+        r"(?m)^\s*-\s+event_type:\s*[\\"']?([^\\"'\s]+)",
         event_catalog_text,
     ))
     if not matches:
@@ -1415,12 +1415,12 @@ def check_event_dependency_mapping(event_catalog_text: str | None) -> list[dict[
         item: dict[str, str] = {"event_type": match.group(1)}
         for field in ("schema_version", "producer", "payload_schema", "environment", "source_owner", "cr_ref", "approval_status"):
             found = re.search(
-                r"(?m)^\\s+" + field + r":\\s*(?:\\\"([^\\\"]*)\\\"|'([^']*)'|([^\\s#]+))",
+                r"(?m)^\s+" + field + r":\s*(?:\\"([^\\"]*)\\"|'([^']*)'|([^\s#]+))",
                 block,
             )
             if found:
                 item[field] = next((value for value in found.groups() if value is not None), "")
-        subscribers = re.search(r"(?m)^\\s+subscribers:\\s*\\n((?:\\s+-[^\\n]+\\n?)*)", block)
+        subscribers = re.search(r"(?m)^\s+subscribers:\s*\n((?:\s+-[^\n]+\n?)*)", block)
         item["subscribers"] = "present" if subscribers and subscribers.group(1).strip() else ""
         blocks.append(item)
     invalid_test: list[str] = []
@@ -1491,7 +1491,7 @@ def build_contract_inventory(
     python_classes: set[str] = set()
     for source in python_sources:
         if source:
-            python_classes.update(re.findall(r"(?m)^class\\s+([A-Za-z_]\\w*)\\s*(?:\\(|:)", source))
+            python_classes.update(re.findall(r"(?m)^class\s+([A-Za-z_]\w*)\s*(?:\(|:)", source))
     schema_defs = (schema or {}).get("$defs", (schema or {}).get("definitions", {}))
     schema_names = set(schema_defs) if isinstance(schema_defs, dict) else set()
     registry_names = {
@@ -1501,7 +1501,7 @@ def build_contract_inventory(
     sql_tables = sorted({
         match.group(1).split(".")[-1]
         for match in re.finditer(
-            r"CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?(?:[A-Za-z_]\\w*\\.)?([A-Za-z_]\\w*)",
+            r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:[A-Za-z_]\w*\.)?([A-Za-z_]\w*)",
             sql_text or "", re.IGNORECASE,
         )
     })
@@ -1600,7 +1600,7 @@ def check_negative_test_coverage(test_source: str | None) -> list[dict[str, Any]
         "test_unapproved_change_cannot_be_executable",
         "test_global_inventory_blocks_without_global_crosswalk",
     }
-    present = set(re.findall(r"(?m)^\\s*def\\s+(test_[A-Za-z0-9_]+)\\s*\\(", test_source))
+    present = set(re.findall(r"(?m)^\s*def\s+(test_[A-Za-z0-9_]+)\s*\(", test_source))
     missing = sorted(required_tests - present)
     if missing:
         return [make_finding(
