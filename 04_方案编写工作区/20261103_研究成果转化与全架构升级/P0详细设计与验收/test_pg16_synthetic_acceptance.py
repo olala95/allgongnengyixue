@@ -158,9 +158,9 @@ class Pg16Acceptance(unittest.TestCase):
         cls.admin.execute(
             """INSERT INTO fm_eval.run_principal_map(db_principal,run_id,tenant_ref,subject_ref)
                VALUES ('judge_a',%s,%s,%s),('writer_a',%s,%s,%s),('sut_a',%s,%s,%s),
-                      ('reconciler_a',%s,%s,%s),('judge_b',%s,%s,%s)""",
+                      ('reconciler_a',%s,%s,%s),('judge_b',%s,%s,%s),('oracle_reader_a',%s,%s,%s),('oracle_reader_b',%s,%s,%s)""",
             (RUN_A,TENANT_A,SUBJECT_A, RUN_A,TENANT_A,SUBJECT_A, RUN_A,TENANT_A,SUBJECT_A,
-             RUN_A,TENANT_A,SUBJECT_A, RUN_B,TENANT_B,SUBJECT_B),
+             RUN_A,TENANT_A,SUBJECT_A, RUN_B,TENANT_B,SUBJECT_B, RUN_A,TENANT_A,SUBJECT_A, RUN_B,TENANT_B,SUBJECT_B),
         )
         cls.admin.execute(
             """INSERT INTO fm_oracle.oracle_expected(
@@ -508,13 +508,19 @@ class Pg16Acceptance(unittest.TestCase):
                 "SELECT scenario_id FROM fm_eval.sut_evidence ORDER BY scenario_id"
             ).fetchall()
             self.assertEqual(rows, [("VU01",),("VU01-BAD",)])
-            oracle_rows = judge.execute(
-                "SELECT scenario_id FROM fm_oracle.oracle_expected ORDER BY scenario_id"
-            ).fetchall()
-            self.assertEqual(oracle_rows, [("VU01",),("VU01-BAD",)])
+            with connect_as("oracle_reader_a","synthetic-oracle-reader-a") as oracle_reader:
+                oracle_rows = oracle_reader.execute(
+                    "SELECT scenario_id FROM fm_oracle.oracle_expected ORDER BY scenario_id"
+                ).fetchall()
+                self.assertEqual(oracle_rows, [("VU01",),("VU01-BAD",)])
+            with self.assertRaises(InsufficientPrivilege):
+                judge.execute("SELECT * FROM fm_oracle.oracle_expected")
         with connect_as("judge_b","synthetic-judge-b") as judge:
             rows = judge.execute("SELECT scenario_id FROM fm_eval.sut_evidence").fetchall()
             self.assertEqual(rows, [("B-ONLY",)])
+        with connect_as("oracle_reader_b","synthetic-oracle-reader-b") as oracle_reader:
+            oracle_rows = oracle_reader.execute("SELECT scenario_id FROM fm_oracle.oracle_expected").fetchall()
+            self.assertEqual(oracle_rows, [("B-ONLY",)])
 
     def test_pg16_judge_is_read_only_against_sut_and_cannot_insert_results(self):
         with connect_as("judge_a","synthetic-judge-a") as judge:
