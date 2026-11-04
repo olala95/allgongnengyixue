@@ -493,7 +493,7 @@ GRANT SELECT,INSERT ON fm_eval.tool_execution_receipt TO fm_eval_sut;
 GRANT SELECT ON fm_eval.tool_execution_receipt TO fm_eval_reconciler;
 GRANT SELECT,INSERT ON fm_eval.tool_reconciliation_receipt TO fm_eval_reconciler;
 GRANT SELECT ON fm_eval.tool_reconciliation_receipt TO fm_eval_sut;
-GRANT EXECUTE ON FUNCTION fm_eval.claim_tool_idempotency(text,bigint,text,text,text,text,text) TO fm_eval_sut;
+GRANT EXECUTE ON FUNCTION fm_eval.claim_tool_idempotency(text,bigint,text,character,text,character,text) TO fm_eval_sut;
 GRANT EXECUTE ON FUNCTION fm_eval.current_run_id() TO fm_eval_sut,fm_eval_judge_ro,fm_eval_result_writer,fm_eval_oracle_reader;
 GRANT EXECUTE ON FUNCTION fm_eval.current_tenant_ref() TO fm_eval_sut,fm_eval_judge_ro,fm_eval_result_writer,fm_eval_oracle_reader;
 GRANT EXECUTE ON FUNCTION fm_eval.current_subject_ref() TO fm_eval_sut,fm_eval_judge_ro,fm_eval_result_writer,fm_eval_oracle_reader;
