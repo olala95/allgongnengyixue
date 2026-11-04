@@ -103,3 +103,11 @@ P0-B正式合同只有在上述Owner签核、正式CR批准、Schema进入Single
 
 - 技术决议提案与测试证据已形成；M05/M04/M01/M00/Security/Privacy/QA的Owner签核和正式CR仍未完成。
 - 因此本文件仍为CANDIDATE / NOT_APPROVED；不得将测试通过解释为正式Receipt合同已批准。
+
+
+## 10. 机器签核登记
+
+12项决议的机器状态登记已单独建立：
+- 文件：p0b_m05_receipt_owner_signoff_register.json
+- 当前：12/12决议PENDING；M04/M05/M01/M00/Security/Privacy/QA全局签核均PENDING；正式CR编号为空；production_contract_enabled=false。
+- 机器登记由CI校验，避免只改Markdown文字而遗漏审批状态。任何Owner签字都必须记录真实账号、正式CR、证据引用和签署时间。
