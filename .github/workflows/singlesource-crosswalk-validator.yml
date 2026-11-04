@@ -20,6 +20,12 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_tool_execution_receipt.schema.candidate.json"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_tool_reconciliation_receipt.schema.candidate.json"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0c_business_event_candidates.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/17_P0-D_SyntheticActivationAdapter合成激活适配器设计与测试契约_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/18_P0-D四角色物理隔离与医学Oracle安全设计_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/19_P0-D_Judge只读RLS与不可变结果存储设计_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.contract.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_four_role_isolation.contract.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_judge_rls_result_store.contract.candidate.json"
       - ".github/workflows/singlesource-crosswalk-validator.yml"
   pull_request:
     branches:
@@ -40,6 +46,12 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_tool_execution_receipt.schema.candidate.json"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_tool_reconciliation_receipt.schema.candidate.json"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0c_business_event_candidates.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/17_P0-D_SyntheticActivationAdapter合成激活适配器设计与测试契约_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/18_P0-D四角色物理隔离与医学Oracle安全设计_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/19_P0-D_Judge只读RLS与不可变结果存储设计_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.contract.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_four_role_isolation.contract.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_judge_rls_result_store.contract.candidate.json"
       - ".github/workflows/singlesource-crosswalk-validator.yml"
 permissions:
   contents: read
