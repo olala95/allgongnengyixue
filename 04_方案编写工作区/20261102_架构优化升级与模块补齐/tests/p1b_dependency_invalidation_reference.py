@@ -142,5 +142,7 @@ def compare_with_candidate_gold(results: list[dict[str, Any]], scenarios: list[d
 if __name__ == "__main__":
     rows = run_suite()
     report = compare_with_candidate_gold(rows)
-    print(json.dumps({"report": report, "results": rows}, ensure_ascii=False, indent=2))
+    output = {"report": report, "results": rows}
+    Path("p1b-dependency-reference-report.json").write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(output, ensure_ascii=False, indent=2))
     raise SystemExit(0 if report["verdict"] == "PASS_REFERENCE_ONLY" else 1)
