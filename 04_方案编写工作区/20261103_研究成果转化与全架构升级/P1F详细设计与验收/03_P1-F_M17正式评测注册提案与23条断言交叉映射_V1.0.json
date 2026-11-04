@@ -1332,5 +1332,16 @@
     "M17 Judge独立Oracle、只读RLS和不可变结果存储",
     "P0-B Receipt和P0-C事件合同中相关Owner/CR"
   ],
-  "release_rule": "本文件只提供注册提案与映射，不修改eval_design_registry.json，不修改官方M17场景状态，不授予Owner/CR权限，不得作为官方M17 PASS或临床验证证明。"
+  "release_rule": "本文件只提供注册提案与映射，不修改eval_design_registry.json，不修改官方M17场景状态，不授予Owner/CR权限，不得作为官方M17 PASS或临床验证证明。",
+  "unified_specification_refs": {
+    "status": "DESIGN_CANDIDATE_PRE_DEVELOPMENT",
+    "architecture_and_interfaces": "04_方案编写工作区/20261104_P1方案统一与开发前规格/01_P1-A至P1-F全链路统一架构与接口合同_V1.0候选版.md",
+    "experiment_and_evidence": "04_方案编写工作区/20261104_P1方案统一与开发前规格/02_P1-A至P1-F统一实验协议与验收证据合同_V1.0候选版.md",
+    "dependency_owner_ledger": "04_方案编写工作区/20261104_P1方案统一与开发前规格/03_P1-A至P1-F跨模块依赖与Owner决策台账_V1.0候选版.json"
+  },
+  "current_project_phase": "PRE_DEVELOPMENT_SPECIFICATION_ONLY",
+  "product_coding_started": false,
+  "formal_registration_status": "NOT_REGISTERED",
+  "official_scenario_count": 0,
+  "official_pass_count": 0
 }
