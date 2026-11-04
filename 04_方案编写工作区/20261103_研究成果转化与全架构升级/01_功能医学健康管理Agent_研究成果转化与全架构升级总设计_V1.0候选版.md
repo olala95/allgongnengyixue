@@ -690,3 +690,19 @@ P0-A/B/C/D规格已写入本研究分支。P0-A只读静态校验器已升级至
 P0-A只读校验器已升级至V0.5.0，补充全局Object/Field/Port/Event Crosswalk的内容、源清单覆盖计数、逐项处置、CR状态及Owner签核检查。单纯创建文件、空数组或占位内容不能解除P0A-24阻断。
 
 GitHub Actions [Run #120](https://github.com/olala95/allgongnengyixue/actions/runs/41753761158)：52/52单元测试通过；静态诊断39项，22 PASS、7 BLOCKED_CR、8 BLOCKED_OWNER、2 NOT_RUN、0 FAIL；总体仍为BLOCKED_CR。当前尚未建立完整的全局Crosswalk，P0A-24继续BLOCKED_OWNER。该改进只强化静态验收，不代表字段、Port、Event映射已完成或获Owner批准。
+
+### 21.6 P0-A全量技术准备补齐（Run #134）
+
+P0A-24已建立全局Object/Field/Port/Event候选清单：94个模型、1,111个核心模型字段、13个EventEnvelope字段、108条Owner Registry对象、90张候选SQL表，形成293条Object映射行和1,124条Field映射行。当前8个Port与4个Event示例仅是已发现清单，Port/Event源覆盖仍不完整；SQL字段语义映射及全部Owner/CR审批未完成。
+
+新增交付物包括：
+- P0-A全量Owner与CR签核包；
+- P0-A数据库验收与既有库只读基线运行手册；
+- AUTH03 Consent/Grant只读元数据SQL；
+- M04-CR-06、DEV05 ADR、AUTH03兼容与业务Event CR草案包；
+- P0A-24源清单检查器和CI步骤。
+
+GitHub Actions [Run #134](https://github.com/olala95/allgongnengyixue/actions/runs/41756821743)：56/56单元测试通过，P0A-24源清单检查PASS；静态诊断39项为22 PASS、8 BLOCKED_CR、7 BLOCKED_OWNER、2 NOT_RUN、0 FAIL；总体仍为BLOCKED_CR。
+
+**本次未完成的外部条件：** Owner/CR签核、全量Port/Event源清单、SQL语义映射、M05 Receipt正向测试、PG16真实隔离验收、AUTH03旧库只读基线、M16扩展与检索性能实测。P0-A仍NOT_CLOSED，不允许将候选架构升级为正式开发/生产基线。
+
