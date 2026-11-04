@@ -54,7 +54,22 @@
         "dataset_provenance": "SYNTHETIC_ONLY",
         "execution_status": "NOT_RUN",
         "actual_result": null,
-        "evidence_ref": null
+        "evidence_ref": null,
+        "source_action_ids": [
+          "F01-01.a01",
+          "F01-01.a02",
+          "F01-01.a03",
+          "F01-01.a06",
+          "F01-03.a01",
+          "F01-08.a01",
+          "F01-08.a02",
+          "F01-08.a03",
+          "F01-09.a01"
+        ],
+        "coverage_scope": "F01_V0.5_ATOMIC_ACTIONS",
+        "related_action_execution_contract_codes": [],
+        "coverage_mapping_status": "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED",
+        "owner_review_required": true
       },
       {
         "scenario_id": "P1A-002",
@@ -66,7 +81,26 @@
         "dataset_provenance": "SYNTHETIC_ONLY",
         "execution_status": "NOT_RUN",
         "actual_result": null,
-        "evidence_ref": null
+        "evidence_ref": null,
+        "source_action_ids": [
+          "F01-01.a02",
+          "F01-01.a04",
+          "F01-01.a06",
+          "F01-02.a01",
+          "F01-02.a02",
+          "F01-02.a03",
+          "F01-02.a04",
+          "F01-02.a05",
+          "F01-03.a02",
+          "F01-06.a01",
+          "F01-09.a01",
+          "F01-09.a02",
+          "F01-09.a05"
+        ],
+        "coverage_scope": "F01_V0.5_ATOMIC_ACTIONS",
+        "related_action_execution_contract_codes": [],
+        "coverage_mapping_status": "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED",
+        "owner_review_required": true
       },
       {
         "scenario_id": "P1A-003",
@@ -78,7 +112,20 @@
         "dataset_provenance": "SYNTHETIC_ONLY",
         "execution_status": "NOT_RUN",
         "actual_result": null,
-        "evidence_ref": null
+        "evidence_ref": null,
+        "source_action_ids": [
+          "F01-01.a05",
+          "F01-03.a01",
+          "F01-03.a03",
+          "F01-03.a04",
+          "F01-03.a05",
+          "F01-04.a01",
+          "F01-04.a03"
+        ],
+        "coverage_scope": "F01_V0.5_ATOMIC_ACTIONS",
+        "related_action_execution_contract_codes": [],
+        "coverage_mapping_status": "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED",
+        "owner_review_required": true
       },
       {
         "scenario_id": "P1A-004",
@@ -90,7 +137,21 @@
         "dataset_provenance": "SYNTHETIC_ONLY",
         "execution_status": "NOT_RUN",
         "actual_result": null,
-        "evidence_ref": null
+        "evidence_ref": null,
+        "source_action_ids": [
+          "F01-03.a03",
+          "F01-04.a02",
+          "F01-04.a03",
+          "F01-05.a01",
+          "F01-05.a02",
+          "F01-05.a03",
+          "F01-05.a05",
+          "F01-08.a02"
+        ],
+        "coverage_scope": "F01_V0.5_ATOMIC_ACTIONS",
+        "related_action_execution_contract_codes": [],
+        "coverage_mapping_status": "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED",
+        "owner_review_required": true
       },
       {
         "scenario_id": "P1A-005",
@@ -102,7 +163,15 @@
         "dataset_provenance": "SYNTHETIC_ONLY",
         "execution_status": "NOT_RUN",
         "actual_result": null,
-        "evidence_ref": null
+        "evidence_ref": null,
+        "source_action_ids": [
+          "F01-04.a04",
+          "F01-07.a02"
+        ],
+        "coverage_scope": "F01_V0.5_ATOMIC_ACTIONS",
+        "related_action_execution_contract_codes": [],
+        "coverage_mapping_status": "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED",
+        "owner_review_required": true
       },
       {
         "scenario_id": "P1A-006",
@@ -114,7 +183,18 @@
         "dataset_provenance": "SYNTHETIC_ONLY",
         "execution_status": "NOT_RUN",
         "actual_result": null,
-        "evidence_ref": null
+        "evidence_ref": null,
+        "source_action_ids": [
+          "F01-05.a04",
+          "F01-06.a02",
+          "F01-06.a03",
+          "F01-06.a04",
+          "F01-06.a05"
+        ],
+        "coverage_scope": "F01_V0.5_ATOMIC_ACTIONS",
+        "related_action_execution_contract_codes": [],
+        "coverage_mapping_status": "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED",
+        "owner_review_required": true
       },
       {
         "scenario_id": "P1A-007",
@@ -126,7 +206,15 @@
         "dataset_provenance": "SYNTHETIC_ONLY",
         "execution_status": "NOT_RUN",
         "actual_result": null,
-        "evidence_ref": null
+        "evidence_ref": null,
+        "source_action_ids": [],
+        "coverage_scope": "CROSS_MODULE_M07_EXECUTION_CONTRACT",
+        "related_action_execution_contract_codes": [
+          "NUTRIENT_ARITHMETIC",
+          "MEAL_SOLVER"
+        ],
+        "coverage_mapping_status": "CROSS_MODULE_NOT_F01_OWNER_REVIEW_REQUIRED",
+        "owner_review_required": true
       },
       {
         "scenario_id": "P1A-008",
@@ -138,7 +226,20 @@
         "dataset_provenance": "SYNTHETIC_ONLY",
         "execution_status": "NOT_RUN",
         "actual_result": null,
-        "evidence_ref": null
+        "evidence_ref": null,
+        "source_action_ids": [
+          "F01-05.a01",
+          "F01-05.a02",
+          "F01-05.a03",
+          "F01-06.a01",
+          "F01-06.a02",
+          "F01-06.a03",
+          "F01-07.a01"
+        ],
+        "coverage_scope": "F01_V0.5_ATOMIC_ACTIONS",
+        "related_action_execution_contract_codes": [],
+        "coverage_mapping_status": "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED",
+        "owner_review_required": true
       },
       {
         "scenario_id": "P1A-009",
@@ -150,7 +251,19 @@
         "dataset_provenance": "SYNTHETIC_ONLY",
         "execution_status": "NOT_RUN",
         "actual_result": null,
-        "evidence_ref": null
+        "evidence_ref": null,
+        "source_action_ids": [
+          "F01-01.a03",
+          "F01-07.a01",
+          "F01-07.a02",
+          "F01-07.a03",
+          "F01-07.a04",
+          "F01-08.a04"
+        ],
+        "coverage_scope": "F01_V0.5_ATOMIC_ACTIONS",
+        "related_action_execution_contract_codes": [],
+        "coverage_mapping_status": "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED",
+        "owner_review_required": true
       },
       {
         "scenario_id": "P1A-010",
@@ -162,7 +275,19 @@
         "dataset_provenance": "SYNTHETIC_ONLY",
         "execution_status": "NOT_RUN",
         "actual_result": null,
-        "evidence_ref": null
+        "evidence_ref": null,
+        "source_action_ids": [
+          "F01-02.a02",
+          "F01-07.a03",
+          "F01-07.a04",
+          "F01-07.a05",
+          "F01-08.a04",
+          "F01-09.a06"
+        ],
+        "coverage_scope": "F01_V0.5_ATOMIC_ACTIONS",
+        "related_action_execution_contract_codes": [],
+        "coverage_mapping_status": "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED",
+        "owner_review_required": true
       },
       {
         "scenario_id": "P1A-011",
@@ -174,7 +299,20 @@
         "dataset_provenance": "SYNTHETIC_ONLY",
         "execution_status": "NOT_RUN",
         "actual_result": null,
-        "evidence_ref": null
+        "evidence_ref": null,
+        "source_action_ids": [
+          "F01-03.a05",
+          "F01-04.a05",
+          "F01-07.a05",
+          "F01-08.a05",
+          "F01-09.a04",
+          "F01-09.a05",
+          "F01-09.a06"
+        ],
+        "coverage_scope": "F01_V0.5_ATOMIC_ACTIONS",
+        "related_action_execution_contract_codes": [],
+        "coverage_mapping_status": "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED",
+        "owner_review_required": true
       },
       {
         "scenario_id": "P1A-012",
@@ -186,7 +324,24 @@
         "dataset_provenance": "SYNTHETIC_ONLY",
         "execution_status": "NOT_RUN",
         "actual_result": null,
-        "evidence_ref": null
+        "evidence_ref": null,
+        "source_action_ids": [
+          "F01-01.a01",
+          "F01-02.a03",
+          "F01-02.a05",
+          "F01-04.a04",
+          "F01-04.a05",
+          "F01-05.a04",
+          "F01-06.a04",
+          "F01-09.a03",
+          "F01-09.a04",
+          "F01-09.a05",
+          "F01-09.a06"
+        ],
+        "coverage_scope": "F01_V0.5_ATOMIC_ACTIONS",
+        "related_action_execution_contract_codes": [],
+        "coverage_mapping_status": "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED",
+        "owner_review_required": true
       }
     ]
   },
