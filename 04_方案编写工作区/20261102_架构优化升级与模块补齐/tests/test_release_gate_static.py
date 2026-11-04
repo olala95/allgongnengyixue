@@ -252,7 +252,7 @@ class ReleaseGateStaticTests(unittest.TestCase):
 
     def test_p1f_m17_registration_release_gate_remains_owner_blocked(self):
         gate=json.loads(read(P0/"release_readiness_gate.json"))
-        w10=next(x for x in gate["workstreams"] if x["id"]=="W10_P1F_M17_OFFICIAL_REGISTRATION")
+        w10=next(x for x in gate["workstreams"] if x["id"]=="W11_P1F_M17_OFFICIAL_REGISTRATION")
         self.assertEqual(w10["tracking_issue"],6)
         self.assertEqual(w10["candidate_scenarios"],24)
         self.assertEqual(w10["proposed_assertions"],23)
