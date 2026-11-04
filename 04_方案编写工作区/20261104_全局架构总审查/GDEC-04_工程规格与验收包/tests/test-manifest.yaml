@@ -4,7 +4,7 @@ suite:
   data_policy: synthetic_only
   expected_test_cases: 76
   synthetic_reference_suite_cases: 40
-  synthetic_reference_suite_status: NOT_RUN
+  synthetic_reference_suite_status: PASS_REFERENCE_MODEL
   synthetic_reference_suite_result_label: PASS_REFERENCE_MODEL
   initial_status: NOT_RUN
   skip_policy: "Any P0 SKIP or NOT_RUN keeps the acceptance package HOLD."
@@ -67,14 +67,16 @@ suite:
     - stdout_stderr_redacted
     - independent_judge_receipt
   current_execution:
-    latest_workflow_run: "41846935129"
-    static_tests: PASS_11_TESTS
+    latest_workflow_run: "41860109149"
+    static_tests: PASS_59_TESTS
     existing_m02_m01_pg16_regression: PASS_16_ASSERTIONS
-    gdec04_candidate_pg16_regression: PASS_31_NAMED_ASSERTIONS (previous run; next run must include 40 assertions)
-    synthetic_reference_suite: NOT_RUN
+    gdec04_candidate_pg16_regression: PASS_40_NAMED_ASSERTIONS
+    synthetic_reference_suite: PASS_40_REFERENCE_MODEL_CASES
     full_76_scenario_matrix: NOT_RUN
     cross_module_tests: NOT_RUN
     longitudinal_simulation: NOT_RUN
     independent_judge: NOT_RUN
+    field_crosswalk: PASS_INVENTORY_216_FIELDS_145_MAPPED_71_CR_GAPS
+    generic_source_owner_placeholders: 0
     owner_cr_approval: NOT_APPROVED
     release: HOLD
