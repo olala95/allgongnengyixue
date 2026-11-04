@@ -68,3 +68,15 @@ The GitHub Actions workflow runs the same candidate-only checks. Passing them me
 6. M17 registers the official P1-B/P1-E scenarios and independent Judge assertions.
 
 Until these gates close, all runtime database writes and Owner Port calls remain disabled.
+
+## Latest execution evidence — 2026-11-04
+
+- P1 runtime candidate workflow Run #12: SUCCESS; compile check passed; 29/29 synthetic runtime and Owner Port contract tests passed.
+- SingleSource Contract Crosswalk Validator Run #578: SUCCESS on the same HEAD.
+- The tests include selective invalidation, unrelated-fact isolation, conflict/rule/knowledge/operator version handling, authorization epoch race handling, immutable plan-version append, strict M03/M07 contract validation, mid-flight authorization revocation, graph metadata preservation, sensitive metadata rejection, and closed database gates.
+
+Evidence links:
+- https://github.com/olala95/allgongnengyixue/actions/runs/41836685759
+- https://github.com/olala95/allgongnengyixue/actions/runs/41836685714
+
+These results remain candidate-only. No live M03/M07 Owner Port was invoked, no M04 PostgreSQL transaction was executed, no production database was accessed, and no official P1-B/P1-E M17 scenario was registered or passed.
