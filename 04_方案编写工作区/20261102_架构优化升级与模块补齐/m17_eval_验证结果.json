@@ -246,6 +246,12 @@
         "git_blob_sha": "14a057d175c04152c5df6116926570ec25203c16",
         "bytes": 36400,
         "classification": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE"
+      },
+      {
+        "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\archive_agent_visible.json.txt",
+        "git_blob_sha": "9c7bf864d816c00f60ad6d2d8c4c0400c0141d07",
+        "bytes": 57760,
+        "classification": "SCENARIO_CONTROLLER_FULL_SCHEDULE_DERIVATIVE"
       }
     ],
     "history_purge_paths": [
@@ -254,9 +260,11 @@
       "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_oracle_private.json.txt",
       "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt",
       "99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
-      "99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt"
+      "99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+      "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_agent_visible.json.txt"
     ],
     "branches_scanned": 12,
-    "derived_private_copies_found": 4
+    "derived_private_copies_found": 5,
+    "restricted_derived_cache_count": 5
   }
 }
