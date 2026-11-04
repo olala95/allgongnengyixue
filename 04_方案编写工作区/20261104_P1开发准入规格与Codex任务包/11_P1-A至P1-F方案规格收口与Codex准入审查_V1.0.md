@@ -1,7 +1,7 @@
 # P1-A至P1-F｜方案规格收口与Codex开发准入审查 V1.0
 
 **审查范围：** P1-A、P1-B、P1-C、P1-D、P1-E、P1-F及统一实验、Owner决议、Codex任务、验收、发布回滚文件。  
-**审查结论：** SPEC_PACKAGE_COMPLETE_CANDIDATE；OWNER_GATES_OPEN；PRODUCT_CODE_WRITING_NOT_AUTHORIZED。  
+**审查结论：** REVIEW_REMEDIATION_V1.1_ADDED；OWNER_GATES_OPEN；DEV_GATE_BLOCKED；PRODUCT_CODE_WRITING_NOT_AUTHORIZED。  
 **审查方式：** GitHub仓库现有文档、Schema/候选合同、候选运行时代码、历史CI证据交叉核对；本报告不宣称重新运行历史CI。
 
 ## 1. 最终结论
@@ -125,3 +125,10 @@ P1-A至P1-F的开发前规格已形成一套互相引用的候选交付包，足
 - [ ] M17正式注册和四角色隔离验收。
 
 **结论：** 本轮完成的是“P1-A至P1-F开发前规格与准入文件收口”，不是“P1-A至P1-F真实工程实现完成”。下一步应先逐项取得Owner决议和CR/ADR批准，再由用户明确授权Codex进入编码。 
+
+
+## 8. V1.1第一轮独立审查整改复核
+
+第一轮审查发现4项S1、9项S2和4项S3问题。整改报告及13—19号机器映射已加入本目录，详见12号文件。本轮已修订P1-B依赖对象与M00 Envelope映射、P1-C C0-C4实验差异、P1-E M03/M07字段映射、P1-A原始动作无损保留、P1-D多事件Fixture和P1-F Staging Adapter。
+
+**审查结论更新：** 规格候选层的主要结构冲突已被显式修订或转为Owner/CR待决项；不能据此关闭Owner门禁或进入产品编码。独立静态验证、P1-D Runner适配、Owner签核、CR/ADR、真实Port、PG16和M17 L3仍未完成。当前分支为p1/review-remediation-20261104；产品代码授权、真实用户测试、生产数据库访问和生产DDL授权均为false。
