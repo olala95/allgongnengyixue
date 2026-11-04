@@ -7,6 +7,8 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_network_probe.py"
       - ".github/workflows/p0d-role-isolation.yml"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_verify_container_mounts.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_isolation_evidence_export.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_isolation_evidence_export.py"
   pull_request:
     branches: [main]
     paths:
