@@ -668,7 +668,7 @@ DEV05、DEV06的候选规格已有明确Owner边界：M04拥有TaskCheckpoint/�
 
 ### 21.2 当前状态
 
-P0-A/B/C/D规格已写入本研究分支。最新P0-A只读静态校验器V0.4已在GitHub Actions Run #111执行：45/45单元测试通过，39项静态诊断为22 PASS、7 BLOCKED_CR、8 BLOCKED_OWNER、2 NOT_RUN，整体仍为BLOCKED_CR；PG16和真实旧库基线仍未执行。P0-B Mock/集成、P0-C事件联动/E2E、P0-D 900节点多Seed评测仍未执行。未执行数据库迁移、真实Worker、生产MCP或真实用户试验，未完成临床专业审批。11号V0.2工作簿和main分支保持不变；待Owner决议后再形成V0.3候选台账。所有未完成事项统一见[《V1.0总设计未完成事项总台账》](./03_V1.0总设计未完成事项总台账_V1.0.md)。
+P0-A/B/C/D规格已写入本研究分支。最新P0-A只读静态校验器V0.4已在GitHub Actions Run #114执行：45/45单元测试通过，39项静态诊断为22 PASS、7 BLOCKED_CR、8 BLOCKED_OWNER、2 NOT_RUN，整体仍为BLOCKED_CR；PG16和真实旧库基线仍未执行。P0-B Mock/集成、P0-C事件联动/E2E、P0-D 900节点多Seed评测仍未执行。未执行数据库迁移、真实Worker、生产MCP或真实用户试验，未完成临床专业审批。11号V0.2工作簿和main分支保持不变；待Owner决议后再形成V0.3候选台账。所有未完成事项统一见[《V1.0总设计未完成事项总台账》](./03_V1.0总设计未完成事项总台账_V1.0.md)。
 
 
 ### 21.3 P0-A main分支第一轮深度审查
