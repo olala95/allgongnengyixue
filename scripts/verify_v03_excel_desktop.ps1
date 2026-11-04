@@ -63,11 +63,11 @@ function Test-WorkbookContract($Book, [string]$Phase) {
     for ($r = 6; $r -le 48; $r++) {
         $id = [string]$taskSheet.Cells.Item($r, 1).Value2
         if ($id -match "^P\d{2}-\d{2}$") { $taskIds += $id }
-        if ($taskSheet.Cells.Item($r, 14).Value2 -ne $null) {
-            throw "$Phase AccountableOwnerConfirmed must remain blank before real signoff (row $r)"
-        }
-        if ($taskSheet.Cells.Item($r, 18).Value2 -ne $null) {
-            throw "$Phase IndependentEvaluatorConfirmed must remain blank before real appointment (row $r)"
+        foreach ($blankCol in @(14, 18, 20, 24)) {
+            $blankValue = [string]$taskSheet.Cells.Item($r, $blankCol).Value2
+            if (-not [string]::IsNullOrWhiteSpace($blankValue)) {
+                throw "$Phase confirmation/reference field at column $blankCol must remain blank before real signoff (row $r)"
+            }
         }
         if ([string]$taskSheet.Cells.Item($r, 19).Value2 -ne "PENDING") {
             throw "$Phase OwnerDecisionStatus must remain PENDING (row $r)"
