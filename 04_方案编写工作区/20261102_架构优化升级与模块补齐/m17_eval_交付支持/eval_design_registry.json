@@ -3463,7 +3463,9 @@
       "required_by": "Pack 9",
       "evidence_refs": [
         "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/judge_read_queries.sql",
-        "04_方案编写工作区/20261102_架构优化升级与模块补齐/pack00_执行回执_20261102/P00-03_执行与环境阻断报告.md"
+        "04_方案编写工作区/20261102_架构优化升级与模块补齐/pack00_执行回执_20261102/P00-03_执行与环境阻断报告.md",
+        "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/19_P0-D_Judge只读RLS与不可变结果存储设计_V0.1.md",
+        "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_judge_rls_result_store.contract.candidate.json"
       ]
     },
     {
@@ -3473,7 +3475,9 @@
       "required_by": "Pack 8/9",
       "evidence_refs": [
         "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/f01_v14_state_mapping.json",
-        "04_方案编写工作区/20261102_架构优化升级与模块补齐/pack00_执行回执_20261102/P00-03_执行与环境阻断报告.md"
+        "04_方案编写工作区/20261102_架构优化升级与模块补齐/pack00_执行回执_20261102/P00-03_执行与环境阻断报告.md",
+        "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/17_P0-D_SyntheticActivationAdapter合成激活适配器设计与测试契约_V0.1.md",
+        "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.contract.candidate.json"
       ]
     },
     {
@@ -3490,7 +3494,11 @@
       "id": "G-EVAL-05",
       "status": "OPEN_NOT_APPROVED",
       "issue": "部署隔离、模型数据留存及沙箱医学oracle需独立签核",
-      "required_by": "Pack 9"
+      "required_by": "Pack 9",
+      "evidence_refs": [
+        "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/18_P0-D四角色物理隔离与医学Oracle安全设计_V0.1.md",
+        "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_four_role_isolation.contract.candidate.json"
+      ]
     },
     {
       "id": "G-P0B-01",
@@ -3539,7 +3547,10 @@
   "runtime_status": "NOT_IMPLEMENTED",
   "crosswalk_refs": {
     "p0b_p0c_assertion_crosswalk": "../../20261103_研究成果转化与全架构升级/P0详细设计与验收/12_P0-B_P0-C到M17独立断言完整映射表_V1.0候选版.json",
-    "p0d_m04_sim_source": "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
+    "p0d_m04_sim_source": "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json",
+    "synthetic_activation_adapter": "../../20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.contract.candidate.json",
+    "four_role_isolation": "../../20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_four_role_isolation.contract.candidate.json",
+    "judge_rls_result_store": "../../20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_judge_rls_result_store.contract.candidate.json"
   },
   "resolved_gates": [
     {
