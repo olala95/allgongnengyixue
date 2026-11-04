@@ -300,10 +300,11 @@
         "Oracle/Judge独立结果",
         "完整CI Artifact"
       ],
-      "current_status": "V1_2_MULTI_EVENT_ADAPTER_SPECIFIED_NOT_IMPLEMENTED_NOT_RUN",
+      "current_status": "V1_2_66_EVENT_TRANSITION_CATALOG_CREATED_RUNNER_ADAPTER_NOT_IMPLEMENTED_NOT_RUN",
       "fixture_v1_1_ref": "17_P1-D_90天多事件序列扩展Fixture_V1.1.json",
       "runner_compatibility": "V1_0_RUNNER_INCOMPATIBLE_V1_2_ADAPTER_SPECIFIED_NOT_IMPLEMENTED",
-      "runner_adapter_contract_ref": "24_P1-D_Runner多事件适配与回归验收合同_V1.2.json"
+      "runner_adapter_contract_ref": "24_P1-D_Runner多事件适配与回归验收合同_V1.2.json",
+      "reference_transition_catalog_ref": "32_P1-D_66事件ReferenceTransition与Oracle目录_V1.2.json"
     },
     {
       "id": "P1-E",
@@ -470,14 +471,15 @@
         "Independent Judge逐场景报告",
         "不可变ResultWriter证据"
       ],
-      "current_status": "V1_2_18_FIXTURE_SPECS_AND_ASSERTION_SUPPLEMENTS_ADDED_NOT_REGISTERED_NOT_RUN",
+      "current_status": "V1_2_18_SYNTHETIC_FIXTURE_ORACLE_ARTIFACTS_CREATED_NOT_RUN_NOT_REGISTERED",
       "registry_adapter_ref": "19_P1-F_M17Registry适配器与场景追溯_V1.1.json",
       "traceability_summary": {
         "candidate_scenarios": 24,
         "with_m04_source_refs": 6,
         "without_m04_source_refs": 18
       },
-      "fixture_assertion_closure_ref": "25_P1-F_24场景与断言覆盖补齐台账_V1.2.json"
+      "fixture_assertion_closure_ref": "25_P1-F_24场景与断言覆盖补齐台账_V1.2.json",
+      "fixture_bundle_ref": "31_P1-F_18个合成Fixture与Oracle包_V1.2.json"
     }
   ],
   "universal_evidence_fields": [
@@ -553,7 +555,9 @@
     "P1-C C0/C1路由共20条候选；所有Capability均未批准，不得执行。",
     "P1-D V1.1 Fixture 66条事件，51条旧事件源字段保留，新增15条；Runner适配尚未实现。",
     "P1-F 18个Fixture目前是规格，不是已生成/运行的独立Oracle Artifact；17条PARTIAL补充和2条GAP均未注册。",
-    "V1.2矩阵本身是候选验收目录，不是M17 Registry，不改变官方PASS状态。"
+    "V1.2矩阵本身是候选验收目录，不是M17 Registry，不改变官方PASS状态。",
+    "P1-F 18个新合成Fixture与隐藏Oracle已形成31号机器文件，全部NOT_RUN、未注册；SUT不得读取Oracle。",
+    "P1-D 66个唯一事件类型Reference Transition与Oracle目录已形成32号机器文件；Runner Adapter仍未实现、NOT_RUN。"
   ],
   "review_remediation_checks": [
     {
@@ -730,6 +734,20 @@
       "expected": "17条PARTIAL各有补充断言候选，2条GAP单独保留；官方Registry不变",
       "evidence": "25号JSON",
       "status": "M17_OWNER_DECISION_REQUIRED"
+    },
+    {
+      "id": "P1D-TRANSITION-01",
+      "work_package": "P1-D",
+      "expected": "66个唯一事件类型均有Reference Transition与Oracle期望状态/动作/硬断言",
+      "evidence": "32号JSON",
+      "status": "ARTIFACT_CREATED_STATIC_PARITY_PENDING"
+    },
+    {
+      "id": "P1F-ORACLE-01",
+      "work_package": "P1-F",
+      "expected": "18个新场景均有独立合成输入与隐藏Oracle；SUT不能读取Oracle",
+      "evidence": "31号JSON",
+      "status": "ARTIFACT_CREATED_NOT_RUN"
     }
   ],
   "remediation_artifacts": [
@@ -749,7 +767,9 @@
     "25_P1-F_24场景与断言覆盖补齐台账_V1.2.json",
     "26_P1-E_M03-M07接口差异与Owner决议台账_V1.2.json",
     "27_P1-A至P1-F跨文件一致性修正与Owner决议增补_V1.2.json",
-    "28_P1开发准入规格包总索引与状态_V1.2.md"
+    "28_P1开发准入规格包总索引与状态_V1.2.md",
+    "31_P1-F_18个合成Fixture与Oracle包_V1.2.json",
+    "32_P1-D_66事件ReferenceTransition与Oracle目录_V1.2.json"
   ],
   "v1_2_static_structure_verification": {
     "report_ref": "30_P1-A至P1-F_V1.2机器静态结构核验报告_V1.0.md",
