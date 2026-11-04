@@ -1338,7 +1338,10 @@ def check_m16_legacy_lifecycle(
     return findings
 
 
-def check_change_impact_map(decision: dict[str, Any] | None) -> list[dict[str, Any]]:
+def check_change_impact_map(
+    decision: dict[str, Any] | None,
+    test_source: str | None = None,
+) -> list[dict[str, Any]]:
     if not isinstance(decision, dict):
         return [make_finding(
             "P0A-26-CHANGE-IMPACT", "NOT_RUN", "变更影响映射无法检查",
@@ -1353,17 +1356,34 @@ def check_change_impact_map(decision: dict[str, Any] | None) -> list[dict[str, A
         if not isinstance(entry, dict):
             problems.append("存在非对象变更映射行")
             continue
-        covers = entry.get("covers_acceptance_ids", [])
-        seen.extend(covers)
-        for field in ("change_id", "affected_modules", "artifacts", "test_ids", "required_cr_or_decision", "approval_status"):
+        change_id = entry.get("change_id", "<unknown>")
+        seen.extend(entry.get("covers_acceptance_ids", []))
+        for field in ("change_id", "affected_modules", "artifacts", "required_cr_or_decision", "approval_status", "test_mapping_status"):
             if not entry.get(field):
-                problems.append(f"{entry.get('change_id', '<unknown>')}:缺少{field}")
-        if not entry.get("affected_modules") or not entry.get("artifacts") or not entry.get("test_ids"):
-            problems.append(f"{entry.get('change_id', '<unknown>')}:模块/文件/测试影响链为空")
+                problems.append(f"{change_id}:缺少{field}")
+        if not entry.get("affected_modules") or not entry.get("artifacts"):
+            problems.append(f"{change_id}:模块或影响资产映射为空")
+        test_status = entry.get("test_mapping_status")
+        test_ids = entry.get("test_ids", [])
+        if test_status == "MAPPED":
+            if not test_ids:
+                problems.append(f"{change_id}:标记MAPPED但没有test_ids")
+            elif test_source is None:
+                problems.append(f"{change_id}:无法读取测试源码以验证test_ids")
+            else:
+                for test_id in test_ids:
+                    if not re.search(r"(?m)^\s*def\s+" + re.escape(test_id) + r"\s*\(", test_source):
+                        problems.append(f"{change_id}:不存在的测试ID={test_id}")
+        elif test_status in {"PARTIAL", "NOT_IMPLEMENTED"}:
+            if not entry.get("test_plan_ref"):
+                problems.append(f"{change_id}:测试映射未完成但缺少test_plan_ref")
+            pending.append(f"{change_id}:测试映射状态={test_status}")
+        else:
+            problems.append(f"{change_id}:未知test_mapping_status={test_status}")
         if entry.get("execution_allowed") is True and entry.get("approval_status") != "APPROVED":
-            problems.append(f"{entry.get('change_id', '<unknown>')}:未批准变更不得允许执行")
+            problems.append(f"{change_id}:未批准变更不得允许执行")
         if entry.get("approval_status") != "APPROVED":
-            pending.append(f"{entry.get('change_id', '<unknown>')}:Owner/CR批准未完成")
+            pending.append(f"{change_id}:Owner/CR批准未完成")
     duplicates = sorted({item for item in seen if seen.count(item) > 1})
     missing = sorted(expected - set(seen))
     unexpected = sorted(set(seen) - expected)
@@ -1376,19 +1396,19 @@ def check_change_impact_map(decision: dict[str, Any] | None) -> list[dict[str, A
     if problems:
         return [make_finding(
             "P0A-26-CHANGE-IMPACT-STRUCTURE", "FAIL", "变更影响映射存在缺项或不安全执行声明",
-            "P0A-01至P0A-28必须可追溯到受影响模块、文件、测试及CR/决议。",
+            "P0A-01至P0A-28必须可追溯到受影响模块、影响资产、测试映射状态及CR/决议。",
             evidence=problems,
         )]
     findings = [make_finding(
         "P0A-26-CHANGE-IMPACT-STRUCTURE", "PASS", "P0-A 28项验收的变更影响映射结构完整",
-        f"{len(entries)}组变更映射覆盖P0A-01至P0A-28，均包含模块、文件、测试和CR/决议引用。",
+        f"{len(entries)}组映射覆盖P0A-01至P0A-28；测试状态区分MAPPED、PARTIAL和NOT_IMPLEMENTED。",
     )]
     if decision.get("status") != "APPROVED" or not decision.get("owner_signatures") or pending:
         findings.append(make_finding(
-            "P0A-26-CHANGE-IMPACT-OWNER", "BLOCKED_OWNER", "变更影响映射尚未获得Owner签核",
-            "映射完整仅表示候选影响链齐备，不能替代模块Owner确认依赖和测试责任。",
+            "P0A-26-CHANGE-IMPACT-OWNER", "BLOCKED_OWNER", "变更影响映射及部分测试责任尚未获Owner签核",
+            "影响链结构完整不代表所有测试已经实现，也不替代模块Owner确认依赖和测试责任。",
             evidence=pending + ["决议状态=" + str(decision.get("status"))],
-            action="由M00/QA及各模块Owner逐项确认影响矩阵、测试归属、CR引用和变更发布门禁。",
+            action="由M00/QA及各模块Owner确认影响矩阵；将PARTIAL/NOT_IMPLEMENTED测试补入正式测试台账后再签核。",
         ))
     return findings
 
@@ -1598,6 +1618,8 @@ def check_negative_test_coverage(test_source: str | None) -> list[dict[str, Any]
         "test_unapproved_business_event_missing_owner_cr_fails",
         "test_change_impact_map_covers_all_acceptance_ids",
         "test_unapproved_change_cannot_be_executable",
+        "test_change_impact_map_rejects_unmapped_test_id",
+        "test_change_impact_map_partial_test_coverage_is_blocked",
         "test_global_inventory_blocks_without_global_crosswalk",
     }
     present = set(re.findall(r"(?m)^\s*def\s+(test_[A-Za-z0-9_]+)\s*\(", test_source))
@@ -1774,7 +1796,7 @@ class ContractCrosswalkValidator:
             self.findings.extend(check_registry_owner_integrity(registry))
             self.findings.extend(check_partition_inheritance(sql_text, registry, partition_decision))
             self.findings.extend(check_m16_legacy_lifecycle(registry, legacy_lifecycle_decision))
-        self.findings.extend(check_change_impact_map(change_impact_map))
+        self.findings.extend(check_change_impact_map(change_impact_map, crosswalk_test_source))
         self.findings.extend(check_event_dependency_mapping(event_catalog))
         self.findings.extend(check_negative_test_coverage(crosswalk_test_source))
         inventory = build_contract_inventory(

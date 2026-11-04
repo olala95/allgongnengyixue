@@ -1,4 +1,4 @@
-"""Positive and negative tests for P0-A technical resolution validator v0.2."""
+"""Positive and negative tests for P0-A technical resolution validator v0.4."""
 from __future__ import annotations
 
 import copy
@@ -646,10 +646,11 @@ DO $ DECLARE t text; BEGIN
         decision = {"status": "PROPOSED_NOT_APPROVED", "owner_signatures": [], "changes": [{
             "change_id": "all-p0a", "covers_acceptance_ids": covers,
             "affected_modules": ["M00", "M01"], "artifacts": ["contract_manifest.json"],
-            "test_ids": ["test_contract_crosswalk.py"], "required_cr_or_decision": "CR-032",
-            "approval_status": "PENDING_OWNER", "execution_allowed": False,
+            "test_mapping_status": "MAPPED", "test_ids": ["test_missing_projection_writer_key_fails"],
+            "required_cr_or_decision": "CR-032", "approval_status": "PENDING_OWNER",
+            "execution_allowed": False,
         }]}
-        findings = validator.check_change_impact_map(decision)
+        findings = validator.check_change_impact_map(decision, "def test_missing_projection_writer_key_fails(self):\n    pass\n")
         self.assertEqual(findings[0]["status"], "PASS")
         self.assertTrue(any(item["status"] == "BLOCKED_OWNER" for item in findings))
 
@@ -658,10 +659,11 @@ DO $ DECLARE t text; BEGIN
         decision = {"status": "PROPOSED_NOT_APPROVED", "owner_signatures": [], "changes": [{
             "change_id": "unsafe", "covers_acceptance_ids": covers,
             "affected_modules": ["M00"], "artifacts": ["core_contracts.sql"],
-            "test_ids": ["test_contract_crosswalk.py"], "required_cr_or_decision": "CR-032",
-            "approval_status": "PENDING_CR", "execution_allowed": True,
+            "test_mapping_status": "MAPPED", "test_ids": ["test_missing_projection_writer_key_fails"],
+            "required_cr_or_decision": "CR-032", "approval_status": "PENDING_CR",
+            "execution_allowed": True,
         }]}
-        findings = validator.check_change_impact_map(decision)
+        findings = validator.check_change_impact_map(decision, "def test_missing_projection_writer_key_fails(self):\n    pass\n")
         self.assertEqual(findings[0]["status"], "FAIL")
 
     def test_global_inventory_blocks_without_global_crosswalk(self):
@@ -676,6 +678,34 @@ DO $ DECLARE t text; BEGIN
         self.assertTrue(any(item["status"] == "BLOCKED_OWNER" for item in findings))
 
 
+
+
+
+    def test_change_impact_map_rejects_unmapped_test_id(self):
+        covers = [f"P0A-{number:02d}" for number in range(1, 29)]
+        decision = {"status": "PROPOSED_NOT_APPROVED", "owner_signatures": [], "changes": [{
+            "change_id": "bad-test-map", "covers_acceptance_ids": covers,
+            "affected_modules": ["M00"], "artifacts": ["contract_manifest.json"],
+            "test_mapping_status": "MAPPED", "test_ids": ["test_does_not_exist"],
+            "required_cr_or_decision": "CR-032", "approval_status": "PENDING_CR",
+            "execution_allowed": False,
+        }]}
+        findings = validator.check_change_impact_map(decision, "def test_existing(self):\n    pass\n")
+        self.assertEqual(findings[0]["status"], "FAIL")
+
+    def test_change_impact_map_partial_test_coverage_is_blocked(self):
+        covers = [f"P0A-{number:02d}" for number in range(1, 29)]
+        decision = {"status": "PROPOSED_NOT_APPROVED", "owner_signatures": [], "changes": [{
+            "change_id": "partial-test-map", "covers_acceptance_ids": covers,
+            "affected_modules": ["M00"], "artifacts": ["contract_manifest.json"],
+            "test_mapping_status": "PARTIAL", "test_ids": ["test_existing"],
+            "test_plan_ref": "Future positive integration tests after CR approval",
+            "required_cr_or_decision": "CR-032", "approval_status": "PENDING_CR",
+            "execution_allowed": False,
+        }]}
+        findings = validator.check_change_impact_map(decision, "def test_existing(self):\n    pass\n")
+        self.assertEqual(findings[0]["status"], "PASS")
+        self.assertTrue(any(item["status"] == "BLOCKED_OWNER" for item in findings))
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -58,12 +58,13 @@
         "projection_writer_decision.json"
       ],
       "test_ids": [
-        "RegistryTests",
-        "ExtendedP0ATests.test_duplicate_object_owner_fails"
+        "test_missing_projection_writer_key_fails",
+        "test_duplicate_object_owner_fails"
       ],
       "required_cr_or_decision": "P0-A-01-DEC-01",
       "approval_status": "PENDING_OWNER",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "MAPPED"
     },
     {
       "change_id": "IDENTITY-CROSSWALK",
@@ -88,11 +89,16 @@
         "core_contracts.schema.json"
       ],
       "test_ids": [
-        "IdentityCrosswalkTests"
+        "test_duplicate_field_name_is_a_failure",
+        "test_complete_semantic_reconciliation_is_pass_but_cr_remains_blocked",
+        "test_unmapped_source_field_is_a_failure",
+        "test_reconciliation_target_must_exist_in_canonical_crosswalk",
+        "test_only_explicit_out_of_scope_or_legacy_rows_may_have_no_target"
       ],
       "required_cr_or_decision": "CR-M01-033",
       "approval_status": "PENDING_CR",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "MAPPED"
     },
     {
       "change_id": "FACT-SNAPSHOT-OWNERSHIP",
@@ -113,11 +119,13 @@
         "contract_manifest.json"
       ],
       "test_ids": [
-        "SnapshotBoundaryTests"
+        "test_snapshot_boundary_is_consistent_but_cr_is_blocked",
+        "test_person_state_snapshot_cannot_be_silently_promoted"
       ],
       "required_cr_or_decision": "CR-FACT01-032",
       "approval_status": "PENDING_CR",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "MAPPED"
     },
     {
       "change_id": "M04-DEV05-RUNTIME",
@@ -139,12 +147,18 @@
         "m00_dev05_worker_extensions.sql"
       ],
       "test_ids": [
-        "M04RuntimeTests",
-        "WorkerObjectTests"
+        "test_m04_runtime_objects_map_to_m04_candidate_sql",
+        "test_m04_missing_runtime_mapping_fails",
+        "test_m04_attempt_state_is_event_sourced_not_mutated",
+        "test_m04_checkpoint_worker_pointer_is_optional_pair",
+        "test_worker_objects_map_to_m00_candidate_sql",
+        "test_worker_dlq_cannot_replace_checkpoint_or_execution_tables",
+        "test_worker_lease_guard_must_clear_stale_heartbeat_and_retry"
       ],
       "required_cr_or_decision": "M04-CR-06 + M00 DEC-03/04",
       "approval_status": "PENDING_CR",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "MAPPED"
     },
     {
       "change_id": "M05-RECEIPT-BOUNDARY",
@@ -161,12 +175,12 @@
         "M05 ToolExecutionReceipt contract",
         "m04_tool_invocations"
       ],
-      "test_ids": [
-        "P0-B receipt/idempotency tests"
-      ],
+      "test_ids": [],
       "required_cr_or_decision": "M05 Receipt CR",
       "approval_status": "PENDING_CR",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "NOT_IMPLEMENTED",
+      "test_plan_ref": "P0-B M05 ToolExecutionReceipt contract and idempotency/reconciliation test suite must be created after M05/M04/M00 Owner decision."
     },
     {
       "change_id": "M11-ROLES-CAPABILITY",
@@ -189,12 +203,16 @@
         "domain_capability_composition_decision.json"
       ],
       "test_ids": [
-        "RequiredRolesTests",
-        "CapabilityTests"
+        "test_required_roles_belongs_to_m08_output_and_m17_work_item",
+        "test_required_roles_left_in_m11_is_a_failure",
+        "test_composite_capability_root_preserves_single_m11_reference",
+        "test_a02_composite_candidate_is_consistent_but_owner_blocked",
+        "test_a02_old_two_option_choice_text_fails"
       ],
       "required_cr_or_decision": "P0-A-04-DEC-01 + P0-A-05-DEC-01",
       "approval_status": "PENDING_OWNER",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "MAPPED"
     },
     {
       "change_id": "EVENT-DEPENDENCY",
@@ -217,11 +235,14 @@
         "P0-C event dependency matrix"
       ],
       "test_ids": [
-        "ExtendedP0ATests.test_event_catalog_only_test_event_blocks_business_mapping"
+        "test_event_catalog_only_test_event_blocks_business_mapping",
+        "test_unapproved_business_event_missing_owner_cr_fails"
       ],
       "required_cr_or_decision": "M00-DEC-04 + source-module event CRs",
       "approval_status": "PENDING_CR",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "PARTIAL",
+      "test_plan_ref": "Positive business-event contract, consumer integration, duplicate delivery and dependency invalidation tests require approved source-module event CRs."
     },
     {
       "change_id": "GLOBAL-TRACEABILITY",
@@ -248,11 +269,13 @@
         "global Object/Field/Port/Event Crosswalk"
       ],
       "test_ids": [
-        "P0A-24 global inventory and crosswalk tests"
+        "test_global_inventory_blocks_without_global_crosswalk"
       ],
       "required_cr_or_decision": "Cross-module Owner approval; CRs as needed",
       "approval_status": "PENDING_OWNER",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "PARTIAL",
+      "test_plan_ref": "Full positive/negative model-field-SQL-Port-Event bidirectional crosswalk tests require the Owner-approved canonical crosswalk."
     },
     {
       "change_id": "NEGATIVE-PERMISSION-VALIDATION",
@@ -278,11 +301,19 @@
         "GitHub Actions workflow"
       ],
       "test_ids": [
-        "ExtendedP0ATests negative cases"
+        "test_missing_projection_writer_key_fails",
+        "test_unmapped_source_field_is_a_failure",
+        "test_person_state_snapshot_cannot_be_silently_promoted",
+        "test_required_roles_left_in_m11_is_a_failure",
+        "test_m04_missing_runtime_mapping_fails",
+        "test_consent_create_before_compatibility_cr_is_a_failure",
+        "test_m16_legacy_sql_that_still_targets_old_corpus_fails",
+        "test_unapproved_change_cannot_be_executable"
       ],
       "required_cr_or_decision": "QA/security test approval",
       "approval_status": "PENDING_OWNER",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "MAPPED"
     },
     {
       "change_id": "CONSENT-COMPATIBILITY",
@@ -303,11 +334,13 @@
         "AUTH03 compatibility HOLD specification"
       ],
       "test_ids": [
-        "ConsentTests"
+        "test_consent_candidate_is_fail_closed_before_compatibility_cr",
+        "test_consent_create_before_compatibility_cr_is_a_failure"
       ],
       "required_cr_or_decision": "M01-AUTH03-COMPAT-01 (CR number owner-assigned)",
       "approval_status": "PENDING_CR",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "MAPPED"
     },
     {
       "change_id": "M16-RETRIEVAL-LEGACY",
@@ -328,12 +361,15 @@
         "retrieval_extensions.sql"
       ],
       "test_ids": [
-        "M16RetrievalTests",
-        "ExtendedP0ATests.test_m16_legacy_lifecycle_requires_owner_decision"
+        "test_m16_canonical_candidate_and_disabled_legacy_are_owner_blocked",
+        "test_m16_legacy_sql_that_still_targets_old_corpus_fails",
+        "test_m16_legacy_missing_pair_fails",
+        "test_m16_legacy_lifecycle_requires_owner_decision"
       ],
       "required_cr_or_decision": "M16-RETRIEVAL-ADR-01",
       "approval_status": "PENDING_OWNER",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "MAPPED"
     },
     {
       "change_id": "PARTITION-INHERITANCE",
@@ -351,12 +387,13 @@
         "partition_ownership_inheritance.json"
       ],
       "test_ids": [
-        "ExtendedP0ATests.test_partition_child_without_mapping_fails",
-        "ExtendedP0ATests.test_partition_mapping_requires_owner_approval"
+        "test_partition_child_without_mapping_fails",
+        "test_partition_mapping_requires_owner_approval"
       ],
       "required_cr_or_decision": "P0A-23-PARTITION-INHERITANCE-01",
       "approval_status": "PENDING_OWNER",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "MAPPED"
     },
     {
       "change_id": "CHANGE-IMPACT-ANALYSIS",
@@ -372,12 +409,15 @@
         "p0a_change_impact_map.json"
       ],
       "test_ids": [
-        "ExtendedP0ATests.test_change_impact_map_covers_all_acceptance_ids",
-        "ExtendedP0ATests.test_unapproved_change_cannot_be_executable"
+        "test_change_impact_map_covers_all_acceptance_ids",
+        "test_unapproved_change_cannot_be_executable",
+        "test_change_impact_map_rejects_unmapped_test_id",
+        "test_change_impact_map_partial_test_coverage_is_blocked"
       ],
       "required_cr_or_decision": "P0A-26 change-impact decision",
       "approval_status": "PENDING_OWNER",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "MAPPED"
     },
     {
       "change_id": "M16-LEGACY-LIFECYCLE",
@@ -392,12 +432,13 @@
         "m16_legacy_object_lifecycle_decision.json"
       ],
       "test_ids": [
-        "ExtendedP0ATests.test_m16_legacy_missing_pair_fails",
-        "ExtendedP0ATests.test_m16_legacy_lifecycle_requires_owner_decision"
+        "test_m16_legacy_missing_pair_fails",
+        "test_m16_legacy_lifecycle_requires_owner_decision"
       ],
       "required_cr_or_decision": "M16 legacy lifecycle Owner decision",
       "approval_status": "PENDING_OWNER",
-      "execution_allowed": false
+      "execution_allowed": false,
+      "test_mapping_status": "MAPPED"
     }
   ],
   "owner_signatures": [],
