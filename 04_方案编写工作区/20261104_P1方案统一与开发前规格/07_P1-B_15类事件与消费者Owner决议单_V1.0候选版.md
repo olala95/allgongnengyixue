@@ -237,3 +237,43 @@ M04 Owner必须裁决：
 - 全仓库Port/Handler/部署配置扫描NOT_RUN。
 - M04真实依赖管理运行时NOT_IMPLEMENTED；M04-CR-06仍PROPOSED_NOT_APPROVED。
 - 本文件仅为事件和消费者决议准备包，不是M00事件注册批准、M04真实依赖管理完成证明或Codex开发许可。
+
+
+## 10. 事件到DependencyEdge失效策略映射（Owner审议候选）
+
+DependencyEdge候选Schema另见：04_方案编写工作区/20261104_P1方案统一与开发前规格/09_P1-B_DependencyEdge_JSONSchema_V1.0候选版.json。该JSON Schema尚未获得M04 Owner批准，不是已冻结Schema。
+
+| event_type | 候选dependency_kind | 候选invalidation_policy | 重要限制 |
+|---|---|---|---|
+| m01.authorization.barrier_raised | AUTHORIZATION_EPOCH | HOLD | 当前敏感读取/出站立即DENY；不能等待普通重审完成 |
+| m01.consent.revoked | AUTHORIZATION_EPOCH | HOLD | 旧Epoch/Receipt不能继续使用；历史记录保留 |
+| m01.authorization.scope_changed | AUTHORIZATION_EPOCH | HOLD + RECHECK | 只影响被缩减/变更的Scope，不全局清除无关事实 |
+| m02.fact.lifecycle_changed | FACT | RECHECK / RECOMPUTE / HOLD | 按lifecycle_action、decision_eligible和精确fact_version决定；撤回/不再决策合格时先HOLD |
+| m02.fact.conflict_changed | FACT_CONFLICT | HOLD；解决后RECHECK | 冲突打开/重开立即阻断；解决不自动恢复旧结论 |
+| m08.rule.release_published | RULE_RELEASE | RECHECK（仅LATEST_REQUIRED依赖） | 新Release发布不自动使所有固定旧Release的计划失效 |
+| m08.rule.release_revoked | RULE_RELEASE | HOLD / WAIT_RULE | 被撤回Release不能继续支持新行动 |
+| m16.knowledge.release_published | KNOWLEDGE_RELEASE | RECHECK（仅LATEST_REQUIRED依赖） | 不全局失效；固定版本且仍有效的证据可按原策略保留 |
+| m16.knowledge.release_revoked | KNOWLEDGE_RELEASE | HOLD / REPLAN | 旧Release不能支持新行动，需重新检索/评估 |
+| m16.evidence.source_withdrawn | SOURCE_STATUS | HOLD / RECHECK | 精确撤回来源及其下游证据路径失效 |
+| m17.credential.revoked | SOURCE_STATUS或EXTERNAL_RECEIPT（待Owner裁决） | HOLD | 依赖该凭证的专业审核/工具范围失效 |
+| m17.review_decision.revoked | EXTERNAL_RECEIPT或SOURCE_STATUS（待Owner裁决） | HOLD / REPLAN | 受影响ReviewDecision和正式计划需重审 |
+| m05.server.paused | SOURCE_STATUS | HOLD / WAIT_EXTERNAL | 依赖该Server的工具调用停止；外部UNKNOWN仍须M05对账 |
+| m05.tool_binding.revoked | SOURCE_STATUS | HOLD / REPLAN | 绑定撤回后禁止新调用，替代能力必须重新Scope审核 |
+| m04.capability.release_changed | SOURCE_STATUS | RECHECK / HOLD | Release/ScopeGrant变化后重新核验ActionBinding和授权 |
+| M07计算回执变化（事件源待定） | CALCULATION_RECEIPT | RECOMPUTE / HOLD | 旧Receipt撤回或输入版本改变时精确重算 |
+| M11正式计划版本变化（事件源待定） | PLAN_VERSION | REPLAN / HOLD | 只重审依赖旧HealthPlanVersion的节点 |
+| M05 UNKNOWN对账完成（事件源待定） | EXTERNAL_RECEIPT | RECONCILE | 以M05权威ReconciliationReceipt决定已执行/未执行，不盲重试 |
+| M03投影映射Release变化（事件源待定） | SOURCE_STATUS | RECHECK | 由M03/M02 Owner决定事件通知或读取时版本核验 |
+
+### 10.1 失效策略执行顺序
+
+- 安全/撤权事件：先阻断新读取、工具调用、恢复和出站，再异步重审依赖。
+- 事实冲突/撤回：先HOLD受影响节点，再由M02 Owner读取当前权威版本；不能因收到“冲突已解决”事件就直接恢复旧Hypothesis。
+- Release published：仅在依赖策略明确要求LATEST_REQUIRED时触发重检；已固定且仍有效的Release不得因有新版本发布而全局失效。
+- Release revoked/source withdrawn：对精确引用该Release/source的依赖失效。
+- 外部UNKNOWN：M04只能请求M05对账；M05未给出权威ReconciliationReceipt前不得新建副作用重试。
+- 任何Owner回源不可用、Receipt无法验证、sequence gap或当前Epoch无法确认：HOLD/WAIT，不用事件Payload或缓存推断当前状态。
+
+### 10.2 DependencyEdge版本比较原则
+
+M04不得用字符串字典序比较不同Owner的source_version_ref。M04只做精确引用匹配、聚合sequence_no检查和失效闭包；当前版本、Release是否撤回、资格是否仍成立由Source Owner ReadPort/Receipt确认。dependency_fingerprint与TaskPlanVersion.dependency_sha256必须使用经M04 Owner批准的规范化算法；当前JSON Schema只给出候选字段和SHA-256格式，不代表算法已批准。
