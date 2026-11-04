@@ -23,7 +23,8 @@
     "p1e_machine_crosswalk": "04_方案编写工作区/20261104_P1方案统一与开发前规格/05_P1-E_M03-M07接口字段映射与合同差异台账_V1.0候选版.json",
     "p1e_owner_decision_packet": "04_方案编写工作区/20261104_P1方案统一与开发前规格/06_P1-E_M03-M07_Owner决议单与CR提交准备包_V1.0候选版.md",
     "p1b_event_owner_decisions": "04_方案编写工作区/20261104_P1方案统一与开发前规格/07_P1-B_15类事件与消费者Owner决议单_V1.0候选版.md",
-    "p1b_event_dependency_crosswalk": "04_方案编写工作区/20261104_P1方案统一与开发前规格/08_P1-B_事件合同与DependencyEdge字段映射台账_V1.0候选版.json"
+    "p1b_event_dependency_crosswalk": "04_方案编写工作区/20261104_P1方案统一与开发前规格/08_P1-B_事件合同与DependencyEdge字段映射台账_V1.0候选版.json",
+    "p1b_dependency_edge_schema": "04_方案编写工作区/20261104_P1方案统一与开发前规格/09_P1-B_DependencyEdge_JSONSchema_V1.0候选版.json"
   },
   "global_invariants": [
     "A01前台交互核、A02后台推理核；M04是唯一业务Orchestrator",
@@ -306,7 +307,9 @@
         "P1B-EVT-10_owner_readport_reconciliation",
         "P1B-EVT-11_authorization_barrier_and_revocation",
         "P1B-EVT-12_all_consumer_signoffs"
-      ]
+      ],
+      "dependency_edge_schema_status": "CANDIDATE_NOT_OWNER_APPROVED",
+      "dependency_edge_schema_ref": "04_方案编写工作区/20261104_P1方案统一与开发前规格/09_P1-B_DependencyEdge_JSONSchema_V1.0候选版.json"
     },
     {
       "id": "P1-C",
