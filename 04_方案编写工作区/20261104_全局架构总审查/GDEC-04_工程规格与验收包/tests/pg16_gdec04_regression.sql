@@ -420,13 +420,20 @@ BEGIN
  IF (SELECT count(*) FROM fm_v14.m02_fact_version_sources WHERE fact_version_ref='00000000-0000-4000-8000-000000000056')<>1 THEN
   RAISE EXCEPTION 'G04-PG-034 FactVersionSource missing';
  END IF;
+END
+$fact_source_link$;
+-- Test the append-only trigger as the database owner. The M02 runtime role
+-- intentionally has no UPDATE grant; checking with that role would only test ACL denial.
+RESET ROLE;
+DO $fact_source_link_immutable$
+BEGIN
  BEGIN
   UPDATE fm_v14.m02_fact_version_sources SET reason_code='MUTATED';
   RAISE EXCEPTION 'G04-PG-034 FactVersionSource mutation unexpectedly allowed';
  EXCEPTION WHEN SQLSTATE '55000' THEN NULL;
  END;
 END
-$fact_source_link$;
+$fact_source_link_immutable$;
 DO $fact_assert$
 BEGIN
  IF (SELECT current_version_no FROM fm_v14.m02_fact_heads WHERE fact_id='00000000-0000-4000-8000-000000000055')<>1 THEN
