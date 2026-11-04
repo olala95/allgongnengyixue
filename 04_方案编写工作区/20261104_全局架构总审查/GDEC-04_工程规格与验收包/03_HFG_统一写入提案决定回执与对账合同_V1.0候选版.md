@@ -196,3 +196,47 @@ HFG DecisionReceipt 是健康事实域的业务决定回执；M05 ToolExecutionR
 - 未经 M02、M01、M00、M08、M17 Owner 签核和对应 CR 批准，不得将其复制为正式 SingleSource、生产 Schema、OpenAPI 或 DDL。
 - 任何字段、枚举、原子性默认值、幂等作用域或回执语义变化必须提交 CR；不允许在子模块文档中私自变更。
 - 不批准任何临床阈值、来源权重、TTL、诊断规则或医疗行动。
+
+
+---
+
+## 13. HFG 提案批次与回执对象命名冻结（候选合同）
+
+为避免 DecisionReceipt、ItemDecisionReceipt、BatchReceipt 在接口、数据库和事件中被混用，本候选合同统一采用以下规范名称：
+
+| 规范对象 | 唯一语义 | 持久化/引用边界 |
+|---|---|---|
+| ProposalBatch | 一次提交命令的批次头，保存生产者、主体、用途、授权epoch、原子性模式、item_count、批次幂等作用域和request_hash | FACT02/HFG |
+| ProposalItem | 批次中的一个原子事实候选；每项单独绑定来源版本、fact_type、payload_schema、时间/单位候选和expected_version | FACT02/HFG |
+| HFGDecision | 对单个ProposalItem执行门禁后的不可变决定 | FACT02 |
+| ItemDecisionReceipt | 单项决定的机器可读回执；不再使用含义不明确的通用DecisionReceipt作为另一种独立实体 | FACT02；复用 decision-receipt.schema.json 作为单项回执合同 |
+| BatchReceipt | 批次汇总回执，列出所有ItemDecisionReceipt引用、各决定数量和批次最终结果 | FACT02 |
+| IdempotencyRecord | 记录生产者/操作/幂等键哈希/request_hash/处理状态/原回执引用；同key同hash复用原结果，同key异hash拒绝 | FACT02 |
+| ReconciliationReceipt | 对UNKNOWN操作的查询、匹配、未提交确认或人工对账结果 | FACT02 |
+
+### 13.1 原子性语义
+
+- INDEPENDENT_ITEMS：每个ProposalItem独立产生一个ItemDecisionReceipt；允许部分接受，BatchReceipt必须准确汇总，不得将批次整体伪装为全成功。
+- ALL_OR_NOTHING：任一项未达到ACCEPTED，整个批次不得留下任何正式HealthFactVersion；所有决定/回执仍需按事务结果形成可审计的ABORTED/REJECTED结果，不得留下部分事实已提交的假象。
+- BatchReceipt中的item_count必须等于ItemDecisionReceipt引用数；各结果计数之和必须等于item_count；缺项、重复引用或计数不一致均为合同失败。
+- ACCEPTED的ItemDecisionReceipt必须且只能引用一个accepted_fact_version_ref；NEEDS_VERIFICATION必须引用verification_task_ref且不得引用事实版本；CONFLICT必须引用conflict_ticket_ref且不得引用事实版本；REJECTED不得引用事实版本、核验任务或冲突赢家。
+- BatchReceipt是汇总回执，不是第二个事实写入决定；不得单凭BatchReceipt推导某一项事实已写入。
+
+### 13.2 哈希与幂等
+
+- ProposalBatch.request_hash覆盖规范化批次头和有序ProposalItem内容；不包含trace_id、随机时间戳、重试计数等非业务字段。
+- ItemDecisionReceipt.request_hash应能回溯所属ProposalItem的规范化请求；BatchReceipt.receipt_hash覆盖批次结果和有序单项回执引用。
+- 同key同hash且已完成：返回原BatchReceipt及全部原ItemDecisionReceipt，不再创建新事实版本或事件。
+- 同key同hash且处理中：返回PROCESSING/UNKNOWN及原操作引用；不得新建批次。
+- 同key异hash：返回IDEMPOTENCY_KEY_REUSE并审计；不得覆盖原记录。
+- 批次内ProposalItem顺序必须稳定，item_index唯一且从1连续；重新排序视为不同请求内容。
+
+### 13.3 JSON Schema与物理映射
+
+- health-fact-write-proposal.schema.json：单项候选提案。
+- proposal-batch.schema.json：批次头。
+- decision-receipt.schema.json：单项决定回执（规范实体名ItemDecisionReceipt）。
+- batch-receipt.schema.json：批次汇总回执。
+- reconciliation-receipt.schema.json：UNKNOWN对账回执。
+
+以上名称与字段为候选合同冻结，不表示已获得Owner/CR批准。正式API、表结构、唯一索引、事务边界、错误码和事件注册仍需M02/HFG、M00、M01 Owner签核及专项CR。不得把本节当作生产Schema或Codex编码授权。
