@@ -21,7 +21,9 @@
     "index": "04_方案编写工作区/20261104_P1方案统一与开发前规格/00_P1-A至P1-F统一规格包索引与阅读顺序_V1.0.md",
     "p1e_field_contract": "04_方案编写工作区/20261104_P1方案统一与开发前规格/04_P1-E_M03-M07真实接口逐字段合同与差异裁决_V1.0候选版.md",
     "p1e_machine_crosswalk": "04_方案编写工作区/20261104_P1方案统一与开发前规格/05_P1-E_M03-M07接口字段映射与合同差异台账_V1.0候选版.json",
-    "p1e_owner_decision_packet": "04_方案编写工作区/20261104_P1方案统一与开发前规格/06_P1-E_M03-M07_Owner决议单与CR提交准备包_V1.0候选版.md"
+    "p1e_owner_decision_packet": "04_方案编写工作区/20261104_P1方案统一与开发前规格/06_P1-E_M03-M07_Owner决议单与CR提交准备包_V1.0候选版.md",
+    "p1b_event_owner_decisions": "04_方案编写工作区/20261104_P1方案统一与开发前规格/07_P1-B_15类事件与消费者Owner决议单_V1.0候选版.md",
+    "p1b_event_dependency_crosswalk": "04_方案编写工作区/20261104_P1方案统一与开发前规格/08_P1-B_事件合同与DependencyEdge字段映射台账_V1.0候选版.json"
   },
   "global_invariants": [
     "A01前台交互核、A02后台推理核；M04是唯一业务Orchestrator",
@@ -46,8 +48,19 @@
     "P1_B": {
       "candidate_scenarios": 10,
       "reference_tests": 14,
-      "reference_status": "PASS_REFERENCE_ONLY",
-      "real_M04_dependency_runtime": "NOT_IMPLEMENTED"
+      "reference_status": "PASS_REFERENCE_ONLY_UNCHANGED",
+      "real_M04_dependency_runtime": "NOT_IMPLEMENTED",
+      "event_contract_conflict_discovered": true,
+      "p0c_candidate_business_events": 15,
+      "m00_dev04_registered_business_events": 0,
+      "m00_dev04_registered_test_events": 1,
+      "m00_dev04_production_consumers": 0,
+      "consumer_discovery": "PARTIAL_SCAN_DEV04_CATALOG_COMPLETE_FULL_REPOSITORY_SCAN_REQUIRED",
+      "full_repository_port_handler_scan": "NOT_RUN",
+      "m00_dec_04": "DRAFT_NOT_APPROVED",
+      "m04_durable_handoff": "NOT_DEFINED_OWNER_DECISION_REQUIRED",
+      "new_contract_checks": 12,
+      "new_contract_checks_status": "NOT_RUN"
     },
     "P1_C": {
       "candidate_scenarios": 10,
@@ -138,7 +151,7 @@
     {
       "id": "P1-B",
       "title": "M04依赖失效与计划局部重审",
-      "status": "REFERENCE_PASS_REAL_RUNTIME_NOT_IMPLEMENTED",
+      "status": "EVENT_CONTRACT_CONFLICT_DISCOVERED_REFERENCE_PASS_REAL_RUNTIME_NOT_IMPLEMENTED",
       "source_document": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1增量能力与长期评测/02_P1-B_竞争假设依赖失效与计划重审规格_V1.0候选版.md",
       "scenario_count": 10,
       "reference_tests": 14,
@@ -152,7 +165,12 @@
         "M11_HealthPlanVersion",
         "M05_ReconciliationReceipt",
         "M00_EventDelivery",
-        "M04_PlanGraphSnapshot"
+        "M04_PlanGraphSnapshot",
+        "M00_DEV04",
+        "P0C_EVENT_CATALOG",
+        "M00_DEC_03",
+        "M00_DEC_04",
+        "M04_DURABLE_EVENT_HANDOFF"
       ],
       "design_constraints": [
         "DependencyEdge首期属于不可变M04 PlanGraphSnapshot，不新建独立表",
@@ -160,14 +178,134 @@
         "只失效精确依赖节点及其DAG后代闭包",
         "重复事件幂等，乱序事件按Owner版本对账，缺口时回源",
         "冲突/规则撤回/撤权优先HOLD或DENY",
-        "旧Checkpoint不可覆盖新版本；恢复重新验证全部依赖和预算"
+        "旧Checkpoint不可覆盖新版本；恢复重新验证全部依赖和预算",
+        "M00 DEV04 event-catalog.candidate.yaml currently registers only m00.test.echo; no P0-C business event is registered",
+        "M00 Inbox Handler is database-only and cannot call Owner network Ports; M04 reconciliation must occur after commit through an approved durable handoff",
+        "M00 Envelope idempotency is consumer_name + event_id; do not invent an envelope idempotency_key",
+        "aggregate_version and sequence_no are separate producer-owned values",
+        "SingleSource core_contracts.sql candidate m02.health_fact.accepted trigger/payload/sequence semantics conflict with M00 DEV04 allowlist and P0-C m02.fact.lifecycle_changed; reconcile via CR/ADR",
+        "M00 DEV04 G1-G5 and M00-DEC-03/04 approvals are prerequisites; no DDL or real event runtime before gates"
       ],
       "exit_criteria": [
         "DependencyEdge语义与序列化Schema经M04 Owner批准",
         "M00事件Envelope和各Owner事件目录明确",
         "局部失效算法及并发/乱序/重复处理冻结",
         "M04-CR-06及DEV05适用门禁批准",
-        "正负向合成断言与Judge完成"
+        "正负向合成断言与Judge完成",
+        "M00 DEV04 Envelope与SingleSource Outbox存储字段完成Owner/CR映射",
+        "P0-C 15类事件逐项取得Source Owner、事件Schema、aggregate/sequence、consumer Owner、ReadPort、ACK与backfill签核",
+        "M00-DEC-03/04及DEV03/G1-G5门禁取得证据",
+        "M00 Inbox数据库事务与M04 post-commit durable handoff合同冻结",
+        "m02.health_fact.accepted候选触发器与P0-C事件名称/payload/sequence冲突由M00/M02 Owner裁决",
+        "DependencyEdge字段、版本类型、hash规范化、DAG校验和M17/M05/M04来源映射获M04 Owner批准",
+        "12项P1B-EVT合同静态/参考验收通过，不改变原10个参考场景/14个参考测试分母"
+      ],
+      "m00_dev04_event_audit": {
+        "catalog_status": "CANDIDATE_ONLY",
+        "registered_domain_event_count": 0,
+        "registered_test_event_count": 1,
+        "registered_test_events": [
+          "m00.test.echo"
+        ],
+        "registered_test_consumers": [
+          "m00.test.audit-consumer"
+        ],
+        "production_consumers": 0,
+        "event_envelope_required": [
+          "event_id",
+          "event_type",
+          "schema_version",
+          "producer",
+          "aggregate_type",
+          "aggregate_id",
+          "aggregate_version",
+          "sequence_no",
+          "occurred_at",
+          "trace_id",
+          "payload"
+        ],
+        "event_envelope_optional": [
+          "correlation_id",
+          "causation_id"
+        ],
+        "inbox_receipt_unique_key": [
+          "consumer_name",
+          "event_id"
+        ],
+        "handler_external_network_allowed": false,
+        "delivery_guarantee": "AT_LEAST_ONCE",
+        "m00_dec_04": "DRAFT_NOT_APPROVED",
+        "full_repository_consumer_scan": "NOT_RUN",
+        "p0c_consumer_discovery": "PARTIAL_SCAN_DEV04_CATALOG_COMPLETE_FULL_REPOSITORY_SCAN_REQUIRED"
+      },
+      "single_source_candidate_event_conflict": {
+        "candidate_event_emitted": "m02.health_fact.accepted",
+        "p0c_candidate_event": "m02.fact.lifecycle_changed",
+        "current_m00_dev04_catalog_registers_either": false,
+        "candidate_payload_allowlist": [
+          "object_ref",
+          "aggregate_version",
+          "cancellation_epoch",
+          "reason_code"
+        ],
+        "p0c_payload_fields_require_event_specific_schema": true,
+        "candidate_emit_local_event_sequence_no_equals_aggregate_version": true,
+        "status": "OWNER_CR_ADR_RECONCILIATION_REQUIRED",
+        "runtime_deployment_proven": false
+      },
+      "m04_handler_handoff": {
+        "current_m04_cr06_objects": [
+          "AgentTask",
+          "TaskPlanVersion",
+          "PlanGraphSnapshot",
+          "ActionDecision",
+          "ExecutionAttempt",
+          "TaskCheckpoint"
+        ],
+        "dedicated_dependency_event_intake_object": "NOT_DEFINED_IN_AUDITED_CR06",
+        "required_pattern": "M00 DB-only Inbox transaction -> durable M04-owned minimal event handoff -> post-commit M04 PEV/Worker -> Owner ReadPort reconciliation",
+        "status": "OWNER_DECISION_REQUIRED"
+      },
+      "dependency_edge_schema_audit": {
+        "storage": "PlanGraphSnapshot.edges JSONB",
+        "standalone_table_allowed": false,
+        "fields": [
+          "edge_ref",
+          "consumer_node_ref",
+          "dependency_kind",
+          "source_owner",
+          "source_object_type",
+          "source_ref",
+          "source_version_ref",
+          "required_status",
+          "invalidation_policy",
+          "freshness_policy_ref",
+          "purpose_scope_ref",
+          "evidence_receipt_refs",
+          "dependency_fingerprint"
+        ],
+        "unresolved": [
+          "typed source_version semantics",
+          "M17/M05/M04 event-to-dependency_kind mapping",
+          "canonical JSON/hash algorithm",
+          "required_status and invalidation_policy combinations",
+          "tenant/subject/purpose binding",
+          "cycle/dangling/duplicate edge validation"
+        ]
+      },
+      "contract_static_checks": [
+        "P1B-EVT-01_envelope_mapping",
+        "P1B-EVT-02_business_event_allowlist",
+        "P1B-EVT-03_producer_identity",
+        "P1B-EVT-04_aggregate_version_and_sequence",
+        "P1B-EVT-05_multiple_events_same_aggregate_version",
+        "P1B-EVT-06_payload_privacy_allowlist",
+        "P1B-EVT-07_consumer_registration",
+        "P1B-EVT-08_database_only_handler_boundary",
+        "P1B-EVT-09_durable_M04_handoff",
+        "P1B-EVT-10_owner_readport_reconciliation",
+        "P1B-EVT-11_authorization_barrier_and_revocation",
+        "P1B-EVT-12_all_consumer_signoffs"
       ]
     },
     {
@@ -786,6 +924,110 @@
       "decision": "确认M07 CalculationRequest幂等键生成方、作用域、同键异Hash处理和重试语义",
       "status": "DESIGN_REQUIRED",
       "blocked_behavior": "禁止每次重试生成新幂等键造成重复计算/回执"
+    },
+    {
+      "id": "P1B-OD-03",
+      "owner": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17"
+      ],
+      "decision": "批准M00 Envelope与SingleSource m00_outbox存储列、tenant上下文及payload Schema的映射，并裁决m02.health_fact.accepted候选触发器冲突",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "未批准前不得把P0-C业务事件加入M00 allowlist或启用真实发布"
+    },
+    {
+      "id": "P1B-OD-04",
+      "owner": [
+        "各事件Source Owner",
+        "M00"
+      ],
+      "decision": "逐事件确认aggregate_type/id、aggregate_version和sequence_no生成方、严格顺序、同版本多事件及租户隔离",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "不得用aggregate_version代替sequence_no；顺序语义不明时事件不得驱动依赖失效"
+    },
+    {
+      "id": "P1B-OD-05",
+      "owner": [
+        "各事件Source Owner",
+        "所有候选Consumer Owner",
+        "M00"
+      ],
+      "decision": "逐项确认consumer_name、实际Handler、Owner ReadPort、ACK语义、重试/DLQ/backfill及Owner签核",
+      "status": "UNVERIFIED_CANDIDATE",
+      "blocked_behavior": "未签核消费者不得注册；不得把候选消费者清单当作真实订阅"
+    },
+    {
+      "id": "P1B-OD-06",
+      "owner": [
+        "M04",
+        "M00"
+      ],
+      "decision": "批准M00 Inbox数据库内处理到M04 PEV/Worker post-commit durable handoff的对象、ACK时点、恢复和幂等合同",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "M00 Handler不得调用其他模块网络Port；handoff未可靠前不注册真实M04消费者"
+    },
+    {
+      "id": "P1B-OD-07",
+      "owner": [
+        "M07",
+        "M11",
+        "M05",
+        "M03",
+        "M04",
+        "M00"
+      ],
+      "decision": "裁决M07计算回执/M11正式计划/M05对账/M03投影Release/M04内部版本变化的事件通知或主动回源方案",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "缺失事件源不得假定已订阅；回源不可用时HOLD/WAIT"
+    },
+    {
+      "id": "P1B-OD-08",
+      "owner": [
+        "各事件Source Owner",
+        "M00",
+        "Security_Privacy"
+      ],
+      "decision": "批准15类事件的payload字段类型、事件级Schema版本、allowlist、隐私分类、最大长度和兼容策略",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "payload字段type_hint仍OWNER_TO_CONFIRM时不得注册/发布业务事件"
+    },
+    {
+      "id": "P1B-OD-09",
+      "owner": [
+        "M04",
+        "所有依赖Source Owner"
+      ],
+      "decision": "冻结DependencyEdge字段Schema、source_version类型、dependency_kind覆盖、fingerprint规范化/hash算法和失效策略映射",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "未冻结前仅允许候选PlanGraphSnapshot，不允许运行时局部失效"
+    },
+    {
+      "id": "P1B-OD-10",
+      "owner": [
+        "M00",
+        "M02"
+      ],
+      "decision": "裁决core_contracts.sql候选m02.health_fact.accepted触发器与M00 allowlist/P0-C m02.fact.lifecycle_changed之间的事件名称、payload及sequence冲突",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "不得静默改名、重复发布或把两个事件合并"
+    },
+    {
+      "id": "P1B-OD-11",
+      "owner": [
+        "M00 DEV04",
+        "M00 DEV03",
+        "DB Owner"
+      ],
+      "decision": "确认M00 DEV04 G1-G5、M00-DEC-03/04、实际迁移基线、事件注册表及生产启用门禁",
+      "status": "BLOCKED_M00_GATES",
+      "blocked_behavior": "未满足门禁不得执行DDL、注册生产事件或启用真实运行时"
     }
   ],
   "cross_cutting_gates": [
@@ -868,6 +1110,46 @@
       "id": "P1E-M07-OPERATOR-RECEIPT-MAP",
       "status": "BLOCKED_OWNER_DECISION",
       "effect": "CHANGE_RATE/METABOLITE_RATIO通用与专用回执映射未冻结"
+    },
+    {
+      "id": "P1B-M00-DEV04-BASELINE-GATES",
+      "status": "BLOCKED_G1_G2_G3_G4_G5",
+      "effect": "M00 DEV04未取得DEV03/DEC-03/DEC-04/数据库预检/白名单证据前不得DDL或运行"
+    },
+    {
+      "id": "P1B-M00-EVENT-ALLOWLIST",
+      "status": "BLOCKED_NO_BUSINESS_EVENT_REGISTERED",
+      "effect": "M00 DEV04候选注册表仅含m00.test.echo"
+    },
+    {
+      "id": "P1B-M00-ENVELOPE-CORECONTRACTS-PARITY",
+      "status": "BLOCKED_OWNER_CR_ADR_RECONCILIATION",
+      "effect": "M00 Envelope、SingleSource m00_outbox和候选m02触发器存在字段/事件/顺序差异"
+    },
+    {
+      "id": "P1B-CONSUMER-OWNER-ACK-SIGNOFF",
+      "status": "BLOCKED_CONSUMER_UNVERIFIED",
+      "effect": "15类事件候选消费者Owner/ReadPort/ACK未签核"
+    },
+    {
+      "id": "P1B-M04-DURABLE-EVENT-HANDOFF",
+      "status": "BLOCKED_OWNER_DECISION",
+      "effect": "M00 Inbox处理成功到M04 PEV后续处理的持久化handoff未定义"
+    },
+    {
+      "id": "P1B-AGGREGATE-SEQUENCE-OWNER",
+      "status": "BLOCKED_OWNER_DECISION",
+      "effect": "aggregate_version与sequence_no生成/顺序语义未签核"
+    },
+    {
+      "id": "P1B-EVENT-SCHEMA-ALLOWLIST",
+      "status": "BLOCKED_EVENT_PAYLOAD_SCHEMA",
+      "effect": "15类候选payload字段类型与事件级Schema未获Owner批准"
+    },
+    {
+      "id": "P1B-DEPENDENCYEDGE-SCHEMA",
+      "status": "BLOCKED_M04_OWNER_DECISION",
+      "effect": "DependencyEdge版本类型/hash规范化/事件类型映射未冻结"
     }
   ],
   "unified_budget_candidate": {
