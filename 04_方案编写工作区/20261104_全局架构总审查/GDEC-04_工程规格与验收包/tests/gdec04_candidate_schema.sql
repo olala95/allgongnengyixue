@@ -129,9 +129,27 @@ CREATE TABLE fm_v14.m10_daily_record_heads (
 CREATE TABLE fm_v14.m10_device_sync_batches (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, device_ref text NOT NULL,
  batch_ref text NOT NULL, payload_hash text NOT NULL CHECK(payload_hash ~ '^[0-9a-f]{64}$'),
- source_cursor text, received_at timestamptz NOT NULL DEFAULT clock_timestamp(),
- PRIMARY KEY(tenant_id,device_ref,batch_ref),
- FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id)
+ cursor_before text, cursor_after text,
+ sample_window_start timestamptz, sample_window_end timestamptz,
+ expected_count integer NOT NULL DEFAULT 0 CHECK(expected_count>=0),
+ received_count integer NOT NULL DEFAULT 0 CHECK(received_count>=0),
+ duplicate_count integer NOT NULL DEFAULT 0 CHECK(duplicate_count>=0),
+ device_release_ref text, telemetry_batch_receipt_ref text,
+ sync_state text NOT NULL CHECK(sync_state IN ('RECEIVED','VALIDATING','WAITING_TELEMETRY','COMPLETED','PARTIAL','CONFLICT','NEEDS_REVIEW','FAILED')),
+ reason_code text, received_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(tenant_id,subject_person_id,device_ref,batch_ref),
+ FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id),
+ CHECK(sample_window_end IS NULL OR sample_window_start IS NULL OR sample_window_end>=sample_window_start)
+);
+CREATE TABLE fm_v14.m10_device_cursors (
+ tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, device_ref text NOT NULL,
+ cursor_value text, cursor_version bigint NOT NULL DEFAULT 0 CHECK(cursor_version>=0),
+ last_batch_ref text, last_payload_hash text CHECK(last_payload_hash IS NULL OR last_payload_hash ~ '^[0-9a-f]{64}$'),
+ updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(tenant_id,subject_person_id,device_ref),
+ FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id),
+ CHECK((cursor_version=0 AND last_batch_ref IS NULL AND last_payload_hash IS NULL)
+    OR (cursor_version>0 AND last_batch_ref IS NOT NULL AND last_payload_hash IS NOT NULL))
 );
 
 -- FACT02 proposal ledger; decision authority remains existing m02_hfg_decisions + receipt projection.
@@ -201,7 +219,7 @@ DECLARE t text;
 BEGIN
  FOREACH t IN ARRAY ARRAY[
   'm02r_report_artifacts','m02r_report_artifact_versions','m02r_parse_runs','m02r_parse_run_events','m02r_extracted_fields',
-  'm10_daily_records','m10_daily_record_versions','m10_daily_record_heads','m10_device_sync_batches',
+  'm10_daily_records','m10_daily_record_versions','m10_daily_record_heads','m10_device_sync_batches','m10_device_cursors',
   'm02_hfg_proposals','m02_fact_source_evidence','m02_fact_snapshot_manifests','m02_fact_snapshot_members','m02_hfg_reconciliation_receipts'
  ] LOOP
   EXECUTE format('ALTER TABLE fm_v14.%I ENABLE ROW LEVEL SECURITY',t);
@@ -217,15 +235,18 @@ BEGIN
   EXECUTE format('CREATE POLICY gdec04_m02r_read ON fm_v14.%I FOR SELECT TO fm_v14_m02r,fm_v14_m02 USING(fm_v14.has_scope(tenant_id,subject_person_id,''HEALTH_READ''))',t);
   EXECUTE format('CREATE POLICY gdec04_m02r_insert ON fm_v14.%I FOR INSERT TO fm_v14_m02r WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,''FACT_WRITE''))',t);
  END LOOP;
- FOREACH t IN ARRAY ARRAY['m10_daily_records','m10_daily_record_versions','m10_daily_record_heads','m10_device_sync_batches'] LOOP
+ FOREACH t IN ARRAY ARRAY['m10_daily_records','m10_daily_record_versions','m10_daily_record_heads','m10_device_sync_batches','m10_device_cursors'] LOOP
   EXECUTE format('CREATE POLICY gdec04_m10_read ON fm_v14.%I FOR SELECT TO fm_v14_m10,fm_v14_m02,fm_v14_m04 USING(fm_v14.has_scope(tenant_id,subject_person_id,''HEALTH_READ''))',t);
  END LOOP;
- FOREACH t IN ARRAY ARRAY['m10_daily_records','m10_daily_record_versions','m10_device_sync_batches'] LOOP
+ FOREACH t IN ARRAY ARRAY['m10_daily_records','m10_daily_record_versions','m10_device_sync_batches','m10_device_cursors'] LOOP
   EXECUTE format('CREATE POLICY gdec04_m10_insert ON fm_v14.%I FOR INSERT TO fm_v14_m10 WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,''FACT_WRITE''))',t);
  END LOOP;
  CREATE POLICY gdec04_m10_head_insert ON fm_v14.m10_daily_record_heads FOR INSERT TO fm_v14_m10
   WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
  CREATE POLICY gdec04_m10_head_update ON fm_v14.m10_daily_record_heads FOR UPDATE TO fm_v14_m10
+  USING(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'))
+  WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+ CREATE POLICY gdec04_m10_cursor_update ON fm_v14.m10_device_cursors FOR UPDATE TO fm_v14_m10
   USING(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'))
   WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
  CREATE POLICY gdec04_hfg_read ON fm_v14.m02_hfg_proposals FOR SELECT TO fm_v14_m02
@@ -283,10 +304,45 @@ GRANT SELECT ON fm_v14.m02r_report_artifacts,fm_v14.m02r_report_artifact_version
  fm_v14.m02r_parse_runs,fm_v14.m02r_parse_run_events,fm_v14.m02r_extracted_fields TO fm_v14_m02;
 
 GRANT SELECT,INSERT ON fm_v14.m10_daily_records,fm_v14.m10_daily_record_versions,
- fm_v14.m10_daily_record_heads,fm_v14.m10_device_sync_batches TO fm_v14_m10;
+ fm_v14.m10_daily_record_heads,fm_v14.m10_device_sync_batches,fm_v14.m10_device_cursors TO fm_v14_m10;
 GRANT UPDATE(current_version_ref,current_version_no,updated_at) ON fm_v14.m10_daily_record_heads TO fm_v14_m10;
 GRANT SELECT ON fm_v14.m10_daily_records,fm_v14.m10_daily_record_versions,
  fm_v14.m10_daily_record_heads,fm_v14.m10_device_sync_batches TO fm_v14_m02,fm_v14_m04;
+
+CREATE OR REPLACE FUNCTION fm_v14.m10_advance_device_cursor(
+ p_tenant uuid,p_subject uuid,p_device_ref text,p_expected_version bigint,p_expected_cursor text,
+ p_next_cursor text,p_batch_ref text,p_payload_hash text
+) RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,fm_v14 AS $$
+DECLARE current_version bigint; current_cursor text;
+BEGIN
+ IF NOT fm_v14.has_scope(p_tenant,p_subject,'FACT_WRITE') THEN
+  RAISE EXCEPTION USING ERRCODE='42501', MESSAGE='FACT_WRITE_SCOPE_REQUIRED';
+ END IF;
+ IF p_expected_version<0 OR p_next_cursor IS NULL OR p_next_cursor IS NOT DISTINCT FROM p_expected_cursor
+    OR p_payload_hash !~ '^[0-9a-f]{64}$' THEN
+  RAISE EXCEPTION USING ERRCODE='22023', MESSAGE='INVALID_DEVICE_CURSOR_ADVANCE';
+ END IF;
+ IF NOT EXISTS(
+  SELECT 1 FROM fm_v14.m10_device_sync_batches
+  WHERE tenant_id=p_tenant AND subject_person_id=p_subject AND device_ref=p_device_ref
+   AND batch_ref=p_batch_ref AND payload_hash=p_payload_hash
+   AND cursor_before IS NOT DISTINCT FROM p_expected_cursor AND cursor_after=p_next_cursor
+   AND sync_state IN ('COMPLETED','PARTIAL')
+ ) THEN RETURN 'BATCH_NOT_CONFIRMED'; END IF;
+ UPDATE fm_v14.m10_device_cursors
+ SET cursor_value=p_next_cursor,cursor_version=cursor_version+1,
+     last_batch_ref=p_batch_ref,last_payload_hash=p_payload_hash,updated_at=clock_timestamp()
+ WHERE tenant_id=p_tenant AND subject_person_id=p_subject AND device_ref=p_device_ref
+   AND cursor_version=p_expected_version AND cursor_value IS NOT DISTINCT FROM p_expected_cursor;
+ IF FOUND THEN RETURN 'ADVANCED:'||(p_expected_version+1)::text; END IF;
+ SELECT cursor_version,cursor_value INTO current_version,current_cursor
+ FROM fm_v14.m10_device_cursors
+ WHERE tenant_id=p_tenant AND subject_person_id=p_subject AND device_ref=p_device_ref FOR UPDATE;
+ IF NOT FOUND THEN RETURN 'NOT_FOUND'; END IF;
+ RETURN 'STALE_CURSOR:'||current_version::text;
+END $$;
+REVOKE ALL ON FUNCTION fm_v14.m10_advance_device_cursor(uuid,uuid,text,bigint,text,text,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fm_v14.m10_advance_device_cursor(uuid,uuid,text,bigint,text,text,text,text) TO fm_v14_m10;
 
 GRANT SELECT,INSERT ON fm_v14.m02_hfg_proposals TO fm_v14_m02;
 GRANT SELECT,INSERT ON fm_v14.m02_fact_source_evidence TO fm_v14_m02;
