@@ -116,7 +116,25 @@
       "m05_recovery_tests": 2,
       "legacy_consent_baseline": "NOT_RUN",
       "m16_candidate_ddl_executed": false,
-      "m04_dev05_candidate_ddl_executed": false
+      "m04_dev05_candidate_ddl_executed": false,
+      "m16_real_extension_acceptance": {
+        "status": "TEST_MATRIX_READY_OWNER_CR_AND_PROFILE_PENDING",
+        "test_matrix": "../14_M16真实检索扩展PG16验收矩阵_V1.0.md",
+        "test_cases": 20,
+        "executed": 0,
+        "passed": 0,
+        "blocked": 20,
+        "blockers": [
+          "M16 Owner and M00 database/migration Owner signatures pending",
+          "M16-RETRIEVAL-ADR-01 remains PROPOSED_NOT_APPROVED",
+          "pgvector and pg_search/ParadeDB exact versions and image digest unpinned",
+          "Chinese tokenizer release/configuration unpinned",
+          "Embedding model release, dimension and checksum unpinned",
+          "Hybrid fusion policy and benchmark thresholds require Owner/QA/evidence review"
+        ],
+        "candidate_ddl_executed": false,
+        "real_retrieval_acceptance": "NOT_RUN"
+      }
     },
     {
       "id": "W7_RELEASE_READINESS",
@@ -142,6 +160,24 @@
         "A01-A17 registry source not located; M04 Owner must identify",
         "Owner/CR review and M17 official registration pending"
       ]
+    },
+    {
+      "id": "W9_MEDICAL_SAFETY_PROFESSIONAL_REVIEW",
+      "status": "REVIEW_PACKAGE_READY_QUALIFIED_REVIEWER_REQUIRED",
+      "review_package": "13_功能医学医学安全与循证专业审查包_V1.0.md",
+      "tracking_issue": 5,
+      "qualified_reviewers_required": [
+        "Clinical Medicine",
+        "Clinical Nutrition",
+        "Clinical Pharmacy",
+        "Evidence-Based Medicine",
+        "Medical Safety/Quality",
+        "Security/Privacy"
+      ],
+      "signed_reviews": 0,
+      "critical_high_findings_closed": false,
+      "medical_review_approved": false,
+      "production_release_allowed": false
     }
   ],
   "pg16_run": {
@@ -211,5 +247,20 @@
     "p0c": "p0c_event_owner_consumer_signoff_register.json",
     "p1f_pg16_reference": "p1f_pg16_reference_evidence.json",
     "p1f_combined_reference_coverage": "p1f_combined_reference_coverage.json"
+  },
+  "medical_safety_review": {
+    "status": "NOT_APPROVED",
+    "package": "13_功能医学医学安全与循证专业审查包_V1.0.md",
+    "issue_url": "https://github.com/olala95/allgongnengyixue/issues/5",
+    "ai_pre_review_is_not_professional_signoff": true,
+    "real_user_or_patient_testing_used": false
+  },
+  "external_hard_gates": {
+    "owner_cr_signoffs": "PENDING",
+    "auth03_legacy_database_read_only_baseline": "NOT_RUN_AUTHORIZED_READ_ONLY_ACCOUNT_REQUIRED",
+    "p1f_official_m17_registration": "0_OF_24",
+    "p1f_real_owner_ports_integrated": false,
+    "m16_real_extension_pg16_acceptance": "NOT_RUN",
+    "medical_professional_signoff": "NOT_APPROVED"
   }
 }
