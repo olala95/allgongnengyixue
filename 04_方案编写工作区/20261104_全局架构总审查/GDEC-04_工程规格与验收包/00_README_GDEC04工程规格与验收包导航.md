@@ -26,6 +26,7 @@ V1.0候选交付包｜2026-11-04
 - tests/gdec04_acceptance_matrix.csv：76项正负向场景，初始全部NOT_RUN。
 - tests/gdec04_synthetic_fixtures.json：完全虚构测试夹具。
 - tests/test_gdec04_contracts.py：Python标准库静态合同检查。
+- tests/gdec04_candidate_schema.sql：仅在临时PG16事务中创建的候选物理合同/RLS夹具，不是生产迁移。
 - tests/pg16_gdec04_regression.sql：PG16隔离数据库SQL回归。
 - tests/test-manifest.yaml：分层验收和阻断策略。
 - .github/workflows/gdec04-static-contracts.yml：PR/分支推送触发的Python标准库静态合同CI。
