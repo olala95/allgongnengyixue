@@ -73,3 +73,11 @@
 4. 七大方向研究与V0.3台账独立收口。
 5. 拆分大型PR #2，禁止整体合并。
 6. 将PR #15的导航价值吸收进本README后再退役重复PR。
+
+## P0 Judge隔离最新状态（2026-11-05）
+
+- 当前分支tip树级扫描：19/19清洁；Git标签：0。
+- GitHub PR refs：17个，其中6个仍能读取受限路径。
+- 本地Stage A已处理967个提交/27个refs，7条直接路径零命中；但17个归档分块仍可达，Stage A2必须重新执行。
+- 旧Stage A快照已过期，尚未远端force-push；P0继续OPEN / HOLD。
+- [Stage A / Stage A2复核记录](11_Judge历史清理阶段A与A2复核记录_V1.0_20261105.md) · [P0 Issue #11](https://github.com/olala95/allgongnengyixue/issues/11)
