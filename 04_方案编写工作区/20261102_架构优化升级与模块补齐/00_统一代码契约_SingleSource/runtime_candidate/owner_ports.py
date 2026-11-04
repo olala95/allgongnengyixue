@@ -180,7 +180,7 @@ class M03ReadPortAdapter:
 
         if (
             str(projection.tenant_id) != context.tenant_id
-            or str(projection.subject_ref) != context.subject_ref
+            or projection.subject_ref.value != context.subject_ref
             or str(projection.purpose) != context.purpose
             or projection.authorization_epoch != context.authorization_epoch
             or projection.guard_receipt_ref != guard_receipt.guard_receipt_ref
@@ -206,7 +206,7 @@ class M03ReadPortAdapter:
             raise PortNotRegistered("M03 trend ReadPort has not been registered")
         self.trend_binding.require_enabled("M03")
         if (
-            str(request.subject_ref) != context.subject_ref
+            request.subject_ref.value != context.subject_ref
             or str(request.purpose) != context.purpose
         ):
             raise AuthorizationDenied("trend request identity or purpose mismatch")
@@ -227,7 +227,7 @@ class M03ReadPortAdapter:
         except Exception as exc:
             raise PortContractViolation("M03 trend response violates its canonical contract") from exc
         if (
-            str(summary.subject_ref) != context.subject_ref
+            summary.subject_ref.value != context.subject_ref
             or str(summary.purpose) != context.purpose
             or summary.authorization_epoch != context.authorization_epoch
             or str(summary.m02_read_receipt_ref) != str(request.m02_read_receipt_ref)
