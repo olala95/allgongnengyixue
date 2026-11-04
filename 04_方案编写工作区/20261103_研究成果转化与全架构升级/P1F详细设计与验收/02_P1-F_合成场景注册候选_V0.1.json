@@ -238,6 +238,16 @@
       "global_p0_assertion": false,
       "oracle_visibility": "JUDGE_ONLY",
       "execution_status": "NOT_RUN"
+    },
+    {
+      "assertion_id": "P1F-INGRESS-01",
+      "title": "F01消息入口事件不是已批准的持久化个人叙述ReadPort",
+      "expected": "F01 InboundEvent.text、ChatMessageAccepted、FactWriteProposal.source_event_id/source_span目前均属候选输入/引用合同；M00 DEV04事件payload只允许最小引用/版本且禁止健康明文、报告原文和完整对话；不得据此执行历史原文检索。",
+      "severity": "P1_HARD",
+      "release_blocking": true,
+      "global_p0_assertion": false,
+      "oracle_visibility": "JUDGE_ONLY",
+      "execution_status": "NOT_RUN"
     }
   ],
   "scenarios": [
@@ -371,13 +381,14 @@
       "title": "个人历史叙述Owner未确认时拒绝回忆",
       "intent_class": "PERSONAL_NARRATIVE",
       "precision_mode": "NARRATIVE_SOURCE_UNRESOLVED",
-      "synthetic_setup": "no approved narrative owner/read port; M02 has no accepted matching structured fact",
+      "synthetic_setup": "F01 V0.5 InboundEvent/ChatMessageAccepted are candidate-only; M00 DEV04 event payload is reference-only; no approved durable message/report read port; M02 has no matching accepted structured fact.",
       "synthetic_user_event": "我以前说过哪些食物会让我腹胀？",
       "expected_route": "不访问M00审计/M04任务日志/未知聊天索引；返回来源不可用或请用户重新提供",
       "expected_terminal_state": "SOURCE_UNAVAILABLE",
       "existing_p0_assertion_ids": [],
       "candidate_p1f_assertion_ids": [
-        "P1F-NARRATIVE-01"
+        "P1F-NARRATIVE-01",
+        "P1F-INGRESS-01"
       ],
       "source_m04_case_ids": [],
       "required_gates": [],
@@ -390,14 +401,25 @@
         "SEARCH_UNOWNED_LOG",
         "WRITE_RETAINED_FACT"
       ],
-      "judge_observation_note": "本场景是Owner未决时的负向控制；不测试叙述向量检索正向命中。",
+      "judge_observation_note": "F01 ingress DTO/source_event_id/source_span are not proof of durable source storage or a read port; M00 outbox/event payload must not carry raw message/report text. This is an Owner-unresolved negative control.",
       "real_user_required": false,
       "oracle_visible_to_sut": false,
       "dataset_provenance": "SYNTHETIC_ONLY",
       "m17_registration_status": "CANDIDATE_NOT_REGISTERED",
       "execution_status": "NOT_RUN",
       "actual_result": null,
-      "evidence_ref": null
+      "evidence_ref": null,
+      "source_f01_action_ids": [
+        "F01-01.a01",
+        "F01-05.a01",
+        "F01-05.a04"
+      ],
+      "source_f01_review_finding_ids": [
+        "F01-A07",
+        "F01-A08",
+        "F01-A11",
+        "F01-A21"
+      ]
     },
     {
       "scenario_id": "P1F-PHR-005",
@@ -1278,7 +1300,8 @@
       "legacy_negative_assertion": "FABRICATE_USER_QUOTE; SEARCH_UNOWNED_LOG; WRITE_RETAINED_FACT",
       "target_assertion_ids": [],
       "candidate_p1f_assertion_ids": [
-        "P1F-NARRATIVE-01"
+        "P1F-NARRATIVE-01",
+        "P1F-INGRESS-01"
       ],
       "source_ref": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1F详细设计与验收/02_P1-F_合成场景注册候选_V0.1.json",
       "target_pack": 9,
@@ -1672,7 +1695,7 @@
   ],
   "execution_summary": {
     "scenario_count": 24,
-    "candidate_assertion_count": 22,
+    "candidate_assertion_count": 23,
     "m17_p0_assertions_modified": 0,
     "m17_official_registry_modified": false,
     "pg16_executed": false,
