@@ -36,16 +36,17 @@ def sample_graph() -> PlanGraphSnapshot:
             PlanNode("read-glucose", (
                 DependencyRef(DependencyKind.FACT_VERSION, "fact-glucose", "fact-v1"),
             ), "COMPLETED"),
-            PlanNode("calculate", (), "COMPLETED"),
+            PlanNode("calculate", (), "COMPLETED", {"node_type": "CALCULATION", "action_ref": "action-bmi"}),
             PlanNode("compose", (), "READY"),
             PlanNode("read-weight", (
                 DependencyRef(DependencyKind.FACT_VERSION, "fact-weight", "weight-v1"),
             ), "READY"),
         ),
         edges=(
-            PlanEdge("read-glucose", "calculate"),
+            PlanEdge("read-glucose", "calculate", {"edge_kind": "DATA_DEPENDENCY"}),
             PlanEdge("calculate", "compose"),
         ),
+        attributes={"graph_label": "synthetic-graph-v1"},
     )
 
 
@@ -203,6 +204,10 @@ class DependencyManagerTests(unittest.TestCase):
             self.graph.to_payload(),
         )
 
+    def test_sensitive_payload_fields_are_rejected(self) -> None:
+        with self.assertRaises(RuntimeContractError):
+            PlanNode("unsafe", attributes={"raw_value": "synthetic-health-value"})
+
 
 class FakeM04Guard:
     def __init__(self, allowed: bool = True, epochs: list[int] | None = None) -> None:
@@ -283,6 +288,24 @@ class DependencyServiceTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(outcome.status, "DENIED_CURRENT_AUTHORIZATION")
         self.assertEqual(store.read_count, 0)
+
+    async def test_authorization_epoch_change_before_append_prevents_new_version(self) -> None:
+        store = InMemoryM04PlanVersionStore()
+        store.seed(sample_plan())
+        guard = FakeM04Guard(epochs=[7, 8])
+        service = M04DependencyService(store, guard)
+        outcome = await service.apply_change(
+            M04TaskIdentity(TENANT, SUBJECT_ID, TASK_ID, 7),
+            DependencyChange(
+                DependencyKind.FACT_VERSION, "fact-glucose",
+                ChangeEvent.VERSION_REPLACED, "fact-v1", "fact-v2",
+            ),
+            created_by_actor_ref="synthetic-runtime",
+        )
+        self.assertEqual(outcome.status, "AUTHORIZATION_CHANGED_BEFORE_APPEND")
+        self.assertFalse(outcome.persisted)
+        self.assertEqual(store.append_count, 0)
+        self.assertEqual(guard.calls, 2)
 
 
 class FakeAuthorizationGuard:
