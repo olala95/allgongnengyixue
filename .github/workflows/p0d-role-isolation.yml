@@ -42,6 +42,17 @@ jobs:
         run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T judge python /tests/probe.py judge
       - name: Probe ResultWriter boundary
         run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" exec -T result_writer_client python /tests/probe.py result_writer_client
+      - name: Export physical role-isolation evidence
+        if: success()
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_isolation_evidence_export.py" "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml"
+      - name: Preserve external P0-D isolation evidence artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0d-role-isolation-evidence
+          path: p0d-role-isolation-evidence.json
+          if-no-files-found: error
+          retention-days: 90
       - name: Tear down all temporary containers, networks and volumes
         if: always()
         run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" down -v --remove-orphans
