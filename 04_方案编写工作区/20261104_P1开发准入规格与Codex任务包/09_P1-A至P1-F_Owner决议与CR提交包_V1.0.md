@@ -99,3 +99,20 @@ M04-CR-06与M00 DEV05必须明确TaskPlanVersion、Hypothesis追加、Checkpoint
 | status | PENDING / APPROVED / REJECTED / SUPERSEDED |
 
 **本文件当前无任何Owner签名，不构成批准。**
+
+
+## 10. V1.1第一轮审查整改新增Owner决议
+
+| ID | Owner | 必须裁决 | 推荐安全默认 | 阻断范围 |
+|---|---|---|---|---|
+| P1A-OD-03 | A01、M04、F01源Owner | 13号文件47条源动作无损映射及12执行器真实Owner/Port/Receipt | 原始字段只读保留；未批准动作不可执行 | P1-A正式动作注册 |
+| P1B-OD-03 | M04、M00 | DependencyRef/PlanEdge唯一模型及DependencyKind扩展 | 复用现有模型；新增kind提交CR，不建第二依赖表 | P1-B真实运行 |
+| P1B-OD-04 | 15类Source Owner、M00 DEV04、真实Consumer Owner | 15类事件aggregate、版本、sequence、Payload类型、旧版本引用、幂等/ACK/乱序/重放 | 未批准不订阅；旧版本不明则回源或HOLD | P1-B真实事件 |
+| P1C-OD-03 | A02、M04、QA及八领域Owner | C0-C4配置差异、Registry版本、Scope交集和重复Action Alias | C0静态路由；C2动态选择；无批准Alias拒绝重复Action | P1-C正式消融 |
+| P1D-OD-02 | M00 DEV05、M04、M05、M07、M17、QA | 多事件Runner、Lease/Fencing、UNKNOWN/ReconciliationReceipt、M07失效Fixture | Runner完成前Fixture NOT_RUN；UNKNOWN先对账 | P1-D长周期 |
+| P1E-OD-10 | M03、M02、M01、M04 | M03 Trend/Profile字段归属、TrustedContext服务端载体 | TrendSummary不加source_version_vector；每字段精确回源 | P1-E真实Port |
+| P1E-OD-11 | M07、M00迁移Owner、QA | idempotency_key、telemetry_aggregate、output_payload、NUMERIC(38,12)舍入/溢出 | 不擅自扩展DTO；不静默舍入/截断 | P1-E真实计算 |
+| P1F-OD-09 | M17、M00、Security/Privacy、QA | PHR场景族在官方Registry中的非破坏式扩展结构及23断言裁决 | 不把PHR场景当VU；未批准不改官方Registry | P1-F正式注册 |
+| P1F-OD-10 | M04/M17/QA及各Source Owner | 18个无M04源场景引用的PHR Fixture/Oracle来源 | 建立新合成Fixture，不伪造源引用 | P1-F覆盖 |
+
+上述决议均为PENDING；CR/ADR编号由真实Owner分配，本文件不代签、不虚构审批。
