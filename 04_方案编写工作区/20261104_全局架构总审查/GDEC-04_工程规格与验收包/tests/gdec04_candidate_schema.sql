@@ -128,7 +128,8 @@ CREATE TABLE fm_v14.m10_daily_record_heads (
 );
 CREATE TABLE fm_v14.m10_device_sync_batches (
  tenant_id uuid NOT NULL, subject_person_id uuid NOT NULL, device_ref text NOT NULL,
- batch_ref text NOT NULL, payload_hash text NOT NULL CHECK(payload_hash ~ '^[0-9a-f]{64}$'),
+ batch_ref text NOT NULL, batch_version integer NOT NULL DEFAULT 1 CHECK(batch_version>0),
+ payload_hash text NOT NULL CHECK(payload_hash ~ '^[0-9a-f]{64}$'),
  cursor_before text, cursor_after text,
  sample_window_start timestamptz, sample_window_end timestamptz,
  expected_count integer NOT NULL DEFAULT 0 CHECK(expected_count>=0),
