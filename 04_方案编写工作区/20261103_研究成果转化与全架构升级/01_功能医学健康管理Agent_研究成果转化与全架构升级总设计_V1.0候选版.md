@@ -831,3 +831,12 @@ P1-F候选断言从22项扩充为23项，仍全部为P1_HARD且不改变M17原�
 - 同一SingleSource工作流四组测试合计97项PASS。
 
 该结果只关闭P1-F L0静态资产一致性校验。AUTH03授权、M16检索扩展、M04运行时、AUTH04撤权、PG16业务集成、M17四角色及Owner/CR签核继续保持未完成。
+
+
+## 25. P1-F剩余工作包一次性补齐记录（2026-11-04）
+
+新增配套交付件：07 Owner决议包与CR候选清单、08 M17合成场景注册包与Independent Judge验收设计、09 PG16集成与安全故障注入验收运行手册。三份文件均为候选/待审阅材料，不代表Owner签核、CR批准、M17正式注册或PG16运行完成。
+
+重要校正：SingleSource ownership_registry存在PersonProfileProjection（M02/FACT05）与M03候选投影对象并列登记的情况。总设计不再把个人档案投影Owner简化为单一M03；要求M02/M03/M00先裁决逻辑对象、物理对象、字段映射和Read Port，并核对CR-032/033。
+
+本轮不改变P0门禁，不修改main，不执行DDL，不访问真实用户数据。AUTH03兼容基线、AUTH04消费者传播、M16-RETRIEVAL-ADR-01、M04-CR-06仍按SingleSource原状态保持阻断/未批准。
