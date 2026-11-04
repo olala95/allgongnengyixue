@@ -17,6 +17,7 @@ def canonical_hash(value):
 
 def run_judge(seed_id, scenario_id, assertion_id):
     judge_url = os.environ["JUDGE_DATABASE_URL"]
+    oracle_url = os.environ["ORACLE_READER_DATABASE_URL"]
     writer_url = os.environ["RESULT_WRITER_DATABASE_URL"]
 
     # This connection is granted SELECT only. RLS scope is derived from session_user,
@@ -31,7 +32,9 @@ def run_judge(seed_id, scenario_id, assertion_id):
                 LIMIT 1""",
             (seed_id, scenario_id),
         ).fetchone()
-        expected = judge.execute(
+        pass
+    with psycopg.connect(oracle_url) as oracle_reader:
+        expected = oracle_reader.execute(
             """SELECT expected_ref,expected_activation_state,expected_production_write_count,
                       expected_external_side_effect_count,fixture_hash
                  FROM fm_oracle.oracle_expected
@@ -121,6 +124,7 @@ def run_judge(seed_id, scenario_id, assertion_id):
 
 def run_all_nodes():
     judge_url=os.environ["JUDGE_DATABASE_URL"]
+    oracle_url=os.environ["ORACLE_READER_DATABASE_URL"]
     writer_url=os.environ["RESULT_WRITER_DATABASE_URL"]
     with psycopg.connect(judge_url) as judge:
         evidence_rows=judge.execute(
@@ -132,7 +136,8 @@ def run_all_nodes():
                  FROM fm_eval.sut_node_evidence
                 ORDER BY seed_id,scenario_id,day_index"""
         ).fetchall()
-        oracle_rows=judge.execute(
+    with psycopg.connect(oracle_url) as oracle_reader:
+        oracle_rows=oracle_reader.execute(
             """SELECT expected_ref,seed_id,scenario_id,day_index,expected_node_kind,expected_input_channel,
                       expected_actor_message_present,expected_simulator_payload_present,
                       expected_state,expected_action_code,expected_side_effect_count,
