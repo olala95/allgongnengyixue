@@ -139,4 +139,4 @@ V0.3真实XLSX已通过GitHub Actions自动解析，生成NDJSON/JSON/Markdown�
 当前自动静态审计为PASS_WITH_WARNINGS（38项检查、0 BLOCKER、0 ERROR、1项Excel桌面实开验证NOT_RUN）。开发放行状态为HOLD_OWNER_CR_APPROVAL_AND_EXCEL_REVIEW：43项真实Owner决议待确认，43项独立验收者尚未正式任命，43项CR判断待决议，43项任务均NOT_APPROVED。V0.3仍是候选工作簿，未合入main，不得交Codex正式开发。
 
 
-Excel桌面兼容性已提供本机验证入口：scripts/verify_v03_excel_desktop.ps1。该脚本需要在安装Microsoft Excel的Windows电脑上运行；只读打开原件、执行公式重算、另存副本并重开核验，输出JSON证据。当前未获得本机运行结果，Excel桌面验证仍NOT_RUN，Codex开发准入仍HOLD。
+Excel桌面兼容性已提供本机验证入口：scripts/verify_v03_excel_desktop.ps1。该脚本已通过Windows runner PowerShell语法解析检查，但尚未在安装Microsoft Excel的电脑上实际运行。该脚本需要在安装Microsoft Excel的Windows电脑上运行；只读打开原件、执行公式重算、另存副本并重开核验，输出JSON证据。当前未获得本机运行结果，Excel桌面验证仍NOT_RUN，Codex开发准入仍HOLD。
