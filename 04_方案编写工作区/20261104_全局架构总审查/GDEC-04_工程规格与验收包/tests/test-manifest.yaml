@@ -60,8 +60,13 @@ suite:
     - stdout_stderr_redacted
     - independent_judge_receipt
   current_execution:
-    static_tests: NOT_RUN
-    pg16_tests: NOT_RUN
+    latest_workflow_run: "41845208431"
+    static_tests: PASS_11_TESTS
+    existing_m02_m01_pg16_regression: PASS_16_ASSERTIONS
+    gdec04_candidate_pg16_regression: PASS_31_NAMED_ASSERTIONS
+    full_76_scenario_matrix: NOT_RUN
     cross_module_tests: NOT_RUN
+    longitudinal_simulation: NOT_RUN
     independent_judge: NOT_RUN
+    owner_cr_approval: NOT_APPROVED
     release: HOLD
