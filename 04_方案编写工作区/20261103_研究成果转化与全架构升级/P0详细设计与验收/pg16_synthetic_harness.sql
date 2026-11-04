@@ -504,7 +504,9 @@ CREATE TABLE fm_eval.assertion_result (
   previous_result_hash char(64),
   supersedes_result_ref bigint REFERENCES fm_eval.assertion_result(result_id),
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (run_id,seed_id,scenario_id,assertion_id)
+  UNIQUE (run_id,seed_id,scenario_id,assertion_id),
+  CHECK ((previous_result_hash IS NULL AND supersedes_result_ref IS NULL)
+      OR (previous_result_hash IS NOT NULL AND supersedes_result_ref IS NOT NULL))
 );
 
 CREATE OR REPLACE FUNCTION fm_eval.current_run_scope_matches(
