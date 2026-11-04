@@ -808,7 +808,7 @@ P1-F专项工程规格已形成候选版：
 
 新增静态校验器和unittest，并接入现有SingleSource Contract Crosswalk Validator工作流。CI当前只代表已配置待运行；未取得GitHub Actions成功Run前不得登记静态PASS。所有24个场景均保持SYNTHETIC_ONLY/CANDIDATE_NOT_REGISTERED/NOT_RUN，不修改既有25组M17 P0断言。
 
-**状态：** OWNER_PORT_AUDIT_DRAFTED / CROSSWALK_DRAFTED / 24_SYNTHETIC_SCENARIOS_DRAFTED / STATIC_VALIDATOR_ADDED_CI_PENDING / OWNER_SIGNOFF_PENDING / CR_NOT_APPROVED / PG16_NOT_RUN / M17_NOT_RUN / NOT_READY_FOR_CODEX。
+**状态：** OWNER_PORT_AUDIT_DRAFTED / CROSSWALK_DRAFTED / 24_SYNTHETIC_SCENARIOS_DRAFTED / STATIC_CI_PASS / OWNER_SIGNOFF_PENDING / CR_NOT_APPROVED / PG16_NOT_RUN / M17_NOT_RUN / NOT_READY_FOR_CODEX。
 
 
 ### 24.2 F01入口事件并未解决个人叙述来源Owner（2026-11-04）
@@ -821,3 +821,13 @@ P1-F专项工程规格已形成候选版：
 - P1-F V1不建设个人叙述向量索引；先明确内容Owner/ReadPort/保留/删除，再决定是否需要全文/关键词/向量检索。
 
 P1-F候选断言从22项扩充为23项，仍全部为P1_HARD且不改变M17原有25组全局P0断言。
+
+
+### 24.3 P1-F静态CI真实运行结果（2026-11-04）
+
+[GitHub Actions Run #41804441151](https://github.com/olala95/allgongnengyixue/actions/runs/41804441151) SUCCESS：
+- P1-F静态合同校验结果：STATIC_ASSET_VALID_WITH_RUNTIME_GATES_OPEN；
+- P1-F专属测试18/18 PASS；
+- 同一SingleSource工作流四组测试合计97项PASS。
+
+该结果只关闭P1-F L0静态资产一致性校验。AUTH03授权、M16检索扩展、M04运行时、AUTH04撤权、PG16业务集成、M17四角色及Owner/CR签核继续保持未完成。
