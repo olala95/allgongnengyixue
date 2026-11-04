@@ -400,6 +400,32 @@ BEGIN
  IF n<>0 THEN RAISE EXCEPTION 'G04-PG-040 stale expected_version CAS unexpectedly advanced'; END IF;
 END
 $m10_stale_cas$;
+
+-- G04-PG-041/042/043: M10 device cursor advances only after a confirmed batch and by CAS.
+INSERT INTO fm_v14.m10_device_cursors(tenant_id,subject_person_id,device_ref,cursor_value,cursor_version)
+VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'device-syn-001',NULL,0);
+INSERT INTO fm_v14.m10_device_sync_batches(
+ tenant_id,subject_person_id,device_ref,batch_ref,payload_hash,cursor_before,cursor_after,
+ expected_count,received_count,duplicate_count,telemetry_batch_receipt_ref,sync_state
+) VALUES
+ (fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'device-syn-001','batch-syn-001',repeat('a',64),NULL,'cursor-001',2,2,0,'telemetry-receipt-syn-001','COMPLETED'),
+ (fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'device-syn-001','batch-syn-002',repeat('b',64),NULL,'cursor-002',2,2,0,'telemetry-receipt-syn-002','COMPLETED');
+DO $m10_device_cursor_cas$
+DECLARE v1 text; v2 text; n integer;
+BEGIN
+ IF has_table_privilege(current_user,'fm_v14.m10_device_cursors','UPDATE') THEN
+  RAISE EXCEPTION 'G04-PG-043 M10 must not directly update DeviceCursor';
+ END IF;
+ v1:=fm_v14.m10_advance_device_cursor(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'device-syn-001',0,NULL,'cursor-001','batch-syn-001',repeat('a',64));
+ IF v1<>'ADVANCED:1' THEN RAISE EXCEPTION 'G04-PG-041 confirmed device batch did not advance cursor'; END IF;
+ v2:=fm_v14.m10_advance_device_cursor(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'device-syn-001',0,NULL,'cursor-002','batch-syn-002',repeat('b',64));
+ IF v2<>'STALE_CURSOR:1' THEN RAISE EXCEPTION 'G04-PG-042 stale device cursor unexpectedly advanced'; END IF;
+ SELECT count(*) INTO n FROM fm_v14.m10_device_cursors
+ WHERE device_ref='device-syn-001' AND cursor_version=1 AND cursor_value='cursor-001'
+  AND last_batch_ref='batch-syn-001' AND last_payload_hash=repeat('a',64);
+ IF n<>1 THEN RAISE EXCEPTION 'G04-PG-042 stale cursor changed the accepted cursor state'; END IF;
+END
+$m10_device_cursor_cas$;
 RESET ROLE;
 DO $immutable_assert$
 BEGIN
