@@ -406,7 +406,7 @@ REVOKE ALL ON fm_v14.m02_hfg_proposal_batches,fm_v14.m02_hfg_proposal_items,fm_v
  fm_v14.m02_hfg_batch_receipts,fm_v14.m02_hfg_idempotency_keys FROM PUBLIC;
 GRANT SELECT,INSERT ON fm_v14.m02_hfg_proposal_batches,fm_v14.m02_hfg_proposal_items,
  fm_v14.m02_hfg_item_receipts,fm_v14.m02_hfg_batch_receipts TO fm_v14_m02;
-GRANT SELECT,INSERT ON fm_v14.m02_hfg_idempotency_keys TO fm_v14_m02;
+GRANT SELECT ON fm_v14.m02_hfg_idempotency_keys TO fm_v14_m02;
 CREATE TRIGGER gdec04_batch_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_hfg_proposal_batches
  FOR EACH ROW EXECUTE FUNCTION fm_v14.gdec04_reject_immutable_mutation();
 CREATE TRIGGER gdec04_item_append_only BEFORE UPDATE OR DELETE ON fm_v14.m02_hfg_proposal_items
