@@ -176,6 +176,26 @@ M04继续是唯一任务编排者、检索路由者和假设Owner。M04可在任
 
 **P1-F决定：** M16只服务已批准、非个人的医学知识。个人原文不得进入m16_kb_canonical_chunks、m16_chunk_embeddings、m16_rag_eligible_chunks或通用图谱。扩展未批准时返回WAIT_EXTENSION/WAIT_RELEASE，不切换到未批准索引或外部检索。
 
+### 3.7 F01用户消息入口：存在候选输入合同，但不是已批准的原文检索库
+
+进一步核对F01 V0.5/V0.6后，需要对“未发现个人叙述来源”的结论作精确限定：
+
+- F01 V0.5候选Schema定义InboundEvent，字段包括event_id、session_id、client_message_id、channel、text、actor_id、occurred_at、received_at、trace_id、synthetic_tag。
+- F01原子动作F01-01.a01提出ChatMessageAccepted；F01-05.a01使用answer_event_id/source_text/span_ranges；F01-05.a04的FactWriteProposal带source_event_id/source_span。
+- 但F01 V0.5整体状态为CANDIDATE_NOT_APPROVED、test_status=NOT_RUN；相关原子动作implementation_status=NOT_IMPLEMENTED。source_event_id/source_span只是候选来源引用，不能证明原文持久化、留存或回源API已经存在。
+- F01 V0.6仍将F01-A07匿名会话端到端关联、F01-A08消息幂等与冲突载荷、F01-A11并行问答关联、F01-A13自述事实核实等级、F01-A21匿名会话保留/日志最小化/删除联动、F01-A22恶意输入与跨会话污染列为OPEN。
+- M00 DEV04正式任务书要求事件payload仅保存最小必要对象引用和版本，不保存健康明文、报告原文、姓名、身份证、Token或完整对话；event-catalog目前为CANDIDATE ONLY，未注册/批准ChatMessageAccepted领域事件。
+
+**裁决：** F01是当前最接近用户消息入口的候选来源，但它还不是个人历史叙述的权威内容存储和读取Owner。不能把F01 InboundEvent.text直接塞进M00 Outbox，也不能从M00事件日志反查原始消息。P1F-OD-03必须由F01/A01、M00、M01及实际会话/文件存储Owner共同决定：原文存在哪里、由谁读取、以什么source_event_id定位、如何按Purpose/Field授权、如何TTL/删除/撤权/恢复。未批准前P1F-PHR-004必须验证失败关闭。
+
+### 3.8 F01现有缺口对P1-F的直接影响
+
+- 不把F01 V0.5的InboundEvent、ChatMessageAccepted、FactWriteProposal升级为正式Schema或事件。
+- 不在M00 event payload写raw_text、report_text、OCR全文或完整对话。
+- 不以source_event_id/source_span替代真实来源Owner、ReadPort和原文定位合同。
+- 不创建匿名会话/消息长期存储表，除非F01/M00 Owner批准保留策略、加密、访问控制、删除/撤权传播和审计。
+- P1-F v1候选只支持M02已接受结构化事实的历史回忆；对必须依赖原始叙述的问题，返回SOURCE_UNAVAILABLE或请用户重新提供。
+
 ### 3.6 M17：现有评测资产与真实状态
 
 现有 `eval_design_registry.json` 记录：
