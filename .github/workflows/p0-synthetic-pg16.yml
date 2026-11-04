@@ -10,6 +10,10 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.py"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_synthetic_activation_adapter.py"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0c_candidate_event_runtime.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_virtual_user_simulation.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_virtual_user_simulation.py"
+      - "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/eval_design_registry.json"
   pull_request:
     branches: [main]
     paths:
@@ -20,6 +24,10 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.py"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_synthetic_activation_adapter.py"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0c_candidate_event_runtime.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_virtual_user_simulation.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_virtual_user_simulation.py"
+      - "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/eval_design_registry.json"
 permissions:
   contents: read
 jobs:
