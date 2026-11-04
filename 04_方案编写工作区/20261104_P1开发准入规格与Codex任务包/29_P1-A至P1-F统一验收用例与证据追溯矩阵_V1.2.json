@@ -750,5 +750,22 @@
     "26_P1-E_M03-M07接口差异与Owner决议台账_V1.2.json",
     "27_P1-A至P1-F跨文件一致性修正与Owner决议增补_V1.2.json",
     "28_P1开发准入规格包总索引与状态_V1.2.md"
-  ]
+  ],
+  "v1_2_static_structure_verification": {
+    "report_ref": "30_P1-A至P1-F_V1.2机器静态结构核验报告_V1.0.md",
+    "status": "L0_STATIC_STRUCTURE_CHECKS_26_OF_26_PASS",
+    "checks_count": 26,
+    "pass_count": 26,
+    "fail_count": 0,
+    "scope": "GitHub分支文件读取、JSON解析、ID/数量/枚举/静态引用/跨文件状态检查",
+    "not_ci": true,
+    "does_not_prove": [
+      "Owner/CR批准",
+      "运行时行为",
+      "真实Owner Port",
+      "PG16数据库/RLS",
+      "M17正式注册/L3",
+      "产品SUT长周期运行"
+    ]
+  }
 }
