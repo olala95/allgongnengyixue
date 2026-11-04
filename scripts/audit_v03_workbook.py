@@ -15,7 +15,7 @@ from openpyxl.utils import get_column_letter
 
 SPECS = {
     "阶段路线": (5, 6, 16, 11, "A5:H16"),
-    "模块开发包": (5, 6, 48, 43, "A5:L48"),
+    "模块开发包": (5, 6, 48, 43, "A5:X48"),
     "验收台账": (5, 6, 134, 129, "A5:J134"),
     "用例映射": (5, 6, 84, 79, "A5:H84"),
     "独立断言": (5, 6, 42, 37, "A5:F42"),
@@ -221,8 +221,9 @@ def main():
           or not SHA_RE.fullmatch(e["sha"]) or e["exit"]!=0 or e["independent"]!="已核验"):
             ev_errors.append(f"{eid}: PASS without full independent evidence")
         if eid in {f"EV-{i:03d}" for i in range(97,130)}:
-            if e["input"]!="NOT_RUN" or e["effective"]!="NOT_RUN":
-                ev_errors.append(f"{eid}: new EV must remain NOT_RUN")
+            formula=ew.cell(e["row"],9).value
+            if e["input"]!="NOT_RUN" or not isinstance(formula,str) or f"D{e['row']}" not in formula:
+                ev_errors.append(f"{eid}: new EV input must remain NOT_RUN and effective formula must reference its input status")
     add(checks,"EV_EVIDENCE_GATES",not ev_errors,"EV linkage/evidence/status integrity",
         ev_errors[:100],"no invalid EV rows",sheet="验收台账")
     coverage={}
@@ -257,17 +258,43 @@ def main():
       or v["status"]!="PENDING" or not present(v["ie"])}
     add(checks,"RACI_CANDIDATE_SHAPE",not invalid,"Single A-candidate, evaluator slot and PENDING status",
         invalid,"valid candidate rows",sheet="模块开发包")
-    owner_fields={"AccountableOwner","ContributingOwners","Reviewers","IndependentEvaluator",
-      "OwnerDecisionStatus","OwnerDecisionRef","RequiredCR","CRStatus","ApprovalStatus","ApprovalReceiptRef"}
+    owner_fields={"AccountableOwnerCandidate","AccountableOwnerConfirmed","ContributingOwners","Reviewers",
+      "IndependentEvaluatorCandidate","IndependentEvaluatorConfirmed","OwnerDecisionStatus","OwnerDecisionRef",
+      "RequiredCR","CRStatus","ApprovalStatus","ApprovalReceiptRef"}
     missing=sorted(owner_fields-set(th))
     add(checks,"OWNER_SCHEMA_READY",not missing,
         "Workbook must separate RACI fields; Markdown candidate is not writeback",
         {"missing_fields":missing,"actual_headers":list(th)},sorted(owner_fields),severity="BLOCKER",
         sheet="模块开发包",status="PASS" if not missing else "BLOCKED_OWNER")
+    raci_crosswalk_errors=[]
+    for tid,v in raci.items():
+        if tid not in tasks: continue
+        r=tasks[tid]["row"]
+        expected_values={
+          "AccountableOwnerCandidate":v["a"], "AccountableOwnerConfirmed":None,
+          "ContributingOwners":v["r"], "Reviewers":v["c"],
+          "IndependentEvaluatorCandidate":v["ie"], "IndependentEvaluatorConfirmed":None,
+          "OwnerDecisionStatus":"PENDING", "OwnerDecisionRef":None,
+          "RequiredCR":"PENDING_OWNER_DECISION", "CRStatus":"NOT_ASSESSED",
+          "ApprovalStatus":"NOT_APPROVED", "ApprovalReceiptRef":None,
+        }
+        for field,expected_value in expected_values.items():
+            col=th.get(field)
+            if col is None or tw.cell(r,col).value != expected_value:
+                raci_crosswalk_errors.append({"task":tid,"field":field,
+                  "observed":tw.cell(r,col).value if col else "MISSING_FIELD","expected":expected_value})
+    add(checks,"RACI_FIELD_CROSSWALK",not raci_crosswalk_errors,
+        "Workbook candidate fields must match the RACI matrix and remain unconfirmed",
+        raci_crosswalk_errors[:100],"all 43 rows match candidate RACI; confirmed fields blank",sheet="模块开发包")
     if "独立放行" in th:
         col=th["独立放行"]; bad=[{"task":tw.cell(r,1).value,"value":tw.cell(r,col).value}
           for r in range(6,49) if present(tw.cell(r,1).value) and tw.cell(r,col).value!="NOT_APPROVED"]
         add(checks,"NO_AUTO_APPROVAL",not bad,"No task approved without signed receipt",bad,
+            "all NOT_APPROVED",sheet="模块开发包")
+    if "ApprovalStatus" in th:
+        col=th["ApprovalStatus"]; bad=[{"task":tw.cell(r,1).value,"value":tw.cell(r,col).value}
+          for r in range(6,49) if present(tw.cell(r,1).value) and tw.cell(r,col).value!="NOT_APPROVED"]
+        add(checks,"NO_APPROVAL_RECEIPT",not bad,"Candidate workbook must not auto-approve any task",bad,
             "all NOT_APPROVED",sheet="模块开发包")
 
     # Formula coverage and V0.3 references.
