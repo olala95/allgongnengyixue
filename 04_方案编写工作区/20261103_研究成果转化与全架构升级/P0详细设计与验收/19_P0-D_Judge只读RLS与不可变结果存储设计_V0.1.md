@@ -15,8 +15,8 @@ Independent Assertion Judge必须能独立读取SUT实际持久化证据和Oracl
 | fm_eval_owner | NOLOGIN | 拥有评测专用Schema/对象 | 运行SUT业务 |
 | fm_eval_judge_ro | NOLOGIN | 只读权限组，NOBYPASSRLS | INSERT/UPDATE/DELETE/DDL |
 | fm_eval_judge_run_<run> | LOGIN，临时 | 继承judge_ro；只允许本Run的tenant/subject范围 | SET ROLE到其他Run、写SUT |
-| fm_eval_result_writer | NOLOGIN权限组+短期运行身份 | 仅向评测结果表INSERT | 读取SUT/Oracle，UPDATE/DELETE |
-| fm_eval_oracle_reader | 独立只读身份 | 只读oracle_private当前Run | 访问SUT写入端 |
+| fm_eval_result_writer | NOLOGIN权限组 | 仅向评测结果表INSERT | 读取SUT/Oracle，UPDATE/DELETE |
+| fm_eval_oracle_reader | NOLOGIN权限组 | 只读oracle_private当前Run | 访问SUT写入端 |
 
 具体角色命名、登录方式、凭据发放由M00/Security Owner确认；表中是候选权限边界，不是现存数据库角色。
 
@@ -24,9 +24,11 @@ Independent Assertion Judge必须能独立读取SUT实际持久化证据和Oracl
 
 - 所有被Judge读取的SUT业务表必须启用并强制RLS；
 - Run使用专用临时数据库或不可跨Run复用的独立登录身份；
-- RLS按current_user映射的run_id、tenant_id、subject_person_id限制行；
+- 每个Run使用独立短期LOGIN身份（judge_run_<run_id>），只继承fm_eval_judge_ro；ResultWriter/Oracle Reader也使用各自Run专属短期LOGIN身份。
+- RLS按session_user（原始登录身份）映射run_id、tenant_id、subject_person_id限制行；不能在SECURITY DEFINER函数中使用current_user识别调用者，因为current_user会变成函数Owner。
 - Run-Scope映射表由fm_eval_owner拥有，Judge不可直接SELECT/INSERT/UPDATE/DELETE；
-- 通过受控SECURITY DEFINER函数读取当前角色的固定Run-Scope，函数必须固定search_path、限定EXECUTE权限并审查SQL注入；
+- 通过受控SECURITY DEFINER函数读取session_user对应的固定Run-Scope，函数必须固定search_path、使用NOLOGIN函数Owner、限定EXECUTE权限并审查SQL注入；
+- 禁止Judge Run身份SET ROLE到其他Run身份；session_user不因SET ROLE改变，但不得授予跨Run角色成员关系。
 - 不把任意客户端传入的tenant_id/subject_id或自定义GUC作为唯一安全边界；
 - Judge SQL中的$1/$2只是进一步收窄查询，不能代替RLS；
 - 未映射身份、过期Run、未知Subject、跨租户请求必须返回零行或拒绝。
@@ -42,7 +44,7 @@ Independent Assertion Judge必须能独立读取SUT实际持久化证据和Oracl
 - result_hash、previous_result_hash（如采用追加链）。
 
 权限：
-- ResultWriter只允许INSERT；
+- ResultWriter Run身份只允许INSERT；
 - 禁止UPDATE/DELETE/TRUNCATE；
 - 触发器拒绝任何UPDATE/DELETE；
 - 唯一键防止同一Run/Seed/Scenario/Assertion被静默覆盖；
@@ -80,4 +82,4 @@ Independent Assertion Judge必须能独立读取SUT实际持久化证据和Oracl
 
 ## 7. 当前状态
 
-judge_read_queries.sql只是参数化查询模板，不是完整Judge Harness或已批准RLS实现。当前无真实PG16角色、策略、结果表和不可变对象存储证据。M00/M17/Security/Privacy/QA Owner签核前不得执行候选DDL；G-EVAL-02保持DESIGN_REGISTERED_RUNTIME_NOT_RUN。
+judge_read_queries.sql只是参数化查询模板，不是完整Judge Harness或已批准RLS实现。当前无真实PG16角色、策略、结果表和不可变对象存储证据。候选RLS身份绑定已修正为session_user，避免SECURITY DEFINER上下文中的current_user身份混淆。M00/M17/Security/Privacy/QA Owner签核前不得执行候选DDL；G-EVAL-02保持DESIGN_REGISTERED_RUNTIME_NOT_RUN。
