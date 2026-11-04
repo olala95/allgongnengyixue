@@ -326,8 +326,8 @@ def main():
                 if isinstance(cell.value,str) and cell.value in {"#REF!","#NAME?","#VALUE!","#DIV/0!","#N/A","#NUM!","#NULL!"}:
                     error_literals.append(f"{name}!{cell.coordinate}={cell.value}")
     add(checks,"ERROR_LITERALS",not error_literals,"No Excel error literals",error_literals,"none",severity="ERROR")
-    add(checks,"EXCEL_DESKTOP_OPEN_SAVE",False,"Desktop Excel validation must be performed separately",
-        "NOT_RUN","Excel open/save/re-read",severity="WARNING",status="NOT_RUN")
+    add(checks,"EXCEL_DESKTOP_OPEN_SAVE",False,"Desktop Excel validation is NOT_RUN until scripts/verify_v03_excel_desktop.ps1 is executed on Windows with Excel installed",
+        "NOT_RUN","Run scripts/verify_v03_excel_desktop.ps1; Excel open/save/re-read report required",severity="WARNING",status="NOT_RUN")
 
     blockers=[c for c in checks if c["severity"]=="BLOCKER" and c["status"] not in {"PASS","NOT_APPLICABLE"}]
     errors=[c for c in checks if c["severity"]=="ERROR" and c["status"]!="PASS"]
@@ -372,7 +372,7 @@ def main():
             lines.append(f"- **{c['severity']} / {c['status']} / {c['check_id']}** — {c['message']}; observed={json.dumps(c['observed'],ensure_ascii=False)}")
     else: lines.append("- No static findings.")
     lines += ["","## Interpretation","",
-      "A successful workflow means the audit ran and evidence files were generated. It does not mean the workbook is approved or Codex-ready. BLOCKED is a valid audit result. Desktop Excel open/save remains NOT_RUN.",""]
+      "A successful workflow means the audit ran and evidence files were generated. It does not mean the workbook is approved or Codex-ready. BLOCKED is a valid audit result. Desktop Excel open/save remains NOT_RUN in hosted Linux CI; run scripts/verify_v03_excel_desktop.ps1 on Windows with Excel installed.",""]
     md.write_text("\n".join(lines),encoding="utf-8")
     print(json.dumps(summary,ensure_ascii=False,indent=2))
     print(f"NDJSON={nd}"); print(f"JSON={js}"); print(f"REPORT={md}"); print(f"SHA256={hs}")
