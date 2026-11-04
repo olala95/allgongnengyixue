@@ -2,10 +2,16 @@
   "summary": {
     "kind": "summary",
     "overall_status": "PASS_WITH_WARNINGS",
+    "release_gate_status": "HOLD_OWNER_CR_APPROVAL_AND_EXCEL_REVIEW",
+    "pending_owner_decisions": 43,
+    "confirmed_accountable_owners": 0,
+    "confirmed_independent_evaluators": 0,
+    "pending_cr_decisions": 43,
+    "not_approved_tasks": 43,
     "source_file": "11_Codex开发包路线图与验收台账_V0.3候选版.xlsx",
     "source_sha256": "4e0ff266e359fcde9714dd643e25b3910b79ada736fddbba2d4a2528824ecfae",
     "source_size_bytes": 55249,
-    "git_commit": "20be558e4e721b4019c94d96cb09630f2768c7a8",
+    "git_commit": "a94be57654d21366c7a47cf5a504317be5ae9165",
     "counts": {
       "tasks": 43,
       "ev": 129,

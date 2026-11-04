@@ -3,7 +3,7 @@
 - Overall: **PASS_WITH_WARNINGS**
 - Source SHA256: 4e0ff266e359fcde9714dd643e25b3910b79ada736fddbba2d4a2528824ecfae
 - Source size: 55249 bytes
-- Git commit: 20be558e4e721b4019c94d96cb09630f2768c7a8
+- Git commit: a94be57654d21366c7a47cf5a504317be5ae9165
 
 ## Extracted counts
 
@@ -13,6 +13,12 @@
 - Assertions: 37
 - DoD rows: 14
 - RACI rows: 43
+- Confirmed accountable owners: 0/43
+- Pending owner decisions: 43
+- Confirmed independent evaluators: 0/43
+- Pending CR decisions: 43
+- Not-approved tasks: 43/43
+- Development release gate: HOLD_OWNER_CR_APPROVAL_AND_EXCEL_REVIEW
 
 ## Gate summary
 
