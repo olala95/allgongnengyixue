@@ -27,8 +27,13 @@ def main():
             raise AssertionError(f"{name}: not running as dedicated non-root UID")
         if info["HostConfig"].get("Privileged"):
             raise AssertionError(f"{name}: privileged container forbidden")
+        if not info["HostConfig"].get("ReadonlyRootfs"):
+            raise AssertionError(f"{name}: root filesystem must be read-only")
         if info["HostConfig"].get("CapAdd") not in (None,[]):
             raise AssertionError(f"{name}: unexpected Linux capabilities")
+        tmpfs=info["HostConfig"].get("Tmpfs") or {}
+        if "/tmp" not in tmpfs or "noexec" not in tmpfs["/tmp"] or "nosuid" not in tmpfs["/tmp"]:
+            raise AssertionError(f"{name}: /tmp must be isolated noexec/nosuid tmpfs")
         security=info["HostConfig"].get("SecurityOpt") or []
         if "no-new-privileges:true" not in security:
             raise AssertionError(f"{name}: no-new-privileges missing")
