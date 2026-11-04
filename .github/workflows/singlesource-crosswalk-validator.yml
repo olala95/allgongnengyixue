@@ -26,6 +26,10 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.contract.candidate.json"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_four_role_isolation.contract.candidate.json"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_judge_rls_result_store.contract.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1F详细设计与验收/**"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/06_P1-F_个人健康上下文检索工程规格与合成验收_V0.1候选版.md"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_contract_validator.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1f_contract_validation.py"
       - ".github/workflows/singlesource-crosswalk-validator.yml"
   pull_request:
     branches:
@@ -52,6 +56,10 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.contract.candidate.json"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_four_role_isolation.contract.candidate.json"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_judge_rls_result_store.contract.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1F详细设计与验收/**"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/06_P1-F_个人健康上下文检索工程规格与合成验收_V0.1候选版.md"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_contract_validator.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1f_contract_validation.py"
       - ".github/workflows/singlesource-crosswalk-validator.yml"
 permissions:
   contents: read
@@ -98,6 +106,13 @@ jobs:
           python -m unittest discover \
             -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
             -p "test_p0a_python_schema_alignment.py" -v
+
+      - name: Run P1-F static candidate contract validation
+        run: |
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_contract_validator.py"
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
+            -p "test_p1f_contract_validation.py" -v
 
       - name: Generate read-only P0-A diagnostic report
         shell: bash
