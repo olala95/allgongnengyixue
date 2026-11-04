@@ -286,14 +286,21 @@ class DependencyServiceTests(unittest.IsolatedAsyncioTestCase):
 
 
 class FakeAuthorizationGuard:
-    def __init__(self, allowed: bool = True, epoch: int = 7) -> None:
+    def __init__(
+        self,
+        allowed: bool = True,
+        epoch: int = 7,
+        sequence: list[tuple[bool, int]] | None = None,
+    ) -> None:
         self.allowed = allowed
         self.epoch = epoch
+        self.sequence = sequence or [(allowed, epoch)]
         self.calls = 0
 
     async def assert_current(self, context, *, action: str, resource: str):
         self.calls += 1
-        return AuthorizationGuardReceipt(self.allowed, self.epoch, "guard-1")
+        allowed, epoch = self.sequence[min(self.calls - 1, len(self.sequence) - 1)]
+        return AuthorizationGuardReceipt(allowed, epoch, f"guard-{self.calls}")
 
 
 class FakeTransport:
@@ -415,6 +422,47 @@ class OwnerPortAdapterTests(unittest.IsolatedAsyncioTestCase):
                 },
                 context,
             )
+
+    async def test_m03_rejects_response_if_authorization_is_revoked_in_flight(self) -> None:
+        context = auth_context()
+        as_of = datetime.now(timezone.utc)
+        projection = M03PersonProfileProjection(
+            projection_ref="projection-midflight",
+            tenant_id=UUID(TENANT),
+            subject_ref=SubjectRef(value=context.subject_ref),
+            purpose=context.purpose,
+            authorization_epoch=7,
+            guard_receipt_ref="guard-1",
+            as_of=as_of,
+            known_at=as_of,
+            expires_at=as_of + timedelta(minutes=5),
+            source_version_vector=("m02-facts-v1",),
+            fields=(),
+        )
+        transport = FakeTransport(projection.model_dump(mode="json"))
+        guard = FakeAuthorizationGuard(sequence=[(True, 7), (False, 8)])
+        adapter = M03ReadPortAdapter(
+            transport=transport,
+            guard=guard,
+            profile_binding=approved_binding(
+                "M03", "M03PersonProfileProjection", "M03-FIELD-MAP-1.0-CANDIDATE"
+            ),
+            trend_binding=None,
+        )
+        with self.assertRaises(AuthorizationDenied):
+            await adapter.read_profile(
+                {
+                    "tenant_id": TENANT,
+                    "subject_ref": context.subject_ref,
+                    "purpose": context.purpose,
+                    "as_of": as_of.isoformat(),
+                    "known_at": as_of.isoformat(),
+                    "requested_field_codes": ["latest_weight"],
+                },
+                context,
+            )
+        self.assertEqual(len(transport.calls), 1)
+        self.assertEqual(guard.calls, 2)
 
     async def test_m03_trend_requires_exact_request_and_read_receipt(self) -> None:
         context = auth_context()
