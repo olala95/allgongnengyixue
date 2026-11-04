@@ -8,7 +8,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import Any, Protocol
 from uuid import uuid4
@@ -54,6 +54,24 @@ class VersionConflict(RuntimeError):
     pass
 
 
+_FORBIDDEN_METADATA_KEYS = {
+    "raw_value", "patient_value", "raw_report", "report_text", "prompt",
+    "prompt_text", "chain_of_thought", "api_key", "access_token",
+    "refresh_token", "authorization_token", "password", "secret",
+}
+
+
+def _assert_safe_metadata(value: Any) -> None:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if str(key).lower() in _FORBIDDEN_METADATA_KEYS:
+                raise RuntimeContractError(f"PlanGraphSnapshot cannot contain sensitive field: {key}")
+            _assert_safe_metadata(child)
+    elif isinstance(value, (list, tuple)):
+        for child in value:
+            _assert_safe_metadata(child)
+
+
 @dataclass(frozen=True)
 class DependencyRef:
     kind: DependencyKind
@@ -88,8 +106,10 @@ class PlanNode:
     node_ref: str
     dependency_refs: tuple[DependencyRef, ...] = ()
     state: str = "PENDING"
+    attributes: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        _assert_safe_metadata(self.attributes)
         if not self.node_ref.strip():
             raise RuntimeContractError("node_ref is required")
         if self.state not in _ALLOWED_NODE_STATES:
@@ -106,14 +126,20 @@ class PlanNode:
                 DependencyRef.from_dict(x) for x in value.get("dependency_refs", [])
             ),
             state=str(value.get("state", "PENDING")),
+            attributes={
+                k: v for k, v in value.items()
+                if k not in {"node_ref", "dependency_refs", "state"}
+            },
         )
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        result = {
             "node_ref": self.node_ref,
             "state": self.state,
             "dependency_refs": [x.to_dict() for x in self.dependency_refs],
         }
+        result.update(self.attributes)
+        return result
 
 
 @dataclass(frozen=True)
@@ -139,8 +165,10 @@ class PlanGraphSnapshot:
     nodes: tuple[PlanNode, ...]
     edges: tuple[PlanEdge, ...]
     schema_version: str = "M04-PLAN-GRAPH-DEPENDENCY-1.0-CANDIDATE"
+    attributes: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        _assert_safe_metadata(self.attributes)
         refs = [x.node_ref for x in self.nodes]
         if len(refs) != len(set(refs)):
             raise RuntimeContractError("duplicate node_ref")
@@ -163,10 +191,14 @@ class PlanGraphSnapshot:
                 for x in payload.get("edges", [])
             ),
             schema_version=str(payload["schema_version"]),
+            attributes={
+                k: v for k, v in payload.items()
+                if k not in {"schema_version", "nodes", "edges"}
+            },
         )
 
     def to_payload(self) -> dict[str, Any]:
-        return {
+        result = {
             "schema_version": self.schema_version,
             "nodes": [x.to_dict() for x in sorted(self.nodes, key=lambda n: n.node_ref)],
             "edges": [
@@ -174,6 +206,8 @@ class PlanGraphSnapshot:
                 for x in sorted(self.edges, key=lambda e: (e.from_node_ref, e.to_node_ref))
             ],
         }
+        result.update(self.attributes)
+        return result
 
     def topological_order(self) -> tuple[str, ...]:
         refs = {x.node_ref for x in self.nodes}
@@ -305,6 +339,8 @@ class M04DependencyManager:
             updated = PlanGraphSnapshot(
                 nodes=tuple(replace(n, state="AUTHORIZATION_HOLD") for n in graph.nodes),
                 edges=graph.edges,
+                schema_version=graph.schema_version,
+                attributes=graph.attributes,
             )
             return DependencyImpact(
                 graph=updated,
@@ -358,7 +394,12 @@ class M04DependencyManager:
                 state_changes.append(NodeStateChange(node.node_ref, node.state, new_state))
             updated_nodes.append(replace(node, state=new_state))
 
-        updated = PlanGraphSnapshot(nodes=tuple(updated_nodes), edges=graph.edges)
+        updated = PlanGraphSnapshot(
+            nodes=tuple(updated_nodes),
+            edges=graph.edges,
+            schema_version=graph.schema_version,
+            attributes=graph.attributes,
+        )
         reason = {
             ChangeEvent.CONFLICT_OPENED: "FACT_CONFLICT_HOLD",
             ChangeEvent.CONFLICT_RESOLVED: "FACT_CONFLICT_RESOLUTION_REASSESS_REQUIRED",
