@@ -1,0 +1,152 @@
+{
+  "schema_version": "candidate-v0.1",
+  "contract_id": "P0D-JUDGE-RLS-RESULT-STORE-01",
+  "status": "PROPOSED_NOT_APPROVED",
+  "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+  "real_user_required": false,
+  "roles": [
+    {
+      "name": "fm_eval_owner",
+      "login": false,
+      "superuser": false,
+      "bypassrls": false,
+      "privileges": [
+        "own isolated fm_eval objects"
+      ],
+      "forbidden": [
+        "SUT runtime use",
+        "oracle secret export"
+      ]
+    },
+    {
+      "name": "fm_eval_judge_ro",
+      "login": false,
+      "superuser": false,
+      "bypassrls": false,
+      "privileges": [
+        "SELECT on approved minimal views/tables"
+      ],
+      "forbidden": [
+        "INSERT",
+        "UPDATE",
+        "DELETE",
+        "TRUNCATE",
+        "DDL",
+        "BYPASSRLS"
+      ]
+    },
+    {
+      "name": "fm_eval_judge_run_<run_id>",
+      "login": true,
+      "ephemeral": true,
+      "inherit": [
+        "fm_eval_judge_ro"
+      ],
+      "privileges": [
+        "run-scoped SELECT"
+      ],
+      "forbidden": [
+        "cross-run access",
+        "cross-tenant access",
+        "role escalation",
+        "SUT writes"
+      ]
+    },
+    {
+      "name": "fm_eval_result_writer",
+      "login": false,
+      "superuser": false,
+      "bypassrls": false,
+      "privileges": [
+        "INSERT on fm_eval_assertion_results"
+      ],
+      "forbidden": [
+        "SELECT source data",
+        "UPDATE",
+        "DELETE",
+        "TRUNCATE",
+        "DDL"
+      ]
+    },
+    {
+      "name": "fm_eval_oracle_reader",
+      "login": false,
+      "superuser": false,
+      "bypassrls": false,
+      "privileges": [
+        "read-only current-run oracle data"
+      ],
+      "forbidden": [
+        "SUT DB writes",
+        "cross-run oracle reads"
+      ]
+    }
+  ],
+  "rls": {
+    "enabled": true,
+    "force_rls": true,
+    "run_scope_source": "immutable mapping keyed by current_user/run-specific login identity",
+    "user_supplied_tenant_or_subject_params_are_security_boundary": false,
+    "arbitrary_custom_guc_is_security_boundary": false,
+    "policy_helper": "SECURITY DEFINER with fixed search_path, non-login owner and restricted EXECUTE",
+    "missing_scope": "DENY",
+    "cross_run_tenant_subject": "DENY"
+  },
+  "result_store": {
+    "table": "fm_eval_assertion_results",
+    "append_only": true,
+    "writer_privilege": "INSERT_ONLY",
+    "forbid": [
+      "UPDATE",
+      "DELETE",
+      "TRUNCATE"
+    ],
+    "unique_key": [
+      "eval_run_id",
+      "seed_id",
+      "scenario_id",
+      "assertion_id"
+    ],
+    "superseding_requires": "supersedes_result_ref",
+    "evidence_fields": [
+      "evidence_hash",
+      "oracle_fixture_hash",
+      "judge_build_ref",
+      "created_at",
+      "result_hash"
+    ],
+    "external_immutable_copy_required": true,
+    "database_trigger_alone_is_absolute_immutability": false
+  },
+  "isolation": {
+    "per_run_database_or_unique_login_scope": true,
+    "sut_has_no_judge_credentials": true,
+    "sut_has_no_result_writer_credentials": true,
+    "sut_has_no_oracle_route": true,
+    "judge_has_no_sut_write_privilege": true
+  },
+  "required_negative_tests": [
+    "judge without run scope",
+    "judge cross-run read",
+    "judge cross-tenant read",
+    "judge cross-subject read",
+    "judge INSERT/UPDATE/DELETE/DDL against SUT",
+    "SUT reads Judge results",
+    "SUT invokes ResultWriter",
+    "ResultWriter reads SUT/Oracle",
+    "ResultWriter updates/deletes prior result",
+    "duplicate assertion result",
+    "result supersede without source reference",
+    "SECURITY DEFINER search_path tamper"
+  ],
+  "approval": {
+    "owner_signatures": [],
+    "status": "PENDING_M00_M17_SECURITY_PRIVACY_QA"
+  },
+  "runtime": {
+    "roles_created": false,
+    "rls_tested": false,
+    "pg16": "NOT_RUN",
+    "result_store": "NOT_IMPLEMENTED"
+  }
+}
