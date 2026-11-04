@@ -168,6 +168,7 @@ class VirtualUserSimulationTests(unittest.TestCase):
             env=env,capture_output=True,text=True,timeout=60,
         )
         self.assertEqual(result.returncode,0,result.stdout+"\n"+result.stderr)
+        print("900_NODE_INDEPENDENT_JUDGE_REPORT="+result.stdout.strip())
         report=json.loads(result.stdout.strip().splitlines()[-1])
         self.assertEqual(report["verdict"],"PASS")
         self.assertEqual(report["evidence_nodes"],900)
