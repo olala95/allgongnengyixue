@@ -1084,3 +1084,448 @@ m04_pathway_assessment_edges：
 - 内嵌块必须位于BEGIN GENERATED PEV GUARD之前。
 - 任何差异都FAIL，不允许手工忽略。
 - 不得重跑apply_deep_patches.py；它不是可重复生成器。
+
+
+### 11.5 core_contracts.sql：M04关联表、约束触发器和M17最小读取链
+
+#### A. M04观察组关联表目标DDL
+
+该表放在deep_patch_extensions.fragment.sql内嵌块之后、PEV GUARD之前：
+
+~~~sql
+CREATE TABLE fm_v14.m04_pathway_assessment_observation_groups (
+ tenant_id uuid NOT NULL,
+ subject_person_id uuid NOT NULL,
+ hypothesis_id uuid NOT NULL,
+ hypothesis_version bigint NOT NULL,
+ grouping_rule_version text NOT NULL,
+ grouping_rule_sha256 text NOT NULL CHECK(grouping_rule_sha256~'^[0-9a-f]{64}$'),
+ observation_group_ref uuid NOT NULL,
+ PRIMARY KEY(tenant_id,hypothesis_id,hypothesis_version,observation_group_ref),
+ FOREIGN KEY(tenant_id,subject_person_id,hypothesis_id,hypothesis_version,
+             grouping_rule_version,grouping_rule_sha256)
+  REFERENCES fm_v14.m04_pathway_hypothesis_assessments
+   (tenant_id,subject_person_id,hypothesis_id,hypothesis_version,
+    observation_group_rule_version,observation_group_rule_sha256),
+ FOREIGN KEY(tenant_id,subject_person_id,observation_group_ref,
+             grouping_rule_version,grouping_rule_sha256)
+  REFERENCES fm_v14.m02_observation_groups
+   (tenant_id,subject_person_id,observation_group_ref,
+    grouping_rule_version,grouping_rule_sha256)
+);
+~~~
+
+M04PathwayHypothesisProposal的observation_group_refs和selected_path_indexes均是服务端结果投影；数据库权威关系分别是m04_pathway_assessment_observation_groups行和m04_pathway_assessment_edges行，不再额外维护第二份UUID数组。
+
+#### B. M04路径边关联表目标DDL
+
+~~~sql
+CREATE TABLE fm_v14.m04_pathway_assessment_edges (
+ tenant_id uuid NOT NULL,
+ subject_person_id uuid NOT NULL,
+ hypothesis_id uuid NOT NULL,
+ hypothesis_version bigint NOT NULL,
+ graph_release_ref text NOT NULL,
+ path_index integer NOT NULL CHECK(path_index>=0),
+ edge_position integer NOT NULL CHECK(edge_position>=1),
+ edge_id uuid NOT NULL,
+ from_node_id uuid NOT NULL,
+ to_node_id uuid NOT NULL,
+ PRIMARY KEY(tenant_id,hypothesis_id,hypothesis_version,path_index,edge_position),
+ FOREIGN KEY(tenant_id,subject_person_id,hypothesis_id,hypothesis_version,graph_release_ref)
+  REFERENCES fm_v14.m04_pathway_hypothesis_assessments
+   (tenant_id,subject_person_id,hypothesis_id,hypothesis_version,graph_release_ref),
+ FOREIGN KEY(tenant_id,graph_release_ref,edge_id,from_node_id,to_node_id)
+  REFERENCES fm_v14.m16_kg_edges
+   (tenant_id,release_ref,edge_id,from_node_id,to_node_id)
+);
+~~~
+
+在m16_kg_edges新增endpoint复合UNIQUE后，上述FK保证每条M04边引用确实属于该graph_release_ref，且from/to端点与M16权威图边一致。
+
+新增DEFERRABLE INITIALLY DEFERRED的m04_pathway_edge_chain_guard()：
+- 按tenant、hypothesis、version、path_index分组。
+- 每条path的edge_position必须从1开始连续递增，不允许缺号。
+- 按edge_position排序后，上一条to_node_id必须等于下一条from_node_id。
+- 同一路径不允许重复edge_id；同一edge可在不同path_index中重复出现。
+- 触发器在事务提交时核验，允许同一事务先插入assessment、再批量插入边行。
+- M16PathQueryResult的path_index/node_ids/edge_ids还须由M17通过结果Review Port独立复核；SQL连续性检查不能替代M17重放。
+
+#### C. M02 group/member表RLS与列权限目标片段
+
+~~~sql
+ALTER TABLE fm_v14.m02_observation_groups ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_observation_groups FORCE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_observation_group_members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fm_v14.m02_observation_group_members FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY observation_groups_read ON fm_v14.m02_observation_groups
+ FOR SELECT USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'));
+CREATE POLICY observation_groups_insert ON fm_v14.m02_observation_groups
+ FOR INSERT TO fm_v14_m02
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+
+CREATE POLICY observation_group_members_read ON fm_v14.m02_observation_group_members
+ FOR SELECT USING(fm_v14.has_scope(tenant_id,subject_person_id,'HEALTH_READ'));
+CREATE POLICY observation_group_members_insert ON fm_v14.m02_observation_group_members
+ FOR INSERT TO fm_v14_m02
+ WITH CHECK(fm_v14.has_scope(tenant_id,subject_person_id,'FACT_WRITE'));
+
+CREATE TRIGGER observation_groups_immutable
+ BEFORE UPDATE OR DELETE ON fm_v14.m02_observation_groups
+ FOR EACH ROW EXECUTE FUNCTION fm_v14.append_only();
+CREATE TRIGGER observation_group_members_immutable
+ BEFORE UPDATE OR DELETE ON fm_v14.m02_observation_group_members
+ FOR EACH ROW EXECUTE FUNCTION fm_v14.append_only();
+
+REVOKE ALL ON fm_v14.m02_observation_groups,
+              fm_v14.m02_observation_group_members FROM PUBLIC;
+GRANT SELECT,INSERT ON fm_v14.m02_observation_groups,
+                       fm_v14.m02_observation_group_members TO fm_v14_m02;
+
+GRANT SELECT (
+ tenant_id,subject_person_id,observation_group_ref,grouping_rule_version,
+ grouping_rule_sha256,grouping_basis,source_identity_key_version,
+ verified_by_actor_ref,verified_at,created_at
+) ON fm_v14.m02_observation_groups TO fm_v14_m04,fm_v14_m17;
+
+GRANT SELECT (
+ tenant_id,subject_person_id,observation_group_ref,grouping_rule_version,
+ fact_version_id,assigned_by_actor_ref,assigned_at
+) ON fm_v14.m02_observation_group_members TO fm_v14_m04,fm_v14_m17;
+~~~
+
+source_identity_hmac不在任何M04/M17列级GRANT中。PostgreSQL列级SELECT与现有FORCE RLS共同生效；不得另外授予M04/M17整表SELECT。
+
+#### D. M04关系表RLS与权限
+
+两个M04关联表均要求ENABLE/FORCE RLS、append_only触发器和以下策略语义：
+- SELECT：has_scope(tenant_id,subject_person_id,'HEALTH_READ')。
+- INSERT：仅fm_v14_m04，且has_scope(...,'HYPOTHESIS_WRITE')。
+- UPDATE/DELETE：append_only拒绝。
+- M04拥有SELECT/INSERT。
+- M17只获subject-scoped列级SELECT。
+
+M04路径assessment本体保留现有assessment_read/assessment_insert策略；在原M04角色授权之外新增M17列级SELECT，不增加全表权限。
+
+#### E. M04受控写入触发器的准确查询条件
+
+m04_pathway_assessment_guard()读取父假设：
+
+~~~sql
+SELECT task_id,knowledge_release_refs
+INTO parent_task_id,parent_release_refs
+FROM fm_v14.m04_clinical_hypotheses
+WHERE tenant_id=NEW.tenant_id
+  AND subject_person_id=NEW.subject_person_id
+  AND hypothesis_id=NEW.hypothesis_id
+  AND hypothesis_version=NEW.hypothesis_version;
+~~~
+
+以下任一条件不满足即拒绝：
+- 父假设不存在；
+- NEW.knowledge_release_ref不属于parent_release_refs；
+- 找不到同时满足tenant_id、subject_person_id、parent_task_id、path_query_invocation_id的m04_tool_invocations；
+- tool_name不是M16_PATH_QUERY；
+- external_state不是SUCCEEDED；
+- receipt_ref为空或空字符串。
+
+数据库触发器不能读取尚未获P0B-10批准的M16结果工件；因此graph_release_ref、request_sha256、result_sha256与M05 result_ref的端到端匹配仍由M04受控Port和M17 Review Port核验。
+
+#### F. M17列级读取授权
+
+P1当前m04_clinical_hypotheses、m04_hypothesis_evidence、m04_tool_invocations和m04_pathway_hypothesis_assessments没有授予M17完整读取链。新增：
+
+~~~sql
+GRANT SELECT (
+ tenant_id,subject_person_id,hypothesis_id,task_id,hypothesis_version,
+ hypothesis_code,status,knowledge_release_refs,rule_release_ref,created_at
+) ON fm_v14.m04_clinical_hypotheses TO fm_v14_m17;
+
+GRANT SELECT (
+ tenant_id,subject_person_id,hypothesis_id,hypothesis_version,fact_version_id
+) ON fm_v14.m04_hypothesis_evidence TO fm_v14_m17;
+
+GRANT SELECT (
+ tenant_id,subject_person_id,invocation_id,task_id,turn_id,node_ref,
+ tool_name,tool_version,canonical_args_hash,receipt_ref,external_state
+) ON fm_v14.m04_tool_invocations TO fm_v14_m17;
+
+GRANT SELECT (
+ tenant_id,subject_person_id,hypothesis_id,hypothesis_version,pathway_code,
+ knowledge_release_ref,graph_release_ref,path_query_invocation_id,
+ retrieval_receipt_ref,m07_ratio_receipt_refs,m08_rule_eval_receipt_ref,
+ evidence_tier,grade_level,independent_observation_groups,
+ observation_group_rule_version,observation_group_rule_sha256,
+ observation_group_verification_state,abnormality_severity,
+ confidence_band,intervention_target,alternative_explanation_refs,is_diagnosis
+) ON fm_v14.m04_pathway_hypothesis_assessments TO fm_v14_m17;
+~~~
+
+M17对两个新M04关联表也只获subject-scoped列级SELECT。现有runtime_read、assessment_read和M02 HEALTH_READ RLS继续生效；不得创建BYPASSRLS角色或SECURITY DEFINER宽权限读取函数。
+
+### 11.6 m16_release_queryable：生产门禁不变、合成查询单独开放
+
+新增函数只用于图节点/边受控查询：
+
+~~~sql
+CREATE FUNCTION fm_v14.m16_release_queryable(t uuid,r text)
+RETURNS boolean
+LANGUAGE sql STABLE SECURITY INVOKER
+SET search_path=pg_catalog,fm_v14 AS $$
+ SELECT CASE
+  WHEN t IS DISTINCT FROM fm_v14.ctx_tenant() THEN false
+  WHEN fm_v14.m16_release_active(t,r) THEN true
+  ELSE
+   current_database() ~ '^fm_v14_synthetic_[a-z0-9_]+$'
+   AND current_setting('fm_v14.synthetic_switch',true)='on'
+   AND current_user IN ('fm_v14_m04','fm_v14_m16')
+   AND EXISTS(
+    SELECT 1
+    FROM fm_v14.m16_knowledge_releases k
+    JOIN fm_v14.m16_release_seals s
+      ON s.tenant_id=k.tenant_id AND s.release_ref=k.release_ref
+    WHERE k.tenant_id=t AND k.release_ref=r
+      AND k.environment_scope='SYNTHETIC_DEV_SANDBOX_ONLY'
+      AND k.approval_status='SYNTHETIC_TEST_FIXTURE'
+      AND NOT k.enabled
+      AND k.valid_from<=statement_timestamp()
+      AND statement_timestamp()<k.valid_until
+      AND NOT EXISTS(
+       SELECT 1 FROM fm_v14.m16_release_revocations v
+       WHERE v.tenant_id=t AND v.release_ref=r
+      )
+   )
+ END
+$$;
+
+REVOKE ALL ON FUNCTION fm_v14.m16_release_queryable(uuid,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fm_v14.m16_release_queryable(uuid,text)
+ TO fm_v14_m04,fm_v14_m16;
+~~~
+
+m16_release_active()函数体必须逐字保持不变。仅修改两条图表策略：
+
+~~~sql
+ALTER POLICY m16_nodes_published ON fm_v14.m16_kg_nodes
+ USING(fm_v14.m16_release_queryable(tenant_id,release_ref));
+
+ALTER POLICY m16_edges_published ON fm_v14.m16_kg_edges
+ USING(fm_v14.m16_release_queryable(tenant_id,release_ref));
+~~~
+
+不得修改：
+- m16_kb_canonical_chunks的published策略；
+- m16_rag_eligible_chunks；
+- m16_kg_nodes_legacy_projection / m16_kg_edges_legacy_projection；
+- m16_retrieval_extensions.sql中的embedding_guard和embedding_release_active；
+- 任何生产Release审批、seal、有效期、revocation规则。
+
+合成开关只能由PG16 Harness在事务内通过set_config('fm_v14.synthetic_switch','on',true)设置；事务结束自动清理。它不是认证凭据，仍需合成数据库名、受限current_user、tenant/RLS、synthetic fixture字段、seal、有效期和未撤回全部通过。
+
+### 11.7 m16_recursive_path_contract.sql：确定性BFS Before/After
+
+Before的关键缺陷：
+
+~~~sql
+bounded AS MATERIALIZED (
+ SELECT * FROM walk
+ LIMIT (SELECT max_expansions+1 FROM params)
+)
+~~~
+
+没有ORDER BY，预算截断前的路径集合不确定。仅对selected最终排序不能修复此前已被不确定截掉的行。
+
+After目标：
+1. params的Release gate改为m16_release_queryable($1,$2)。
+2. walk使用PostgreSQL SEARCH BREADTH FIRST生成稳定BFS序号。
+3. 按该序号取max_expansions+1行，额外一行只用于证明超预算。
+4. frontier按depth统计path-state数量。
+5. selected只从预算内稳定前缀输出，按BFS序号分配从0开始的path_index。
+6. result_count=0才是NOT_FOUND。
+7. SQL无params结果行仍由Port映射为WAIT_RELEASE/拒绝，不得映射成NOT_FOUND。
+
+目标结构：
+
+~~~sql
+walk(node_id,node_path,edge_path,depth) AS (
+  -- 原始root与recursive term保持tenant/release/relation/cycle过滤
+  ...
+)
+SEARCH BREADTH FIRST BY node_path,edge_path SET bfs_order,
+bounded AS MATERIALIZED (
+ SELECT node_id,node_path,edge_path,depth,bfs_order
+ FROM walk
+ ORDER BY bfs_order
+ LIMIT (SELECT max_expansions+1 FROM params)
+),
+bounded_output AS MATERIALIZED (
+ SELECT node_id,node_path,edge_path,depth,bfs_order
+ FROM bounded
+ ORDER BY bfs_order
+ LIMIT (SELECT max_expansions FROM params)
+),
+frontier AS (
+ SELECT depth,count(*) AS cnt
+ FROM bounded
+ GROUP BY depth
+),
+stats AS (
+ SELECT count(*) AS discovered_states,
+        count(*) FILTER(WHERE depth>0) AS result_count,
+        coalesce((SELECT max(cnt) FROM frontier),0) AS max_frontier_seen
+ FROM bounded
+),
+selected AS (
+ SELECT row_number() OVER(ORDER BY bfs_order)-1 AS path_index,
+        node_path,edge_path,depth
+ FROM bounded_output
+ WHERE depth>0
+ ORDER BY bfs_order
+ LIMIT (SELECT max_rows FROM params)
+)
+~~~
+
+最终状态优先级：
+- discovered_states > max_expansions：TRUNCATED / MAX_EXPANSIONS。
+- result_count > max_rows：TRUNCATED / MAX_ROWS。
+- max_frontier_seen > max_frontier：TRUNCATED / MAX_FRONTIER。
+- result_count=0：NOT_FOUND。
+- 其他情况：OK_WITHIN_BOUNDED_SCOPE。
+
+SQL结果适配器必须把node_path/edge_path映射为M16PathQueryPath.node_ids/edge_ids；path_index稳定从0开始。TRUNCATED必须输出明确原因码。statement_timeout取消时产生ERROR/timeout执行回执，不产生NOT_FOUND或CLEAR。
+
+**预算定义：**
+- max_expansions是发现的path-state总数上限，包含depth=0根节点。
+- SQL多取一条哨兵记录只用于判定是否超限；selected不得输出哨兵记录。
+- max_frontier是单个BFS depth的path-state数量上限，包含根节点层，不是整个queue长度。
+- max_rows只统计depth>0的结果路径。
+
+### 11.8 m16_m03_reference.py：Python/SQL相同算法语义
+
+当前Python实现存在：
+- 输出node_codes，而SQL输出node UUID路径；
+- 成功状态为OK，而SQL为OK_WITHIN_BOUNDED_SCOPE；
+- Python按整个queue长度判断max_frontier，而SQL按depth分组；
+- Python的路径状态和SQL返回的状态结构不完全一致。
+
+After必须：
+1. nodes同时建立canonical_code→node_id映射，输出node_ids而不是node_codes。
+2. 以BFS分层处理；每层按edge_id、node_id确定性排序。
+3. max_frontier定义为单个depth的path-state数量，包含根节点层。
+4. max_expansions定义为发现的path-state总数，包含根节点；SQL的max_expansions+1哨兵与Python完全一致。
+5. max_rows只计算depth>0的路径结果。
+6. 统一状态名：OK_WITHIN_BOUNDED_SCOPE、TRUNCATED、NOT_FOUND、WAIT_RELEASE、ERROR。
+7. 输出path_index、node_ids、edge_ids、depth，路径索引和SQL一致。
+8. 节点/边输入顺序打乱后，输出路径顺序与result_sha256不变。
+
+Canonical Hash：
+- request_sha256覆盖authenticated tenant、graph_release_ref、start_node_code、pathway_code、direction、排序去重后的allowed_relations、全部预算参数和include_action_constraints。
+- result_sha256覆盖request_sha256、graph_release_ref、status、稳定paths、truncation_reason_code、algorithm_version、sql_contract_sha256及clinical_completeness_claim=false。
+- executed_at不进入result_sha256，避免相同输入/结果因时间戳不同产生不同Hash。
+- M04 canonical_args_hash必须按同一规范化函数计算，且等于M16PathQueryResult.request_sha256。
+- M05 result_hash必须等于M16PathQueryResult.result_sha256。
+
+M16PathQueryResult的持久化工件Owner仍由P0B-10/P0B-12决定；本节不新增第二Archive或虚构M16回执表。
+
+### 11.9 测试文件 Before/After
+
+tests/test_p0a_python_schema_alignment.py：
+- 保留Python AST、JSON Schema、Manifest三方一致性审计。
+- 94模型改为最终生成后真实模型数101。
+- 1,111字段断言必须在生成器执行后按实际字段数更新；不准预估。
+- 增加M04PathwayHypothesisDraft不含group refs/count/Release/Invocation字段的断言。
+- 增加M04最终Proposal中independent_observation_groups最小值为0、HIGH必须VERIFIED的断言。
+- 增加M16RetrievalReceipt.release_ref等于knowledge_release_ref的模型校验测试。
+- 增加M16PathQueryResult路径节点/边数量、depth、状态与Hash字段测试。
+
+新增静态测试tests/test_r03_contracts.py：
+- source_context_kind默认UNKNOWN；REPORT_FIELD不能自动成为独立样本组。
+- 同rule_version不同grouping_rule_sha256或key_version必须拒绝。
+- 同fact_version同rule_version只能归属一个group。
+- HMAC字段不能进入M04/M17 DTO。
+- M04 Draft不能提交group计数、group refs、graph_path_edge_refs、path_query_invocation_id。
+- Final Proposal的count/ref/state不一致必须拒绝。
+- PathQuery的allowed_relations规范化排序去重。
+- SQL/Python状态枚举和canonical hash字段一致。
+- deep_patch fragment规范化后在core_contracts.sql中恰好出现一次且位于PEV GUARD前。
+- Crosswalk builder连续运行两次输出相同Hash，且不改变ports/events人工签核区。
+
+扩展现有tests/pg16_contract_regression.sql：
+- 同一标本多个fact_version只能归为一个group。
+- 同一报告不同标本只有身份可核验时才能分组。
+- 未知来源不得创建verified group。
+- 同一fact在同rule version重复归组拒绝。
+- 跨tenant/subject group-member FK拒绝。
+- M04 relation集合缺失、额外、重复、计数篡改、rule hash错配均在事务提交时拒绝。
+- M04 invocation跨task/subject/tool、非SUCCEEDED、receipt_ref为空均拒绝。
+- path edge跨release、错误endpoint、position不连续、节点不连续均拒绝。
+- M17可以读取最小列，但不能读取HMAC列；不能直接SELECT未授权的M05 Archive或M16全量表。
+
+扩展现有tests/pg16_m16_m03_regression.sql：
+- 保留原跨release边拒绝、synthetic release inactive、legacy表权限、quarantine隔离等负向断言。
+- 新增SYN-01至SYN-15真实SQL路径测试，必须由fm_v14_m04或fm_v14_m16受限角色在一次性合成PG16数据库执行。
+- 至少建立同一synthetic release的A→B路径，调用原m16_recursive_path_contract.sql，验证node_ids/edge_ids/path_index/status。
+- synthetic fixture的m16_release_active仍必须为false；只有m16_release_queryable在合成开关下为true。
+- chunks、embedding、RAG view、legacy projections仍不得读取synthetic fixture。
+
+所有PG16测试只能在新建一次性fm_v14_synthetic_*数据库中执行并ROLLBACK；不连接生产数据库、不使用真实患者数据、不招募真实用户。
+
+### 11.10 ownership_registry.json与contract_manifest.json
+
+Owner Registry新增4个物理对象，全部保持OWNED_CANDIDATE / NOT_APPROVED：
+
+| object_name | module_owner | authoritative_write_owner | read_contract_owner |
+|---|---|---|---|
+| m02_observation_groups | M02 | M02/FACT01 | M02完整；M04/M17列级只读 |
+| m02_observation_group_members | M02 | M02/FACT01 | M02完整；M04/M17列级只读 |
+| m04_pathway_assessment_observation_groups | M04 | M04 | M04完整；M17 subject-scoped只读 |
+| m04_pathway_assessment_edges | M04 | M04 | M04完整；M17 subject-scoped只读 |
+
+Manifest：
+- models新增7个模型。
+- files更新core_schemas.py、core_contracts.schema.json、core_contracts.sql、deep_patch_extensions.fragment.sql、deep_patch_field_crosswalk.json、m16_recursive_path_contract.sql、m16_m03_reference.py、ownership_registry.json、README和相关测试文件的bytes/SHA-256。
+- 新增CR候选状态R03-CR-01、R03-CR-04、R03-CR-07，全部OPEN_NOT_APPROVED。
+- M02、M04、M16的production_enabled均保持false。
+- 不新增m16_path_query_results物理表；M16结果工件的持久化Owner仍等待P0B-10/P0B-12。
+- M04 runtime persistence extension与DEV05 worker extension保持独立，不因R03顺带改动。
+
+### 11.11 P0A Global Crosswalk生成器的精确职责
+
+新增build_p0a_global_contract_crosswalk.py是获批后才实施的只读源清单生成工具，不是自动审批器。
+
+输入：
+- contract_manifest.json；
+- core_contracts.schema.json；
+- ownership_registry.json；
+- core_contracts.sql；
+- deep_patch_extensions.fragment.sql；
+- m04_runtime_extensions.sql；
+- m00_dev05_worker_extensions.sql；
+- DEV04 EventEnvelope schema；
+- 当前p0a_global_contract_crosswalk.json中的人工维护区。
+
+生成规则：
+1. models与Schema $defs逐项一一对应。
+2. Registry对象和SQL物理表分别生成Object行；逻辑模型、物理表、视图不自动认定语义等价。
+3. 每个Schema字段生成唯一Field行；SQL目标默认sql:OWNER_REVIEW，disposition=OWNER_DECISION，approval_status=PENDING_OWNER。
+4. 不通过字段同名推断SQL语义映射。
+5. 读取并保留现有ports/events分区、人工签核、evidence_ref和PENDING状态；不得重置、删除或自动批准。
+6. 输入缺失、源重复、模型/Schema不一致、人工签核区无法安全保留时直接FAIL，不生成覆盖文件。
+7. 同一输入运行两次，输出必须字节级相同。
+8. 新增模型/物理表后自动更新源清点数，但不能把清点PASS解释为Owner批准。
+9. fragment只用于与core_contracts.sql内嵌块做一致性检查，不作为第二份SQL表清单重复计数。
+
+### 11.12 本轮工程草案验收门
+
+本节完成后，只能认定“Before/After候选工程草案已形成”。以下项目仍是独立阻断：
+- M02 Owner确认source_context_kind和分组算法。
+- M04 Owner确认Final Proposal与调用账本关联。
+- M16 Owner确认双Release和路径结果工件合同。
+- M05/M00/M04/M16完成P0B-10/P0B-12结果存储Owner裁决。
+- M17批准历史Review Port和最小读取权限。
+- M00/DB Owner批准合成PG16部署门禁。
+- 正式CR签核后才能修改SingleSource候选文件。
+- PG16真实合成数据库正向/负向测试通过后，才能申请Codex开发准入。
+
+未取得以上决议前，不执行DDL，不改SingleSource，不运行PG16，不合并main，不启动产品编码。
