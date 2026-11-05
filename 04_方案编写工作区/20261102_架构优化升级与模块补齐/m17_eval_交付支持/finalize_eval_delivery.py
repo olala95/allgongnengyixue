@@ -32,7 +32,7 @@ readme.write_text('''# 本轮修改清单与阅读顺序
 6. [07 M07计算与M09求解](07_M07确定性营养计算与M09多目标配餐运筹求解器工程规格_V1.0候选版.docx)及[08 M11正式计划与M17双侧审核](08_M11正式健康计划版本与M17专业审核双侧闭环工程规格_V1.0候选版.docx)。
 7. [09 M17四角色隔离仿真与独立断言](09_M17虚拟用户四角色隔离仿真与独立断言评测系统工程规格_V1.0候选版.docx)：25组硬断言、真值不可见、PG16独立裁判及10人30天覆盖。
 8. [11 开发包路线图与验收台账 V0.2](11_Codex开发包路线图与验收台账_V0.2候选版.xlsx)：10 Pack、32任务、96条分层证据；6个工作表。黄色单元格填写真实执行证据；初态NOT_RUN/HOLD。
-9. [SingleSource使用说明](00_统一代码契约_SingleSource/README_契约使用与隔离运行.md)与core_contracts.sql、core_schemas.py、自动JSON Schema、ownership_registry.json及各模块种子/参考函数。本轮仿真设计未修改SingleSource。
+9. [SingleSource使用说明](../../00_权威合同_SingleSource/README_契约使用与隔离运行.md)与core_contracts.sql、core_schemas.py、自动JSON Schema、ownership_registry.json及各模块种子/参考函数。本轮仿真设计未修改SingleSource。
 10. [验证记录与待审批事项](验证记录与待审批事项.md)、[本轮验证结果](m17_eval_验证结果.json)、[全套SHA256清单](SHA256_全套交付清单.json)及[核验回执](SHA256_全套核验回执.json)。
 
 各Word同名Markdown可搜索和审阅；Word排版为正式候选交付。m17_eval_交付支持保存设计注册表、300日索引、只读SQL模板、构建与复现脚本；它不是已部署评测平台。缓存中的原始提取/私有oracle副本仅供本轮审阅，不得打入业务Agent镜像。
