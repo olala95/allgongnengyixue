@@ -6,7 +6,7 @@ M07负责可追溯Decimal计算；M09保持全部安全硬约束，区分MILP II
 
 ## 代码与复现
 
-- `00_统一代码契约_SingleSource/core_contracts.sql`：四模块新增31张PG16隔离表、RLS、复合外键、不可变/CAS及本地激活守卫。
+- `../../00_权威合同_SingleSource/core_contracts.sql`：四模块新增31张PG16隔离表、RLS、复合外键、不可变/CAS及本地激活守卫。
 - `core_schemas.py`与自动生成的`core_contracts.schema.json`：严格合同；参数名绑定精确事实版本，数值使用十进制字符串，正式内容和完整依赖指向不可变快照。
 - `m07_m09_m11_m17_reference.py`：纯函数合成参考，不是生产服务。小型穷举必须显式开启，不能充当MILP、CP-SAT或IIS实现。
 - `tests/test_m07_m09_m11_m17_contracts.py`：计算、营养/批次/预算/文字、安全审核、同版确认、K1门禁负向回归。
