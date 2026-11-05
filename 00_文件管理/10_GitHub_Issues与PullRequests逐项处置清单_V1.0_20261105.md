@@ -9,12 +9,12 @@
 
 ## 1. 执行摘要
 
-- 当前开放PR：6个（#2、#3、#9、#14、#15、#16），全部Draft；本次检查到6个PR均无正式Review提交。
+- 当前开放PR：6个（#2、#3、#9、#14、#16、#17），全部Draft；PR #15已关闭未合并；当前6个开放PR均无正式Review提交。
 - 当前开放Issue：5个（#4、#5、#6、#11、#12）。
-- 六个开放PR合计230条文件变更记录，涉及214个不同路径；跨PR存在重复修改。
-- PR #2是150文件、585提交的大型综合候选；PR #3是31文件研究/工作簿候选；PR #9是38文件全局审查/GDEC-04交付；PR #14是7文件P0治理；PR #15只有README；PR #16是3文件M03/M04专项。
+- 六个开放PR合计294条文件变更记录，涉及277个不同路径；跨PR存在重复修改。
+- PR #2是150文件/585提交的大型综合候选；PR #3是32文件/91提交研究与V0.3候选；PR #9是38文件/143提交全局审查与GDEC-04；PR #14是9文件P0治理；PR #16是3文件/11提交/11提交M03/M04专项（已堆叠在#17上）；PR #17是62文件/41提交SingleSource物理归位。
 - PR #8已关闭未合并，其4个变更路径全部包含在PR #9中，应视为被PR #9替代的历史PR，不重开。
-- P0 Judge隔离仍是最高阻断：2026-11-05实时扫描19/19分支tip树级清洁，但17个PR refs中仍有6个可读取受限路径；本地Stage A只完成部分历史改写，17个归档分块仍可达，Stage A2和远端推送未完成；私有仓库迁移已核验，ACL未独立验证。
+- P0 Judge隔离仍是最高阻断：最新只读扫描21/21分支tip树级清洁；18个PR refs中仍有6个可读取受限路径。旧Stage A镜像曾发现17个归档分块对象可达；本轮未完成当前远端全历史对象复扫，Stage A2和远端推送未完成；私有仓库迁移已核验，ACL未独立验证。
 - 不允许把静态测试、合成参考模型或候选PG16测试写成产品E2E、官方M17 PASS、临床有效性或生产放行。
 
 ## 2. 当前开放PR总表
@@ -22,18 +22,18 @@
 | PR | 标题 | 文件数 | 提交数 | 状态 | 分支 | 比较状态 |
 |---|---|---:|---:|---|---|---|
 | [#2](https://github.com/olala95/allgongnengyixue/pull/2) | 功能医学健康管理Agent全架构升级与P0/P1候选整改 | 150 | 585 | Draft | `research/full-agent-technology-transfer-v1` | diverged / behind main 4; mergeable=false |
-| [#3](https://github.com/olala95/allgongnengyixue/pull/3) | 七大方向国际研究对标与架构升级补充规格 V1.0 | 31 | 84 | Draft | `research/20261104-seven-directions-v1` | diverged / behind main 4; mergeable=false |
+| [#3](https://github.com/olala95/allgongnengyixue/pull/3) | 七大方向国际研究对标与架构升级补充规格 V1.0 | 32 | 91 | Draft | `research/20261104-seven-directions-v1` | diverged / behind main 4; mergeable=false |
 | [#9](https://github.com/olala95/allgongnengyixue/pull/9) | 全局架构总审查与P0决议执行矩阵 | 38 | 143 | Draft | `audit/20261104-global-architecture-v1-rebased` | diverged / behind main 2; mergeable=true but Draft |
-| [#14](https://github.com/olala95/allgongnengyixue/pull/14) | Judge历史引用审查与P0 Runbook | 7 | 24 | Draft | `p0/judge-pr-ref-audit-20261104` | ahead / behind 0 |
-| [#15](https://github.com/olala95/allgongnengyixue/pull/15) | 项目首页导航简化 | 1 | 1 | Draft | `codex/simplify-project-navigation` | ahead / behind 0 |
-| [#16](https://github.com/olala95/allgongnengyixue/pull/16) | M03/M04长期记忆与自主运行统一整改 | 3 | 4 | Draft | `research/m03-m04-memory-runtime-v1` | ahead / behind 0 |
+| [#14](https://github.com/olala95/allgongnengyixue/pull/14) | Judge历史引用审查与P0 Runbook | 9 | 43 | Draft | `p0/judge-pr-ref-audit-20261104` | pending stack on #17; do not merge to main yet |
+| [#16](https://github.com/olala95/allgongnengyixue/pull/16) | M03/M04长期记忆与自主运行统一整改 | 3 | 11 | Draft | `research/m03-m04-memory-runtime-v1` | stacked on #17; ahead 11 / behind 0 |
+| [#17](https://github.com/olala95/allgongnengyixue/pull/17) | SingleSource唯一契约目录物理归位与引用修复 | 62 | 41 | Draft | `cleanup/20261105-singlesource-physical-consolidation` | ahead 41 / behind 0; static CI PASS |
 
 ### 2.1 统一处理原则
 
 1. 全部PR继续保持Draft，直至P0历史/refs清理、目标分支同步、文件权威关系和Owner/CR门禁满足。
 2. 不按“PR显示mergeable=true”直接合并；PR #9虽显示mergeable，但仍是Draft且相对main落后2个提交。
 3. PR #2/#3分别落后main 4个提交且compare为diverged；不能直接合并。
-4. PR #14/#15/#16相对main目前没有behind提交，但仍受P0历史refs治理、内容合并和审核门禁约束。
+4. PR #16已堆叠在PR #17分支上；PR #14尚待堆叠。PR #17相对main无behind提交，静态CI通过，但所有相关PR仍受P0历史/refs治理和正式审核门禁约束。
 5. 六个开放PR当前均无正式Review提交；不得把作者自审、CI成功或AI审查写成Owner批准。
 
 ## 3. Issues逐项处置
@@ -50,7 +50,7 @@
 
 根据PR #14中的Runbook与source_inventory：
 - 独立私有Judge仓库已存在，原始ZIP/DOCX迁移并完成源SHA256/包结构核验；“创建私有仓库”不应继续作为未完成项。
-- 截至2026-11-04，14/14分支tip的7个受限路径不存在；2026-11-05实时复核扩大到19/19分支tip，仍未发现7条受限路径。
+- 截至2026-11-04，14/14分支tip的7个受限路径不存在；2026-11-05实时复核扩大到21/21分支tip，仍未发现7条受限路径。
 - 仍未完成：Git历史改写、GitHub管理的旧PR refs清理、ACL独立验证、Judge Runner只读ALLOW、Codex/业务Agent真实身份DENY、四角色物理隔离和M17独立PG16运行。
 - 因此Issue #11必须保持OPEN / P0 HOLD；不得因迁移完成或当前树清洁而关闭。
 
@@ -77,7 +77,7 @@ Issue #12当前描述容易让人误认为`p1/unified-specifications-v2`相对ma
   - `99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt`
   - `99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt`
 - PR #2 × PR #9：3个重复路径
-  - `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql`
+  - `00_权威合同_SingleSource/core_contracts.sql`
   - `90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx`
   - `90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip`
 - PR #2 × PR #14：2个重复路径
@@ -116,7 +116,7 @@ PR #14的Runbook/source_inventory显示：
 - Oracle派生文本旧refs子集为PR #1、#2、#8。
 - 上述6个refs不是“6个当前开放PR”：#1/#7/#10已合并，#8已关闭未合并，#2/#3仍开放。
 
-**P0仍为OPEN / HOLD。** Stage A本地预演处理967个提交/27个refs，7条直接路径零命中，但17个归档分块仍可达；650个非受限成员的同路径副本已通过前置保全评估，仍需在新快照Stage A2复核。当前19/19分支tip树级清洁，但17个PR refs中仍有6个可读取受限路径。旧Stage A快照已过期，禁止直接推送。Stage A2、Owner批准后的远端历史改写、GitHub Support处理、旧clone/缓存处置、身份DENY/ALLOW和M17隔离验收完成前，不合并会传播旧历史的PR。不得恢复DOCX、ZIP或任何Oracle/完整未来场景派生缓存。
+**P0仍为OPEN / HOLD。** Stage A本地预演处理967个提交/27个refs，7条直接路径零命中，但17个归档分块仍可达；650个非受限成员的同路径副本已通过前置保全评估，仍需在新快照Stage A2复核。当前21/21分支tip树级清洁，但18个PR refs中仍有6个可读取受限路径。旧Stage A快照已过期，禁止直接推送。Stage A2、Owner批准后的远端历史改写、GitHub Support处理、旧clone/缓存处置、身份DENY/ALLOW和M17隔离验收完成前，不合并会传播旧历史的PR。不得恢复DOCX、ZIP或任何Oracle/完整未来场景派生缓存。
 
 ### 5.1 PR #14元数据审查提醒
 
@@ -147,7 +147,7 @@ PR #14的Runbook/source_inventory显示：
 **建议：保留，独立收口。**
 
 - 保留：七大方向国际研究对标、R7任务去重、M16 DOCX/Markdown差异裁决、V0.3逐表审计、Owner/RACI和审计脚本。
-- V0.3工作簿保留候选状态：43项任务、129条EV、79条用例映射、37条独立断言。
+- PR #3当前为32个文件、91个提交；V0.3工作簿候选为43项任务、129条EV、79条用例映射、37条独立断言。
 - 37 PASS / 1 NOT_RUN / 0 FAIL；唯一NOT_RUN是正式候选工作簿的WPS重算、另存、关闭后重读验证。WPS COM身份和只读打开已验证；原件模块开发包的WPS ListObjects.Count为0，诊断副本创建T_1_DIAG并保存成功，但尚未修复正式候选文件。Microsoft Excel不是本项目验收要求。
 - 合并前完成P0历史refs清理、与PR #14/#9/#16索引冲突整合、V0.3桌面验证和Owner/CR审查。
 - 结论：保留为研究与台账候选PR，不与PR #2合并成大包。
@@ -173,23 +173,32 @@ PR #14的Runbook/source_inventory显示：
 - source_inventory做敏感元数据最小化审查。
 - 结论：P0文档交付可保留，P0问题本身仍未关闭。
 
-### PR #15｜项目首页导航
+### PR #15｜项目首页导航（已关闭，未合并）
 
-**建议：并入PR #14后退役。**
+**处置：已由PR #14吸收导航价值后关闭。**
 
-- 唯一文件为`README.md`。
-- 把有价值的“从这里开始/按任务找文件”导航整合到PR #14的README。
-- 整合并验证后，将PR #15标记为被PR #14替代并关闭；整合前不要关闭，也不要单独合并造成README覆盖。
+- 唯一文件为`README.md`；PR #15关闭但不删除分支或历史。
+- 根README已保留其“从这里开始/按任务找文件”导航，并以PR #14的P0状态为安全基准。
 
 ### PR #16｜M03/M04长期记忆与自主运行
 
-**建议：独立保留。**
+**建议：独立保留，已堆叠在PR #17上。**
 
-- 保留M03/M04统一架构规格和新增开发任务/Owner/CR/11号台账V0.4映射。
+- 保留M03/M04统一架构规格和新增开发任务/Owner/CR/11号台账V0.4映射；PR #16已堆叠在PR #17分支上，当前PR差异仅3个文件。
 - 与PR #9的GDEC-03做字段、Owner、MemoryView、Profile Projection、DecisionContext、Checkpoint和事件边界交叉映射。
 - PR #16不是替代PR #9的GDEC-03；PR #9定义架构权属提案，PR #16提供M03/M04详细工程规格。
-- V0.4是候选任务映射，不可覆盖V0.3候选工作簿；先统一任务ID、Pack归属和差异，再生成唯一工作簿。
+- PR #16映射已修正：保留P06-05的EV-127—129，四项M03/M04增量使用EV-130—141；V0.4目标47任务/141 EV。当前不生成新XLSX，须用户明确授权后才制作唯一V0.4。
 - 维持PROPOSED_NOT_APPROVED / NOT_FOR_CODEX / NO_DDL / NO_PRODUCTION_EVENT。
+
+### PR #17｜SingleSource唯一契约目录物理归位
+
+**建议：作为PR #14/#16的目录前置，独立审查。**
+
+- 26个SingleSource文件从04工作区物理移动到仓库根目录`00_权威合同_SingleSource/`，旧目录在PR #17候选树已清空。
+- 25/26个Git Blob保持原样；唯一变化为README运行路径/链接说明。
+- 修复工作区Python引用、测试脚本、M02 psql `\\ir`入口、模块README和索引。
+- 静态CI通过：根目录唯一性、旧路径回归、Python语法、DDL包装目标和指定相对链接检查。
+- 该CI不等于PG16、M17、产品E2E或生产审批；PR #17仍Draft，P0历史清理完成前不合并。
 
 ## 7. 已关闭PR的历史处置
 
@@ -199,16 +208,17 @@ PR #14的Runbook/source_inventory显示：
 | #7 | 全库整理与导航索引更新 | 已合并 | 2026-11-04 | 已合并，但source_inventory仍列出旧PR ref，纳入P0历史清理。 |
 | #8 | 全局架构总图与20个逻辑实现单元完整性审查 | 已关闭、未合并 | — | 4个变更路径全部包含在PR #9；作为历史PR归档，不重开。 |
 | #10 | 第二轮仓库治理：补齐版本入口与Judge隔离风险 | 已合并 | 2026-11-04 | 已合并，但source_inventory仍列出旧PR ref，纳入P0历史清理。 |
+| #15 | 项目首页导航简化 | 已关闭、未合并 | — | 导航价值已吸收到PR #14根README；保留原分支和历史，不再重开。 |
 
 ## 8. 推荐执行顺序
 
-1. **先完成P0 #11**：用当前19分支/17 PR refs新快照执行Stage A2（7条受限路径+17个归档分块），复核650个非受限成员保全；Owner批准后才做远端推送，再处理GitHub Support、ACL、旧clone/缓存和真实身份DENY/ALLOW。
+1. **先完成P0 #11**：用当前19分支/18 PR refs新快照执行Stage A2（7条受限路径+17个归档分块），复核650个非受限成员保全；Owner批准后才做远端推送，再处理GitHub Support、ACL、旧clone/缓存和真实身份DENY/ALLOW。
 2. **同步PR #14安全治理文档**：核对14/14分支tip、六个旧PR refs、source_inventory元数据；P0仍HOLD。
 3. **收口PR #9**：GDEC-04文件保持一个候选交付包；将core_contracts.sql独立审查；补充71个Owner/CR物理映射缺口计划。
 4. **收口PR #16**：完成M03/M04与GDEC-03、M00/M02/M08/M11/M17的唯一Owner和任务映射。
 5. **收口PR #3**：研究文件、V0.3工作簿、M16权威源裁决和审计脚本作为独立交付。
 6. **拆分PR #2**：不整体合并，按P0/P1/SingleSource/运行时参考资产拆成小PR。
-7. **整合PR #15**：将README导航并入PR #14，验证后关闭PR #15。
+7. **PR #15已退役**；继续审查PR #17，并将PR #14堆叠在PR #17之后。
 8. **统一Issue #4/#5/#6/#12**：依赖和状态同步，Owner/专业审核缺失的项目保持HOLD。
 
 ## 9. 合并前统一检查清单
@@ -229,6 +239,8 @@ PR #14的Runbook/source_inventory显示：
 本清单基于GitHub PR/Issue元数据、文件路径、分支比较和选定关键文件/测试证据形成。它不是对全部230条变更的逐行代码安全审计，也不替代模块Owner、CR、医学专业人员或安全负责人的正式批准。若后续文件内容与路径级推断不一致，应以文件内容审查为准并更新版本。
 
 ## 11. PR逐文件处置矩阵
+
+> **2026-11-05更新：** 下方PR #2/#9中的`04_方案编写工作区/.../00_统一代码契约_SingleSource/`是其分支上的历史源路径；在抽取任何有效合同增量时，目标路径必须改为仓库根目录`00_权威合同_SingleSource/`。不得将旧目录重新引入。
 
 | 决策码 | 含义 |
 |---|---|
@@ -484,21 +496,28 @@ PR #14的Runbook/source_inventory显示：
 | #14 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_验证结果.json` | KEEP-状态证据 | 保留NOT_RUN/HOLD快照；其中M17全量PG16 NOT_RUN不等于GDEC-04候选PG16回归未通过。 |
 | #14 | `README.md` | NAV-唯一入口 | 整合到一个根README；采用PR #14最新P0状态并吸收PR #15导航优化。 |
 
-### PR #15｜项目首页导航简化
+### PR #15｜项目首页导航简化（已关闭、未合并）
 
 | PR | 文件路径 | 处置建议 | 处置理由/后续动作 |
 |---|---|---|---|
-| #15 | `README.md` | NAV-唯一入口 | 整合到一个根README；采用PR #14最新P0状态并吸收PR #15导航优化。 |
+| #15 | `README.md` | RETIRED-NAV | 有价值导航已吸收到PR #14根README；保留关闭PR及分支历史，不再合并。 |
 
-### PR #16｜M03/M04长期记忆与自主运行统一整改
+### PR #16｜M03/M04长期记忆与自主运行统一整改（已堆叠在PR #17）
 
 | PR | 文件路径 | 处置建议 | 处置理由/后续动作 |
 |---|---|---|---|
 | #16 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/README_本轮修改清单与阅读顺序.md` | NAV-工作区入口 | 合并PR #3研究台账与PR #16 M03/M04入口，保持一个工作区阅读入口。 |
 | #16 | `04_方案编写工作区/20261104_M03M04长期记忆与自主运行统一整改/01_M03长期记忆与M04自主运行统一架构整改规格_V1.0候选版.md` | KEEP-M03M04候选 | PR #16独立保留；与GDEC-03交叉映射，不重复定义Owner；PROPOSED_NOT_APPROVED/NOT_FOR_CODEX/NO_DDL。 |
-| #16 | `04_方案编写工作区/20261104_M03M04长期记忆与自主运行统一整改/02_M03M04新增开发任务_Owner决议_CR与11号台账V0.4映射_V0.1.md` | KEEP-M03M04候选 | PR #16独立保留；与GDEC-03交叉映射，不重复定义Owner；PROPOSED_NOT_APPROVED/NOT_FOR_CODEX/NO_DDL。 |
+| #16 | `04_方案编写工作区/20261104_M03M04长期记忆与自主运行统一整改/02_M03M04新增开发任务_Owner决议_CR与11号台账V0.4映射_V0.1.md` | KEEP-M03M04候选 | 保留47任务/141 EV候选映射；P06-05独占EV-127—129，PR #16四项使用EV-130—141；不生成新XLSX，PROPOSED_NOT_APPROVED/NOT_FOR_CODEX/NO_DDL。 |
 
 
+
+### PR #17｜SingleSource物理归位
+
+| PR | 文件路径 | 处置建议 | 处置理由/后续动作 |
+|---|---|---|---|
+| #17 | `00_权威合同_SingleSource/`（26个文件） | KEEP-唯一候选合同源 | 物理归位已通过静态CI；不修改Schema/DDL语义，不代表Owner/CR批准。 |
+| #17 | `.github/workflows/singlesource-layout-check.yml` | KEEP-静态CI | 仅检查目录唯一性、路径、语法和链接；不冒充PG16/E2E/M17验收。 |
 
 ## 5.2 2026-11-05 Stage A与实时refs复核
 
@@ -507,5 +526,5 @@ PR #14的Runbook/source_inventory显示：
 - Stage A本地改写已执行：git-filter-repo 2.47.0处理967个提交，27个refs SHA变化；7条直接路径及已知Blob在本地改写镜像中零命中。
 - Stage A未完成：第03卷8个、第05卷9个，共17个codex-import分块仍可达，包含7个受限成员；因此不能判定全历史清理PASS。
 - 归档保全前置审查：657个成员中7个受限、650个非受限；650个非受限成员在Stage A main历史中有同路径SHA256副本（417个历史版本、233个main tip版本）。Stage A2必须在新快照重验。
-- 2026-11-05实时扫描：19/19分支tip树级清洁；0个标签；17个PR refs中6个仍有受限路径。树级扫描不等于全历史扫描。
+- 2026-11-05实时扫描：19/19分支tip树级清洁；0个标签；18个PR refs中6个仍有受限路径。树级扫描不等于全历史扫描。
 - Stage A快照已过期；Stage A2必须重新冻结和抓取19个分支、0个标签、17个PR refs。旧镜像不得直接推送。
