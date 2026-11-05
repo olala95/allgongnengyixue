@@ -826,7 +826,7 @@ class M16PathQueryResult(Contract):
     max_depth: Annotated[int, Field(ge=1, le=6)]
     max_rows: Annotated[int, Field(ge=1, le=200)]
     max_frontier: Annotated[int, Field(ge=1, le=1000)]
-max_expansions: Annotated[int, Field(ge=1, le=5000)]
+    max_expansions: Annotated[int, Field(ge=1, le=5000)]
     statement_timeout_ms: Annotated[int, Field(ge=1, le=1500)]
     include_action_constraints: bool = False
     status: Literal[
@@ -1382,6 +1382,7 @@ After目标：
 7. SQL无params结果行仍由Port映射为WAIT_RELEASE/拒绝，不得映射成NOT_FOUND。
 
 目标结构：
+下列递归CTE只定义目标排序与状态语义，不代表已经批准为最终执行器；是否采用必须通过PG16 EXPLAIN证明max_expansions确实限制实际展开量。若ORDER BY触发全量物化，必须改用后文的有界PL/pgSQL执行器。
 
 ~~~sql
 walk(node_id,node_path,edge_path,depth) AS (
@@ -1434,6 +1435,31 @@ SQL结果适配器必须把node_path/edge_path映射为M16PathQueryPath.node_ids
 **预算定义：**
 
 **优先执行器合同（推荐）：** 新增M16-owned的只读函数fm_v14.m16_path_query_bounded(...)，LANGUAGE plpgsql STABLE SECURITY INVOKER，固定search_path；只使用内存数组/JSONB保存当前frontier和next_frontier，不创建临时表、不写数据库。函数每层按父path的(edge_ids,node_ids)稳定顺序遍历，每个父节点的出边按edge_id、next_node_id排序；每层形成完整next_frontier后再进入下一层。这样BFS顺序可重放，max_expansions可在生成下一条path-state前硬停止，max_frontier可按层计数，max_rows可限制结果数组。函数返回status、paths、truncation_reason_code、discovered_states、max_frontier_seen；外层M16适配器补齐tenant、hash、Release和时间字段。
+
+建议函数签名：
+
+~~~sql
+CREATE FUNCTION fm_v14.m16_path_query_bounded(
+ t uuid, r text, start_node_code text, pathway_code text,
+ direction text, allowed_relations text[],
+ max_depth integer, max_rows integer, max_frontier integer,
+ max_expansions integer, include_action_constraints boolean
+) RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY INVOKER
+SET search_path=pg_catalog,fm_v14;
+~~~
+
+算法伪代码必须固定为：
+1. 校验t=ctx_tenant()且m16_release_queryable(t,r)为true。
+2. 找到root node；不存在返回NOT_FOUND。
+3. frontier初始化为仅含root的depth=0状态，discovered_states=1。
+4. 当前frontier按(edge_ids,node_ids)排序；每个父状态的候选出边按(edge_id,next_node_id)排序。
+5. 逐层生成next_frontier；每个新状态包含完整node_ids、edge_ids和depth。
+6. discovered_states允许暂时达到max_expansions+1作为超限哨兵；最终paths只输出前max_expansions个状态。
+7. 每层记录frontier count；结果路径数只计算depth>0。
+8. 状态优先级固定为MAX_EXPANSIONS、MAX_ROWS、MAX_FRONTIER、NOT_FOUND、OK_WITHIN_BOUNDED_SCOPE。
+9. 所有排序、状态与Python参考实现使用相同的UUID规范化和比较规则。
+
 - 该函数不得使用TEMP TABLE、INSERT/UPDATE或SECURITY DEFINER，必须能在现有READ ONLY事务内执行。
 - 如果采用此函数，m16_recursive_path_contract.sql改为调用该函数；递归CTE保留为参考实现/对照测试，不作为线上预算执行器。
 - 函数EXECUTE只授予fm_v14_m04、fm_v14_m16；M17通过Review Port读取结果，不直接调用生产路径查询。
@@ -1454,8 +1480,8 @@ SQL结果适配器必须把node_path/edge_path映射为M16PathQueryPath.node_ids
 
 After必须：
 1. nodes同时建立canonical_code→node_id映射，输出node_ids而不是node_codes。
-2. 以BFS分层处理；每层按edge_id、node_id确定性排序。
-3. max_frontier定义为单个depth的path-state数量，包含根节点层。
+2. 以BFS分层处理；当前frontier按(edge_ids,node_ids)排序，每个父状态的出边按(edge_id,next_node_id)排序。
+3. max_frontier定义为单个depth的path-state数量，包含根节点层；frontier状态排序必须与SQL的edge_path,node_path一致。
 4. max_expansions定义为发现的path-state总数，包含根节点；SQL的max_expansions+1哨兵与Python完全一致。
 5. max_rows只计算depth>0的路径结果。
 6. 统一状态名：OK_WITHIN_BOUNDED_SCOPE、TRUNCATED、NOT_FOUND、WAIT_RELEASE、ERROR。
