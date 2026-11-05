@@ -1,7 +1,7 @@
 """Reproducible synthetic regression and additive original-file audit."""
 from pathlib import Path
 import sys,json,re,hashlib,subprocess,datetime
-B=Path(__file__).resolve().parent;ROOT=B.parents[1];SS=B/'00_统一代码契约_SingleSource';sys.path.insert(0,str(SS))
+B=Path(__file__).resolve().parent;ROOT=B.parents[1];SS=B.parents[1]/'00_权威合同_SingleSource';sys.path.insert(0,str(SS))
 import core_schemas as c
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def dump(p,x):p.write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
