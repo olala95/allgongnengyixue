@@ -379,15 +379,15 @@ After 新增统一的 `M16PathQueryResult`：
 - max_depth、max_rows、max_frontier、max_expansions、statement_timeout_ms、include_action_constraints
 - status：OK_WITHIN_BOUNDED_SCOPE / TRUNCATED / NOT_FOUND / WAIT_RELEASE / TIMEOUT / REJECTED / ERROR
 - paths：path_index、depth、node_ids、node_codes、edge_ids、path_sha256
-- truncation_reason_code、expansions、frontier_peak、candidate_path_count_lower_bound、returned_path_count
+- truncation_reason_code、discovered_states、max_frontier_seen、candidate_path_count_lower_bound、returned_path_count
 - algorithm_version、sql_contract_sha256、executed_at
 - `clinical_completeness_claim: false`
 
 Hash 合同：
 
 1. request_sha256 覆盖认证 tenant、graph_release_ref、manifest_sha256、start_node_code、pathway_code、direction、排序去重后的 allowed_relations、所有预算、statement_timeout_ms、include_action_constraints。
-2. path_sha256 覆盖 graph_release_ref、manifest_sha256、pathway/direction、depth、规范化 node_codes、edge_ids。
-3. result_sha256 覆盖 request_sha256、status、稳定排序 paths 的 path_sha256、truncation_reason_code、预算消耗、algorithm_version、sql_contract_sha256、clinical_completeness_claim=false；executed_at 不进入 Hash。
+2. path_sha256 覆盖 graph_release_ref、manifest_sha256、pathway/direction、depth、规范化 node_ids、edge_ids；node_codes 仅可作显示字段，不作为权威路径身份。
+3. result_sha256 覆盖 request_sha256、status、稳定排序 paths 的 path_sha256、truncation_reason_code、discovered_states、max_frontier_seen、algorithm_version、sql_contract_sha256、clinical_completeness_claim=false；executed_at 不进入 Hash。
 4. SQL 与 Python 必须对相同合成输入生成逐字节一致的 Hash；UUID 使用规范小写文本，JSON 使用 UTF-8、排序键、紧凑分隔符、禁止浮点/NaN。
 5. WAIT_RELEASE、TIMEOUT、REJECTED 等阻断分支也必须返回固定字段形状，不允许一端缺 Hash、一端返回部分路径。
 
@@ -556,7 +556,7 @@ SQL 已有 `m17_required_review_roles(primary_role,special_population,dssi,high_
 
 - M17ReviewReadPort：读取 M04 hypothesis/task/evidence/assessment/invocation 最小字段、M02 ObservationGroup 非敏感 group/member 映射、M16 历史 Release/edge 只读快照、M05 通用 Receipt 的已批准投影。
 - M17JudgeReadPort：只读读取被注册的合成 SUT 证据与断言输入；Judge 结果仅追加写入独立 Eval 结果区。
-- M02 的 source_identity_hmac、密钥、原始标本身份永不对 M04/M17/Judge ReadPort 开放。
+- M02 的 source_identity_hmac、密钥、原始标本身份永不对 M04/M17/Judge ReadPort 开放。M04/M17 最小可读字段限于 observation_group_ref、subject_person_id、grouping_rule_version、grouping_rule_sha256、grouping_basis、source_identity_key_version、verified_by_actor_ref、verified_at 及 fact_version_id 成员映射。
 - M16 已撤回 Release 只允许历史审计读取，不重新开放给运行时推理。
 - M05 Receipt Archive 仍由 M05 拥有；M16PathQueryResult 是领域 DTO，不新增第二个通用 Receipt Archive。
 - 所有 Port 必须按 tenant + subject + purpose + current authorization scope 限制；无跨租户/全表扫描权限。
@@ -622,6 +622,74 @@ JSON Schema 必须由批准后的 `core_schemas.py` 唯一生成，不允许手�
 | M17CredentialAttestation / Revocation | Python 模型缺失 | 新增 typed model 或明确 DB-only internal contract |
 | M17DecisionRevocation | Python 模型缺失 | 新增 typed model 或明确 DB-only internal contract |
 
+### 6.1 变更属性的 JSON Schema 增量片段（非完整 Schema，不得直接覆盖文件）
+
+```json
+{
+  "$defs": {
+    "FactVersion": {
+      "properties": {
+        "source_context_kind": {
+          "type": "string",
+          "enum": ["REPORT_FIELD", "SPECIMEN", "COLLECTION_EVENT", "DEVICE_SESSION", "SELF_REPORTED_EVENT", "OTHER_VERIFIED", "UNKNOWN"],
+          "default": "UNKNOWN"
+        }
+      }
+    },
+    "M04PathwayHypothesisProposal": {
+      "properties": {
+        "knowledge_release_ref": {"type": "string", "minLength": 1},
+        "graph_release_ref": {"type": "string", "minLength": 1},
+        "path_query_invocation_id": {"type": "string", "format": "uuid"},
+        "selected_path_indexes": {"type": "array", "items": {"type": "integer", "minimum": 0}, "uniqueItems": true},
+        "observation_group_rule_version": {"type": "integer", "minimum": 1},
+        "observation_group_rule_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "observation_group_verification_state": {"type": "string", "enum": ["VERIFIED", "UNVERIFIED", "NOT_EVALUATED"]},
+        "observation_group_refs": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "independent_observation_groups": {"type": "integer", "minimum": 0, "readOnly": true}
+      }
+    },
+    "M16PathQueryResult": {
+      "type": "object",
+      "required": ["tenant_id", "graph_release_ref", "request_sha256", "result_sha256", "status", "paths", "algorithm_version", "sql_contract_sha256", "clinical_completeness_claim"],
+      "properties": {
+        "request_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "result_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "status": {"type": "string", "enum": ["OK_WITHIN_BOUNDED_SCOPE", "TRUNCATED", "NOT_FOUND", "WAIT_RELEASE", "TIMEOUT", "REJECTED", "ERROR"]},
+        "discovered_states": {"type": "integer", "minimum": 0},
+        "max_frontier_seen": {"type": "integer", "minimum": 0},
+        "clinical_completeness_claim": {"const": false},
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path_index", "depth", "node_ids", "edge_ids", "path_sha256"],
+            "properties": {
+              "path_index": {"type": "integer", "minimum": 0},
+              "depth": {"type": "integer", "minimum": 1},
+              "node_ids": {"type": "array", "minItems": 2, "items": {"type": "string", "format": "uuid"}},
+              "edge_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "format": "uuid"}},
+              "path_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+            }
+          }
+        }
+      }
+    },
+    "M16RetrievalReceipt": {
+      "properties": {
+        "knowledge_release_ref": {"type": "string", "minLength": 1},
+        "graph_release_ref": {"type": "string", "minLength": 1},
+        "release_ref": {"type": "string", "readOnly": true, "description": "Deprecated alias; must equal knowledge_release_ref"}
+      }
+    },
+    "ReviewWorkItem": {"properties": {"tech_status": {"const": "PASS", "default": "PASS"}}},
+    "ProfessionalReviewDecision": {"properties": {"tech_status": {"const": "PASS", "default": "PASS"}}}
+  }
+}
+```
+
+说明：M02ObservationGroup/Member 的 HMAC-bearing internal model 不进入公共 CoreContract Union；若确需机器 Schema，必须作为 M02_INTERNAL schema 单独生成并在 Manifest 标记 MODULE_INTERNAL/public_union=false。Draft DTO 不得包含 Final Proposal 的 verified refs/count。
+
 Schema 验收必须包括：
 
 1. `core_schemas.py` 导出的 Schema 与 `core_contracts.schema.json` 字节级/结构级一致。
@@ -652,6 +720,27 @@ Schema 验收必须包括：
 - M16PathQueryResult 是 M16 领域 DTO，不因增加 DTO 自动创建物理表。
 - M17 ReviewPort/JudgeReadPort 是受控读取接口，不应伪装成 M17 对 M02/M04/M16 原表的写入 Owner。
 - 私有 Oracle 的所有权和访问控制仍在 private Judge repository；不得将 Oracle 哈希/真值登记到公开 Ownership Registry。
+
+### 7.2.1 Ownership Registry 增量结构（候选，不是当前已批准 Registry）
+
+```json
+{
+  "objects": [
+    {"object_name":"m02_observation_groups","module_owner":"M02","formal_slice":"FACT01","authoritative_write_owner":"M02/FACT01","projection_writer":null,"read_contract_owner":"M02","migration_owner":"M00 reviewed collective candidate only","normative_status":"OWNED_CANDIDATE","approval_status":"NOT_APPROVED"},
+    {"object_name":"m02_observation_group_members","module_owner":"M02","formal_slice":"FACT01","authoritative_write_owner":"M02/FACT01","projection_writer":null,"read_contract_owner":"M02","migration_owner":"M00 reviewed collective candidate only","normative_status":"OWNED_CANDIDATE","approval_status":"NOT_APPROVED"},
+    {"object_name":"m04_pathway_assessment_observation_groups","module_owner":"M04","formal_slice":"ORCH","authoritative_write_owner":"M04/ORCH","projection_writer":null,"read_contract_owner":"M04","migration_owner":"M00 reviewed collective candidate only","normative_status":"OWNED_CANDIDATE","approval_status":"NOT_APPROVED"},
+    {"object_name":"m04_pathway_assessment_edges","module_owner":"M04","formal_slice":"ORCH","authoritative_write_owner":"M04/ORCH","projection_writer":null,"read_contract_owner":"M04","migration_owner":"M00 reviewed collective candidate only","normative_status":"OWNED_CANDIDATE","approval_status":"NOT_APPROVED"}
+  ],
+  "read_ports": [
+    {"port_id":"M17ReviewReadPort","module_owner":"M17","caller_role":"fm_v14_m17","mode":"READ_ONLY","scope":["tenant_id","subject_person_id","purpose"],"approval_status":"NOT_APPROVED"},
+    {"port_id":"M17JudgeReadPort","module_owner":"M17","caller_role":"dedicated_fm_v14_m17_judge_ro","mode":"SUT_READ_ONLY_EVAL_APPEND_ONLY","scope":["registered_synthetic_run_id"],"approval_status":"NOT_APPROVED"},
+    {"port_id":"M05ReceiptReviewPort","module_owner":"M05","caller_role":"fm_v14_m17","mode":"READ_ONLY","scope":["tenant_id","subject_person_id","receipt_ref"],"approval_status":"NOT_APPROVED"},
+    {"port_id":"M16HistoricalReleaseReviewPort","module_owner":"M16","caller_role":"fm_v14_m17","mode":"READ_ONLY","scope":["tenant_id","graph_release_ref","purpose"],"approval_status":"NOT_APPROVED"}
+  ]
+}
+```
+
+以上为增量片段；保留当前 Registry 的 contract_version/status/sql_enforcement/slice_isolation。read_ports 必须增加机器校验，不能只写文档。
 
 ### 7.3 必须补充的模型/物理对象关联
 
@@ -685,6 +774,35 @@ Schema 验收必须包括：
 9. Manifest 的状态不能因为 PR 合并、静态检查通过或文档完成而自动变为 APPROVED/PRODUCTION_ENABLED。
 
 ---
+
+### 8.1 Contract Manifest 增量结构（候选，不是当前已批准 Manifest）
+
+```json
+{
+  "baseline_commit": "646d4174933021773aee4647f338c8e8db226278",
+  "sources": {
+    "R03-CR-01": "OPEN_NOT_APPROVED",
+    "R03-CR-04": "OPEN_NOT_APPROVED",
+    "R03-CR-07": "OPEN_NOT_APPROVED",
+    "M17-ISSUE-11": "P0_HOLD"
+  },
+  "module_additions": {
+    "M02": {"version":"M02-1.0-candidate.1","status":"S1_NOT_APPROVED","observation_group_contract":"M02_OBSERVATION_GROUP_V1","production_enabled":false},
+    "M04": {"version":"M04-1.0-candidate.1","status":"S1_NOT_APPROVED","pathway_assessment_contract":"M04_DUAL_RELEASE_PATH_EVIDENCE_V1","production_enabled":false},
+    "M16": {"version":"M16-1.0-candidate.2","status":"S1_NOT_APPROVED","path_query_algorithm":"BOUNDED_FIFO_BFS_CANDIDATE","frontier_semantics":"PER_DEPTH_CANDIDATE","expansion_budget_semantics":"DISCOVERED_STATES_INCLUDING_ROOT","release_gate":"PRODUCTION_ACTIVE_PLUS_SYNTHETIC_GRAPH_QUERYABLE","production_enabled":false},
+    "M17": {"version":"M17-1.0-candidate.2","status":"S1_NOT_APPROVED","read_ports":["M17ReviewReadPort","M17JudgeReadPort"],"judge_isolation":"NOT_RUN","production_enabled":false}
+  },
+  "model_visibility": {
+    "M02ObservationGroup": {"visibility":"MODULE_INTERNAL","public_union":false},
+    "M02ObservationGroupMember": {"visibility":"MODULE_INTERNAL","public_union":false},
+    "M04Task": {"visibility":"MODULE_INTERNAL","public_union":false},
+    "M04ToolInvocation": {"visibility":"MODULE_INTERNAL","public_union":false},
+    "M16PathQueryResult": {"visibility":"MODULE_INTERNAL","public_union":false}
+  }
+}
+```
+
+批准后还必须更新 `models` 数组、`files` 中所有实际修改文件的 bytes/SHA-256，以及 baseline_files 的真实 Git Blob SHA。以上候选版本号仅用于 CR 讨论；未经 Owner 批准不得把它们写入权威 Manifest。
 
 ## 9. 完整验收矩阵与执行顺序
 
