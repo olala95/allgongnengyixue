@@ -28,3 +28,8 @@ M04 V1.2 Markdown是当前唯一持续维护的主规格正文。V1.1的旧候�
 ## 批准与运行边界
 
 M04 V1.2及A02 V0.2均为候选规格。它们不证明Agent运行时、Worker、真实工具、生产MCP或完整端到端业务流程已经实现。任何公共DTO、事件、字段、表、权限或跨模块接口变更仍须按CR和Owner流程批准。
+
+
+## 2026-11-05工程补充状态
+
+主规格第13节补齐HIGH门禁、EvidenceGroupManifest重算、延迟/截止时间、M05 Receipt与M00审计交叉校验、调用账本状态机及HIGH/EGR/LAT/LED测试矩阵。当前仍为候选设计；新增表/字段/触发器尚未进入core_contracts.sql，CR/Owner签核、PG16并发及M05真实Receipt适配均为NOT_RUN。
