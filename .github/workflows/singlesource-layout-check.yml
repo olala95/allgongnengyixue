@@ -175,6 +175,38 @@ jobs:
                              if p.is_file() and p.name in forbidden_basenames]
           assert not found_forbidden, f"restricted Judge payload remains in public engineering tree: {found_forbidden}"
 
+          # The full file index must cover every tracked file except itself,
+          # and every recorded byte size must match the checked-out file.
+          index_file = root / "00_文件管理" / "03_全量文件索引.md"
+          index_text = index_file.read_text(encoding="utf-8")
+          index_rows = re.findall(
+              r"(?m)^\|\s*\[([^\]]+)\]\(([^)]+)\)\s*\|\s*([\d,]+)\s*\|$",
+              index_text,
+          )
+          assert index_rows, "full file index has no file rows"
+          indexed_paths = set()
+          for label, href, size_text in index_rows:
+              target_text = unquote(href.split("#", 1)[0])
+              assert target_text and not re.match(r"^[a-z][a-z0-9+.-]*://", target_text, re.I), \
+                  f"unexpected external target in full file index: {href}"
+              target = (index_file.parent / target_text).resolve()
+              assert root in target.parents and target.is_file(), \
+                  f"full file index target missing or outside repository: {href}"
+              assert target.stat().st_size == int(size_text.replace(",", "")), \
+                  f"full file index byte count mismatch: {href}"
+              indexed_paths.add(target.relative_to(root).as_posix())
+          assert len(indexed_paths) == len(index_rows), "duplicate file path in full file index"
+          actual_files = {
+              file.relative_to(root).as_posix()
+              for file in root.rglob("*")
+              if file.is_file() and ".git" not in file.parts and file.resolve() != index_file.resolve()
+          }
+          assert indexed_paths == actual_files, (
+              f"full file index coverage mismatch: missing={sorted(actual_files - indexed_paths)}, "
+              f"stale={sorted(indexed_paths - actual_files)}"
+          )
+          index_count = len(indexed_paths)
+
           # Local links in the maintained entry points and delivery notes.
           docs = [
               ss / "README_契约使用与隔离运行.md",
@@ -199,7 +231,8 @@ jobs:
 
           print(
               f"STATIC_PASS: {len(entries)} manifest files, {len(json_files)} SingleSource JSON files, "
-              f"{len(code)} Python files, {len(sql_files)} SQL files, {checked} local links"
+              f"{len(code)} Python files, {len(sql_files)} SQL files, "
+              f"{index_count} indexed files, {checked} local links"
           )
           print("No PG16 execution, full Git-history scan, ACL test or M17 four-role runtime test is implied.")
           PY
