@@ -5,6 +5,13 @@
 - 状态：P0 OPEN / HOLD
 - 本记录只描述本地历史改写预演和GitHub当前树扫描；不授权远端force-push，不代表历史对象已经从GitHub存储中回收。
 
+## 0. 公开场景输入与私有指纹边界
+
+- 主工程仓库当前可见性为 **Public**。`controller_input/agent_visible.json` 是公开的合成场景输入：10个案例、300个日级节点，不含Oracle、隐藏真值或预期判分结果。
+- `Scenario Controller only` 是运行时角色边界，不是GitHub ACL。该完整场景表公开可读，不能被当作保密留出测试集；业务Agent仍只能收到当前病例/当前日的最小`PatientTurn`投影。
+- 原始混合ZIP、含隐藏真值的DOCX、Oracle及其派生文件属于Judge-private资产。原始源SHA-256、Oracle SHA-256、私有源Git Blob SHA和受限派生文件Blob指纹均属于受限完整性元数据，只保存在私有仓库`manifest.judge.json`及受限本地证据中。
+- 公开工程仓库允许发布公开`agent_visible.json`自身的SHA-256；不得发布原始混合ZIP/DOCX/Oracle的SHA、受限派生Blob指纹或能直接关联私有资产的指纹。当前分支tip脱敏不代表旧Git历史中的指纹已清除。
+
 ## 1. 2026-11-04本地Stage A执行结果
 
 用户提供的本地证据包括：阶段A复核记录.md、git-filter-repo-transcript.txt、changed-refs、stage-a-verification.json、import-archives-scan.json、refs-remote-before.tsv、refs-remote-after-stage-a.tsv、refs-remote-drift.tsv、refs-filtered.tsv。
@@ -78,7 +85,8 @@ Stage A开始时快照为14个分支、0个标签和13个PR refs。预演期间�
 3. 使用路径清单同时过滤7条受限路径和上述17个codex-import分块路径。
 4. 依据受限本地完整成员清单，逐项核验650个非受限成员仍有获准保留的相同路径副本，大小与SHA-256一致。
 5. 在改写镜像所有refs中重新执行路径、已知Blob、17个分块对象和内容派生物扫描；输出changed-refs、First Changed Commit(s)、受影响PR head、ref树比较、归档保全结果和LFS检查。
-6. Stage A2仍只在本地执行，不推送。任何残留、未知别名、保全不匹配或引用漂移均停止并重新审查。
+6. 使用私有`manifest.judge.json`中的指纹清单，在所有公开历史对象和审计元数据文件版本中扫描私有SHA-256/Git Blob指纹；只输出命中数量、文件路径和脱敏结果，不把指纹值写入公开日志。对历史命中执行受控替换/清理并复扫。
+7. Stage A2仍只在本地执行，不推送。任何残留、未知别名、保全不匹配或引用漂移均停止并重新审查。
 
 ## 7. Stage B远端操作门禁
 

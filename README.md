@@ -54,6 +54,9 @@ M17独立Judge原始资产已迁入[私有Judge仓库](https://github.com/olala9
 - 18个GitHub PR refs中仍有6个可读取受限路径；21个分支tip均未发现7条直接路径。17个归档分块在旧Stage A改写镜像中仍可达；本轮新扫描仅检查当前ref树，不代表已完成当前远端全历史对象扫描。
 - Stage A2、远端历史清理、GitHub Support处理、Agent身份DENY/Judge ALLOW、四角色运行隔离和独立PG16 Judge验证仍未完成。
 - **P0 OPEN / HOLD。** 不得把全仓作为业务Agent/RAG可读资料，也不得将Oracle、完整未来场景或独立判分答案复制入Prompt、普通CI、日志和生成文档。
+- `controller_input/agent_visible.json`是公开合成输入（10案例/300日），不含Oracle；“Controller only”是运行时边界，不是GitHub ACL。完整日程已公开，不可当作保密留出测试集；业务Agent只能接收当前日投影。
+- 原始ZIP/DOCX/Oracle SHA-256及受限派生Git Blob指纹属于私有完整性元数据，只保存在Judge私有manifest；公开工程材料不得展示这些指纹。
+- **当前main与PR #17基线仍含旧版公开文件中的私有指纹；PR #14脱敏修订尚未合入。** 在脱敏修订进入最终合并树前，不得把P0标记完成，也不得先单独合并PR #17。
 
 证据与操作边界：[Stage A / A2复核记录](00_文件管理/11_Judge历史清理阶段A与A2复核记录_V1.0_20261105.md) · [Issue #11](https://github.com/olala95/allgongnengyixue/issues/11)。
 

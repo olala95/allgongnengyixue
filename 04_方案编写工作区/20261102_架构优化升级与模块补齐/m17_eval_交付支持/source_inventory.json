@@ -12,7 +12,7 @@
   },
   {
     "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
-    "sha256": "ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f",
+    "sha256": null,
     "bytes": 57928,
     "extracted_chars": 16097,
     "storage_class": "JUDGE_PRIVATE_SOURCE",
@@ -44,11 +44,13 @@
       "remote_force_push": "NOT_RUN"
     },
     "branch_tip_scan_count": 21,
-    "branch_tip_audit_checked_at": "2026-11-05"
+    "branch_tip_audit_checked_at": "2026-11-05",
+    "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY",
+    "private_integrity_record": "Private Judge manifest.judge.json only"
   },
   {
     "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
-    "sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9",
+    "sha256": null,
     "bytes": 21367,
     "members": [
       {
@@ -97,7 +99,9 @@
       "remote_force_push": "NOT_RUN"
     },
     "branch_tip_scan_count": 21,
-    "branch_tip_audit_checked_at": "2026-11-05"
+    "branch_tip_audit_checked_at": "2026-11-05",
+    "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY",
+    "private_integrity_record": "Private Judge manifest.judge.json only"
   },
   {
     "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理Agent_F01_V0.6静态审查结果与结构化验收用例.json",
@@ -185,7 +189,7 @@
   {
     "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\archive_oracle_private.json.txt",
     "sha256": null,
-    "git_blob_sha": "bcc479de92dfafc770381e434319d78ef94f7bac",
+    "git_blob_sha": null,
     "bytes": 168121,
     "content_class": "JUDGE_PRIVATE_ORACLE_TEXT_DERIVATIVE",
     "storage_class": "JUDGE_PRIVATE_DERIVATIVE",
@@ -212,12 +216,14 @@
       "remote_force_push": "NOT_RUN"
     },
     "branch_tip_scan_count": 21,
-    "branch_tip_audit_checked_at": "2026-11-05"
+    "branch_tip_audit_checked_at": "2026-11-05",
+    "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY",
+    "private_integrity_record": "Private Judge manifest.judge.json / restricted local evidence only"
   },
   {
     "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt",
     "sha256": null,
-    "git_blob_sha": "2a5f4a9601fe5a04d4003b55a69836ba693a5388",
+    "git_blob_sha": null,
     "bytes": 34554,
     "content_class": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
     "storage_class": "JUDGE_PRIVATE_DERIVATIVE",
@@ -244,12 +250,14 @@
       "remote_force_push": "NOT_RUN"
     },
     "branch_tip_scan_count": 21,
-    "branch_tip_audit_checked_at": "2026-11-05"
+    "branch_tip_audit_checked_at": "2026-11-05",
+    "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY",
+    "private_integrity_record": "Private Judge manifest.judge.json / restricted local evidence only"
   },
   {
     "path": "99_审阅缓存\\review_work\\text\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
     "sha256": null,
-    "git_blob_sha": "6a3b76ab38a67ca65be37083e4529ef776a5df4d",
+    "git_blob_sha": null,
     "bytes": 36307,
     "content_class": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
     "storage_class": "JUDGE_PRIVATE_DERIVATIVE",
@@ -276,12 +284,14 @@
       "remote_force_push": "NOT_RUN"
     },
     "branch_tip_scan_count": 21,
-    "branch_tip_audit_checked_at": "2026-11-05"
+    "branch_tip_audit_checked_at": "2026-11-05",
+    "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY",
+    "private_integrity_record": "Private Judge manifest.judge.json / restricted local evidence only"
   },
   {
     "path": "99_审阅缓存\\重新提取\\sources\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
     "sha256": null,
-    "git_blob_sha": "14a057d175c04152c5df6116926570ec25203c16",
+    "git_blob_sha": null,
     "bytes": 36400,
     "content_class": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
     "storage_class": "JUDGE_PRIVATE_DERIVATIVE",
@@ -308,12 +318,14 @@
       "remote_force_push": "NOT_RUN"
     },
     "branch_tip_scan_count": 21,
-    "branch_tip_audit_checked_at": "2026-11-05"
+    "branch_tip_audit_checked_at": "2026-11-05",
+    "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY",
+    "private_integrity_record": "Private Judge manifest.judge.json / restricted local evidence only"
   },
   {
     "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\archive_agent_visible.json.txt",
     "sha256": null,
-    "git_blob_sha": "9c7bf864d816c00f60ad6d2d8c4c0400c0141d07",
+    "git_blob_sha": null,
     "bytes": 57760,
     "content_class": "SCENARIO_CONTROLLER_FULL_SCHEDULE_DERIVATIVE",
     "storage_class": "CONTROLLER_ONLY_DERIVATIVE",
@@ -340,6 +352,22 @@
       "remote_force_push": "NOT_RUN"
     },
     "branch_tip_scan_count": 21,
-    "branch_tip_audit_checked_at": "2026-11-05"
+    "branch_tip_audit_checked_at": "2026-11-05",
+    "fingerprint_visibility": "WITHHELD_CONTROLLER_ONLY_DERIVATIVE"
+  },
+  {
+    "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/controller_input/agent_visible.json",
+    "sha256": "c3ac97f5763b35db54792c8de9e264aa7fab3643080a7db7bcffa8fec1ce168b",
+    "bytes": 55612,
+    "content_class": "PUBLIC_SYNTHETIC_SCENARIO_INPUT",
+    "storage_class": "PUBLIC_CONTROLLER_ONLY",
+    "public_visibility": "PUBLIC",
+    "case_count": 10,
+    "daily_node_count": 300,
+    "oracle_included": false,
+    "business_agent_direct_mount": false,
+    "business_agent_receives": "one current case/day PatientTurn projection only",
+    "blind_benchmark_eligible": false,
+    "fingerprint_visibility": "PUBLIC_INPUT_HASH_ALLOWED"
   }
 ]
