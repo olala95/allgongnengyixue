@@ -21,7 +21,7 @@
 
 ## 合成测试
 
-tests/test_m16_m03_contracts.py覆盖合成图遍历、状态边、白名单、RRF、比值与趋势参考函数。
+tests/test_m16_m03_contracts.py覆盖FIFO BFS、方向/环路、frontier/expansion/max_rows截断、超时、关系白名单、路径排序与Hash、RRF、比值及趋势参考函数。
 
 python -m unittest discover -s tests -p "test_m16_m03_contracts.py"
 
