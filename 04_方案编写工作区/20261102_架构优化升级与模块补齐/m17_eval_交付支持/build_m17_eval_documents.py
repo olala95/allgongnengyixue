@@ -163,7 +163,7 @@ def manual():
 
  page('2 权威输入与候选冻结')
  t(['输入ID','本轮唯一引用入口'],[[k,v] for k,v in D['documents'].items()],[3,14])
- p('所有SQL/Pydantic/JSON Schema字段以00_统一代码契约_SingleSource为唯一代码合同。文档解释与代码冲突时记录差异、影响和Owner，不静默选择方便版本。每个任务冻结release manifest及SHA256，输入变更时重新检查范围和验收依赖。')
+ p('所有SQL/Pydantic/JSON Schema字段以仓库根目录00_权威合同_SingleSource为唯一代码合同。文档解释与代码冲突时记录差异、影响和Owner，不静默选择方便版本。每个任务冻结release manifest及SHA256，输入变更时重新检查范围和验收依赖。')
  p('DEV03输入为03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT下正式任务书；DEV04和DEV05采用对应模块目录中的V1.0任务书与矩阵，并叠加BASE已明确的全局事件身份与分区裁决。原旧DEV04只读方案不能覆盖V1.4事件身份注册要求。')
  p('V0.1手册/台账、10人30天文档及ZIP、F01 V0.5/V0.6用于兼容、覆盖及缺口追溯，不直接覆盖当前字段和状态。本轮源文件SHA256登记在source_inventory.json；全套候选文件以SHA256_全套交付清单.json及验证回执核对。真实执行仓库尚未连接，下面代码路径均是拟定路径，不冒称本资料工作区已有业务实现。')
 

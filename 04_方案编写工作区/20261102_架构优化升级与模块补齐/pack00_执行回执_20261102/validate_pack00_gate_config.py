@@ -1,7 +1,7 @@
 """Validate registered DESIGN config only; no live RLS or activation implementation."""
 from pathlib import Path
 import copy,json,unittest,sys
-B=Path(__file__).resolve().parent.parent;S=B/'00_统一代码契约_SingleSource'
+B=Path(__file__).resolve().parent.parent;S=B.parents[1]/'00_权威合同_SingleSource'
 sys.path.insert(0,str(S))
 import core_schemas as core
 from m07_m09_m11_m17_reference import PLAN_EDGES,REVIEW_EDGES

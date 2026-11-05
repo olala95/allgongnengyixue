@@ -5,7 +5,7 @@ from uuid import UUID
 from decimal import Decimal, localcontext
 import copy, json, sys, unittest
 BASE=Path(__file__).resolve().parents[1]
-SS=BASE/'00_统一代码契约_SingleSource'
+SS=BASE.parents[1]/'00_权威合同_SingleSource'
 sys.path.insert(0,str(SS))
 import core_schemas as c
 from m08_reference_evaluator import evaluate_synthetic, digest, SCOPE, ADR_CODES

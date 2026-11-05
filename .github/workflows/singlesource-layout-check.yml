@@ -1,0 +1,74 @@
+name: SingleSource layout and links (static only)
+
+on:
+  pull_request:
+    paths:
+      - '00_权威合同_SingleSource/**'
+      - '04_方案编写工作区/**'
+      - '03_模块方案/M02_健康事实与HFG/**'
+      - '00_文件管理/03_全量文件索引.md'
+      - '.github/workflows/singlesource-layout-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-layout:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify one physical contract source, script syntax and direct links
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast
+          import re
+          from pathlib import Path
+          from urllib.parse import unquote
+
+          root = Path.cwd()
+          ss = root / "00_权威合同_SingleSource"
+          workspace = root / "04_方案编写工作区" / "20261102_架构优化升级与模块补齐"
+          old = workspace / "00_统一代码契约_SingleSource"
+          assert ss.is_dir(), "canonical SingleSource missing"
+          assert not old.exists(), "old nested SingleSource reintroduced"
+          for name in ("core_contracts.sql", "core_schemas.py", "core_contracts.schema.json",
+                       "contract_manifest.json", "ownership_registry.json"):
+              assert (ss / name).is_file(), name
+          code = list(workspace.rglob("*.py")) + list(ss.rglob("*.py"))
+          for file in code:
+              raw = file.read_text(encoding="utf-8")
+              ast.parse(raw, filename=str(file))
+              assert "00_统一代码契约_SingleSource" not in raw, str(file)
+          wrapper = workspace / "02_M02健康事实双时态与假设分表_DDL.sql"
+          match = re.search(r"(?m)^\\ir\s+([^\s]+)", wrapper.read_text(encoding="utf-8"))
+          assert match, "psql wrapper include missing"
+          assert (wrapper.parent / match.group(1)).resolve() == (ss / "core_contracts.sql").resolve(), "psql wrapper points elsewhere"
+          docs = [
+              ss / "README_契约使用与隔离运行.md",
+              root / "03_模块方案/M02_健康事实与HFG/README_当前版本与状态.md",
+              workspace / "README_本轮修改清单与阅读顺序.md",
+              workspace / "七项深层补丁_联动与验收.md",
+              workspace / "README_M07_M09_M11_M17交付与运行说明.md",
+              workspace / "README_M08交付与运行说明.md",
+              workspace / "README_M16_M03交付与运行说明.md",
+              root / "00_文件管理/03_全量文件索引.md",
+          ]
+          checked = 0
+          for file in docs:
+              for target in re.findall(r"\]\(([^)]+)\)", file.read_text(encoding="utf-8")):
+                  target = unquote(target.split("#", 1)[0])
+                  if not target or re.match(r"^[a-z]+://", target) or target.startswith("mailto:"):
+                      continue
+                  dest = file.parent / target
+                  assert dest.exists(), f"broken link in {file}: {target}"
+                  checked += 1
+          print(f"STATIC_PASS: {len(code)} Python files parsed, {checked} local links checked")
+          print("No unit, PG16, M17, permission or production approval is implied.")
+          PY

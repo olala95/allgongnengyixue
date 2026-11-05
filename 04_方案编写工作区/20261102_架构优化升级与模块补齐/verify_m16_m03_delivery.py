@@ -1,7 +1,7 @@
 """Generate source map, regress all contracts and record additive audit evidence."""
 from pathlib import Path
 import datetime,hashlib,json,re,subprocess,sys
-B=Path(__file__).resolve().parent;ROOT=B.parents[1];SS=B/'00_统一代码契约_SingleSource';sys.path.insert(0,str(SS))
+B=Path(__file__).resolve().parent;ROOT=B.parents[1];SS=B.parents[1]/'00_权威合同_SingleSource';sys.path.insert(0,str(SS))
 import core_schemas as c
 def dump(p,x):p.write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()

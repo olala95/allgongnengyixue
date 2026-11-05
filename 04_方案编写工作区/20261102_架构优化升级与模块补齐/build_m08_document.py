@@ -8,7 +8,7 @@ from docx.oxml.ns import qn
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
 
 B=Path(__file__).resolve().parent
-SS=B/'00_统一代码契约_SingleSource'
+SS=B.parents[1]/'00_权威合同_SingleSource'
 seed=json.loads((SS/'m08_synthetic_seed_rules.json').read_text(encoding='utf-8'))
 D=Document();sec=D.sections[0]
 sec.page_width=Cm(21);sec.page_height=Cm(29.7)

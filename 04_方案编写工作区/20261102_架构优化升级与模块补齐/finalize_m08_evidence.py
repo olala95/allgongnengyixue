@@ -20,8 +20,8 @@ global_file=B/'验证结果.json';global_result=json.loads(global_file.read_text
 paths=[doc,doc.with_suffix('.md'),B/'README_M08交付与运行说明.md',B/'m08_验证结果.json',B/'m08_原件保护_核验结果.json',
  B/'tests/test_m08_safety.py',B/'tests/pg16_m08_regression.sql',B/'tests/m08_test_results.txt',
  B/'验证记录与待审批事项.md']
-paths+=list((B/'00_统一代码契约_SingleSource').glob('m08_*'))
-paths+=[B/'00_统一代码契约_SingleSource'/n for n in ['core_contracts.sql','core_schemas.py','core_contracts.schema.json','contract_manifest.json','ownership_registry.json']]
+paths+=list((B.parents[1]/'00_权威合同_SingleSource').glob('m08_*'))
+paths+=[B.parents[1]/'00_权威合同_SingleSource'/n for n in ['core_contracts.sql','core_schemas.py','core_contracts.schema.json','contract_manifest.json','ownership_registry.json']]
 dump(B/'m08_delivery_manifest.json',dict(baseline_release_ref='ARCH-20261102-V1.4-CANDIDATE',
   module_addition='M08-1.0-candidate.1',status='S1_CANDIDATE_NOT_CLINICALLY_APPROVED',
   files=[dict(path=str(p.relative_to(B)),bytes=p.stat().st_size,sha256=sha(p)) for p in paths if p.is_file()]))

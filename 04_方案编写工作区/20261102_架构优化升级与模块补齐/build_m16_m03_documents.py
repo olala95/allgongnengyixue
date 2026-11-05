@@ -6,7 +6,7 @@ from docx.shared import Cm,Pt,RGBColor
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
-B=Path(__file__).resolve().parent;SS=B/'00_统一代码契约_SingleSource'
+B=Path(__file__).resolve().parent;SS=B.parents[1]/'00_权威合同_SingleSource'
 SEED=json.loads((SS/'m16_synthetic_pathway_seed.json').read_text(encoding='utf-8'))
 class Spec:
     def __init__(self,module,title):
