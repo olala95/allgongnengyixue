@@ -183,13 +183,13 @@
     },
     {
       "path": "m16_m03_reference.py",
-      "bytes": 16032,
-      "sha256": "8ecf0367aafa6c49a8614b6eeee8d202fcbdcef8b5988c291f268076bedae845"
+      "bytes": 16056,
+      "sha256": "fef67e89b8ce5d22aa549c3aaa64bfa4992b5ee00ca847b505780401e8237890"
     },
     {
       "path": "m16_recursive_path_contract.sql",
-      "bytes": 10198,
-      "sha256": "daba842b6866c5c3500b4d79b0c6261e1e8ff857c97b022d9a1890b3dea60e2c"
+      "bytes": 10251,
+      "sha256": "3b37ead77949bcae4b141d9d759c6a00263dc0fdd936366a9b38655c62edcfbd"
     },
     {
       "path": "m16_retrieval_extensions.sql",
