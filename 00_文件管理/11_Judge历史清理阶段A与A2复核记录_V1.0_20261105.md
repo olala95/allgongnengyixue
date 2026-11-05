@@ -69,7 +69,7 @@ Stage A开始时快照为14个分支、0个标签和13个PR refs。预演期间�
 - refs/pull/9/head
 - refs/pull/9/merge
 
-此后仓库又新增/更新分支与PR refs；截至2026-11-05最新只读枚举为21个分支、0个标签和18个PR refs。PR #16/#17堆叠及PR #17 merge ref均在旧Stage A快照之后。旧Stage A改写镜像不包含这些新引用和新提交，禁止将旧Stage A镜像直接force-push到远端。
+此后仓库又新增/更新分支与PR refs；截至2026-11-05最新只读枚举为21个分支、0个标签和18个PR refs。PR #14/#16/#17堆叠及其更新的PR merge refs均在旧Stage A快照之后。旧Stage A改写镜像不包含这些新引用和新提交，禁止将旧Stage A镜像直接force-push到远端。
 
 ## 6. Stage A2必须完成的动作（仍未执行）
 
