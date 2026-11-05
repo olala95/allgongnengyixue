@@ -1,83 +1,67 @@
-# 功能医学健康管理 Agent 项目资料
+# 功能医学健康管理 Agent｜项目首页
 
-本仓库主要保存项目方案、架构、模块工程规格、开发任务包、合成测试与验收证据、来源原件和必要审计记录。它目前不是可直接部署的完整产品代码库。
+> **项目现在只做一件事：把功能医学全链路方案收敛为一套可审查、可交接、可用合成数据验收的工程规格。** 目前仍处在方案与工程准入阶段，**不是已完成产品，也未批准正式产品编码或生产发布**。不要再平行扩写新的总设计、总台账和重复副本。
 
-## 当前基线与状态
+## 先看这里：3个入口就够了
 
-- 当前架构集合：ARCH-20261102-V1.4-CANDIDATE，仍为S1候选；不代表已批准、已实现或生产放行。
-- **M17 Judge隔离仍为P0 OPEN / HOLD**：私有源资产已迁移，PR #13已合并，14/14分支tip当前树均不含7个受限路径；但Git历史及6个GitHub PR refs仍可读取旧文件，历史/PR引用清理、真实身份DENY/ALLOW和四角色/PG16运行验收均未完成。
-- 2026-11-03新增A02动态领域能力、共享循证与M05 MCP补充规格；跨文件审查和新增任务映射已保存。
-- 11号开发台账V0.2仍为32任务、Pack0—9；13号文件只是V0.3补充映射，不能当作工作簿已经更新。
-- CR-032/CR-033、Owner签核、医学规则发布及生产权限仍按各文件状态执行；不得由文件整理改变审批状态。
-- 真实PG16、生产MCP、完整业务Agent、CI和端到端专业审核的未运行项目仍为NOT_RUN/HOLD。
+1. **了解项目做什么**：[项目资料导航](00_先看这里.md) → [ARCH V1.4当前可见候选总控（Markdown）](04_方案编写工作区/20261102_架构优化升级与模块补齐/01_项目总控与唯一架构基线裁决清单_V1.4候选版.md)。
+2. **核对机器契约**：[SingleSource使用说明](04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/README_契约使用与隔离运行.md)。目前实体目录仍在04工作区，**物理归位（TASK-L0-01）尚未完成**；搬迁前需检查脚本依赖、引用和路径兼容，不得复制出第二份权威源。
+3. **知道下一步办什么**：[GitHub Issues/PR逐项处置清单](00_文件管理/10_GitHub_Issues与PullRequests逐项处置清单_V1.0_20261105.md) → [P0 Judge隔离Issue #11](https://github.com/olala95/allgongnengyixue/issues/11)。
 
-## 阅读入口
+**不需要从01、02、03、04、90、99目录逐份阅读几百个文件。** 先按上面入口理解目前的候选基线、未决项、仓库状态。其他文件只在需要追溯具体模块时打开。
 
-- [项目资料导航](00_先看这里.md)
-- [最新架构升级、模块补齐与开发入口](04_方案编写工作区/20261102_架构优化升级与模块补齐/README_本轮修改清单与阅读顺序.md)
-- [2026-11-02架构整合修订入口](04_方案编写工作区/20261102_架构整合修订/README_本轮修订与阅读顺序.md)
-- [当前全量文件索引](00_文件管理/03_全量文件索引.md)
-- [本轮全库整理记录](00_文件管理/05_全库整理与清理记录_20261104.md)
-- [第二轮版本与目录治理审查](00_文件管理/07_第二轮版本与目录治理审查_20261104.md)
-- [P0 Judge真值隔离实施方案与迁移Runbook](00_文件管理/08_Judge真值隔离实施方案与迁移Runbook_20261104.md)
-- [P0 Judge隔离跟踪Issue #11](https://github.com/olala95/allgongnengyixue/issues/11)
-- [删除文件逐项清单及Git Blob指纹](00_文件管理/06_清理删除清单_20261104.csv)
+## 当前阶段和版本，不要混用
 
-## 目录职责
+| 对象 | 现在采用的阅读定位 | 状态 |
+| --- | --- | --- |
+| 全局架构 | `ARCH-20261102-V1.4-CANDIDATE` | S1候选；未批准 |
+| 机器合同 | 04工作区内`00_统一代码契约_SingleSource/`，`1.4.0-candidate.2` | 唯一当前可见候选来源；非生产DDL |
+| 正式留存在main的开发台账 | 11号`V0.2.xlsx`：32任务，Pack0—9 | 不等于已开发 |
+| [PR #3](https://github.com/olala95/allgongnengyixue/pull/3)的工作簿 | V0.3候选：43任务、129条EV | 仅PR分支候选；非main现行台账 |
+| [PR #16](https://github.com/olala95/allgongnengyixue/pull/16)的映射 | V0.4目标：46任务、138条EV | 候选映射，**不是已有V0.4工作簿** |
+| CR/Owner/医学规则/正式M17 | 以对应裁决和可复核执行证据为准 | 未审批项保持HOLD/NOT_APPROVED/NOT_RUN |
 
-| 目录 | 内容 |
-| --- | --- |
-| 00_文件管理 | 当前文件索引、历史归档记录、完整性与清理审计 |
-| 01_项目总控 | 历史总控快照与版本说明；当前候选入口在04工作区 |
-| 02_架构与跨模块契约 | 架构候选、CR-032/033、双侧架构和跨模块协作 |
-| 03_模块方案 | M00、M01、M02、M04、M05等模块规格、任务包和模块级版本入口 |
-| 04_方案编写工作区 | 当前候选规格、SingleSource、测试源码、验证报告及必要执行回执 |
-| 05_新资料收件箱 | 新收到但尚未归档的项目资料 |
-| 90_来源资料包 | 原始来源文件和历史参考材料；来源归档不等于当前生效 |
-| 99_审阅缓存 | DEV03历史快照、Pack0工具、上传/审阅/架构整合审计manifest与核验回执；不是业务代码 |
+**测试层级不能偷换：** 静态/Mock/合成PG16/参考模型PASS，不等于正式M17独立评测、真实业务端到端、专业审查或生产放行。开发、测试和评测阶段只用合成虚拟用户、模拟档案及隔离环境，不招募真实用户试验。
 
-## Judge真值隔离（P0）
+## 为什么看起来乱：6个开放PR在做不同的事
 
-原始10人30天 ZIP、含隐藏真值的推演 DOCX 和独立提取的 `oracle_private.json` 已迁入私有仓库 [allgongnengyixue-judge-private](https://github.com/olala95/allgongnengyixue-judge-private)。本分支改为只保留Scenario Controller专用的完整场景输入：`04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/controller_input/`。该输入包含10个案例、300个日级节点，**只能由Scenario Controller读取，业务Agent每次只能收到当前病例/当前日的最小投影**。
+| PR | 唯一职责 | 现在怎么处理 |
+| --- | --- | --- |
+| [#14](https://github.com/olala95/allgongnengyixue/pull/14) | P0 Judge隔离、安全Runbook、Git历史/PR refs审查与仓库治理导航 | **优先**，保持Draft；本首页的整理只在此分支，尚未进入main |
+| [#9](https://github.com/olala95/allgongnengyixue/pull/9) | 全局架构/GDEC-04、M02-R/M10/HFG/事实链工程规格 | **重点保留**；Schema/DDL独立审查 |
+| [#16](https://github.com/olala95/allgongnengyixue/pull/16) | M03长期记忆/M04自主运行详细规格 | 保留，须与#9对齐Owner、状态和事件 |
+| [#3](https://github.com/olala95/allgongnengyixue/pull/3) | 七大方向研究、M16差异、V0.3候选台账 | 保留；避免和#9/#16改出多套索引 |
+| [#2](https://github.com/olala95/allgongnengyixue/pull/2) | 大型P0/P1综合候选资产 | **不能整体合并**；按专业模块/合同拆分 |
+| [#15](https://github.com/olala95/allgongnengyixue/pull/15) | 仅首页导航 | 已由#14吸收导航价值；#14并入main核对无缺漏后退役 |
 
-**P0仍为OPEN / HOLD。** 私有资产已迁移并通过源完整性核验；PR #13已合并，全部14个分支tip当前树均不含7个受限路径。但Git旧提交及6个GitHub PR refs仍可读取旧对象；全历史改写、GitHub Support缓存/PR引用清理、Codex/业务Agent真实身份DENY、Judge Runner只读ALLOW、M17四角色隔离和PG16独立Judge均未完成。不得把本仓库整体挂载给业务Agent，也不得将Oracle放入Prompt、RAG、普通CI工件或日志。完整步骤见[Judge隔离Runbook](00_文件管理/08_Judge真值隔离实施方案与迁移Runbook_20261104.md)。
+各PR仍为Draft；**不要靠PR编号、文件名版本号或CI绿灯判断哪一版“正式生效”**。
 
-## 仓库维护规则
+## 真正的执行顺序：先收口，不再扩写
 
-1. 正式原件、候选文档、测试源码、测试结果、审批记录和关键SHA256证据不得按“文件较旧”直接删除。
-2. Word/Excel渲染PNG/PDF、OCR/全文提取TXT、工作簿inspect导出等可再生成产物不进入正式Git工作树；本地生成结果由.gitignore排除。
-3. 一次性构建脚本在交付完成后应从工作区清理；可复用工具应放在明确的tools目录并有README、输入输出和运行说明。
-4. 更新文档后必须同步总导航和全量索引；删除文件前检查引用、唯一性和是否存在原件。
-5. 所有候选、审批和运行状态以文件正文及对应台账为准；整理操作不得升级任何状态。
+1. **P0先行（Issue #11）**：按[Judge隔离Runbook](00_文件管理/08_Judge真值隔离实施方案与迁移Runbook_20261104.md)重新完成Stage A2、源文件保全与独立权限验收；远端历史改写必须另行按已审查的实际refs和变更窗口批准，不能推送过期镜像。
+2. **统一架构和模块Owner**：以#9的GDEC-04为候选工程细规，对照#16的M03/M04；将对象Owner、事实流、事件、记忆、计划和审核边界冲突逐项裁决。
+3. **统一任务台账**：核对#3的V0.3工作簿和#16的V0.4新增映射，确认任务ID/Pack/验收映射；保留一个权威工作簿，未批准不覆盖main的V0.2。
+4. **拆分#2后才决定合入**：把P0、P1、机器契约、运行时参考和执行证据拆开审查。避免150文件的大包覆盖已经独立完善的规格。
+5. **最后执行物理目录归位**：按引用依赖校验安全搬移SingleSource、消除确证无引用的冗余副本、统一导航/索引；任何删除必须有可回退记录。**不按“旧”字删除原件、审批证据或历史版本。**
 
-2026-11-04清理范围、保留规则和逐项删除指纹见[全库整理记录](00_文件管理/05_全库整理与清理记录_20261104.md)。
+正式编码、生产MCP、生产数据库迁移和真实用户试验目前都**不在本轮工作范围**。
 
-## 按任务快速定位
+## P0安全红线（2026-11-05）
 
-| 当前要处理的事项 | 唯一入口 |
-| --- | --- |
-| P0 Judge真值隔离、历史refs和权限门禁 | [Issue #11](https://github.com/olala95/allgongnengyixue/issues/11) · [Judge隔离Runbook](00_文件管理/08_Judge真值隔离实施方案与迁移Runbook_20261104.md) · [逐项处置清单](00_文件管理/10_GitHub_Issues与PullRequests逐项处置清单_V1.0_20261105.md) |
-| 全局架构与GDEC-04工程规格 | [PR #9](https://github.com/olala95/allgongnengyixue/pull/9) |
-| 七大方向研究、R7去重与V0.3工作簿 | [PR #3](https://github.com/olala95/allgongnengyixue/pull/3) |
-| M03长期记忆与M04自主运行 | [PR #16](https://github.com/olala95/allgongnengyixue/pull/16) |
-| P1-A至P1-F开发前规格（当前仍不编码） | [Issue #12](https://github.com/olala95/allgongnengyixue/issues/12) |
-| Owner/CR与数据库准入 | [Issue #4](https://github.com/olala95/allgongnengyixue/issues/4) |
-| 医学安全与循证专业审查 | [Issue #5](https://github.com/olala95/allgongnengyixue/issues/5) |
-| M17正式评测注册 | [Issue #6](https://github.com/olala95/allgongnengyixue/issues/6) |
+M17独立Judge原始资产已迁入[私有Judge仓库](https://github.com/olala95/allgongnengyixue-judge-private)，但**隔离尚未验收通过**：
 
-## 仓库整理执行顺序
+- 19/19个分支tip当前树对已知7条受限路径检查清洁；这**不能说明Git历史安全**。
+- 17个GitHub PR refs中仍有6个可读取受限路径；本地Stage A虽清除了已知7条直接路径，但17个归档分块仍可达。
+- Stage A2、远端历史清理、GitHub Support处理、Agent身份DENY/Judge ALLOW、四角色运行隔离和独立PG16 Judge验证仍未完成。
+- **P0 OPEN / HOLD。** 不得把全仓作为业务Agent/RAG可读资料，也不得将Oracle、完整未来场景或独立判分答案复制入Prompt、普通CI、日志和生成文档。
 
-1. P0 Judge历史/PR refs与真实身份权限验收；未完成前保持HOLD。
-2. GDEC-04候选规格收口，合同/DDL变更独立审查。
-3. M03/M04与GDEC-03、M00/M02/M08/M11/M17完成唯一Owner和任务映射。
-4. 七大方向研究与V0.3台账独立收口。
-5. 拆分大型PR #2，禁止整体合并。
-6. 将PR #15的导航价值吸收进本README后再退役重复PR。
+证据与操作边界：[Stage A / A2复核记录](00_文件管理/11_Judge历史清理阶段A与A2复核记录_V1.0_20261105.md) · [Issue #11](https://github.com/olala95/allgongnengyixue/issues/11)。
 
-## P0 Judge隔离最新状态（2026-11-05）
+## 文件管理规则
 
-- 当前分支tip树级扫描：19/19清洁；Git标签：0。
-- GitHub PR refs：17个，其中6个仍能读取受限路径。
-- 本地Stage A已处理967个提交/27个refs，7条直接路径零命中；但17个归档分块仍可达，Stage A2必须重新执行。
-- 旧Stage A快照已过期，尚未远端force-push；P0继续OPEN / HOLD。
-- [Stage A / Stage A2复核记录](11_Judge历史清理阶段A与A2复核记录_V1.0_20261105.md) · [P0 Issue #11](https://github.com/olala95/allgongnengyixue/issues/11)
+- **只改现有权威Markdown与SingleSource中的对应SQL/Python/Schema**；未经明确要求，停止批量生成新DOCX、XLSX、截图JSON和重复“总方案”。
+- 旧Word/Excel、审查记录、源码快照及执行证据分别按“历史原件/候选/受控证据”保存，**不因为旧就删除**；渲染缓存、可重建中间物无需进入正式Git。
+- 根目录定位：`00_文件管理`索引审计，`01_项目总控`历史总控，`02_架构与跨模块契约`跨模块与CR，`03_模块方案`模块补充，`04_方案编写工作区`当前候选和测试，`05_新资料收件箱`新收资料，`90_来源资料包`来源原件，`99_审阅缓存`历史审阅/审计资产。
+- 具体文件追溯：[全量文件索引](00_文件管理/03_全量文件索引.md)；此前清理记录：[2026-11-04整理](00_文件管理/05_全库整理与清理记录_20261104.md)。
+
+> 本页只是项目阅读与整理规则，不修改模块职责、CR审批、医学规则或任何运行/验收结论。
