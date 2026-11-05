@@ -12,7 +12,7 @@
 - 当前开放PR：6个（#2、#3、#9、#14、#16、#17），全部Draft；PR #15已关闭未合并；当前6个开放PR均无正式Review提交。
 - 当前开放Issue：5个（#4、#5、#6、#11、#12）。
 - 六个开放PR合计294条文件变更记录，涉及277个不同路径；跨PR存在重复修改。
-- PR #2是150文件/585提交的大型综合候选；PR #3是32文件/91提交研究与V0.3候选；PR #9是38文件/143提交全局审查与GDEC-04；PR #14是9文件P0治理；PR #16是3文件/11提交/11提交M03/M04专项（已堆叠在#17上）；PR #17是62文件/41提交SingleSource物理归位。
+- PR #2是150文件/585提交的大型综合候选；PR #3是32文件/91提交研究与V0.3候选；PR #9是38文件/143提交全局审查与GDEC-04；PR #14是9文件/43提交P0治理；PR #16是3文件/11提交M03/M04专项（已堆叠在#17上）；PR #17是62文件/41提交SingleSource物理归位。
 - PR #8已关闭未合并，其4个变更路径全部包含在PR #9中，应视为被PR #9替代的历史PR，不重开。
 - P0 Judge隔离仍是最高阻断：最新只读扫描21/21分支tip树级清洁；18个PR refs中仍有6个可读取受限路径。旧Stage A镜像曾发现17个归档分块对象可达；本轮未完成当前远端全历史对象复扫，Stage A2和远端推送未完成；私有仓库迁移已核验，ACL未独立验证。
 - 不允许把静态测试、合成参考模型或候选PG16测试写成产品E2E、官方M17 PASS、临床有效性或生产放行。
@@ -105,7 +105,7 @@ Issue #12当前描述容易让人误认为`p1/unified-specifications-v2`相对ma
 | `00_文件管理/01_文件索引.md` | #3、#9 | 合并研究资料和GDEC-04资料索引，只维护一个索引版本。 |
 | `00_文件管理/03_全量文件索引.md` | #14 | 以PR #14全量索引为基础，后续文件变更同步更新。 |
 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/README_本轮修改清单与阅读顺序.md` | #3、#16 | 合并七方向研究、V0.3工作簿、M03/M04专项入口，保持一个工作区阅读入口。 |
-| `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql` | #2、#9 | 拆出独立合同变更审查；不能随文档PR一起合并。 |
+| `00_权威合同_SingleSource/core_contracts.sql` | #2、#9 | 拆出独立合同变更审查；不能随文档PR一起合并。 |
 
 ## 5. P0 Judge真值隔离：不可越过的合并门禁
 
@@ -262,38 +262,38 @@ PR #14的Runbook/source_inventory显示：
 | #2 | `03_模块方案/M00_工程底座/DEV05_异步任务/M00-DEV05与M04-CR-06跨边界持久化裁决补充规格_V1.0.md` | KEEP-模块补充 | 保留在模块目录；与SingleSource和Owner/CR状态交叉引用，不自动变成正式规则。 |
 | #2 | `03_模块方案/M01_身份与授权/AUTH03_同意策略与授权/M01-AUTH03-Consent兼容CR前置HOLD裁决补充_V1.0.md` | KEEP-模块补充 | 保留在模块目录；与SingleSource和Owner/CR状态交叉引用，不自动变成正式规则。 |
 | #2 | `03_模块方案/M04_动态决策与领域能力/04_A02动态领域能力与共享循证能力架构补充规格_V0.2.md` | KEEP-模块补充 | 保留在模块目录；与SingleSource和Owner/CR状态交叉引用，不自动变成正式规则。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/M16-RETRIEVAL-ADR-01_唯一检索扩展入口裁决提案_V1.0.md` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/README_契约使用与隔离运行.md` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/consent_compatibility_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/contract_manifest.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql` | SPLIT-合同变更 | 从文档PR拆出独立合同审查；核对M02事实约束与M00 Outbox边界，取得Owner/CR后才可合并。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/cr032_object_ownership_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/cr033_reconciliation.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/domain_capability_composition_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/domain_capability_contract.schema.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/identity_field_crosswalk.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/m00_dev05_worker_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/m00_dev05_worker_extensions.sql` | HOLD-候选DDL | 保留候选SQL但不执行；拆出审查，取得Owner/CR和既有库只读基线。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/m04_cr06_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/m04_runtime_extensions.sql` | HOLD-候选DDL | 保留候选SQL但不执行；拆出审查，取得Owner/CR和既有库只读基线。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/m16_legacy_object_lifecycle_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/m16_retrieval_owner_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/ownership_registry.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/p0a_change_impact_map.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/p0a_global_contract_crosswalk.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/partition_ownership_inheritance.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/projection_writer_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/retrieval_extensions.sql` | HOLD-候选DDL | 保留候选SQL但不执行；拆出审查，取得Owner/CR和既有库只读基线。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/runtime_candidate/README.md` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/runtime_candidate/__init__.py` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/runtime_candidate/m04_dependency_manager.py` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/runtime_candidate/owner_port_bindings.candidate.json` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/runtime_candidate/owner_ports.py` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/runtime_candidate/postgres_m04.py` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/runtime_candidate/tests/test_runtime_candidate.py` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/validate_contract_crosswalk.py` | KEEP-合同验证 | 保留静态验证器和测试；绑定当前合同版本并持续回归。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/validate_p0a_global_crosswalk_inventory.py` | KEEP-合同验证 | 保留静态验证器和测试；绑定当前合同版本并持续回归。 |
-| #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/validate_p0a_python_schema_alignment.py` | KEEP-合同验证 | 保留静态验证器和测试；绑定当前合同版本并持续回归。 |
+| #2 | `00_权威合同_SingleSource/M16-RETRIEVAL-ADR-01_唯一检索扩展入口裁决提案_V1.0.md` | KEEP-候选合同 | 该路径是PR #17归位后的目标路径；PR #2分支仍使用旧路径，抽取时必须迁移，不得恢复旧目录。 |
+| #2 | `00_权威合同_SingleSource/README_契约使用与隔离运行.md` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/consent_compatibility_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/contract_manifest.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/core_contracts.sql` | SPLIT-合同变更 | 从文档PR拆出独立合同审查；核对M02事实约束与M00 Outbox边界，取得Owner/CR后才可合并。 |
+| #2 | `00_权威合同_SingleSource/cr032_object_ownership_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/cr033_reconciliation.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/domain_capability_composition_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/domain_capability_contract.schema.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/identity_field_crosswalk.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/m00_dev05_worker_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/m00_dev05_worker_extensions.sql` | HOLD-候选DDL | 保留候选SQL但不执行；拆出审查，取得Owner/CR和既有库只读基线。 |
+| #2 | `00_权威合同_SingleSource/m04_cr06_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/m04_runtime_extensions.sql` | HOLD-候选DDL | 保留候选SQL但不执行；拆出审查，取得Owner/CR和既有库只读基线。 |
+| #2 | `00_权威合同_SingleSource/m16_legacy_object_lifecycle_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/m16_retrieval_owner_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/ownership_registry.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/p0a_change_impact_map.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/p0a_global_contract_crosswalk.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/partition_ownership_inheritance.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/projection_writer_decision.json` | KEEP-候选合同 | 保留JSON Schema/决议/权属映射；统一SingleSource版本和状态，待Owner/CR批准。 |
+| #2 | `00_权威合同_SingleSource/retrieval_extensions.sql` | HOLD-候选DDL | 保留候选SQL但不执行；拆出审查，取得Owner/CR和既有库只读基线。 |
+| #2 | `00_权威合同_SingleSource/runtime_candidate/README.md` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
+| #2 | `00_权威合同_SingleSource/runtime_candidate/__init__.py` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
+| #2 | `00_权威合同_SingleSource/runtime_candidate/m04_dependency_manager.py` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
+| #2 | `00_权威合同_SingleSource/runtime_candidate/owner_port_bindings.candidate.json` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
+| #2 | `00_权威合同_SingleSource/runtime_candidate/owner_ports.py` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
+| #2 | `00_权威合同_SingleSource/runtime_candidate/postgres_m04.py` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
+| #2 | `00_权威合同_SingleSource/runtime_candidate/tests/test_runtime_candidate.py` | KEEP-参考运行时 | 保留隔离参考实现与Mock测试；不是正式产品代码，Owner Port/CR批准前不得接生产。 |
+| #2 | `00_权威合同_SingleSource/validate_contract_crosswalk.py` | KEEP-合同验证 | 保留静态验证器和测试；绑定当前合同版本并持续回归。 |
+| #2 | `00_权威合同_SingleSource/validate_p0a_global_crosswalk_inventory.py` | KEEP-合同验证 | 保留静态验证器和测试；绑定当前合同版本并持续回归。 |
+| #2 | `00_权威合同_SingleSource/validate_p0a_python_schema_alignment.py` | KEEP-合同验证 | 保留静态验证器和测试；绑定当前合同版本并持续回归。 |
 | #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/03_M04复杂度三级路由与核心自主运行PEV架构设计_V1.2候选版.md` | KEEP-候选文件 | 保留候选版本；在主入口标注状态、Owner、CR、证据与依赖后再决定合并。 |
 | #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/05_M16受控循证知识库与六大功能医学通路图谱工程规格_V1.0候选版.md` | KEEP-候选文件 | 保留候选版本；在主入口标注状态、Owner、CR、证据与依赖后再决定合并。 |
 | #2 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/08_M11正式健康计划版本与M17专业审核双侧闭环工程规格_V1.0候选版.md` | KEEP-候选文件 | 保留候选版本；在主入口标注状态、Owner、CR、证据与依赖后再决定合并。 |
@@ -447,7 +447,7 @@ PR #14的Runbook/source_inventory显示：
 |---|---|---|---|
 | #9 | `.github/workflows/gdec04-static-contracts.yml` | KEEP-CI候选 | 保留自动化检查；标清静态/合成/隔离PG16范围，不得冒充产品端到端或生产放行。 |
 | #9 | `00_文件管理/01_文件索引.md` | NAV-索引整合 | 合并相关PR的索引修改，只维护一个模块索引/全量索引权威版本。 |
-| #9 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql` | SPLIT-合同变更 | 从文档PR拆出独立合同审查；核对M02事实约束与M00 Outbox边界，取得Owner/CR后才可合并。 |
+| #9 | `00_权威合同_SingleSource/core_contracts.sql` | SPLIT-合同变更 | 从文档PR拆出独立合同审查；核对M02事实约束与M00 Outbox边界，取得Owner/CR后才可合并。 |
 | #9 | `04_方案编写工作区/20261104_全局架构总审查/01_功能医学健康管理Agent_全局架构总图_20个逻辑实现单元职责矩阵与完整性差距总审查_V1.0候选版.md` | KEEP-GDEC候选 | 保留为全局架构/GDEC-04候选交付；不代表Owner/CR批准或产品E2E完成。 |
 | #9 | `04_方案编写工作区/20261104_全局架构总审查/02_P0架构决议逐项处理方案与CR执行矩阵_V1.0候选版.md` | KEEP-GDEC候选 | 保留为全局架构/GDEC-04候选交付；不代表Owner/CR批准或产品E2E完成。 |
 | #9 | `04_方案编写工作区/20261104_全局架构总审查/03_M03长期记忆与个人状态投影双子域边界及CR-032修订提案_V0.1候选版.md` | KEEP-GDEC候选 | 保留为全局架构/GDEC-04候选交付；不代表Owner/CR批准或产品E2E完成。 |
@@ -526,5 +526,5 @@ PR #14的Runbook/source_inventory显示：
 - Stage A本地改写已执行：git-filter-repo 2.47.0处理967个提交，27个refs SHA变化；7条直接路径及已知Blob在本地改写镜像中零命中。
 - Stage A未完成：第03卷8个、第05卷9个，共17个codex-import分块仍可达，包含7个受限成员；因此不能判定全历史清理PASS。
 - 归档保全前置审查：657个成员中7个受限、650个非受限；650个非受限成员在Stage A main历史中有同路径SHA256副本（417个历史版本、233个main tip版本）。Stage A2必须在新快照重验。
-- 2026-11-05实时扫描：19/19分支tip树级清洁；0个标签；18个PR refs中6个仍有受限路径。树级扫描不等于全历史扫描。
-- Stage A快照已过期；Stage A2必须重新冻结和抓取19个分支、0个标签、17个PR refs。旧镜像不得直接推送。
+- 2026-11-05实时扫描：21/21分支tip树级清洁；0个标签；18个PR refs中6个仍有受限路径。树级扫描不等于全历史扫描。
+- Stage A快照已过期；Stage A2必须重新冻结和抓取21个分支、0个标签、18个PR refs。旧镜像不得直接推送。
