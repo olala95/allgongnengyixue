@@ -868,6 +868,7 @@ def release_pair_consistency(self):
 ~~~
 
 M16PathQueryResult还必须回显statement_timeout_ms和include_action_constraints；request_sha256覆盖这两个字段，避免相同Hash对应不同执行预算或约束开关。
+request_sha256规范化时必须将allowed_relations排序并去重；tenant_id取已认证上下文，不接受LLM传入。graph_release_ref来自M16PathQuery.release_ref，不能来自知识Release字段。
 
 CoreContract Union新增6个顶层合同模型：M02ObservationGroup、M02ObservationGroupMember、M04PathwayHypothesisDraft、M04PathwayAssessmentObservationGroup、M04PathwayAssessmentEdge、M16PathQueryResult。M16PathQueryPath作为M16PathQueryResult的嵌套模型进入JSON Schema $defs。Manifest.models新增7个模型定义。
 
@@ -1439,6 +1440,7 @@ SQL结果适配器必须把node_path/edge_path映射为M16PathQueryPath.node_ids
 建议函数签名：
 
 ~~~sql
+-- 接口签名示意，省略函数体；不得把此片段当作可直接执行的DDL。
 CREATE FUNCTION fm_v14.m16_path_query_bounded(
  t uuid, r text, start_node_code text, pathway_code text,
  direction text, allowed_relations text[],
@@ -1463,6 +1465,7 @@ SET search_path=pg_catalog,fm_v14;
 - 该函数不得使用TEMP TABLE、INSERT/UPDATE或SECURITY DEFINER，必须能在现有READ ONLY事务内执行。
 - 如果采用此函数，m16_recursive_path_contract.sql改为调用该函数；递归CTE保留为参考实现/对照测试，不作为线上预算执行器。
 - 函数EXECUTE只授予fm_v14_m04、fm_v14_m16；M17通过Review Port读取结果，不直接调用生产路径查询。
+M17只能独立重算M04 evidence fact refs与M02 group/member关系集合，并检查group rule hash、key version、verified actor/time和M04引用一致性；由于M17不持有HMAC密钥，它不重新计算source_identity_hmac。原始来源身份真实性仍由M02受控解析器负责，不能声称M17独立验证了原始标本号。
 - 若M16 Owner坚持递归CTE，必须提供PG16 EXPLAIN证据证明max_expansions确实限制数据库实际展开量；否则CR-04不得通过。
 
 - max_expansions是发现的path-state总数上限，包含depth=0根节点。
