@@ -1,20 +1,20 @@
 # GitHub Issues 与 Pull Requests 逐项处置清单 V1.0
 
-> **2026-11-05实时状态补记（优先于下方早期交叉表）：** 当前开放PR为#2/#3/#9/#14/#16/#17，共338条文件变更记录、321个唯一路径；#15已关闭未合并。PR #16已堆叠于#17，PR #14已堆叠于#17。PR #17完成26个文件物理归位，静态CI PASS。当前仓库21个分支、0个标签、18个PR refs；21/21分支tip树级无7条受限路径，18个PR ref树中6个仍能看到受限路径。旧Stage A镜像的17个归档分块对象仍曾可达；本次只读树扫描不验证当前远端历史对象可达性，Stage A2仍NOT_RUN，P0保持OPEN/HOLD。下方交叉表中PR #15和旧路径的历史记录应按本补记理解；PR #2/#9的SingleSource增量必须迁移到根目录唯一目标，不得恢复旧目录。
+> **2026-11-05实时状态补记（优先于下方早期交叉表）：** 当前开放PR为#2/#3/#9/#16/#17，共337条文件变更记录、321个唯一路径；PR #14已并入PR #17分支（GitHub显示merged=true，但未进入main），PR #15已关闭未合并。PR #16仍堆叠于#17。PR #17现包含SingleSource物理归位及PR #14的11文件安全修订，共114个变更文件/108个提交；Static CI两次运行均成功。当前仓库21个分支、0个标签、18个PR refs；21/21分支tip树级无7条受限路径，18个PR ref树中6个仍能看到受限路径。旧Stage A镜像的17个归档分块对象仍曾可达；本次只读树扫描不验证当前远端历史对象可达性，Stage A2仍NOT_RUN，P0保持OPEN/HOLD。下方交叉表中的PR #14/#15及旧路径记录应按本补记理解；PR #2/#9的SingleSource增量必须迁移到根目录唯一目标，不得恢复旧目录。
 
 - 仓库：`olala95/allgongnengyixue`
 - 审查日期：2026-11-05
-- 审查范围：5个开放Issue、6个开放PR、PR #8历史重复、相关PR refs与关键交付证据
+- 审查范围：5个开放Issue、5个开放PR、PR #8历史重复、相关PR refs与关键交付证据
 - 性质：只读审查形成的治理建议；不代表Owner批准、CR批准、医学审核或开发放行
 
-> **执行边界：本次只创建治理清单分支，不修改main，不合并/关闭/重定向现有PR，不删除文件，不改变Issue状态。** “保留”均指保留为候选或审计资产，不代表批准进入产品或生产。
+> **执行边界更新：** 初始审查阶段只创建治理清单分支，未修改main。2026-11-05用户确认后，已整理PR #14的临时提交并快进集成到PR #17分支；main未修改，未删除文件，未执行公开仓库全历史改写/force-push，未改变Issue #11状态。此处“保留”仍指候选或审计资产，不代表批准进入产品或生产。
 
 ## 1. 执行摘要
 
-- 当前开放PR：6个（#2、#3、#9、#14、#16、#17），全部Draft；PR #15已关闭未合并；当前6个开放PR均无正式Review提交。
+- 当前开放PR：5个（#2、#3、#9、#16、#17），全部Draft；PR #14已并入PR #17分支、PR #15已关闭未合并；当前5个开放PR均无正式Review提交。
 - 当前开放Issue：5个（#4、#5、#6、#11、#12）。
-- 六个开放PR合计338条文件变更记录，涉及321个不同路径；跨PR存在重复修改。
-- PR #2是150文件/585提交的大型综合候选；PR #3是32文件/91提交研究与V0.3候选；PR #9是38文件/143提交全局审查与GDEC-04；PR #14是9文件/50提交P0治理；PR #16是3文件/11提交M03/M04专项（已堆叠在#17上）；PR #17是62文件/41提交SingleSource物理归位。
+- 五个开放PR合计337条文件变更记录，涉及321个不同路径；跨PR仍存在重复修改。
+- PR #2是150文件/585提交的大型综合候选；PR #3是32文件/91提交研究与V0.3候选；PR #9是38文件/143提交全局审查与GDEC-04；PR #14是11文件/59提交P0治理（已并入#17分支，未进入main）；PR #16是3文件/16提交M03/M04专项（仍堆叠在#17上）；PR #17现为114文件/108提交，包含SingleSource归位与PR #14安全修订。
 - PR #8已关闭未合并，其4个变更路径全部包含在PR #9中，应视为被PR #9替代的历史PR，不重开。
 - P0 Judge隔离仍是最高阻断：最新只读扫描21/21分支tip树级清洁；18个PR refs中仍有6个可读取受限路径。旧Stage A镜像曾发现17个归档分块对象可达；本轮未完成当前远端全历史对象复扫，Stage A2和远端推送未完成；私有仓库迁移已核验，ACL未独立验证。
 - 不允许把静态测试、合成参考模型或候选PG16测试写成产品E2E、官方M17 PASS、临床有效性或生产放行。
@@ -26,17 +26,16 @@
 | [#2](https://github.com/olala95/allgongnengyixue/pull/2) | 功能医学健康管理Agent全架构升级与P0/P1候选整改 | 150 | 585 | Draft | `research/full-agent-technology-transfer-v1` | diverged / behind main 4; mergeable=false |
 | [#3](https://github.com/olala95/allgongnengyixue/pull/3) | 七大方向国际研究对标与架构升级补充规格 V1.0 | 32 | 91 | Draft | `research/20261104-seven-directions-v1` | diverged / behind main 4; mergeable=false |
 | [#9](https://github.com/olala95/allgongnengyixue/pull/9) | 全局架构总审查与P0决议执行矩阵 | 38 | 143 | Draft | `audit/20261104-global-architecture-v1-rebased` | diverged / behind main 2; mergeable=true but Draft |
-| [#14](https://github.com/olala95/allgongnengyixue/pull/14) | Judge历史引用审查与P0 Runbook | 11 | 63 | Draft | `p0/judge-pr-ref-audit-20261104` | stacked on #17; ahead 63 / behind 0; P0 HOLD |
 | [#16](https://github.com/olala95/allgongnengyixue/pull/16) | M03/M04长期记忆与自主运行统一整改 | 3 | 16 | Draft | `research/m03-m04-memory-runtime-v1` | stacked on #17; ahead 16 / behind 0 |
-| [#17](https://github.com/olala95/allgongnengyixue/pull/17) | SingleSource唯一契约目录物理归位与引用修复 | 104 | 49 | Draft | `cleanup/20261105-singlesource-physical-consolidation` | ahead 49 / behind 0; static CI PASS |
+| [#17](https://github.com/olala95/allgongnengyixue/pull/17) | SingleSource归位 + PR #14 Judge安全修订集成 | 114 | 108 | Draft | `cleanup/20261105-singlesource-physical-consolidation` | ahead 108 / behind 0; static CI PASS (2 runs) |
 
 ### 2.1 统一处理原则
 
 1. 全部PR继续保持Draft，直至P0历史/refs清理、目标分支同步、文件权威关系和Owner/CR门禁满足。
 2. 不按“PR显示mergeable=true”直接合并；PR #9虽显示mergeable，但仍是Draft且相对main落后2个提交。
 3. PR #2/#3分别落后main 4个提交且compare为diverged；不能直接合并。
-4. PR #16已堆叠在PR #17分支上；PR #14已堆叠。PR #17相对main无behind提交，静态CI通过，但所有相关PR仍受P0历史/refs治理和正式审核门禁约束。
-5. 六个开放PR当前均无正式Review提交；不得把作者自审、CI成功或AI审查写成Owner批准。
+4. PR #16仍堆叠在PR #17分支上；PR #14已快进集成到PR #17分支（GitHub显示merged=true），但两者都未进入main。PR #17相对main无behind提交，静态CI两次运行成功，但仍受P0历史/refs治理和正式审核门禁约束。
+5. 五个开放PR当前均无正式Review提交；不得把作者自审、CI成功或AI审查写成Owner批准。
 
 ## 3. Issues逐项处置
 
@@ -124,13 +123,13 @@ PR #14的Runbook/source_inventory显示：
 - `controller_input/agent_visible.json`是公开合成场景输入：10个案例、300个日级节点，不含Oracle、隐藏真值或预期判分结果；公开manifest可以保留该公开文件自身的SHA-256。
 - “Scenario Controller only”是运行时角色边界，不是GitHub ACL。完整未来场景表已公开可读，因此不是保密留出测试集；业务Agent不得直读完整文件，每次只接收当前`case_id + virtual_day`的最小`PatientTurn`投影。
 - 原始混合ZIP、隐藏真值DOCX、Oracle及受限派生文件的SHA-256/Git Blob指纹均属于私有完整性元数据，只能保存在Judge私有仓库`manifest.judge.json`和受限本地证据；不得进入公开Issue/PR、主仓库文件、普通CI日志、Prompt或RAG。
-- PR #14当前头分支11个变更文件的已知私有指纹扫描为0命中；对照扫描发现main与PR #17当前树各有4个审计文件仍命中旧指纹。该结果只代表当前树，不能证明旧提交Blob已清除；Stage A2仍须扫描历史版本。
+- PR #14安全修订已集成到PR #17候选树；对PR #17当前11个审计文件扫描，已知私有SHA-256/Git Blob指纹为0命中。对照扫描发现公开main仍有4个关键审计文件命中旧指纹；该结果只代表当前树，不能证明旧提交Blob已清除；Stage A2仍须扫描全部可达历史版本。
 
 
 
 ### 5.2 PR #14元数据审查提醒
 
-`source_inventory.json`不包含Oracle正文；PR #14当前头分支版本已将原始ZIP/DOCX/Oracle SHA-256及受限派生文件Git Blob指纹置空/撤下，只保留来源分类、路径、大小、迁移状态和refs审计信息。精确私有指纹仅保存在Judge私有仓库`manifest.judge.json`及受限本地证据。公开当前树的脱敏不清除旧提交历史；Stage A2仍须从私有manifest读取指纹清单，在本地扫描公开历史和审计文件旧版本，公开日志只记录命中数/文件路径，不输出指纹值。
+`source_inventory.json`不包含Oracle正文；PR #14的脱敏修订已集成到PR #17候选树，原始ZIP/DOCX/Oracle SHA-256及受限派生文件Git Blob指纹已从公开版本撤下，只保留来源分类、路径、大小、迁移状态和refs审计信息。精确私有指纹仅保存在Judge私有仓库`manifest.judge.json`及受限本地证据。公开当前树的脱敏不清除旧提交历史；Stage A2仍须从私有manifest读取指纹清单，在本地扫描公开历史和审计文件旧版本，公开日志只记录命中数/文件路径，不输出指纹值。
 
 ## 6. 各PR最终处置建议
 
@@ -202,7 +201,7 @@ PR #14的Runbook/source_inventory显示：
 
 ### PR #17｜SingleSource唯一契约目录物理归位
 
-**建议：作为PR #14/#16的目录前置，独立审查。**
+**建议：作为PR #16等后续变更的目录前置，继续独立审查；PR #14安全修订已集成。**
 
 - 26个SingleSource文件从04工作区物理移动到仓库根目录`00_权威合同_SingleSource/`，旧目录在PR #17候选树已清空。
 - 25/26个Git Blob保持原样；唯一变化为README运行路径/链接说明。
@@ -218,6 +217,7 @@ PR #14的Runbook/source_inventory显示：
 | #7 | 全库整理与导航索引更新 | 已合并 | 2026-11-04 | 已合并，但source_inventory仍列出旧PR ref，纳入P0历史清理。 |
 | #8 | 全局架构总图与20个逻辑实现单元完整性审查 | 已关闭、未合并 | — | 4个变更路径全部包含在PR #9；作为历史PR归档，不重开。 |
 | #10 | 第二轮仓库治理：补齐版本入口与Judge隔离风险 | 已合并 | 2026-11-04 | 已合并，但source_inventory仍列出旧PR ref，纳入P0历史清理。 |
+| #14 | Judge历史引用审查与P0 Runbook | 已并入PR #17分支（GitHub merged=true；未进入main） | 2026-11-05 | 11个安全治理文件已进入PR #17组合树；PR #14分支历史仍须纳入全refs/历史清理审查。 |
 | #15 | 项目首页导航简化 | 已关闭、未合并 | — | 导航价值已吸收到PR #14根README；保留原分支和历史，不再重开。 |
 
 ## 8. 推荐执行顺序
@@ -228,7 +228,7 @@ PR #14的Runbook/source_inventory显示：
 4. **收口PR #16**：完成M03/M04与GDEC-03、M00/M02/M08/M11/M17的唯一Owner和任务映射。
 5. **收口PR #3**：研究文件、V0.3工作簿、M16权威源裁决和审计脚本作为独立交付。
 6. **拆分PR #2**：不整体合并，按P0/P1/SingleSource/运行时参考资产拆成小PR。
-7. **PR #15已退役**；继续审查PR #17，并将PR #14堆叠在PR #17之后。
+7. **PR #14已集成至PR #17分支，PR #15已退役**；PR #17现为114文件/108提交。继续执行Stage A2和Owner/CR审查，P0未解除前不得合入main。
 8. **统一Issue #4/#5/#6/#12**：依赖和状态同步，Owner/专业审核缺失的项目保持HOLD。
 
 ## 9. 合并前统一检查清单
@@ -494,7 +494,9 @@ PR #14的Runbook/source_inventory显示：
 | #9 | `90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx` | P0-保持删除 | 受限原件/派生缓存；不得恢复。当前树删除不等于历史清理，必须纳入P0全refs历史改写。 |
 | #9 | `90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip` | P0-保持删除 | 受限原件/派生缓存；不得恢复。当前树删除不等于历史清理，必须纳入P0全refs历史改写。 |
 
-### PR #14｜Judge历史引用审查与P0 Runbook
+### PR #14｜Judge历史引用审查与P0 Runbook（已集成至PR #17分支）
+
+**状态：** PR #14的11个文件已进入PR #17分支；GitHub显示PR #14 `merged=true`，但这只表示合入PR #17候选分支，**不表示进入main**。PR #14临时修订提交已整理，PR #14与PR #17当前head相同。
 
 | PR | 文件路径 | 处置建议 | 处置理由/后续动作 |
 |---|---|---|---|
@@ -510,7 +512,7 @@ PR #14的Runbook/source_inventory显示：
 | #14 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_验证结果.json` | KEEP-STATUS-EVIDENCE | 私有源哈希/派生Blob指纹已撤下；保留21/21分支、18个PR refs、6个残留refs及真实NOT_RUN/HOLD状态。 |
 | #14 | `README.md` | NAV-唯一入口 | 整合根README导航、公开场景输入边界、私有指纹规则和P0不得提前合并的警告。 |
 
-**本PR当前树复核：** 11个变更文件的已知私有SHA-256/Git Blob指纹扫描为0命中；对照扫描发现main与PR #17当前树各有4个审计文件仍命中旧指纹。该检查仅覆盖当前文件树，不代表旧提交Blob已清除。
+**集成后当前树复核：** PR #17包含的11个PR #14安全修订文件，已知私有SHA-256/Git Blob指纹扫描为0命中；公开main仍有4个关键审计文件命中旧指纹。该检查仅覆盖当前文件树，不代表旧提交Blob已清除。
 
 
 ### PR #15｜项目首页导航简化（已关闭、未合并）
@@ -529,7 +531,9 @@ PR #14的Runbook/source_inventory显示：
 
 
 
-### PR #17｜SingleSource物理归位
+### PR #17｜SingleSource物理归位与PR #14安全修订集成
+
+**当前状态：** PR #17为Draft，较main ahead 108 / behind 0，共114个变更文件。已包含PR #14的11文件Judge安全修订；静态CI的两次运行均PASS。PR #14与PR #17当前head为同一提交`09a9f2cc6128b666921dd9cbddba153e15f53c82`。该集成没有修改main，也没有完成P0历史清理。
 
 | PR | 文件路径 | 处置建议 | 处置理由/后续动作 |
 |---|---|---|---|
