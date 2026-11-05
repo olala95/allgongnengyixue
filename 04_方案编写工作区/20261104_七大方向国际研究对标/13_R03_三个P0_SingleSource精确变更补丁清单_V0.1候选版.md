@@ -1601,3 +1601,93 @@ Manifest：
 - PG16真实合成数据库正向/负向测试通过后，才能申请Codex开发准入。
 
 未取得以上决议前，不执行DDL，不改SingleSource，不运行PG16，不合并main，不启动产品编码。
+
+
+
+## 11.13 独立审查发现的P0级草案修正（Before/After审查补丁）
+
+本节是对11.1—11.12的强制修订；与前文冲突时，以本节为准。它仍是候选规格，不授权SingleSource写入。
+
+### A. M02敏感内部模型不得进入公共CoreContract Union
+
+**原草案问题：** 11.1要求把M02ObservationGroup和M02ObservationGroupMember作为顶层模型加入CoreContract Union。M02ObservationGroup包含source_identity_hmac。即使SQL不给M04/M17列权限，公共Union仍可能使内部敏感对象进入通用JSON Schema、API反序列化、日志和模型工具可见面，形成不必要的暴露面。
+
+**修订后的模型边界：**
+
+| 模型 | 模型基类/注册方式 | 公共CoreContract Union | 说明 |
+|---|---|---|---|
+| M02ObservationGroup | M02内部专用模型，不继承公共Contract；由M02内部Schema单独校验 | 否 | 含source_identity_hmac，只允许M02受控服务构造、读取和序列化 |
+| M02ObservationGroupMember | M02内部专用模型，不继承公共Contract | 否 | 仅M02写入；M04/M17通过数据库最小列视图读取 |
+| M04PathwayHypothesisDraft | Contract | 是 | LLM可提交的窄输入，不含组数、组refs、Release和Invocation |
+| M04PathwayAssessmentObservationGroup | Contract | 是 | 受控服务/内部Port输出的非敏感关系合同 |
+| M04PathwayAssessmentEdge | Contract | 是 | 受控服务/内部Port输出的路径边关系合同 |
+| M16PathQueryResult | Contract | 是 | 仅M16服务生成；调用方不得直接构造权威结果 |
+| M16PathQueryPath | 嵌套Contract | 作为M16PathQueryResult的$defs | 不独立暴露写入入口 |
+
+M02内部模型可以由独立M02InternalContract/TypeAdapter生成内部Schema，但不得加入通用CoreContract解析入口，不得注册为LLM可调用的工具参数，不得进入通用对话日志、普通事件Envelope或外部导出Schema。Manifest需新增visibility=MODULE_INTERNAL、owner=M02、public_union=false、sensitive_fields=[source_identity_hmac]等显式元数据；Crosswalk将其列为内部模型，不生成公共API Field映射。
+
+**计数修正：** 原“94模型→101模型”只能表示Manifest登记的模型定义总数，不得继续称为公共CoreContract Union模型数。生成器必须分别输出：
+- manifest_model_definition_count；
+- public_core_contract_variant_count；
+- module_internal_model_count；
+- schema_defs_count（按实际导出Schema统计，区分公共Schema与内部Schema）。
+
+AST/JSON Schema对齐测试分别核对公共Union与M02内部Schema；不得通过把内部模型塞进公共Union来满足模型数量对齐。
+
+### B. 修正m04_pathway_assessment_edges的SQL语法
+
+11.5.B原候选DDL两个FOREIGN KEY之间缺少逗号。正确目标形态：
+
+~~~sql
+ PRIMARY KEY(tenant_id,hypothesis_id,hypothesis_version,path_index,edge_position),
+ FOREIGN KEY(tenant_id,hypothesis_id,hypothesis_version,subject_person_id,graph_release_ref)
+  REFERENCES fm_v14.m04_pathway_hypothesis_assessments
+   (tenant_id,hypothesis_id,hypothesis_version,subject_person_id,graph_release_ref),
+ FOREIGN KEY(tenant_id,graph_release_ref,edge_id,from_node_id,to_node_id)
+  REFERENCES fm_v14.m16_kg_edges
+   (tenant_id,release_ref,edge_id,from_node_id,to_node_id)
+~~~
+
+获批前必须将完整DDL放入独立临时PG16 schema执行CREATE验证；不得只依靠字符串/正则测试。
+
+### C. M04 assessment表的唯一键与分组规则版本
+
+原草案建议：
+
+~~~sql
+UNIQUE(tenant_id,hypothesis_id,hypothesis_version,subject_person_id,
+       observation_group_rule_version,observation_group_rule_sha256)
+~~~
+
+这条约束会限制同一hypothesis/version只能保留一个分组规则版本的assessment；如果后续需要按新规则重算，应明确采用append-only新hypothesis_version或新assessment_revision，不允许UPDATE覆盖旧评估。当前候选方案选择：**每次分组规则升级必须产生新的hypothesis_version/assessment revision**，保留旧版规则与旧结果；M04 assessment PK/UNIQUE需显式纳入assessment_revision（若现有hypothesis_version已承担不可变revision，则文档需明确一对一映射，不再新增重复revision字段）。M04 group relation PK/FK同步纳入该版本键。不得让同一assessment混用两个grouping_rule_version。
+
+### D. M02 HMAC唯一键与同组定义一致
+
+原M02 group表唯一键为：
+
+~~~sql
+UNIQUE(tenant_id,subject_person_id,grouping_rule_version,
+       grouping_basis,source_identity_key_version,source_identity_hmac)
+~~~
+
+同时规则规定同一rule_version只能绑定唯一grouping_rule_sha256和source_identity_key_version。M02受控触发器需在同一事务中先锁定(tenant_id,grouping_rule_version)，验证规则Hash/key version唯一，再检查HMAC唯一键。HMAC规范化输入必须包含tenant、subject、basis和来源身份；不得把不同basis下相同字符串合并为同一组。对重复上传、OCR重跑和同一采集事件多指标，M02必须使用同一规范化身份与basis，不能由LLM推断。
+
+### E. RLS与列权限必须增加角色矩阵回归
+
+原文中M02/M04/M17表策略只描述语义，获批DDL还必须验证：
+1. PUBLIC无表级/列级SELECT、INSERT、UPDATE、DELETE。
+2. M02仅能完整读写其Owner表；M04/M17没有source_identity_hmac列权限。
+3. M04只读M02必要列；M17只读Review所需最小列。
+4. FORCE ROW LEVEL SECURITY下跨tenant、跨subject查询返回0行或权限拒绝。
+5. 列级GRANT不得被已有整表GRANT继承；必须对M04/M17执行has_table_privilege和has_column_privilege双重检查。
+6. 不允许通过SECURITY DEFINER函数、视图owner绕过RLS、BYPASSRLS角色或继承角色间接读取敏感列。
+
+### F. 本次审查结论
+
+- M02内部敏感模型公共暴露：**必须修正后才可进入Schema生成**。
+- M04路径边表DDL缺逗号：**必须修正后才可进入PG16**。
+- assessment版本升级策略：**必须明确为append-only新版本，不允许原地覆盖**。
+- HMAC规则锁与唯一性：**必须在同一事务中原子校验**。
+- M17最小读取：**必须通过真实角色权限测试，不接受只审查GRANT文本**。
+
+上述修订完成后，仍需执行全量Python/Schema/Manifest一致性检查、临时PG16 DDL编译、RLS角色矩阵和M17独立重算测试。所有测试继续使用合成数据；未获CR/Owner批准前不修改P1 SingleSource。
