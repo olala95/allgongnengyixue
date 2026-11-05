@@ -223,7 +223,7 @@ jobs:
 
           sql = Path("00_权威合同_SingleSource/core_contracts.sql").read_text(encoding="utf-8")
           matches = re.findall(
-              r"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.m16_release_active\s*\([^)]*\)[\s\S]*?AS \$\$(.*?)\$\$;",
+              r"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.m16_release_active\s*\([^)]*\)[\s\S]*?AS \$\$([\s\S]*?)\$\$;",
               sql,
               flags=re.IGNORECASE,
           )
