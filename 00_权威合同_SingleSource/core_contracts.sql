@@ -1137,13 +1137,24 @@ BEGIN
   RAISE EXCEPTION 'M16_RELEASE_SEALED'; END IF;
  RETURN NEW;
 END $$;
-CREATE FUNCTION fm_v14.m16_release_active(t uuid,r text) RETURNS boolean LANGUAGE sql STABLE
+CREATE OR REPLACE FUNCTION fm_v14.m16_release_active(t uuid,r text) RETURNS boolean LANGUAGE sql STABLE
  SET search_path=pg_catalog,fm_v14 AS $$
  SELECT EXISTS(SELECT 1 FROM fm_v14.m16_knowledge_releases k
   JOIN fm_v14.m16_release_seals s USING(tenant_id,release_ref)
-  WHERE k.tenant_id=t AND k.release_ref=r AND k.environment_scope='PRODUCTION'
-   AND k.approval_status='APPROVED' AND k.enabled AND k.valid_from<=statement_timestamp() AND statement_timestamp()<k.valid_until
-   AND NOT EXISTS(SELECT 1 FROM fm_v14.m16_release_revocations v WHERE v.tenant_id=t AND v.release_ref=r))
+  WHERE k.tenant_id=t AND k.release_ref=r
+   AND k.valid_from<=statement_timestamp() AND statement_timestamp()<k.valid_until
+   AND (
+     (k.environment_scope='PRODUCTION' AND k.approval_status='APPROVED' AND k.enabled)
+     OR
+     (k.environment_scope='SYNTHETIC_DEV_SANDBOX_ONLY'
+      AND k.approval_status='SYNTHETIC_TEST_FIXTURE' AND NOT k.enabled
+      AND current_database() ~ '^fm_v14_synthetic_[a-z0-9_]+$'
+      AND current_setting('fm_v14.synthetic_path_query',true)='on'
+      AND (pg_has_role(current_user,'fm_v14_m04','member')
+           OR pg_has_role(current_user,'fm_v14_m16','member')))
+   )
+   AND NOT EXISTS(SELECT 1 FROM fm_v14.m16_release_revocations v
+                  WHERE v.tenant_id=t AND v.release_ref=r))
 $$;
 -- Application RAG reads only this security-invoker view and a current release gate.
 CREATE VIEW fm_v14.m16_rag_eligible_chunks WITH(security_invoker=true) AS
