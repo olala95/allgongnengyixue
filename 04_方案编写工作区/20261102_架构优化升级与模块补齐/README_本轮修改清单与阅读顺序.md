@@ -12,7 +12,7 @@
 6. [07 M07计算与M09求解](07_M07确定性营养计算与M09多目标配餐运筹求解器工程规格_V1.0候选版.docx)及[08 M11正式计划与M17双侧审核](08_M11正式健康计划版本与M17专业审核双侧闭环工程规格_V1.0候选版.docx)。
 7. [09 M17四角色隔离仿真与独立断言](09_M17虚拟用户四角色隔离仿真与独立断言评测系统工程规格_V1.0候选版.docx)：25组硬断言、真值不可见、PG16独立裁判及10人30天覆盖。
 8. [11 开发包路线图与验收台账 V0.2](11_Codex开发包路线图与验收台账_V0.2候选版.xlsx)：10 Pack、32任务、96条分层证据；6个工作表。黄色单元格填写真实执行证据；初态NOT_RUN/HOLD。
-9. [SingleSource使用说明](00_统一代码契约_SingleSource/README_契约使用与隔离运行.md)与core_contracts.sql、core_schemas.py、自动JSON Schema、ownership_registry.json及各模块种子/参考函数。本轮仿真设计的历史状态保留；七项补丁已更新SingleSource。
+9. [SingleSource使用说明](../../00_权威合同_SingleSource/README_契约使用与隔离运行.md)与core_contracts.sql、core_schemas.py、自动JSON Schema、ownership_registry.json及各模块种子/参考函数。本轮仿真设计的历史状态保留；七项补丁已更新SingleSource。
 10. [验证记录与待审批事项](验证记录与待审批事项.md)、[本轮验证结果](m17_eval_验证结果.json)、[全套SHA256清单](SHA256_全套交付清单.json)及[核验回执](SHA256_全套核验回执.json)。
 
 各Word同名Markdown可搜索和审阅；Word排版为正式候选交付。m17_eval_交付支持保存设计注册表、300日索引、只读SQL模板、构建与复现脚本；它不是已部署评测平台。2026-11-04已清理可再生成的页面PNG/PDF和来源文本抽取副本，原始Word/Excel、测试源码、执行结果、SHA256及验证记录保留。原始虚拟用户测试ZIP仍在90来源资料包；其中的私有oracle不得进入业务Agent镜像或业务运行上下文。仓库级访问权限本身不构成Judge真值隔离，交给Codex或业务运行环境前必须另行实施隔离。
