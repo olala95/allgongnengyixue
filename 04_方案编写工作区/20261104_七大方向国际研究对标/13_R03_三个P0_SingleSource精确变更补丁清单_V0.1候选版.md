@@ -94,7 +94,7 @@ P1 SingleSource当前为 1.4.0-candidate.2 / PROPOSED_NOT_APPROVED。P0-B机器�
 | tests/test_r03_contracts.py | 新增DTO、路径状态、哈希绑定、分组门禁、计数派生及fragment/DDL字节同步测试 | Python合成测试 | 新增一个测试文件 |
 | README_契约使用与隔离运行.md | 更新候选版本、R03文件关系、模型/字段计数、测试步骤及未批准边界 | 使用说明 | 手工修改 |
 
-**deep_patch_extensions.fragment.sql的特殊同步规则：** 仓库父目录中的 apply_deep_patches.py 已核实存在，但其代码标注为One-time surgical candidate revision，内部硬编码从1.4.0-candidate.1到1.4.0-candidate.2的替换，属于已执行的一次性补丁，不是可重复运行的生成器。候选补丁实施时不得再次运行或把它当作fragment builder；应在获批补丁中同步修改deep_patch_extensions.fragment.sql与core_contracts.sql中对应的唯一DDL片段，并增加字节级一致性测试，确认fragment在core_contracts.sql的PEV guard前只出现一次。
+**deep_patch_extensions.fragment.sql的特殊同步规则：** 仓库父目录中的 apply_deep_patches.py（04_方案编写工作区/20261102_架构优化升级与模块补齐/apply_deep_patches.py，Blob SHA 5374a49c8d5b3410529bf01ae7bfadfb535ce759）已核实存在，但其代码标注为One-time surgical candidate revision，内部硬编码从1.4.0-candidate.1到1.4.0-candidate.2的替换，属于已执行的一次性补丁，不是可重复运行的生成器。候选补丁实施时不得再次运行或把它当作fragment builder；应在获批补丁中同步修改deep_patch_extensions.fragment.sql与core_contracts.sql中对应的唯一DDL片段，并增加字节级一致性测试，确认fragment在core_contracts.sql的PEV guard前只出现一次。
 
 **本轮不应修改：**
 
