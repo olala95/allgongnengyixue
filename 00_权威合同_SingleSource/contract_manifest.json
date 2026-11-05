@@ -290,7 +290,7 @@
   "deep_patch_revision": "SEVEN-DEEP-PATCHES-20261102",
   "deep_patch_models": "deep_patch_models.py",
   "deep_patch_reference": "deep_patch_reference.py",
-  "deep_patch_validation": "../deep_patches_验证结果.json",
+  "deep_patch_validation": "../04_方案编写工作区/20261102_架构优化升级与模块补齐/deep_patches_验证结果.json",
   "pack00_gate_registration": "synthetic_dev_gate_approvals.json",
   "pack00_f01_mapping": "f01_v14_state_mapping.json"
 }
