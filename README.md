@@ -50,7 +50,7 @@
 M17独立Judge原始资产已迁入[私有Judge仓库](https://github.com/olala95/allgongnengyixue-judge-private)，但**隔离尚未验收通过**：
 
 - 21/21个分支tip当前树对已知7条受限路径检查清洁；这**不能说明Git历史安全**。
-- 18个GitHub PR refs中仍有6个可读取受限路径；21个分支tip均未发现7条直接路径。17个归档分块在旧Stage A改写镜像中仍可达；本轮新扫描仅检查当前ref树，不代表已完成当前远端全历史对象扫描。
+- 17个GitHub PR refs中仍有6个可读取受限路径、11个当前树干净；21个分支tip均未发现7条直接路径。17个归档分块在旧Stage A改写镜像中仍可达；本轮新扫描仅检查当前ref树，不代表已完成当前远端全历史对象扫描。
 - Stage A2、远端历史清理、GitHub Support处理、Agent身份DENY/Judge ALLOW、四角色运行隔离和独立PG16 Judge验证仍未完成。
 - **P0 OPEN / HOLD。** 不得把全仓作为业务Agent/RAG可读资料，也不得将Oracle、完整未来场景或独立判分答案复制入Prompt、普通CI、日志和生成文档。
 - `controller_input/agent_visible.json`是公开合成输入（10案例/300日），不含Oracle；“Controller only”是运行时边界，不是GitHub ACL。完整日程已公开，不可当作保密留出测试集；业务Agent只能接收当前日投影。

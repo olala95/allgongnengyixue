@@ -30,8 +30,8 @@
 | `refs/pull/8/head` | 8 | 7/7 |
 | `refs/pull/10/head` | 10 | 2/7 |
 
-- Total PR refs scanned: 18.
-- Six refs above still expose at least one restricted path in their latest tree; the other 12 latest trees did not show those seven paths.
+- Total PR refs scanned: 17.
+- Six refs above still expose at least one restricted path in their latest tree; the other 11 latest trees did not show those seven paths.
 - Tree-level inspection is not a full-history or object-reachability scan. The old local Stage A mirror still had 17 import-archive chunks reachable; current remote full-history status requires a fresh Stage A2 scan.
 - The exact affected path list and private fingerprint tokens are maintained in restricted evidence. Provide exact paths to GitHub Support only through the support case when requested; do not paste private SHA-256 values, Git Blob fingerprints, Oracle content, or hidden outcomes into this public template.
 

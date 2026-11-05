@@ -194,7 +194,7 @@
     "unexpected_changes": []
   },
   "judge_isolation": {
-    "status": "SOURCE_ASSETS_MIGRATED_PUBLIC_CONTROLLER_INPUT_CLASSIFIED_CURRENT_21_BRANCH_TIPS_CLEAN_6_OF_18_PR_REFS_DIRTY_LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN_ACL_NOT_VERIFIED",
+    "status": "SOURCE_ASSETS_MIGRATED_PUBLIC_CONTROLLER_INPUT_CLASSIFIED_CURRENT_21_BRANCH_TIPS_CLEAN_6_OF_17_PR_REFS_DIRTY_LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN_ACL_NOT_VERIFIED",
     "private_repository": "olala95/allgongnengyixue-judge-private",
     "source_archive": {
       "sha256": null,
@@ -289,7 +289,7 @@
     },
     "github_pull_request_refs": {
       "scanned": true,
-      "total_refs": 18,
+      "total_refs": 17,
       "refs_with_restricted_paths": 6,
       "refs_with_restricted_paths_list": [
         {
@@ -330,7 +330,7 @@
         }
       ],
       "cleanup_status": "NOT_RUN_GITHUB_MANAGED_REFS_REQUIRE_SUPPORT_PURGE_AFTER_STAGE_A2_AND_APPROVED_STAGE_B",
-      "clean_ref_count": 12
+      "clean_ref_count": 11
     },
     "open_prs": [
       2,
@@ -395,7 +395,31 @@
       "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/source_inventory.json",
       "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_验证结果.json",
       "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/controller_input/manifest.agent.json"
-    ]
+    ],
+    "post_pr14_integration_scan": {
+      "checked_at": "2026-11-05",
+      "branch_count": 21,
+      "tag_count": 0,
+      "pr_ref_count": 17,
+      "dirty_ref_count": 6,
+      "clean_ref_count": 11,
+      "tree_scans_truncated": false,
+      "dirty_refs": [
+        "refs/pull/1/head",
+        "refs/pull/2/merge",
+        "refs/pull/3/merge",
+        "refs/pull/7/head",
+        "refs/pull/8/head",
+        "refs/pull/10/head"
+      ],
+      "scope": "Latest recursive ref-tree scan only; not a full-history or unreachable-object purge verification"
+    },
+    "previous_snapshot_before_pr14_merge": {
+      "total_refs": 18,
+      "dirty_ref_count": 6,
+      "clean_ref_count": 12,
+      "merge_ref_removed": "refs/pull/14/merge"
+    }
   },
   "branches_scanned": 21
 }

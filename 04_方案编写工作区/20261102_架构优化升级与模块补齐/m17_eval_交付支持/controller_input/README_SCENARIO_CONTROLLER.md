@@ -25,6 +25,6 @@ Scenario Controller必须逐次按 `case_id + virtual_day` 读取并生成当前
 ## 当前状态
 
 - 公开场景输入与私有Judge真值已分离（静态资产层面）。
-- 主仓库当前树扫描：21/21分支tip不含已知7条受限路径；18个PR refs中仍有6个最新tree可读取受限路径。
+- 主仓库当前树扫描：21/21分支tip不含已知7条受限路径；17个PR refs中仍有6个最新tree可读取受限路径、11个当前tree干净。
 - 当前远端全历史对象扫描、Stage A2、远端历史清理、真实身份DENY/ALLOW和M17四角色运行隔离仍未完成。
 - P0保持 `OPEN / HOLD`。

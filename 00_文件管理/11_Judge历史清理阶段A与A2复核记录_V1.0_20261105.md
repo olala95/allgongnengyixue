@@ -5,6 +5,15 @@
 - 状态：P0 OPEN / HOLD
 - 本记录只描述本地历史改写预演和GitHub当前树扫描；不授权远端force-push，不代表历史对象已经从GitHub存储中回收。
 
+## 0.1 2026-11-05 PR #14集成后的当前refs补记
+
+- 本记录第4节的18个PR refs是PR #14合入PR #17之前的历史快照，不再代表当前ref总数。
+- PR #14快进集成到PR #17分支后，GitHub不再提供`refs/pull/14/merge`；`refs/pull/14/head`仍指向脱敏集成提交。
+- 最新`GET /git/matching-refs/pull`枚举为17个PR refs；21个分支、0个标签。17个ref的递归tree扫描均未截断。
+- 当前6个仍显示受限路径的refs仍为：`refs/pull/1/head`、`refs/pull/2/merge`、`refs/pull/3/merge`、`refs/pull/7/head`、`refs/pull/8/head`、`refs/pull/10/head`；其余11个refs当前tree未发现7条受限路径。
+- 这是最新tree级扫描，不是全历史对象扫描；Stage A2仍NOT_RUN，P0继续OPEN / HOLD。
+
+
 ## 0. 公开场景输入与私有指纹边界
 
 - 主工程仓库当前可见性为 **Public**。`controller_input/agent_visible.json` 是公开的合成场景输入：10个案例、300个日级节点，不含Oracle、隐藏真值或预期判分结果。

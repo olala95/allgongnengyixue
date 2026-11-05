@@ -1,6 +1,6 @@
 # GitHub Issues 与 Pull Requests 逐项处置清单 V1.0
 
-> **2026-11-05实时状态补记（优先于下方早期交叉表）：** 当前开放PR为#2/#3/#9/#16/#17，共337条文件变更记录、321个唯一路径；PR #14已并入PR #17分支（GitHub显示merged=true，但未进入main），PR #15已关闭未合并。PR #16仍堆叠于#17。PR #17现包含SingleSource物理归位及PR #14的11文件安全修订，共114个变更文件/114个提交；Static CI两次运行均成功。当前仓库21个分支、0个标签、18个PR refs；21/21分支tip树级无7条受限路径，18个PR ref树中6个仍能看到受限路径。旧Stage A镜像的17个归档分块对象仍曾可达；本次只读树扫描不验证当前远端历史对象可达性，Stage A2仍NOT_RUN，P0保持OPEN/HOLD。下方交叉表中的PR #14/#15及旧路径记录应按本补记理解；PR #2/#9的SingleSource增量必须迁移到根目录唯一目标，不得恢复旧目录。
+> **2026-11-05实时状态补记（优先于下方早期交叉表）：** 当前开放PR为#2/#3/#9/#16/#17，共337条文件变更记录、321个唯一路径；PR #14已并入PR #17分支（GitHub显示merged=true，但未进入main），PR #15已关闭未合并。PR #16仍堆叠于#17。PR #17现包含SingleSource物理归位及PR #14的11文件安全修订，共114个变更文件/115个提交；Static CI两次运行均成功。当前仓库21个分支、0个标签、17个PR refs；PR #14合入PR #17后其临时merge ref已不存在；21/21分支tip树级无7条受限路径，17个PR ref树中6个仍能看到受限路径、11个干净。旧Stage A镜像的17个归档分块对象仍曾可达；本次只读树扫描不验证当前远端历史对象可达性，Stage A2仍NOT_RUN，P0保持OPEN/HOLD。下方交叉表中的PR #14/#15及旧路径记录应按本补记理解；PR #2/#9的SingleSource增量必须迁移到根目录唯一目标，不得恢复旧目录。
 
 - 仓库：`olala95/allgongnengyixue`
 - 审查日期：2026-11-05
@@ -14,9 +14,9 @@
 - 当前开放PR：5个（#2、#3、#9、#16、#17），全部Draft；PR #14已并入PR #17分支、PR #15已关闭未合并；当前5个开放PR均无正式Review提交。
 - 当前开放Issue：5个（#4、#5、#6、#11、#12）。
 - 五个开放PR合计337条文件变更记录，涉及321个不同路径；跨PR仍存在重复修改。
-- PR #2是150文件/585提交的大型综合候选；PR #3是32文件/91提交研究与V0.3候选；PR #9是38文件/143提交全局审查与GDEC-04；PR #14是11文件/59提交P0治理（已并入#17分支，未进入main）；PR #16是3文件/16提交M03/M04专项（仍堆叠在#17上）；PR #17现为114文件/114提交，包含SingleSource归位与PR #14安全修订。
+- PR #2是150文件/585提交的大型综合候选；PR #3是32文件/91提交研究与V0.3候选；PR #9是38文件/143提交全局审查与GDEC-04；PR #14是11文件/59提交P0治理（已并入#17分支，未进入main）；PR #16是3文件/16提交M03/M04专项（仍堆叠在#17上）；PR #17现为114文件/115提交，包含SingleSource归位与PR #14安全修订。
 - PR #8已关闭未合并，其4个变更路径全部包含在PR #9中，应视为被PR #9替代的历史PR，不重开。
-- P0 Judge隔离仍是最高阻断：最新只读扫描21/21分支tip树级清洁；18个PR refs中仍有6个可读取受限路径。旧Stage A镜像曾发现17个归档分块对象可达；本轮未完成当前远端全历史对象复扫，Stage A2和远端推送未完成；私有仓库迁移已核验，ACL未独立验证。
+- P0 Judge隔离仍是最高阻断：最新只读扫描21/21分支tip树级清洁；17个PR refs中仍有6个可读取受限路径。旧Stage A镜像曾发现17个归档分块对象可达；本轮未完成当前远端全历史对象复扫，Stage A2和远端推送未完成；私有仓库迁移已核验，ACL未独立验证。
 - 不允许把静态测试、合成参考模型或候选PG16测试写成产品E2E、官方M17 PASS、临床有效性或生产放行。
 
 ## 2. 当前开放PR总表
@@ -27,7 +27,7 @@
 | [#3](https://github.com/olala95/allgongnengyixue/pull/3) | 七大方向国际研究对标与架构升级补充规格 V1.0 | 32 | 91 | Draft | `research/20261104-seven-directions-v1` | diverged / behind main 4; mergeable=false |
 | [#9](https://github.com/olala95/allgongnengyixue/pull/9) | 全局架构总审查与P0决议执行矩阵 | 38 | 143 | Draft | `audit/20261104-global-architecture-v1-rebased` | diverged / behind main 2; mergeable=true but Draft |
 | [#16](https://github.com/olala95/allgongnengyixue/pull/16) | M03/M04长期记忆与自主运行统一整改 | 3 | 16 | Draft | `research/m03-m04-memory-runtime-v1` | stacked on #17; ahead 16 / behind 0 |
-| [#17](https://github.com/olala95/allgongnengyixue/pull/17) | SingleSource归位 + PR #14 Judge安全修订集成 | 114 | 114 | Draft | `cleanup/20261105-singlesource-physical-consolidation` | ahead 114 / behind 0; static CI PASS (2 runs) |
+| [#17](https://github.com/olala95/allgongnengyixue/pull/17) | SingleSource归位 + PR #14 Judge安全修订集成 | 114 | 115 | Draft | `cleanup/20261105-singlesource-physical-consolidation` | ahead 115 / behind 0; static CI PASS (2 runs on integration commit) |
 
 ### 2.1 统一处理原则
 
@@ -117,7 +117,7 @@ PR #14的Runbook/source_inventory显示：
 - Oracle派生文本旧refs子集为PR #1、#2、#8。
 - 上述6个refs不是“6个当前开放PR”：#1/#7/#10已合并，#8已关闭未合并，#2/#3仍开放。
 
-**P0仍为OPEN / HOLD。** Stage A本地预演处理967个提交/27个refs，7条直接路径零命中，但17个归档分块仍可达；650个非受限成员的同路径副本已通过前置保全评估，仍需在新快照Stage A2复核。当前21/21分支tip树级清洁，但18个PR refs中仍有6个可读取受限路径。旧Stage A快照已过期，禁止直接推送。Stage A2、Owner批准后的远端历史改写、GitHub Support处理、旧clone/缓存处置、身份DENY/ALLOW和M17隔离验收完成前，不合并会传播旧历史的PR。不得恢复DOCX、ZIP或任何Oracle/完整未来场景派生缓存。
+**P0仍为OPEN / HOLD。** Stage A本地预演处理967个提交/27个refs，7条直接路径零命中，但17个归档分块仍可达；650个非受限成员的同路径副本已通过前置保全评估，仍需在新快照Stage A2复核。当前21/21分支tip树级清洁，但17个PR refs中仍有6个可读取受限路径。旧Stage A快照已过期，禁止直接推送。Stage A2、Owner批准后的远端历史改写、GitHub Support处理、旧clone/缓存处置、身份DENY/ALLOW和M17隔离验收完成前，不合并会传播旧历史的PR。不得恢复DOCX、ZIP或任何Oracle/完整未来场景派生缓存。
 ### 5.1 公开场景输入与私有Judge指纹边界
 
 - `controller_input/agent_visible.json`是公开合成场景输入：10个案例、300个日级节点，不含Oracle、隐藏真值或预期判分结果；公开manifest可以保留该公开文件自身的SHA-256。
@@ -223,12 +223,12 @@ PR #14的Runbook/source_inventory显示：
 ## 8. 推荐执行顺序
 
 1. **先完成P0 #11**：用当前21分支/18 PR refs新快照执行Stage A2（7条受限路径+17个归档分块），复核650个非受限成员保全；Owner批准后才做远端推送，再处理GitHub Support、ACL、旧clone/缓存和真实身份DENY/ALLOW。
-2. **同步PR #14安全治理文档**：按最新快照核对21/21分支tip、18个PR refs（其中6个仍有受限路径）、公开审计文件当前树与历史版本的私有指纹；P0仍HOLD。
+2. **同步PR #14安全治理文档**：按最新快照核对21/21分支tip、17个PR refs（其中6个仍有受限路径）、公开审计文件当前树与历史版本的私有指纹；P0仍HOLD。
 3. **收口PR #9**：GDEC-04文件保持一个候选交付包；将core_contracts.sql独立审查；补充71个Owner/CR物理映射缺口计划。
 4. **收口PR #16**：完成M03/M04与GDEC-03、M00/M02/M08/M11/M17的唯一Owner和任务映射。
 5. **收口PR #3**：研究文件、V0.3工作簿、M16权威源裁决和审计脚本作为独立交付。
 6. **拆分PR #2**：不整体合并，按P0/P1/SingleSource/运行时参考资产拆成小PR。
-7. **PR #14已集成至PR #17分支，PR #15已退役**；PR #17现为114文件/114提交。继续执行Stage A2和Owner/CR审查，P0未解除前不得合入main。
+7. **PR #14已集成至PR #17分支，PR #15已退役**；PR #17现为114文件/115提交。继续执行Stage A2和Owner/CR审查，P0未解除前不得合入main。
 8. **统一Issue #4/#5/#6/#12**：依赖和状态同步，Owner/专业审核缺失的项目保持HOLD。
 
 ## 9. 合并前统一检查清单
@@ -509,7 +509,7 @@ PR #14的Runbook/source_inventory显示：
 | #14 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/controller_input/README_SCENARIO_CONTROLLER.md` | KEEP-PUBLIC-BOUNDARY | 明确10案例/300日输入公开可读、不是保密盲测集；Controller-only是运行时边界，业务Agent只接收当前日投影。 |
 | #14 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/controller_input/manifest.agent.json` | KEEP-PUBLIC-MANIFEST | 仅保留公开`agent_visible.json`自身SHA-256；不得写入原始ZIP/DOCX/Oracle或私有派生文件指纹。 |
 | #14 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/source_inventory.json` | SEC-METADATA-MINIMIZATION | 当前版本已撤下私有源SHA与受限派生Blob指纹；保留来源分类/路径/大小/refs状态，精确指纹只在私有manifest。 |
-| #14 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_验证结果.json` | KEEP-STATUS-EVIDENCE | 私有源哈希/派生Blob指纹已撤下；保留21/21分支、18个PR refs、6个残留refs及真实NOT_RUN/HOLD状态。 |
+| #14 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_验证结果.json` | KEEP-STATUS-EVIDENCE | 私有源哈希/派生Blob指纹已撤下；保留21/21分支、17个PR refs、6个残留refs及真实NOT_RUN/HOLD状态。 |
 | #14 | `README.md` | NAV-唯一入口 | 整合根README导航、公开场景输入边界、私有指纹规则和P0不得提前合并的警告。 |
 
 **集成后当前树复核：** PR #17包含的11个PR #14安全修订文件，已知私有SHA-256/Git Blob指纹扫描为0命中；公开main仍有4个关键审计文件命中旧指纹。该检查仅覆盖当前文件树，不代表旧提交Blob已清除。
@@ -533,7 +533,7 @@ PR #14的Runbook/source_inventory显示：
 
 ### PR #17｜SingleSource物理归位与PR #14安全修订集成
 
-**当前状态：** PR #17为Draft，较main ahead 114 / behind 0，共114个变更文件。已包含PR #14的11文件Judge安全修订；静态CI的两次运行均PASS。PR #14集成提交`09a9f2cc6128b666921dd9cbddba153e15f53c82`仍是PR #17当前历史的祖先；PR #17随后追加了状态同步提交。该集成没有修改main，也没有完成P0历史清理。
+**当前状态：** PR #17为Draft，较main ahead 115 / behind 0，共114个变更文件。已包含PR #14的11文件Judge安全修订；静态CI的两次运行均PASS。PR #14集成提交`09a9f2cc6128b666921dd9cbddba153e15f53c82`仍是PR #17当前历史的祖先；PR #17随后追加了状态同步提交。该集成没有修改main，也没有完成P0历史清理。
 
 | PR | 文件路径 | 处置建议 | 处置理由/后续动作 |
 |---|---|---|---|
@@ -547,5 +547,5 @@ PR #14的Runbook/source_inventory显示：
 - Stage A本地改写已执行：git-filter-repo 2.47.0处理967个提交，27个refs SHA变化；7条直接路径及已知Blob在本地改写镜像中零命中。
 - Stage A未完成：第03卷8个、第05卷9个，共17个codex-import分块仍可达，包含7个受限成员；因此不能判定全历史清理PASS。
 - 归档保全前置审查：657个成员中7个受限、650个非受限；650个非受限成员在Stage A main历史中有同路径SHA256副本（417个历史版本、233个main tip版本）。Stage A2必须在新快照重验。
-- 2026-11-05实时扫描：21/21分支tip树级清洁；0个标签；18个PR refs中6个仍有受限路径。树级扫描不等于全历史扫描。
-- Stage A快照已过期；Stage A2必须重新冻结和抓取21个分支、0个标签、18个PR refs。旧镜像不得直接推送。
+- 2026-11-05实时扫描：21/21分支tip树级清洁；0个标签；17个PR refs中6个仍有受限路径。树级扫描不等于全历史扫描。
+- Stage A快照已过期；Stage A2必须重新冻结和抓取21个分支、0个标签、17个PR refs。旧镜像不得直接推送。
