@@ -5,7 +5,7 @@
 ## 先看这里：3个入口就够了
 
 1. **了解项目做什么**：[项目资料导航](00_先看这里.md) → [ARCH V1.4当前可见候选总控（Markdown）](01_项目总控/01_项目总控与唯一架构基线裁决清单_V1.4候选版.md)。
-2. **核对机器契约**：[SingleSource使用说明](00_权威合同_SingleSource/README_契约使用与隔离运行.md)。PR #17的Draft分支已完成SingleSource根目录归位、01—09号核心Markdown规格归位、10份DOCX快照归档、7份修订前快照归档及32个一次性辅助脚本归档；所有原文件Blob内容保留，未修改main。PR #14的11文件Judge安全修订已快进集成到PR #17分支，PR #16仍堆叠在PR #17基线上。PR #17当前为114个变更文件/116个提交，尚未合入main；合入前main继续保留原路径。不得复制第二份权威源。
+2. **核对机器契约**：[SingleSource使用说明](00_权威合同_SingleSource/README_契约使用与隔离运行.md)。PR #17的Draft分支已完成SingleSource根目录归位、01—09号核心Markdown规格归位、10份DOCX快照归档、7份修订前快照归档及32个一次性辅助脚本归档；所有原文件Blob内容保留，未修改main。PR #14的11文件Judge安全修订已快进集成到PR #17分支，PR #16仍堆叠在PR #17基线上。PR #17当前为114个变更文件/117个提交，尚未合入main；合入前main继续保留原路径。不得复制第二份权威源。
 3. **知道下一步办什么**：[GitHub Issues/PR逐项处置清单](00_文件管理/10_GitHub_Issues与PullRequests逐项处置清单_V1.0_20261105.md) → [P0 Judge隔离Issue #11](https://github.com/olala95/allgongnengyixue/issues/11)。
 
 **不需要从01、02、03、04、90、99目录逐份阅读几百个文件。** 先按上面入口理解目前的候选基线、未决项、仓库状态。其他文件只在需要追溯具体模块时打开。
@@ -31,7 +31,7 @@
 | [#16](https://github.com/olala95/allgongnengyixue/pull/16) | M03长期记忆/M04自主运行详细规格 | 保留，须与#9对齐Owner、状态和事件 |
 | [#3](https://github.com/olala95/allgongnengyixue/pull/3) | 七大方向研究、M16差异、V0.3候选台账 | 保留；避免和#9/#16改出多套索引 |
 | [#2](https://github.com/olala95/allgongnengyixue/pull/2) | 大型P0/P1综合候选资产 | **不能整体合并**；按专业模块/合同拆分 |
-| [#17](https://github.com/olala95/allgongnengyixue/pull/17) | SingleSource物理归位 + PR #14的P0 Judge安全修订 | **当前集成候选**，Draft；114个文件/116个提交，静态CI两次PASS，尚未合入main |
+| [#17](https://github.com/olala95/allgongnengyixue/pull/17) | SingleSource物理归位 + PR #14的P0 Judge安全修订 | **当前集成候选**，Draft；114个文件/117个提交，静态CI两次PASS，尚未合入main |
 
 当前5个开放PR（#2/#3/#9/#16/#17）均为Draft；PR #14已并入PR #17分支，GitHub标记merged=true，但这只代表进入PR #17候选分支，**不是进入main**。**不要靠PR编号、文件名版本号或CI绿灯判断哪一版“正式生效”**。
 

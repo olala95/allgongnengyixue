@@ -1,6 +1,6 @@
 # GitHub Issues 与 Pull Requests 逐项处置清单 V1.0
 
-> **2026-11-05实时状态补记（优先于下方早期交叉表）：** 当前开放PR为#2/#3/#9/#16/#17，共337条文件变更记录、321个唯一路径；PR #14已并入PR #17分支（GitHub显示merged=true，但未进入main），PR #15已关闭未合并。PR #16仍堆叠于#17。PR #17现包含SingleSource物理归位及PR #14的11文件安全修订，共114个变更文件/116个提交；Static CI两次运行均成功。当前仓库21个分支、0个标签、17个PR refs；PR #14合入PR #17后其临时merge ref已不存在；21/21分支tip树级无7条受限路径，17个PR ref树中6个仍能看到受限路径、11个干净。旧Stage A镜像的17个归档分块对象仍曾可达；本次只读树扫描不验证当前远端历史对象可达性，Stage A2仍NOT_RUN，P0保持OPEN/HOLD。下方交叉表中的PR #14/#15及旧路径记录应按本补记理解；PR #2/#9的SingleSource增量必须迁移到根目录唯一目标，不得恢复旧目录。
+> **2026-11-05实时状态补记（优先于下方早期交叉表）：** 当前开放PR为#2/#3/#9/#16/#17，共337条文件变更记录、321个唯一路径；PR #14已并入PR #17分支（GitHub显示merged=true，但未进入main），PR #15已关闭未合并。PR #16仍堆叠于#17。PR #17现包含SingleSource物理归位及PR #14的11文件安全修订，共114个变更文件/117个提交；Static CI两次运行均成功。当前仓库21个分支、0个标签、17个PR refs；PR #14合入PR #17后其临时merge ref已不存在；21/21分支tip树级无7条受限路径，17个PR ref树中6个仍能看到受限路径、11个干净。旧Stage A镜像的17个归档分块对象仍曾可达；本次只读树扫描不验证当前远端历史对象可达性，Stage A2仍NOT_RUN，P0保持OPEN/HOLD。下方交叉表中的PR #14/#15及旧路径记录应按本补记理解；PR #2/#9的SingleSource增量必须迁移到根目录唯一目标，不得恢复旧目录。
 
 - 仓库：`olala95/allgongnengyixue`
 - 审查日期：2026-11-05
@@ -14,7 +14,7 @@
 - 当前开放PR：5个（#2、#3、#9、#16、#17），全部Draft；PR #14已并入PR #17分支、PR #15已关闭未合并；当前5个开放PR均无正式Review提交。
 - 当前开放Issue：5个（#4、#5、#6、#11、#12）。
 - 五个开放PR合计337条文件变更记录，涉及321个不同路径；跨PR仍存在重复修改。
-- PR #2是150文件/585提交的大型综合候选；PR #3是32文件/91提交研究与V0.3候选；PR #9是38文件/143提交全局审查与GDEC-04；PR #14是11文件/59提交P0治理（已并入#17分支，未进入main）；PR #16是3文件/16提交M03/M04专项（仍堆叠在#17上）；PR #17现为114文件/116提交，包含SingleSource归位与PR #14安全修订。
+- PR #2是150文件/585提交的大型综合候选；PR #3是32文件/91提交研究与V0.3候选；PR #9是38文件/143提交全局审查与GDEC-04；PR #14是11文件/59提交P0治理（已并入#17分支，未进入main）；PR #16是3文件/16提交M03/M04专项（仍堆叠在#17上）；PR #17现为114文件/117提交，包含SingleSource归位与PR #14安全修订。
 - PR #8已关闭未合并，其4个变更路径全部包含在PR #9中，应视为被PR #9替代的历史PR，不重开。
 - P0 Judge隔离仍是最高阻断：最新只读扫描21/21分支tip树级清洁；17个PR refs中仍有6个可读取受限路径。旧Stage A镜像曾发现17个归档分块对象可达；本轮未完成当前远端全历史对象复扫，Stage A2和远端推送未完成；私有仓库迁移已核验，ACL未独立验证。
 - 不允许把静态测试、合成参考模型或候选PG16测试写成产品E2E、官方M17 PASS、临床有效性或生产放行。
@@ -27,7 +27,7 @@
 | [#3](https://github.com/olala95/allgongnengyixue/pull/3) | 七大方向国际研究对标与架构升级补充规格 V1.0 | 32 | 91 | Draft | `research/20261104-seven-directions-v1` | diverged / behind main 4; mergeable=false |
 | [#9](https://github.com/olala95/allgongnengyixue/pull/9) | 全局架构总审查与P0决议执行矩阵 | 38 | 143 | Draft | `audit/20261104-global-architecture-v1-rebased` | diverged / behind main 2; mergeable=true but Draft |
 | [#16](https://github.com/olala95/allgongnengyixue/pull/16) | M03/M04长期记忆与自主运行统一整改 | 3 | 16 | Draft | `research/m03-m04-memory-runtime-v1` | stacked on #17; ahead 16 / behind 0 |
-| [#17](https://github.com/olala95/allgongnengyixue/pull/17) | SingleSource归位 + PR #14 Judge安全修订集成 | 114 | 116 | Draft | `cleanup/20261105-singlesource-physical-consolidation` | ahead 116 / behind 0; static CI PASS (2 runs on integration commit) |
+| [#17](https://github.com/olala95/allgongnengyixue/pull/17) | SingleSource归位 + PR #14 Judge安全修订集成 | 114 | 117 | Draft | `cleanup/20261105-singlesource-physical-consolidation` | ahead 117 / behind 0; static CI PASS (latest current-head run success) |
 
 ### 2.1 统一处理原则
 
@@ -228,7 +228,7 @@ PR #14的Runbook/source_inventory显示：
 4. **收口PR #16**：完成M03/M04与GDEC-03、M00/M02/M08/M11/M17的唯一Owner和任务映射。
 5. **收口PR #3**：研究文件、V0.3工作簿、M16权威源裁决和审计脚本作为独立交付。
 6. **拆分PR #2**：不整体合并，按P0/P1/SingleSource/运行时参考资产拆成小PR。
-7. **PR #14已集成至PR #17分支，PR #15已退役**；PR #17现为114文件/116提交。继续执行Stage A2和Owner/CR审查，P0未解除前不得合入main。
+7. **PR #14已集成至PR #17分支，PR #15已退役**；PR #17现为114文件/117提交。继续执行Stage A2和Owner/CR审查，P0未解除前不得合入main。
 8. **统一Issue #4/#5/#6/#12**：依赖和状态同步，Owner/专业审核缺失的项目保持HOLD。
 
 ## 9. 合并前统一检查清单
@@ -533,7 +533,7 @@ PR #14的Runbook/source_inventory显示：
 
 ### PR #17｜SingleSource物理归位与PR #14安全修订集成
 
-**当前状态：** PR #17为Draft，较main ahead 116 / behind 0，共114个变更文件。已包含PR #14的11文件Judge安全修订；静态CI的两次运行均PASS。PR #14集成提交`09a9f2cc6128b666921dd9cbddba153e15f53c82`仍是PR #17当前历史的祖先；PR #17随后追加了状态同步提交。该集成没有修改main，也没有完成P0历史清理。
+**当前状态：** PR #17为Draft，较main ahead 117 / behind 0，共114个变更文件。已包含PR #14的11文件Judge安全修订；静态CI的两次运行均PASS。PR #14集成提交`09a9f2cc6128b666921dd9cbddba153e15f53c82`仍是PR #17当前历史的祖先；PR #17随后追加了状态同步提交。该集成没有修改main，也没有完成P0历史清理。
 
 | PR | 文件路径 | 处置建议 | 处置理由/后续动作 |
 |---|---|---|---|
