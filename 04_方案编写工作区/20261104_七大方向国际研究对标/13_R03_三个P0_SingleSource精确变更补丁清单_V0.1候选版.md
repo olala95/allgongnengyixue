@@ -94,7 +94,7 @@ P1 SingleSource当前为 1.4.0-candidate.2 / PROPOSED_NOT_APPROVED。P0-B机器�
 | tests/test_r03_contracts.py | 新增DTO、路径状态、哈希绑定、分组门禁、计数派生及fragment/DDL字节同步测试 | Python合成测试 | 新增一个测试文件 |
 | README_契约使用与隔离运行.md | 更新候选版本、R03文件关系、模型/字段计数、测试步骤及未批准边界 | 使用说明 | 手工修改 |
 
-**deep_patch_extensions.fragment.sql的特殊同步规则：** 仓库父目录中的 apply_deep_patches.py（04_方案编写工作区/20261102_架构优化升级与模块补齐/apply_deep_patches.py，Blob SHA 5374a49c8d5b3410529bf01ae7bfadfb535ce759）已核实存在，但其代码标注为One-time surgical candidate revision，内部硬编码从1.4.0-candidate.1到1.4.0-candidate.2的替换，属于已执行的一次性补丁，不是可重复运行的生成器。候选补丁实施时不得再次运行或把它当作fragment builder；应在获批补丁中同步修改deep_patch_extensions.fragment.sql与core_contracts.sql中对应的唯一DDL片段，并增加字节级一致性测试，确认fragment在core_contracts.sql的PEV guard前只出现一次。
+**deep_patch_extensions.fragment.sql的特殊同步规则：** 父目录apply_deep_patches.py（Blob SHA 5374a49c8d5b3410529bf01ae7bfadfb535ce759）是One-time surgical candidate revision，不能重复运行。P1基线中fragment与core_contracts.sql内嵌块当前不是字节一致：已定位两处差异——fragment的telemetry GRANT仍包含尚未建立的m01_consents，core内嵌块已移除此权限；fragment多一行delivery_grade说明注释，core内嵌块没有。获批补丁必须先把fragment修正为core内嵌块的真实内容，再增加字节级测试：修正后的fragment必须在core_contracts.sql中恰好出现一次，且位于PEV guard之前。不得再次运行apply_deep_patches.py。
 
 **本轮不应修改：**
 
@@ -138,11 +138,9 @@ REPORT_FIELD本身不等于标本身份；只有M02来源解析器能从报告�
 - contract_kind = M02_OBSERVATION_GROUP；
 - tenant_id、subject_person_id、observation_group_ref；
 - grouping_rule_version、grouping_rule_sha256；
-- grouping_basis：COLLECTION_EVENT、SPECIMEN、DEVICE_SESSION、SELF_REPORTED_EVENT、OTHER_VERIFIED；
-- source_identity_ref：受限M02内部的OpaqueValue引用；
+- grouping_basis：COLLECTION_EVENT_REF、SPECIMEN_REF、VERIFIED_SOURCE_CONTEXT；
 - source_identity_hmac：64位小写十六进制HMAC-SHA-256；
 - source_identity_key_version；
-- source_report_ref（可选，仅追溯，不参与唯一分组判断）；
 - verified_by_actor_ref、verified_at、created_at。
 
 候选SQL表：fm_v14.m02_observation_groups。
@@ -153,16 +151,16 @@ REPORT_FIELD本身不等于标本身份；只有M02来源解析器能从报告�
 
 唯一键：
 
-(tenant_id, subject_person_id, grouping_rule_version, source_identity_hmac)
+(tenant_id, subject_person_id, grouping_rule_version, grouping_basis, source_identity_key_version, source_identity_hmac)
 
 规则：
 
 1. HMAC由受控M02服务使用tenant-scoped keyed HMAC生成；不得使用裸SHA-256标本号。
 2. 原始标本号/采集者身份不进入普通日志、模型上下文、公开Issue或合成金标。
 3. grouping_rule_sha256绑定实际分组算法与配置；M17按同一版本重算。
-4. HMAC密钥轮换必须升级grouping_rule_version；同一规则版本不得混用不同key version。
+4. HMAC密钥轮换必须升级grouping_rule_version；同一tenant下同一规则版本必须绑定唯一grouping_rule_sha256和source_identity_key_version，由M02受控触发器串行校验。
 5. 只保存已核验身份的group；无法核验时不创建可计数组。
-6. source_identity_ref只指向受限来源身份记录，不存原始样本标识。
+6. 不持久化原始样本标识、source_identity_ref或HMAC密钥；HMAC仅由M02受控服务生成，M04/M17不可读取。HMAC输入应包含tenant_id、subject_person_id、grouping_basis和规范化来源身份，避免跨主体关联。
 
 ### 3.3 M02ObservationGroupMember
 
@@ -444,8 +442,10 @@ synthetic_switch只能用SET LOCAL/set_config(..., true)在测试事务开启；
 同时：
 
 - Python和SQL统一node_ids/edge_ids结构及排序；
-- SQL当前bounded CTE对递归walk直接LIMIT(max_expansions+1)，没有显式ORDER BY；仅对最终selected排序不足以保证预算截断前N条路径确定性。必须定义稳定BFS序号/确定性遍历顺序后再应用expansion cap；Python按相同顺序输出。
-- SQL的frontier预算按每个depth的frontier行数计算，Python当前按整个queue长度计算；两者必须统一为同一frontier定义，并增加插入顺序打乱的同结果Hash回归测试。
+- SQL当前bounded CTE对递归walk直接LIMIT(max_expansions+1)，没有显式ORDER BY；仅对最终selected排序不足以保证预算截断前N条路径确定性。必须使用稳定BFS序号后再应用expansion cap；Python按相同顺序输出。
+- frontier统一定义为单个BFS depth的path-state数量（含depth=0根节点），不是整个queue总长度；Python按层处理，SQL按depth分组统计。
+- max_expansions统一定义为本次查询最多允许发现的path-state总数（含根节点）；SQL保留max_expansions+1哨兵行用于判定TRUNCATED，输出只保留预算内的稳定前缀。
+- 节点/边插入顺序打乱后，SQL与Python应输出相同node_ids/edge_ids顺序和result_sha256。
 - SQL的NOT_FOUND条件改为result_count=0，不能只检查expansions=0；
 - NOT_FOUND解释为当前查询范围没有路径，不解释为生物学机制不存在；
 - TRUNCATED应带明确预算截断原因；
@@ -473,7 +473,7 @@ M16PathQueryResult不新增物理表，结果工件Owner等待P0B-10决议。
 
 - CONTRACT_VERSION与Manifest从1.4.0-candidate.2升级到候选补丁版本（建议1.4.0-candidate.3）；BASELINE_RELEASE暂保持ARCH-20261102-V1.4-CANDIDATE，除非另有正式基线决议。
 - core_contracts.schema.json由core_schemas.py生成。
-- Manifest.models新增6个模型定义：M02ObservationGroup、M02ObservationGroupMember、M04PathwayAssessmentObservationGroup、M04PathwayAssessmentEdge、M16PathQueryPath、M16PathQueryResult。
+Manifest.models新增7个模型定义：M02ObservationGroup、M02ObservationGroupMember、M04PathwayHypothesisDraft、M04PathwayAssessmentObservationGroup、M04PathwayAssessmentEdge、M16PathQueryPath、M16PathQueryResult。
 - 更新R03-CR-01/04/07来源状态，全部标记OPEN_NOT_APPROVED。
 - 更新文件bytes与SHA-256；不得猜测或沿用旧Hash。
 - 更新M02/M04/M16候选模块补充清单，production_enabled仍为false。
@@ -595,7 +595,7 @@ M16PathQueryResult不新增物理表，结果工件Owner等待P0B-10决议。
 
 只有CR/Owner正式批准后，才按以下顺序实施：
 
-1. 从当时最新P1候选基线创建隔离实施分支，记录五个SingleSource文件的Blob SHA。
+1. 从当时最新P1候选基线创建隔离实施分支，记录所有受影响SingleSource文件的Blob SHA及Manifest文件内容SHA-256。
 2. 修改core_schemas.py，完成模型与CoreContract注册。
 3. 运行generate_contracts.py生成core_contracts.schema.json及PEV SQL守卫；检查无非预期差异。
 4. 修改core_contracts.sql和deep_patch_extensions.fragment.sql；确认片段与唯一DDL正文一致。
