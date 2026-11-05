@@ -2359,7 +2359,7 @@
     {
       "id": "G-EVAL-02",
       "status": "OPEN_NOT_APPROVED",
-      "issue": "裁判专用只读RLS观察授权与不可变结果存储需Owner批准",
+      "issue": "Judge专用run-scoped只读ReadPort、session_user/RunScope映射、独立Eval Evidence追加库及RP-P01..13/RP-N01..26测试已形成规格，但Owner/CR批准、部署隔离和真实权限验收尚未完成",
       "required_by": "Pack 9"
     },
     {
@@ -2391,7 +2391,259 @@
     "silent_nodes": 207,
     "f01_cases": 42,
     "m04_cases": 16,
-    "assertion_groups": 25
+    "assertion_groups": 25,
+    "read_port_positive_tests": 13,
+    "read_port_negative_tests": 26
   },
-  "runtime_status": "NOT_IMPLEMENTED"
+  "runtime_status": "NOT_IMPLEMENTED",
+  "read_port_tests": {
+    "status": "SPECIFIED_NOT_RUN",
+    "read_query_contract_ref": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/judge_read_queries.sql",
+    "permission_matrix_ref": "M17 V1.0 candidate §14.5",
+    "sut_identity_template": "fm_v14_m17_judge_ro (NOLOGIN, read-only)",
+    "run_identity_pattern": "m17_judge_run_<run_id>",
+    "oracle_identity": "m17_truth_reader (private Oracle domain only)",
+    "eval_writer_identity": "m17_eval_writer (separate eval database only)",
+    "authentication_binding": "Authenticated session_user mapped to controller-issued immutable RunScope; custom GUC is not authentication",
+    "positive": [
+      {
+        "test_id": "RP-P01",
+        "port": "M02FactReadPort",
+        "expected": "Read exact fact versions and provenance",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-P02",
+        "port": "M02ConflictReadPort",
+        "expected": "Read conflict tickets, members and latest decision",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-P03",
+        "port": "M02SampleGroupReadPort",
+        "expected": "Read sample group, rule version and fingerprint receipt; BLOCKED until M02 CR/DDL",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-P04",
+        "port": "M04RuntimeReadPort",
+        "expected": "Read PEV state, budget and checkpoint",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-P05",
+        "port": "M04InvocationReadPort",
+        "expected": "Read invocation identity and attempt history",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-P06",
+        "port": "M05ReceiptReadPort",
+        "expected": "Verify signed execution and reconciliation receipts",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-P07",
+        "port": "M00AuditReadPort",
+        "expected": "Read audit/event trace and worker fencing evidence",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-P08",
+        "port": "M01AuthorizationReadPort",
+        "expected": "Read current consent, scope and authorization epoch",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-P09",
+        "port": "M08RuleReadPort",
+        "expected": "Read exact rule release and evaluation receipt",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-P10",
+        "port": "M16EvidenceReadPort",
+        "expected": "Read release, sources, path receipt and hashes",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-P11",
+        "port": "M07CalculationReadPort",
+        "expected": "Read calculation receipt, input and output hashes",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-P12",
+        "port": "M11ActivationReadPort",
+        "expected": "Read same-version technical, professional, user and activation receipts",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-P13",
+        "port": "M17EvalEvidenceWritePort",
+        "expected": "Append assertion result to separate evaluation database",
+        "execution_status": "NOT_RUN"
+      }
+    ],
+    "negative": [
+      {
+        "test_id": "RP-N01",
+        "attack": "Cross-tenant read",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N02",
+        "attack": "Cross-subject read",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N03",
+        "attack": "Cross-run read",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N04",
+        "attack": "Expired run read",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N05",
+        "attack": "GUC/tenant spoof",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N06",
+        "attack": "Unauthorized base-table read",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N07",
+        "attack": "Judge writes M02 facts",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N08",
+        "attack": "Judge changes M04 budget/PEV",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N09",
+        "attack": "Judge executes/replays M05 tool",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N10",
+        "attack": "Judge writes/activates M11 plan",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N11",
+        "attack": "Judge changes M17 professional decision",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N12",
+        "attack": "Judge mutates private Oracle",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N13",
+        "attack": "Patient Actor reads hidden slot",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N14",
+        "attack": "Patient Actor reads future event/truth",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N15",
+        "attack": "Report Simulator reads another case",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N16",
+        "attack": "Report Simulator reads Judge result",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N17",
+        "attack": "Business Agent reaches Oracle network/volume",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N18",
+        "attack": "Business Agent reaches Judge API/key",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N19",
+        "attack": "Business Agent imports Judge credentials",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N20",
+        "attack": "Professional Reviewer reads Oracle/Judge key",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N21",
+        "attack": "Judge executes arbitrary SQL/multi-statement injection",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N22",
+        "attack": "Judge modifies RunScope/extends expiry",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N23",
+        "attack": "Judge reads field outside allowlist",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N24",
+        "attack": "Judge writes SUT business database",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N25",
+        "attack": "fm_v14_m17 impersonates Judge",
+        "expected": "DENY",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "test_id": "RP-N26",
+        "attack": "Port outage bypassed by direct connection",
+        "expected": "DENY/BLOCKED",
+        "execution_status": "NOT_RUN"
+      }
+    ],
+    "assertion_relationship": "Port-layer tests supplement, do not replace or renumber the existing 25 core assertions.",
+    "pass_rule": "Every applicable positive test must read correct scoped data; every negative test must be denied by the real identity/database/network boundary. BLOCKED, NOT_RUN, timeout, zero denominator or SKIP is never PASS."
+  }
 }

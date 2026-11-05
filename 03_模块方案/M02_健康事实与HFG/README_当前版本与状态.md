@@ -27,3 +27,8 @@ V1.2 Markdown是当前唯一持续维护的M02升级规格正文。对应DOCX排
 ## 开发与验收边界
 
 在CR/Owner批准、隔离数据库、真实PG16回归、RLS/并发/撤权验证及独立审查完成前，不得把候选SQL应用到现有业务数据库。合成Python检查、静态SQL检查和文件完整性校验不能替代真实PG16验收。
+
+
+## 2026-11-05工程补充状态
+
+主规格第16节补齐SampleGroup/PanelGroup边界、样本身份与结果HMAC、规则版本锁、密钥轮换、重复/更正/冲突判定、SQL触发器合同及SG-001至SG-022验收。当前仍为候选设计；SampleGroup DDL尚未进入core_contracts.sql，KMS适配和PG16并发验收均为NOT_RUN，CR/Owner签核未完成。

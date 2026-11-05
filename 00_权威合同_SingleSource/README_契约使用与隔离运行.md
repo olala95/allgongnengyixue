@@ -50,7 +50,7 @@ SET LOCAL上下文只能由已完成AUTH01认证及AUTH03授权的中间件构�
 
 检索脚本先检查vector和pg_search可用，再要求提供已发布embedding_model_release_ref与维度；不会编造默认模型维度。BM25兼容访问方法和新版paradedb名称按安装版本检查，但扩展版本仍须固定并完成RLS／租户过滤、中文分词、召回和P95性能测试。基础DDL通过也不能表示扩展可用。
 
-候选图只存已发布非个人文献通路，个人假设保留M04。递归查询应绑定tenant、graph_release、最大深度、最大结果数及超时，循环检测与撤回知识过滤属于后续M16验收。AGE不属于首版必需依赖。
+候选图只存已发布非个人文献通路，个人假设保留M04。图路径唯一算法为m16_recursive_path_contract.sql中的显式FIFO有界BFS，Python参考为m16_m03_reference.py；查询绑定tenant、Release、pathway、关系白名单、深度、结果数、真实frontier、expansion及statement_timeout。SQLSTATE 57014映射TIMEOUT且不返回可用部分路径；TRUNCATED不能作为完整循证依据。合成Release读取还需synthetic_path_query测试开关、fm_v14_synthetic_*数据库和受限M04/M16角色，GUC本身不是认证凭据。AGE不属于首版必需依赖。
 
 ## 正式迁移前必须补齐
 
@@ -59,3 +59,8 @@ SET LOCAL上下文只能由已完成AUTH01认证及AUTH03授权的中间件构�
 ## 七项深层补丁修订入口
 
 2026年11月2日追加修订总控V1.4、M02 V1.2、M04 V1.2及SingleSource。最新变更和分层验证见[七项补丁联动与验收](../04_方案编写工作区/20261102_架构优化升级与模块补齐/七项深层补丁_联动与验收.md)。M04 V1.1及历史manifest保留各自时点，不再作为当前M04入口。deep_patch_models.py只定义新增字段，由core_schemas.py统一导出JSON Schema；deep_patch_reference.py提供有界合成参考函数；deep_patch_extensions.fragment.sql为构建输入，唯一可执行DDL仍为core_contracts.sql。apply_deep_patches.py是一次性修订脚本，不在日常生成流程重复执行。
+
+
+### M16有界路径查询补充
+
+m16_recursive_path_contract.sql是参数化PL/pgSQL FIFO BFS函数合同，不是生产迁移。执行前必须先部署同一SingleSource候选core_contracts.sql到全新合成PG16库；查询由M16 ReadPort设置不超过1500ms的事务级statement_timeout。SQLSTATE 57014必须回滚并返回TIMEOUT；TRUNCATED结果必须保留截断原因且complete=false。SQL/Python黄金向量、RLS和实际PG16编译未执行前均为NOT_RUN。
