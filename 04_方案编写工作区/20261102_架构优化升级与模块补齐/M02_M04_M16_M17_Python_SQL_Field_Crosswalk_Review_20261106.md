@@ -1,0 +1,746 @@
+# M02 / M04 / M16 / M17 Python–SQL 字段交叉核对与变更提案
+
+> **文档性质：REVIEW_ONLY / NON-AUTHORITATIVE / CR_NOT_APPROVED**
+>
+> 本文是字段交叉核对、Before/After 映射、Schema/Registry/Manifest 变更提案和验收合同。它不是 SingleSource，不授权数据库迁移、生产编码、合并 main 或替任何模块 Owner 签核。
+
+## 0. 基线、范围与证据状态
+
+### 0.1 唯一核对基线
+
+- Repository：\`olala95/allgongnengyixue\`
+- Baseline branch：\`cleanup/20261105-singlesource-physical-consolidation\`
+- Baseline commit：\`646d4174933021773aee4647f338c8e8db226278\`
+- PR #21：\`engineering/20261105-m02-m04-m16-m17-contracts\`，base SHA 与上述 cleanup commit 一致，当前仍为 Draft。
+- 本文所有 Before 字段、DDL、函数和权限均以该 cleanup commit 的 \`00_权威合同_SingleSource/\` 为准。不得把 P1/R03 旧分支的 SQL、字段映射或测试文件覆盖到此基线。
+
+### 0.2 本次读取的权威候选文件
+
+| 文件 | cleanup Git blob SHA | 字节数 |
+|---|---|---:|
+| \`core_schemas.py\` | \`476dbdf8fbb4c967eb50750eeb5a0d6594300052\` | 89,464 |
+| \`core_contracts.sql\` | \`9780e05fb799fe2633c1335a1864c13984c9d669\` | 169,220 |
+| \`core_contracts.schema.json\` | \`ceb14224431c40e665dd8c03223696c9833626ac\` | 273,042 |
+| \`ownership_registry.json\` | \`fa192869c6358d1cf28e81db3a54b6f4dbd9c4e7\` | 38,595 |
+| \`contract_manifest.json\` | \`7d3e198a7a9f0d5ad01e84807a8eca149a5dddbd\` | 8,767 |
+| \`m16_recursive_path_contract.sql\` | \`24632aa2173701be3b61edb22212a73a9c0a2919\` | 10,251 |
+| \`m16_m03_reference.py\` | \`2d9f877c1a274f3ef06fb86addb40de68c6e63f4\` | 16,056 |
+
+### 0.3 审批及执行状态
+
+- 当前 \`ownership_registry.json.status=PROPOSED_NOT_APPROVED\`。
+- 当前 M16、M17 module additions 均为 \`S1_NOT_APPROVED\`，\`production_enabled=false\`。
+- R03-CR-01 / Issue #18、R03-CR-04 / Issue #19、R03-CR-07 / Issue #20 均未批准。
+- PR #17（cleanup 物理归位）及 PR #21 均未合并。
+- 本次只读检查了 Python、SQL、Schema、Registry、Manifest、已有测试和私有 Judge 仓库目录/README/Manifest；没有读取、复制或公开私有 Oracle 内容及其指纹。
+- 没有执行 PG16。当前执行环境没有 \`psql\`、\`postgres\` 或 Docker；cleanup 仓库也没有 PG16 Actions 工作流，只有 SingleSource layout/link 检查工作流。
+
+---
+
+## 1. 核对结论与必须先纠正的基线误差
+
+1. **M02**：\`FactVersion\` 与 \`m02_health_facts\` 大部分同名字段一致；缺少 \`source_context_kind\`。当前没有可核验的 ObservationGroup/Member 规范化关系。
+2. **M04**：\`independent_observation_groups\` 当前由调用方/Python DTO 提供，SQL 仅检查大于 0；它不能证明独立来源。路径边以 UUID 数组保存，缺少 graph Release 复合绑定。
+3. **M16**：cleanup SQL 已经是有界 PL/pgSQL FIFO BFS，不应再按旧方案重建递归 CTE。当前 Python 和 SQL 的 frontier 均按整个待处理队列计数，不是“每层分别计数”。SQL 仍缺 Python 已有的 request/result/path SHA 输出。
+4. **M16 合成门禁**：cleanup 当前 \`m16_release_active\` 并非纯生产门禁；它含有合成分支，而且同时被 RAG、图谱投影、节点/边 RLS 和 Embedding 门禁复用。CR-07 原“active 只允许 production”前提与当前 SQL 不符，必须先修订 CR。
+5. **M17**：技术回执、审核工作项、专业决定模型与 SQL 有若干字段/约束不对齐；M17 当前缺少读取 M04 假设链、M16 历史图谱及 M05 通用 Receipt 的受控 ReviewPort。
+6. **测试**：现有 Python 测试不能代替 SQL 真实验收。当前 M16 PG16 脚本主要是负向断言，没有真实正向 BFS；M17 PG16 脚本主要检查权限/触发器存在，没有完整的正向审核流程和并发验收。
+
+---
+
+## 2. M02 字段映射
+
+### 2.1 \`FactVersion\` → \`m02_health_facts\`
+
+| Python 字段 | cleanup SQL 对应 | Before | After |
+|---|---|---|---|
+| \`contract_kind\` | 无独立列 | Pydantic discriminator | 保留为 Schema discriminator，不新增数据库列 |
+| \`record_kind\` | \`record_kind\` | 一致，SQL 固定 FACT | 不变 |
+| \`tenant_id\` | \`tenant_id\` | 一致 | 不变 |
+| \`subject_person_id\` | \`subject_person_id\` | 一致 | 不变 |
+| \`fact_id\` | \`fact_id\` | 一致 | 不变 |
+| \`fact_version_id\` | \`fact_version_id\` | 一致 | 不变 |
+| \`version_no\` | \`version_no\` | 一致 | 不变 |
+| \`fact_type\` | \`fact_type\` | 一致 | 不变 |
+| \`metric_code\` | \`metric_code\` | 一致 | 不变 |
+| \`source_ref\` | \`source_ref\` | 一致 | 不变 |
+| \`source_context_ref\` | \`source_context_ref\` | 一致但仅 OpaqueValue | 保留；不得单凭非空认定来源身份已验证 |
+| \`source_tier\` | \`source_tier\` | 一致 | 不变 |
+| \`source_origin\` | \`source_origin\` | 一致 | 不变 |
+| \`ingestion_method\` | \`ingestion_method\` | 一致 | 不变 |
+| \`source_check_state\` | \`source_check_state\` | 一致 | 不变 |
+| \`asserted_by_actor_ref\` | \`asserted_by_actor_ref\` | 一致 | 不变 |
+| \`recorded_by_actor_ref\` | \`recorded_by_actor_ref\` | 一致 | 不变 |
+| \`submitted_by_actor_ref\` | \`submitted_by_actor_ref\` | 一致 | 不变 |
+| \`professional_review_ref\` | \`professional_review_ref\` | 一致 | 不变 |
+| \`effective_time\` | \`effective_time\` | 一致 | 不变 |
+| \`effective_date\` | \`effective_date\` | 一致 | 不变 |
+| \`effective_time_precision\` | \`effective_time_precision\` | 一致 | 不变 |
+| \`effective_period\` | \`effective_period\` | 一致 | 不变 |
+| \`recorded_time\` | \`recorded_time\` | 一致，SQL 有默认值 | 不变 |
+| \`valid_from\` | \`valid_from\` | 一致 | 不变 |
+| \`valid_until\` | \`valid_until\` | 一致 | 不变 |
+| \`ttl_policy_ref\` | \`ttl_policy_ref\` | 一致 | 不变 |
+| \`raw_value\` | \`raw_value\` | 一致 | 不变 |
+| \`raw_unit\` | \`raw_unit\` | 一致 | 不变 |
+| \`normalized_value\` | \`normalized_value\` | 一致 | 不变 |
+| \`normalized_unit\` | \`normalized_unit\` | 一致 | 不变 |
+| \`unit_dictionary_version\` | \`unit_dictionary_version\` | 一致 | 不变 |
+| \`missing_reason\` | \`missing_reason\` | 一致 | 不变 |
+| \`hfg_decision_ref\` | \`hfg_decision_ref\` | 一致 | 不变 |
+| \`payload_schema_ref\` | \`payload_schema_ref\` | 一致 | 不变 |
+| \`panel_group_ref\` | \`panel_group_ref\` | 一致；FK 指向 \`m02_panel_groups\` | 不变；明确它只表达检测面板/曲线 |
+| \`assay_method_code\` | \`assay_method_code\` | 一致 | 不变 |
+| \`lab_ref_low\` | \`lab_ref_low\` | 一致 | 不变 |
+| \`lab_ref_high\` | \`lab_ref_high\` | 一致 | 不变 |
+| \`functional_opt_low\` | \`functional_opt_low\` | 一致 | 不变 |
+| \`functional_opt_high\` | \`functional_opt_high\` | 一致 | 不变 |
+| \`abnormal_flag\` | \`abnormal_flag\` | 一致 | 不变 |
+| \`structured_payload_json\` | \`structured_payload_json\` | 一致 | 不变 |
+| \`physiological_context\` | \`physiological_context\` | 一致 | 不变 |
+| \`tier2b_confirmation\` | \`tier2b_confirmation\` | 一致 | 不变 |
+| \`observation_granularity\` | \`observation_granularity\` | 一致 | 不变 |
+| \`aggregation_receipt_ref\` | \`aggregation_receipt_ref\` | 一致 | 不变 |
+
+SQL-only 字段必须明确分类，不能误加进 FactVersion 输入：
+
+| SQL 字段 | 当前用途 | 处理 |
+|---|---|---|
+| \`expected_version\` | 写入时 CAS 版本预期 | 保留在 M02 写命令/写入 Port，不加入不可变 FactVersion |
+| \`source_weight\` | 根据 source_tier 生成的 STORED 列 | 保留数据库派生；Python 参考权重与 SQL 做黄金向量一致性测试 |
+| \`decision_outcome\` | 固定 ACCEPTED 并参与 HFG 复合 FK | 保留数据库不变量，不作为调用方字段 |
+| \`payload\` | 数据库兼容/事件信封，默认含 record_kind | 明确与 structured_payload_json 的关系；不得形成第二份可独立修改的事实正文 |
+
+**新增字段：**
+
+| 字段 | Before | After |
+|---|---|---|
+| \`source_context_kind\` | Python/SQL/Schema 均不存在；来源类型隐含在 OpaqueValue | 三端增加同一枚举：REPORT_FIELD、SPECIMEN、COLLECTION_EVENT、DEVICE_SESSION、SELF_REPORTED_EVENT、OTHER_VERIFIED、UNKNOWN；默认 UNKNOWN |
+| ObservationGroup 关系 | 只有 source_context_ref、panel_group_ref，不能证明来源/采集事件可区分 | 新增 M02 内部 ObservationGroup/Member；不把 group 身份塞进 FactVersion，也不把 PanelGroup 改作 ObservationGroup |
+
+### 2.2 ObservationGroup / Member 候选 SQL 与字段合同
+
+若 M02 Owner 不能证明现有 \`source_context_ref\` 已具备稳定唯一、可版本化、可撤回、可重放的来源身份，才新增以下两表：
+
+**\`m02_observation_groups\`（M02 唯一写入 Owner）**
+
+- \`tenant_id\`
+- \`subject_person_id\`
+- \`observation_group_ref\`
+- \`grouping_rule_version\`
+- \`grouping_rule_sha256\`
+- \`grouping_basis\`：COLLECTION_EVENT_REF / SPECIMEN_REF / VERIFIED_SOURCE_CONTEXT
+- \`source_identity_hmac\`
+- \`source_identity_key_version\`
+- \`verified_by_actor_ref\`
+- \`verified_at\`
+- \`created_at\`
+
+键合同：
+
+- PK：\`(tenant_id, subject_person_id, observation_group_ref, grouping_rule_version)\`
+- UNIQUE：\`(tenant_id, subject_person_id, grouping_rule_version, grouping_basis, source_identity_key_version, source_identity_hmac)\`
+- 同一 tenant + grouping_rule_version 必须绑定唯一 grouping_rule_sha256 与 source_identity_key_version；在同一事务 advisory lock 内验证后再插入。
+- HMAC 输入必须包含 tenant、subject、grouping_basis、规范化来源身份；密钥由 M02 受控服务/KMS 管理，PostgreSQL 不持有密钥。
+- HMAC 不进入公共 CoreContract、API、LLM Prompt、普通日志、公开 Issue 或 M17 Judge 输入。
+
+**\`m02_observation_group_members\`（M02 唯一写入 Owner）**
+
+- \`tenant_id\`
+- \`subject_person_id\`
+- \`observation_group_ref\`
+- \`grouping_rule_version\`
+- \`fact_version_id\`
+- \`assigned_by_actor_ref\`
+- \`assigned_at\`
+
+键合同：
+
+- FK 绑定 group 的 tenant + subject + group_ref + rule_version。
+- FK 绑定 \`m02_health_facts(tenant_id,fact_version_id,subject_person_id)\`。
+- UNIQUE \`(tenant_id,subject_person_id,grouping_rule_version,fact_version_id)\`，同一规则版本下一个 fact_version 只能属于一个组。
+- 两表均 append-only、RLS、M02 写入；M04/M17 仅通过 subject-scoped 最小列 ReadPort 读取。
+
+### 2.3 M02 正向、负向、并发测试
+
+| ID | 类型 | 输入/动作 | 通过标准 |
+|---|---|---|---|
+| M02-P01 | 正向 | 同一标本多个指标、多个 assay | 只形成一个 ObservationGroup |
+| M02-P02 | 正向 | 两个可核验的不同采集事件 | 形成两个不同组 |
+| M02-P03 | 正向 | 同一报告含多个标本且每个标本身份可核验 | 按标本/采集事件分组，不按报告分组 |
+| M02-P04 | 正向 | 同一组成员跨报告出现 | 组身份稳定，事实来源仍分别追溯 |
+| M02-N01 | 负向 | 同一标本不同指标/不同 assay 被计成多组 | Judge 重算失败 |
+| M02-N02 | 负向 | 同一报告重复上传/OCR 重跑 | 不增加组数 |
+| M02-N03 | 负向 | 仅有 REPORT_FIELD 或 UNKNOWN，没有可核验 specimen/event | UNVERIFIED，不得计入 HIGH |
+| M02-N04 | 负向 | 同一 fact_version 在同一 rule_version 加入两个组 | UNIQUE/FK 拒绝 |
+| M02-N05 | 负向 | 跨 tenant/subject 引用 group/member | FK/RLS 拒绝 |
+| M02-N06 | 负向 | M04/M17/普通角色读取 source_identity_hmac | 权限拒绝 |
+| M02-C01 | 并发 | 两事务同时插入相同 tenant/subject/rule/HMAC | 唯一组仅创建一次，另一事务命中同组或得到可审计冲突 |
+| M02-C02 | 并发 | 两事务将同一 fact_version 分配给不同 group | 最终仅一个成员关系成功 |
+| M02-C03 | 并发 | 同一 rule_version 同时提交不同 rule_sha/key_version | 锁内校验只允许一个版本合同 |
+| M02-C04 | 并发 | HMAC key 轮换期间并发分组 | 新旧 key 版本按显式迁移规则处理，不静默重复建组 |
+
+---
+
+## 3. M04 字段映射
+
+### 3.1 \`ClinicalHypothesis\` → \`m04_clinical_hypotheses\` + \`m04_hypothesis_evidence\`
+
+| Python 字段 | SQL 对应 | Before / After |
+|---|---|---|
+| \`contract_kind\` | 无独立列 | 保留为 Schema discriminator |
+| \`record_kind\` | parent.record_kind | 一致，固定 HYPOTHESIS |
+| \`tenant_id\` | parent.tenant_id | 一致 |
+| \`subject_person_id\` | parent.subject_person_id | 一致 |
+| \`hypothesis_id\` | parent.hypothesis_id | 一致 |
+| \`task_id\` | parent.task_id | 一致 |
+| \`hypothesis_version\` | parent.hypothesis_version | 一致 |
+| \`hypothesis_code\` | parent.hypothesis_code | 一致 |
+| \`evidence_version_refs\` | \`m04_hypothesis_evidence.fact_version_id\` | Python 数组映射为规范化关联行；不在 parent 表增加数组 |
+| \`knowledge_release_refs\` | parent.knowledge_release_refs | 一致；SQL 已检查 cardinality > 0 |
+| \`rule_release_ref\` | parent.rule_release_ref | 一致 |
+| \`status\` | parent.status | 一致 |
+| \`created_at\` | parent.created_at | 一致，SQL 默认 clock_timestamp |
+
+### 3.2 \`M04PathwayHypothesisProposal\` → \`m04_pathway_hypothesis_assessments\`
+
+| Python 字段 | cleanup SQL 对应 | Before | After |
+|---|---|---|---|
+| \`contract_kind\` | 无独立列 | discriminator | 不变 |
+| 继承的 tenant/subject/hypothesis/version | assessment 复合主键及 parent FK | 一致 | 不变 |
+| 继承的 \`task_id\`、\`hypothesis_code\`、\`status\`、\`created_at\` | \`m04_clinical_hypotheses\` | 分表保存 | 不变 |
+| \`evidence_version_refs\` | \`m04_hypothesis_evidence\` | 关系表保存 | 不变 |
+| \`knowledge_release_refs\` | parent 数组；assessment 当前只有单数 \`knowledge_release_ref\` | 语义不完整 | 新增明确选定的 \`knowledge_release_ref\`，必须属于 parent.knowledge_release_refs |
+| \`pathway_code\` | assessment.pathway_code | 一致 | 不变 |
+| \`graph_path_edge_refs\` | assessment.graph_path_edge_refs uuid[] | 无 graph Release 复合 FK，顺序/连续性不可由数组本身证明 | 从权威 Proposal 输入中移除；改由规范化路径边关系表派生 |
+| \`retrieval_receipt_ref\` | assessment.retrieval_receipt_ref | 一致，但与 M05 通用 Receipt 容易混淆 | 明确为 M16 领域检索结果引用；M05 通用 Receipt 仍由调用账本 receipt_ref 指向 |
+| \`m07_ratio_receipt_refs\` | assessment.m07_ratio_receipt_refs | 一致 | 不变，逐项验证 subject/release/receipt |
+| \`m08_rule_eval_receipt_ref\` | assessment.m08_rule_eval_receipt_ref | 一致 | 不变，绑定精确 M08 Receipt |
+| \`evidence_tier\` | assessment.evidence_tier | 一致 | 不变 |
+| \`grade_level\` | assessment.grade_level | 一致 | 不变 |
+| \`independent_observation_groups\` | assessment.independent_observation_groups | Python 必填 ge=1；SQL CHECK >0；两端都信任外部计数 | 改为服务端派生计数，允许 0；不作为 LLM/普通调用方输入 |
+| \`abnormality_severity\` | assessment.abnormality_severity | 一致 | 不变 |
+| \`confidence_band\` | assessment.confidence_band | 一致；HIGH 只检查计数和 SIGNIFICANT | HIGH 还必须要求 VERIFIED 分组状态、distinct M02 group 数 ≥2、完整证据与反证、M16 双 Release/完整路径、M08 门禁 |
+| \`intervention_target\` | assessment.intervention_target | 一致 | 不变；仍不构成行动授权 |
+| \`alternative_explanation_refs\` | assessment.alternative_explanation_refs | 一致 | 不变，保留非空约束 |
+| \`is_diagnosis\` | assessment.is_diagnosis | 一致，固定 false | 不变 |
+
+### 3.3 M04 新增字段与关系
+
+Final Proposal（只能由 M04 受控服务构造）新增：
+
+- \`knowledge_release_ref\`：当前评估实际使用的知识 Release；必须属于 parent.knowledge_release_refs。
+- \`graph_release_ref\`：本次路径评估使用的图谱 Release。
+- \`path_query_invocation_id\`：指向 M04 调用账本中的 M16_PATH_QUERY 调用。
+- \`selected_path_indexes\`：选择的 M16PathQueryResult 路径序号。
+- \`observation_group_rule_version\`
+- \`observation_group_rule_sha256\`
+- \`observation_group_verification_state\`：VERIFIED / UNVERIFIED / NOT_EVALUATED
+- \`observation_group_refs\`：M02 已验证 ObservationGroup 引用集合
+- \`independent_observation_groups\`：仅作派生/兼容输出，必须等于 M02 关系重算结果。
+
+Draft DTO 不允许 LLM 提交上述 Release、路径调用、观察组计数/引用作为已验证事实。Final Proposal 必须经 M02/M16/M05 受控 Port 重建。
+
+新增规范化关联：
+
+**\`m04_pathway_assessment_observation_groups\`**
+
+- tenant_id、subject_person_id、hypothesis_id、hypothesis_version
+- observation_group_ref、grouping_rule_version
+- PK：\`(tenant_id,hypothesis_id,hypothesis_version,observation_group_ref)\`
+- FK：assessment 主体及 M02 observation_groups 的 tenant/subject/group/rule_version。
+
+**\`m04_pathway_assessment_edges\`**
+
+- tenant_id、subject_person_id、hypothesis_id、hypothesis_version
+- graph_release_ref、path_index、edge_position、edge_id
+- PK：\`(tenant_id,hypothesis_id,hypothesis_version,path_index,edge_position)\`
+- FK：assessment 的 tenant/subject/hypothesis/version/graph_release_ref；以及 \`m16_kg_edges(tenant_id,release_ref,edge_id)\`，其中 graph_release_ref = release_ref。
+- 由 M04 写入，M16 边表仍由 M16 写入；受控事务/延迟约束检查同一路径边顺序、节点连续性、release 一致性。
+- 不新建第二套 M16 图数据库，也不在 M04 表中复制边正文。
+
+### 3.4 M04 调用账本 Python 缺口
+
+cleanup SQL 有 \`m04_tool_invocations\`，但当前 \`core_schemas.py\` 没有对应的 M04ToolInvocation Python 模型。SQL 字段为：
+
+- tenant_id、subject_person_id、invocation_id
+- task_id、turn_id、node_ref
+- tool_name、tool_version
+- canonical_args_hash
+- node_call_number
+- idempotency_key
+- receipt_ref
+- external_state
+
+After：增加严格 DTO 与 SQL 对齐；保持当前 SQL 的唯一键、node_call_number 预算和 UNKNOWN 状态语义。不得另建第二套 Attempt/Receipt 表；M04-CR-06 ExecutionAttempt/Checkpoint 是否归入本基线仍须由 M04/M00 Owner 确认。
+
+### 3.5 M04 正向、负向、并发测试
+
+| ID | 类型 | 输入/动作 | 通过标准 |
+|---|---|---|---|
+| M04-P01 | 正向 | 0 个已验证观察组的机制候选 | 可保留 MECHANISM_ONLY/LOW，不得 HIGH |
+| M04-P02 | 正向 | 2 个不同且已验证的 M02 观察组，异常 SIGNIFICANT，其他门禁满足 | 仅通过 HIGH 的观察组必要条件；仍需全部其他门禁 |
+| M04-P03 | 正向 | 正确 knowledge_release_ref + graph_release_ref + path invocation + M05 Receipt | 关联链完整且哈希一致 |
+| M04-P04 | 正向 | 路径边按 path_index/edge_position 写入且连续 | 受控事务通过 |
+| M04-N01 | 负向 | LLM 自报 independent_observation_groups=2，但只有 1 个 M02 group | 拒绝 HIGH |
+| M04-N02 | 负向 | group 状态 UNVERIFIED/NOT_EVALUATED | 拒绝 HIGH |
+| M04-N03 | 负向 | 同一标本多个指标/assay 被算作多个组 | Judge 重算失败 |
+| M04-N04 | 负向 | path edge 属于另一 graph_release_ref | FK/服务验证拒绝 |
+| M04-N05 | 负向 | 路径边顺序、节点连续性、path_index 不一致 | 拒绝持久化/独立 Judge FAIL |
+| M04-N06 | 负向 | M16 结果 TRUNCATED/TIMEOUT/WAIT_RELEASE 或 request/result hash 不匹配 | 不得 HIGH，不得持久化为完整路径证据 |
+| M04-N07 | 负向 | M05 通用 Receipt ref 与 M16 领域 result ref 混用 | DTO/Port 拒绝 |
+| M04-C01 | 并发 | 两事务同时创建同一 hypothesis/version assessment | PK/CAS 保证只产生一个有效版本 |
+| M04-C02 | 并发 | 同一 invocation 并发重复提交 | 幂等唯一键只允许一个逻辑调用 |
+| M04-C03 | 并发 | M02 分组规则升级与 M04 assessment 写入同时发生 | assessment 只能绑定一个确定 rule_version；旧版本不被覆盖 |
+| M04-C04 | 并发 | M16 Release 撤回与 M04 assessment 写入并发 | 按受控快照/事务语义阻止使用失效 Release，并追加重评估事件 |
+
+---
+
+## 4. M16 字段与 SQL 函数映射
+
+### 4.1 有物理表的模型
+
+| Python 模型/字段 | SQL 对应 | Before / After |
+|---|---|---|
+| \`M16KnowledgeRelease.tenant_id\` | m16_knowledge_releases.tenant_id | 一致 |
+| \`release_ref\` | release_ref | 一致 |
+| \`release_version\` | release_version | 一致 |
+| \`baseline_release_ref\` | baseline_release_ref | 一致 |
+| \`environment_scope\` | environment_scope | 一致 |
+| \`approval_status\` | approval_status | 一致 |
+| \`enabled\` | enabled | 一致 |
+| \`manifest_sha256\` | manifest_sha256 | 一致 |
+| \`manifest_artifact_ref\` | manifest_artifact_ref | 一致 |
+| \`expert_approval_refs\` | expert_approval_refs | 一致 |
+| \`signature_ref\` | signature_ref | 一致 |
+| \`valid_from\` / \`valid_until\` | valid_from / valid_until | 一致 |
+| SQL-only \`created_at\` | created_at DEFAULT clock_timestamp | 数据库审计元数据；不强行加入创建请求 DTO，若需读取则另设只读 Read DTO |
+| \`M16KGNode\` tenant/release/node/canonical_code/node_type/label/pathway_codes/metric_code/evidence_source_ref/caution/clinical_use | m16_kg_nodes 同名列 | 字段对应；Python 把 clinical_use 固定为 MECHANISTIC_CONTEXT_ONLY，SQL 当前只有 DEFAULT，没有同等 CHECK，After 增加 CHECK |
+| \`M16KGEdge\` tenant/release/edge/from/to/relation/pathway/enzyme/evidence/tier/grade/semantics/condition/M08 binding/clinical_causality_claim | m16_kg_edges 同名列 | 一致；保留 SQL 的复合 FK 和 clinical_causality_claim=false |
+| \`M16CanonicalChunk\` tenant/release/chunk/source/source_version/content/content_sha256/excerpt_locator/study_design/evidence_tier/grade_level/population_scope_codes/exclusion_scope_codes/claim_scope_code/jurisdiction/language/curation_decision_ref/non_personal_content | m16_kb_canonical_chunks 同名列 | 字段对应；SQL-only search_id 为 GENERATED IDENTITY，不进入 Python 输入 |
+| \`M16QuarantineEntry.quarantine_id\` | m16_kb_staging_quarantine.quarantine_id | 一致 |
+| \`source_url\` | source_url | 一致 |
+| \`content_sha256\` | content_sha256 | 一致 |
+| \`retrieval_policy_ref\` | retrieval_policy_ref | 一致 |
+| \`scrubber_receipt_ref\` | scrubber_receipt_ref | 一致 |
+| \`fetched_at\` | fetched_at | 一致 |
+| \`status\` | status | 一致，固定 PENDING_EXPERT_CURATION |
+| \`eligible_for_rag\` | eligible_for_rag | 一致，固定 false |
+| \`executable_instructions_allowed\` | executable_instructions_allowed | 一致，固定 false |
+| Python 缺少 \`tenant_id\` | SQL tenant_id NOT NULL | After：补入 Python 模型 |
+| Python 缺少 \`source_external_id\` | SQL source_external_id | After：明确为可选非患者来源元数据，补入模型或声明为 DB-only metadata |
+| Python 缺少 \`sanitized_content_ref\` | SQL sanitized_content_ref NOT NULL | After：补入 Python 模型；引用清洗后的隔离内容，不暴露原始内容给运行时 |
+| SQL-only \`search_id\` | quarantine 表无此列 | 不新增；当前 SQL 没有 quarantine embedding/index，保持隔离 |
+
+### 4.2 DTO-only 模型及其 SQL 实现缺口
+
+| Python 模型 | Python 字段 | 当前 SQL 对应 | After |
+|---|---|---|---|
+| \`M16PathQuery\` | release_ref、start_node_code、pathway_code、direction、allowed_relations、max_depth、max_rows、max_frontier、max_expansions、statement_timeout_ms、include_action_constraints | \`m16_bounded_bfs\` 参数化函数 | 明确 release_ref 语义为 graph_release_ref；tenant_id 从认证上下文注入；statement_timeout_ms 由 Driver 单独 SET LOCAL，不是 SQL 函数参数 |
+| \`M16RetrievalRequest\` | query_concept_codes、knowledge_release_ref、graph_release_ref、retrieval_profile_ref、population_scope_codes、purpose、top_k、risk_class、m08_risk_receipt_ref、export_scrubber_receipt_ref | 当前 SingleSource 没有完整 RetrievalRequest SQL 查询入口/执行函数 | 标记 SQL retrieval adapter 尚未实现；不得用 Embedding 表存在冒充检索闭环 |
+| \`M16RetrievalHit\` | chunk_id、release_ref、source_ref、source_version、study_design、grade_level、evidence_tier、population_match_receipt_ref、excerpt_locator、lexical_rank、vector_rank、graph_path_edge_refs、source_kind | 当前没有对应持久化表 | 保持 DTO；明确 release_ref = knowledge_release_ref |
+| \`M16RetrievalReceipt\` | retrieval_receipt_ref、status、release_ref、hits、quarantine_refs、coverage_reason_code | 当前没有对应持久化表；不应另建 M16/M05 第二套 Receipt Archive | 增加 knowledge_release_ref + graph_release_ref；旧 release_ref 仅作为 knowledge_release_ref 过渡别名且必须相等；每个 hit.release_ref 必须等于 knowledge_release_ref |
+| \`M16PathQueryResult\` | 当前 Python 没有独立模型；graph_paths 返回 dict | SQL 函数返回 JSONB | 新增独立结果 DTO；不新增第二套通用 Receipt 表 |
+
+### 4.3 M16PathQueryResult 字段与 Hash Before/After
+
+cleanup SQL 当前返回：
+
+- status、complete、truncation_reason
+- release_ref、manifest_sha256
+- pathway_code、direction
+- max_depth、max_rows、max_frontier、max_expansions
+- expansions、frontier_peak、candidate_path_count_lower_bound、returned_path_count
+- paths（depth、node_ids、node_codes、edge_ids）
+- scope
+
+当前 Python \`graph_paths\` 额外返回：
+
+- query_sha256
+- result_sha256
+- 每条 path 的 path_sha256
+
+After 新增统一的 \`M16PathQueryResult\`：
+
+- tenant_id、graph_release_ref、manifest_sha256
+- request_sha256、result_sha256
+- start_node_code、pathway_code、direction、allowed_relations
+- max_depth、max_rows、max_frontier、max_expansions、statement_timeout_ms、include_action_constraints
+- status：OK_WITHIN_BOUNDED_SCOPE / TRUNCATED / NOT_FOUND / WAIT_RELEASE / TIMEOUT / REJECTED / ERROR
+- paths：path_index、depth、node_ids、node_codes、edge_ids、path_sha256
+- truncation_reason_code、expansions、frontier_peak、candidate_path_count_lower_bound、returned_path_count
+- algorithm_version、sql_contract_sha256、executed_at
+- \`clinical_completeness_claim: false\`
+
+Hash 合同：
+
+1. request_sha256 覆盖认证 tenant、graph_release_ref、manifest_sha256、start_node_code、pathway_code、direction、排序去重后的 allowed_relations、所有预算、statement_timeout_ms、include_action_constraints。
+2. path_sha256 覆盖 graph_release_ref、manifest_sha256、pathway/direction、depth、规范化 node_codes、edge_ids。
+3. result_sha256 覆盖 request_sha256、status、稳定排序 paths 的 path_sha256、truncation_reason_code、预算消耗、algorithm_version、sql_contract_sha256、clinical_completeness_claim=false；executed_at 不进入 Hash。
+4. SQL 与 Python 必须对相同合成输入生成逐字节一致的 Hash；UUID 使用规范小写文本，JSON 使用 UTF-8、排序键、紧凑分隔符、禁止浮点/NaN。
+5. WAIT_RELEASE、TIMEOUT、REJECTED 等阻断分支也必须返回固定字段形状，不允许一端缺 Hash、一端返回部分路径。
+
+### 4.4 M16 BFS 真实基线与 CR-04 修订
+
+cleanup \`m16_recursive_path_contract.sql\` 已有：
+
+- FIFO PL/pgSQL BFS；
+- 固定 ORDER BY \`n.canonical_code COLLATE "C", e.edge_id\`；
+- 全局待处理队列 frontier 计数；
+- max_depth、max_rows、max_frontier、max_expansions；
+- 环路节点去重；
+- MAX_FRONTIER / MAX_ROWS / MAX_EXPANSIONS 截断原因；
+- 通过单独 SET LOCAL statement_timeout 控制超时；SQLSTATE 57014 必须由 Driver 映射为 TIMEOUT 且不得使用部分路径。
+
+**纠正 CR-04 的旧描述：**
+
+- 当前 Python：\`pending = len(queue) - head\`，按整个待处理队列计数。
+- 当前 SQL：\`cardinality(v_queue) - v_head + 1\`，同样按整个待处理队列计数。
+- 两者当前都是全局 frontier，不是 per-depth frontier；不得把旧 CR 文本的 per-depth 预算写入新实现。
+- 当前两端的深度/节点/边确定性排序已有相同设计方向；仍须以 PG16 黄金向量验证 SQL 与 Python 逐条结果和 Hash 相同。
+- SQL 当前未输出 request_sha256/result_sha256/path_sha256，是实际差异，必须补齐。
+- SQL 当前没有独立 M16PathQueryResult DTO，是类型层缺口，不通过增加第二套 M05 Receipt 表解决。
+
+### 4.5 M16 Release 门禁 Before/After
+
+| 对象 | cleanup Before | After |
+|---|---|---|
+| \`m16_release_active\` | PRODUCTION APPROVED enabled 分支 + 特定 synthetic DB / \`fm_v14.synthetic_path_query=on\` / M04 或 M16 角色的合成分支 | 改为严格生产 Release 门禁，只接受有效、已 seal、未撤回的 PRODUCTION + APPROVED + enabled |
+| 新 \`m16_release_queryable\` | 不存在 | 生产分支调用 active；合成分支必须同时满足 synthetic DB 名、事务级 switch=on、M04/M16 受限角色、tenant 一致、SYNTHETIC_DEV_SANDBOX_ONLY、SYNTHETIC_TEST_FIXTURE、enabled=false、已 seal、未撤回、有效期 |
+| \`m16_bounded_bfs\` | 调用 m16_release_active | 改为调用 m16_release_queryable |
+| m16_kg_nodes / m16_kg_edges RLS | 使用 m16_release_active | 仅这两张图节点/边表的受限读取策略可使用 queryable；仍受 tenant/RLS/角色约束 |
+| canonical chunks / RAG view | 使用 m16_release_active | 继续只使用生产 active |
+| legacy graph projections | 使用 m16_release_active | 继续只使用生产 active |
+| Embedding release guard / RLS | 使用 m16_release_active | 继续只使用生产 active |
+
+**CR-07 需要修订的原因：** cleanup 的 active 函数已经包含 synthetic 分支，且被 RAG、projection、embedding 和 graph RLS 多处复用。只在 BFS 函数中增加新门禁而不拆分 RLS/view 的使用点，不能实现“合成只允许图路径、不允许合成 RAG”的隔离目标。
+
+### 4.6 M16 正向、负向、并发测试
+
+| ID | 类型 | 输入/动作 | 通过标准 |
+|---|---|---|---|
+| M16-P01 | 正向 | 合成 PG16、受限 M04/M16 角色、transaction-local switch、已 seal 合成 Release，执行 A→B 真实 SQL BFS | 返回准确 node/edge/path_index、OK_WITHIN_BOUNDED_SCOPE |
+| M16-P02 | 正向 | 相同请求重复执行 | request/result/path Hash 完全一致 |
+| M16-P03 | 正向 | 节点/边插入顺序随机打乱 | 输出顺序和 Hash 不变 |
+| M16-P04 | 正向 | 有效生产 Release | 生产 active/queryable 正常通过 |
+| M16-N01 | 负向 | 合成 DB 未开 switch | WAIT_RELEASE |
+| M16-N02 | 负向 | 非合成 DB 开 switch | 不得通过 |
+| M16-N03 | 负向 | 普通用户/错误角色/tenant 不匹配 | 拒绝 |
+| M16-N04 | 负向 | Release 未 seal、已 revoke、未生效、已过期 | WAIT_RELEASE |
+| M16-N05 | 负向 | synthetic fixture enabled=true 或伪装 APPROVED | CHECK/函数拒绝 |
+| M16-N06 | 负向 | 查询 canonical chunks/RAG/embedding/legacy projection | 不得返回合成内容 |
+| M16-N07 | 负向 | 跨 release edge、未知 relation、非法路径编码 | FK/函数拒绝 |
+| M16-N08 | 负向 | max_depth/rows/frontier/expansions 超限 | TRUNCATED，不得声明完整 |
+| M16-N09 | 负向 | statement_timeout 触发 SQLSTATE 57014 | TIMEOUT，无可用部分路径 |
+| M16-N10 | 负向 | include_action_constraints=true 但无 M08 Receipt-bound Port | REJECTED |
+| M16-N11 | 负向 | request/result/path Hash 被篡改 | Python/SQL/独立 Judge 不一致，FAIL |
+| M16-C01 | 并发 | Release seal 与节点/边插入同时发生 | advisory lock 保证 seal 后不可追加 |
+| M16-C02 | 并发 | Release revoke 与路径查询并发 | 按 READ COMMITTED/事务边界验证撤回后的新查询不通过 |
+| M16-C03 | 并发 | 相同 request 多 worker 并行执行 | 结果 Hash 一致，无共享状态污染 |
+| M16-C04 | 并发 | 一个事务开启 synthetic switch，另一个事务不设置 | switch 为 transaction-local，不串事务泄漏 |
+
+---
+
+## 5. M17 字段、约束与 ReadPort 映射
+
+### 5.1 \`M17TechAssertion\` → \`m17_tech_verification_receipts.assertions\`
+
+Python 子字段：
+
+- assertion_code
+- status：PASS / FAIL / NOT_APPLICABLE
+- blocking_path
+- policy_release_ref
+- reason_code
+
+SQL 当前仅有 \`assertions jsonb NOT NULL CHECK(jsonb_typeof(assertions)='array')\`，没有验证数组内对象结构、状态枚举、必填键、断言唯一性和 PASS/FAIL 规则。
+
+After：
+
+- 增加 SQL JSONB 验证函数/约束或受控写入触发器。
+- assertion_code 唯一。
+- status 仅允许 PASS/FAIL/NOT_APPLICABLE。
+- PASS Receipt 不得包含 FAIL，且必须包含全部 M17_REQUIRED_ASSERTIONS 的 PASS。
+- FAIL Receipt 至少有一个 FAIL 且 blocking_path 非空。
+- policy_release_ref 必须绑定对应的精确规则版本。
+- 不允许只靠 M11 激活触发器最后拦截；无效 PASS Receipt 本身就应被拒绝。
+
+### 5.2 \`TechVerificationReceipt\` → \`m17_tech_verification_receipts\`
+
+| Python 字段 | SQL 字段 | Before / After |
+|---|---|---|
+| \`contract_kind\` | 无列 | Schema discriminator |
+| receipt_ref、tenant_id、subject_person_id、plan_version_ref | 同名列 | 一致 |
+| plan_content_sha256、dependency_sha256 | 同名 text 列 | Python Sha256 比 SQL 更严格；SQL 增加 64 位小写 hex CHECK |
+| authorization_epoch | 同名 bigint | 一致，保留 >0 |
+| verifier_actor_ref、planner_actor_ref | 同名列 | 一致，保留两者不能相同 |
+| implementation_release_ref | 同名列 | 一致 |
+| independent_validation_evidence_ref | 同名列 | 一致 |
+| domain_coverage | 同名 text[] | Python 当前没有 min_length；After 明确非空/枚举合法，SQL 增加 cardinality 与允许值约束 |
+| m07_recalculation_receipt_ref | 同名列 | 一致 |
+| m08_rule_eval_receipt_ref | 同名列 | 一致 |
+| assertions | 同名 jsonb | 增加上述逐项 JSONB 校验 |
+| status | 同名列 | 一致 |
+| verified_at、valid_until | 同名列 | 一致，保留 valid_until > verified_at |
+
+### 5.3 \`ReviewWorkItem\` → \`m17_review_work_items\`
+
+| 字段 | Python Before | SQL Before | After |
+|---|---|---|---|
+| tenant_id / subject_person_id / work_item_ref / plan_version_ref / tech_verification_receipt_ref | 有 | 有 | 不变 |
+| tech_status | 缺少 | 存在，默认 PASS 且 CHECK PASS，并参与 Receipt 复合 FK | Python 增加 Literal['PASS']='PASS'，保持两端一致 |
+| state / work_item_version | 有 | 有 | 不变 |
+| required_roles | min_length=1 | SQL cardinality >0 | 一致 |
+| domain_scope | min_length=1 | SQL cardinality >0 | 一致 |
+| requesting_organization_ref | 有 | 有 | 不变 |
+| assigned_actor_ref / credential_verification_ref | Python 要求 ASSIGNED/IN_REVIEW/WAITING_FOR_INFO/PAUSED 必须都有 | SQL 当前只检查状态边，不检查两个字段必须同时存在 | SQL guard 增加同等约束；credential 必须绑定有效资质身份 |
+
+### 5.4 \`ProfessionalReviewDecision\` → \`m17_professional_review_decisions\`
+
+| 字段 | Python Before | SQL Before | After |
+|---|---|---|---|
+| decision_ref、tenant_id、subject_person_id、work_item_ref、decision_version、supersedes_decision_ref | 有 | 有 | 不变 |
+| plan_version_ref、plan_content_sha256、dependency_sha256、authorization_epoch | 有 | 有 | SQL 增加 SHA-256 格式 CHECK |
+| tech_verification_receipt_ref | 有 | 有 | 不变 |
+| tech_status | 缺少 | 存在，默认 PASS，参与复合 FK | Python 增加 Literal['PASS']='PASS' |
+| reviewer_actor_ref | 有 | 有 | 不变 |
+| qualified_roles | min_length=1 | SQL 无 cardinality >0 | SQL 增加非空 CHECK |
+| domain_scope | min_length=1 | SQL 无 cardinality >0 | SQL 增加非空 CHECK |
+| action_scope_codes | min_length=1 | SQL 无 cardinality >0 | SQL 增加非空 CHECK |
+| credential_verification_ref | 有 | 有 FK | Decision guard 增加 credential actor/有效期/撤回/角色/领域/行动范围核验 |
+| jurisdiction | 有 | 有 | 不变 |
+| coi_clear | 有 | 有 | APPROVED 必须 true；保留 |
+| decision | 有 | 有 | 不变 |
+| amendment_proposal_ref | 有 | 有 | MODIFIED_AND_APPROVED 必须非空；APPROVED 必须为空 |
+| decided_at / valid_until | 有 | 有 | 保留 valid_until > decided_at |
+
+### 5.5 M17 SQL-only 对象与 Python 缺口
+
+当前 SQL 还有下列对象，但 \`core_schemas.py\` 没有对应的 typed model：
+
+- m17_credential_attestations
+- m17_credential_revocations
+- m17_decision_revocations
+
+After：由 M17 Owner 决定新增 \`M17CredentialAttestation\`、\`M17CredentialRevocation\`、\`M17DecisionRevocation\` typed model，或明确这些只属于 DB internal record、不得成为公共 API DTO。不得让模型层与 SQL 层对“资质当前有效、撤回、决定撤回”出现两套字段定义。
+
+SQL 已有 \`m17_required_review_roles(primary_role,special_population,dssi,high_risk_supplement)\`，但当前 Python 没有同一参考函数。After：新增纯函数 Python reference，并以相同输入黄金向量验证 SQL/Python 输出顺序与集合一致。
+
+### 5.6 M17 Owner ReadPort 与权限矩阵
+
+当前 SQL 已给 M17 读取部分 M02 candidate/grade0 facts、M02 panel groups、M07/M09/M11/M08/M17 对象；但没有给 M17 完整的 M04 假设/证据/调用/评估链，也没有 M16 已撤回 Release 历史快照的专用读取通道。不能通过给 M17 全表 SELECT 解决。
+
+必须区分两个身份：
+
+1. **M17 Professional Review Service**：处理专业审核工作项与专业决定；仅读取 subject-scoped、最小列的业务审核资料。
+2. **Independent Judge Runner**：独立读取 SUT 证据、运行独立断言；不得与 Business Agent、Codex、Scenario Controller、Virtual Patient Actor、Simulator、普通 CI 共用身份。
+
+候选最小 ReadPort：
+
+- M17ReviewReadPort：读取 M04 hypothesis/task/evidence/assessment/invocation 最小字段、M02 ObservationGroup 非敏感 group/member 映射、M16 历史 Release/edge 只读快照、M05 通用 Receipt 的已批准投影。
+- M17JudgeReadPort：只读读取被注册的合成 SUT 证据与断言输入；Judge 结果仅追加写入独立 Eval 结果区。
+- M02 的 source_identity_hmac、密钥、原始标本身份永不对 M04/M17/Judge ReadPort 开放。
+- M16 已撤回 Release 只允许历史审计读取，不重新开放给运行时推理。
+- M05 Receipt Archive 仍由 M05 拥有；M16PathQueryResult 是领域 DTO，不新增第二个通用 Receipt Archive。
+- 所有 Port 必须按 tenant + subject + purpose + current authorization scope 限制；无跨租户/全表扫描权限。
+
+| 身份 | 私有 Oracle | SUT 证据 | 业务写权限 | 明确禁止 |
+|---|---|---|---|---|
+| Repository Owner | 管理/保管 | 审计 | 仓库管理 | 不作为 Judge Runner |
+| Independent Judge Runner | READ ONLY | 经 M17JudgeReadPort READ ONLY | 仅独立 Eval 追加写 | 不得写 SUT/业务事实 |
+| M17 Professional Review Service | DENY | M17ReviewReadPort 最小读取 | 仅 M17 work item/decision | 不得读取 Oracle |
+| Business Agent / M04 | DENY | 仅自身获授权 Port | 不得写 M17 决定 | 不得读取 Oracle/Judge 真值 |
+| Codex / 开发工作区 | DENY | 仅公开合成/脱敏证据 | 不得写生产数据 | 不得读取 Oracle |
+| Scenario Controller / Actor / Simulator | DENY | 各自最小投影 | 各自隔离数据域 | 不得读取未来完整计划或 Oracle |
+| Ordinary CI / RAG ingestion | DENY | 公开合成数据 בלבד | 无 | 不得挂载私有仓库 |
+
+私有 Judge 仓库当前只证明私有合成评测资产已迁移；其 README 明确 ACL 尚未独立验证。当前仓库树没有完整 Judge Runner、Owner ReadPort 代码或真实身份测试。故 M17 独立身份、Oracle READ ONLY、Codex/Business Agent DENY、四角色隔离、PG16 独立 Judge 仍为 NOT_RUN/HOLD。
+
+### 5.7 M17 正向、负向、并发测试
+
+| ID | 类型 | 输入/动作 | 通过标准 |
+|---|---|---|---|
+| M17-P01 | 正向 | 完整 mandatory assertions、verifier != planner、Hash 正确、有效期正确 | TechVerificationReceipt PASS 可写入 |
+| M17-P02 | 正向 | QUEUED→ASSIGNED→IN_REVIEW，当前 reviewer + 有效 credential | 状态转移和身份绑定通过 |
+| M17-P03 | 正向 | Reviewer 角色/领域/行动范围覆盖计划所需范围，COI clear，版本 Hash 一致 | ProfessionalReviewDecision 可通过业务审核门 |
+| M17-P04 | 正向 | M17ReviewReadPort 按 tenant/subject 返回最小审核字段 | 不暴露 HMAC/原始来源身份 |
+| M17-P05 | 正向 | 独立 Judge Runner 读取 SUT 证据并追加 Eval 结果 | Oracle 只读，SUT 不可写 |
+| M17-N01 | 负向 | PASS Receipt 缺 mandatory assertion / 存在 FAIL / assertion 重复 | SQL 拒绝 |
+| M17-N02 | 负向 | FAIL Receipt 没有 blocking_path | SQL/Python 拒绝 |
+| M17-N03 | 负向 | ReviewWorkItem 进入 ASSIGNED/IN_REVIEW 但缺 actor 或 credential | SQL 拒绝 |
+| M17-N04 | 负向 | qualified_roles/domain_scope/action_scope_codes 为空 | SQL 拒绝 |
+| M17-N05 | 负向 | reviewer 与 planner/verifier 同一人 | SQL 拒绝 |
+| M17-N06 | 负向 | credential actor/有效期/撤回/角色/范围不匹配 | SQL/独立 Judge 拒绝 |
+| M17-N07 | 负向 | plan/dependency SHA 或 authorization_epoch 过期 | 拒绝 |
+| M17-N08 | 负向 | Codex/Business Agent/普通 CI 读取私有 Oracle | DENY |
+| M17-N09 | 负向 | Judge Runner 写入 M02/M04/M16/M11 SUT 表 | DENY |
+| M17-N10 | 负向 | M17 通过宽泛 SELECT 读取跨 tenant 或 HMAC 列 | RLS/权限拒绝 |
+| M17-C01 | 并发 | 两名 reviewer 对同一 work_item_version 并发提交决定 | \`FOR UPDATE\` + decision_version CAS 只允许一个当前版本 |
+| M17-C02 | 并发 | 两个事务同时分配同一 work item | work_item_version CAS 只允许一个 assignment |
+| M17-C03 | 并发 | credential revoke 与 decision insert 并发 | READ COMMITTED + subject/credential lock 使撤回后的新决定不能通过 |
+| M17-C04 | 并发 | tech receipt/dependency 更新与专业决定并发 | 版本 Hash 不匹配时拒绝 |
+| M17-C05 | 并发 | Judge 重复提交相同 eval run | idempotency key/unique run ref 只产生一个逻辑结果 |
+
+---
+
+## 6. JSON Schema 同步清单
+
+JSON Schema 必须由批准后的 \`core_schemas.py\` 唯一生成，不允许手工维护第二套定义。
+
+| Schema 定义 | Before | After |
+|---|---|---|
+| FactVersion | 无 source_context_kind | 增加枚举字段，默认 UNKNOWN |
+| ObservationGroup | 不存在 | 作为 M02 内部模型；source_identity_hmac 不进入公共 Schema/CoreContract Union |
+| ObservationGroupMember | 不存在 | M02 内部关系模型；只暴露必要 opaque refs |
+| M04PathwayHypothesisDraft | 不存在独立窄 Draft | 新增不含观察组计数、group refs、Release/路径已验证字段的窄输入 DTO |
+| M04PathwayHypothesisProposal | 有 graph_path_edge_refs 数组、independent_observation_groups 必填 ge=1 | 增加双 Release、path_query_invocation_id、selected_path_indexes、观察组验证字段；移除数组权威性；计数改派生 ge=0/readOnly 或移出输入 DTO |
+| M04ToolInvocation | 无 Python model | 增加与 m04_tool_invocations SQL 一致的模型 |
+| M16PathQuery | release_ref 未明确 graph 语义 | 文档/Schema description 固定为 graph_release_ref 语义；statement_timeout_ms 与 SET LOCAL 适配合同一致 |
+| M16PathQueryResult | 不存在独立模型 | 新增请求/结果/路径 Hash、状态、预算、排序、算法版本和 clinical_completeness_claim=false |
+| M16RetrievalReceipt | 只有 release_ref | 增加 knowledge_release_ref + graph_release_ref；release_ref 只作为 knowledge_release_ref 兼容别名 |
+| M16QuarantineEntry | 缺 tenant_id/source_external_id/sanitized_content_ref | 补齐或明确 DB-only metadata |
+| TechVerificationReceipt | assertions 子项 Python 完整，SQL 只看 JSON array | 保持 Python 结构并增加 SQL 同等验证；domain_coverage 明确非空 |
+| ReviewWorkItem | 缺 tech_status | 增加 Literal['PASS']，与 SQL 复合 FK 对齐 |
+| ProfessionalReviewDecision | 缺 tech_status | 增加 Literal['PASS']，与 SQL 复合 FK 对齐 |
+| M17CredentialAttestation / Revocation | Python 模型缺失 | 新增 typed model 或明确 DB-only internal contract |
+| M17DecisionRevocation | Python 模型缺失 | 新增 typed model 或明确 DB-only internal contract |
+
+Schema 验收必须包括：
+
+1. \`core_schemas.py\` 导出的 Schema 与 \`core_contracts.schema.json\` 字节级/结构级一致。
+2. HMAC/密钥/原始标本身份字段不出现在公共 Schema。
+3. Draft DTO 无法携带“已验证”的 ObservationGroup、M16 Release 或 Judge 结果。
+4. M16PathQueryResult 与 SQL JSONB 返回结构字段逐项一致。
+5. 所有 M17 nested assertions 字段与 SQL JSONB validator 一致。
+
+---
+
+## 7. Ownership Registry 同步清单
+
+当前 registry 版本为 \`1.4.0-candidate.2\`，状态 \`PROPOSED_NOT_APPROVED\`。
+
+### 7.1 新增对象候选
+
+| object_name | module_owner | formal_slice | authoritative_write_owner | read_contract_owner | 说明 |
+|---|---|---|---|---|---|
+| m02_observation_groups | M02 | FACT01 | M02/FACT01 | M02 | HMAC 敏感列只由 M02 受控服务读取 |
+| m02_observation_group_members | M02 | FACT01 | M02/FACT01 | M02 | M02 append-only，M04/M17 通过 ReadPort 只读 |
+| m04_pathway_assessment_observation_groups | M04 | ORCH | M04/ORCH | M04 | 评估与 M02 已验证组的规范化关系 |
+| m04_pathway_assessment_edges | M04 | ORCH | M04/ORCH | M04 | 评估与 M16 graph_release_ref/edge 的规范化关系 |
+
+### 7.2 不得错误登记的对象
+
+- 不新增第二个 SampleGroup 体系；统一 ObservationGroup。
+- 不新增 M16PathQueryReceipt/M05 Receipt Archive 第二套通用回执表。
+- M16PathQueryResult 是 M16 领域 DTO，不因增加 DTO 自动创建物理表。
+- M17 ReviewPort/JudgeReadPort 是受控读取接口，不应伪装成 M17 对 M02/M04/M16 原表的写入 Owner。
+- 私有 Oracle 的所有权和访问控制仍在 private Judge repository；不得将 Oracle 哈希/真值登记到公开 Ownership Registry。
+
+### 7.3 必须补充的模型/物理对象关联
+
+当前 registry 同时存在 \`ProfessionalReviewDecision\`、\`ReviewWorkItem\` 的 REFERENCE_ONLY 记录和对应 \`m17_*\` 物理表 OWNED_CANDIDATE 记录；\`TechVerificationReceipt\` Python model 没有独立 alias 记录。批准后应明确 model-to-table 映射，避免一个概念被登记成两个权威对象。
+
+建议在 registry 增加受控 \`read_ports\` 清单，至少区分：
+
+- M17ReviewReadPort（专业审核业务最小读取）
+- M17JudgeReadPort（独立 Judge 的 SUT 证据只读读取）
+- M05ReceiptReviewPort（M05 通用 Receipt 历史审计读取）
+- M16HistoricalReleaseReviewPort（撤回/过期 Release 历史审计读取）
+
+每个 Port 记录 caller role、tenant/subject scope、purpose、allowed columns/views、deny columns、revocation behavior、audit receipt、Owner、CR status。不得给 M17 全表/全租户 SELECT 代替 Port。
+
+---
+
+## 8. Contract Manifest 同步清单
+
+当前 Manifest 的 \`sources\` 只有 CR-FACT01-032、CR-M01-033；没有 R03-CR-01/04/07 的正式状态登记。当前 \`module_additions\` 有 M16/M17，但没有 M02/M04 专项条目。
+
+批准并实施后必须：
+
+1. \`sources\` 增加 Issue #18/#19/#20 的 CR ID、状态、批准人、批准时间、批准范围及对应 commit；未批准前只能记录 OPEN_NOT_APPROVED，不能写 APPROVED。
+2. \`module_additions.M02\` 增加 ObservationGroup/Member 版本、分组规则版本、HMAC 适配器边界、生产禁用状态。
+3. \`module_additions.M04\` 增加 HIGH Gate、dual Release、path invocation、规范化路径边、M05 Receipt 引用合同。
+4. \`module_additions.M16\` 增加 PathQueryResult schema、Hash contract、algorithm_version、Release active/queryable split、PG16 测试版本。
+5. \`module_additions.M17\` 增加 typed model 版本、ReviewPort/JudgeReadPort、角色矩阵、独立 Eval 状态；production_enabled 保持 false。
+6. \`models\` 列表同步新增/变更的 Python 模型；内部 HMAC 模型不得混入公共 CoreContract 模型列表。
+7. \`files\` 对每个修改文件更新真实字节数和 SHA-256；禁止复制旧分支的旧 hash。
+8. 增加 \`baseline_commit\` 和 \`baseline_files\` 记录，明确本次变更基于 cleanup commit 的文件 Blob SHA。
+9. Manifest 的状态不能因为 PR 合并、静态检查通过或文档完成而自动变为 APPROVED/PRODUCTION_ENABLED。
+
+---
+
+## 9. 完整验收矩阵与执行顺序
+
+### 9.1 静态与模型层
+
+- Python 字段到 SQL column / relation / function parameter 的映射完整率 100%。
+- 所有 SQL-only 字段都被分类为 DB metadata、CAS、generated、fixed invariant 或待补 Python model；不得存在未解释字段。
+- 所有 Python-only 字段都被映射到 join table、DTO-only、discriminator 或明确删除/替换。
+- JSON Schema 与 Python 导出一致。
+- Ownership Registry 的 Owner/write/read 边界无重复权威。
+- Manifest 的 baseline SHA、file size、SHA256 与实际文件一致。
+- Python 正向、负向测试全部通过。
+
+### 9.2 独立合成 PG16
+
+批准后必须在一次性独立合成数据库执行，数据库名必须匹配 \`fm_v14_synthetic_<suffix>\`，不得连接生产库，不得使用真实用户数据。
+
+执行阶段：
+
+1. PG16 版本和数据库名 guard。
+2. 从 cleanup baseline 编译全部 SingleSource DDL。
+3. 新增 M02 ObservationGroup/Member DDL、HMAC 适配器回执约束、RLS、append-only、并发唯一性。
+4. 新增 M04 assessment group/edge 关系、延迟约束、Release/Receipt 引用校验、HIGH 门禁。
+5. 执行 M16 Release active/queryable split；真实调用原 \`m16_bounded_bfs\`，不得复制测试版算法。
+6. 执行 M17 assertions validator、work item/decision CAS、资质/撤回校验、M17ReviewReadPort/JudgeReadPort 权限测试。
+7. 执行跨 tenant/subject、撤权、Release revoke、seal/insert、credential revoke、重复调用等并发测试。
+8. 每组测试使用合成 fixture；完成后 ROLLBACK 或销毁一次性数据库；保留执行角色、PG16 版本、SQL contract SHA、输入/输出 Hash、断言结果和回滚证据。
+
+### 9.3 当前已有测试的真实状态
+
+| 文件 | 当前内容 | 本轮结论 |
+|---|---|---|
+| tests/test_core_contracts.py | FactVersion 等 Python 合同测试 | Python/reference，不是 PG16 |
+| tests/test_m16_m03_contracts.py | Python BFS、query/result Hash、静态 SQL token 检查 | Python/reference；不能证明 SQL BFS 一致 |
+| tests/pg16_contract_regression.sql | 16 项合成数据库断言 | 文件声明 NOT_RUN；不覆盖本次新 ObservationGroup |
+| tests/pg16_m16_m03_regression.sql | 10 项主要负向断言 | 无真实正向 m16_bounded_bfs 路径验收；并发/超时/扩展另列未执行 |
+| tests/pg16_m07_m09_m11_m17_regression.sql | 7 项权限/约束/触发器断言 | 不等于完整 M17 正向审核/资质撤回/并发验收 |
+| .github/workflows | 只有 singlesource-layout-check.yml | 当前没有 PG16 service/container workflow |
+
+**状态标注规则：** 没有真实 PG16 输出的测试必须保持 NOT_RUN；Python mock/reference PASS、静态 SQL 检查 PASS、文档完整均不得写成 PG16 PASS 或 M17 独立 Judge PASS。
+
+---
+
+## 10. CR 审批闸门
+
+### 10.1 必须取得的批准
+
+| CR | 需要确认的 Owner | 批准范围 |
+|---|---|---|
+| R03-CR-01 / #18 | M02；涉及 M04/M17 ReadPort 时由 M04/M17 一并确认 | source_context_kind、ObservationGroup/Member、HMAC、分组规则、HIGH 重算 |
+| R03-CR-04 / #19 | M04、M16、M05、M00 | dual Release、PathQueryResult、路径边关系、Receipt 引用、历史 ReadPort、BFS Hash |
+| R03-CR-07 / #20 | M16、M00/DB Owner、M04、Security/QA | active/queryable 拆分、synthetic switch、图节点/边 RLS、RAG/Embedding 不开放 |
+| M17 Issue #11 | M17、M00/DB Owner、Security/Privacy/QA | 独立 Judge 身份、Owner ReadPort、私有 Oracle ACL、四角色隔离和历史清理 |
+
+### 10.2 批准前禁止
+
+- 不修改 \`core_contracts.sql\`。
+- 不修改 \`core_schemas.py\`。
+- 不重生成/覆盖 \`core_contracts.schema.json\`。
+- 不修改 \`ownership_registry.json\`、\`contract_manifest.json\`。
+- 不实施数据库迁移、生产 Port 或真实用户接入。
+- 不把 PR Draft、评论、AI 生成的建议或静态检查当作 Owner 批准。
+
+### 10.3 批准后的唯一实施顺序
+
+1. 冻结 cleanup baseline SHA 和五份 SingleSource 文件 Blob SHA。
+2. 逐项记录 CR 决议与批准证据。
+3. 先改 Python model 与 SQL 字段合同，按上表逐项实施。
+4. 从 Python 唯一生成 JSON Schema。
+5. 同步 Ownership Registry 和 Manifest。
+6. 先运行 Python/静态字段映射测试。
+7. 在独立合成 PG16 环境编译 DDL，再执行正向、负向、并发和权限测试。
+8. M17 独立 Judge 只读取经授权的 SUT 证据，独立验证结果；Judge 不得写回 SUT。
+9. 全部证据通过后，才由相应 Owner 决定 PR 是否转 Ready、合并及是否允许后续开发准入。
+
+**最终结论：** 本文已完成基于 cleanup 唯一基线的字段差异识别与变更提案；CR 仍未批准，权威源修改未实施，PG16 真实验收未执行。不得将本文件状态提升为 IMPLEMENTED / ACCEPTED / PRODUCTION。
