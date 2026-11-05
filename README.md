@@ -5,7 +5,7 @@
 ## 先看这里：3个入口就够了
 
 1. **了解项目做什么**：[项目资料导航](00_先看这里.md) → [ARCH V1.4当前可见候选总控（Markdown）](01_项目总控/01_项目总控与唯一架构基线裁决清单_V1.4候选版.md)。
-2. **核对机器契约**：[SingleSource使用说明](00_权威合同_SingleSource/README_契约使用与隔离运行.md)。PR #17的Draft分支已完成SingleSource根目录归位、01—09号核心Markdown规格归位、10份DOCX快照归档、7份修订前快照归档及32个一次性辅助脚本归档；所有原文件Blob内容保留，未修改main。PR #14与PR #16已同步PR #17最新基线。PR #17仍未合入main，合入前main继续保留原路径。不得复制第二份权威源。
+2. **核对机器契约**：[SingleSource使用说明](00_权威合同_SingleSource/README_契约使用与隔离运行.md)。PR #17的Draft分支已完成SingleSource根目录归位、01—09号核心Markdown规格归位、10份DOCX快照归档、7份修订前快照归档及32个一次性辅助脚本归档；所有原文件Blob内容保留，未修改main。PR #14的11文件Judge安全修订已快进集成到PR #17分支，PR #16仍堆叠在PR #17基线上。PR #17当前为114个变更文件/108个提交，尚未合入main；合入前main继续保留原路径。不得复制第二份权威源。
 3. **知道下一步办什么**：[GitHub Issues/PR逐项处置清单](00_文件管理/10_GitHub_Issues与PullRequests逐项处置清单_V1.0_20261105.md) → [P0 Judge隔离Issue #11](https://github.com/olala95/allgongnengyixue/issues/11)。
 
 **不需要从01、02、03、04、90、99目录逐份阅读几百个文件。** 先按上面入口理解目前的候选基线、未决项、仓库状态。其他文件只在需要追溯具体模块时打开。
@@ -23,18 +23,17 @@
 
 **测试层级不能偷换：** 静态/Mock/合成PG16/参考模型PASS，不等于正式M17独立评测、真实业务端到端、专业审查或生产放行。开发、测试和评测阶段只用合成虚拟用户、模拟档案及隔离环境，不招募真实用户试验。
 
-## 为什么看起来乱：6个开放PR在做不同的事（PR #15已关闭，PR #17已创建）
+## 为什么看起来乱：5个开放PR在做不同的事（PR #14已集成到PR #17，PR #15已关闭）
 
 | PR | 唯一职责 | 现在怎么处理 |
 | --- | --- | --- |
-| [#14](https://github.com/olala95/allgongnengyixue/pull/14) | P0 Judge隔离、安全Runbook、Git历史/PR refs审查与仓库治理导航 | **优先**，保持Draft；本首页的整理只在此分支，尚未进入main |
 | [#9](https://github.com/olala95/allgongnengyixue/pull/9) | 全局架构/GDEC-04、M02-R/M10/HFG/事实链工程规格 | **重点保留**；Schema/DDL独立审查 |
 | [#16](https://github.com/olala95/allgongnengyixue/pull/16) | M03长期记忆/M04自主运行详细规格 | 保留，须与#9对齐Owner、状态和事件 |
 | [#3](https://github.com/olala95/allgongnengyixue/pull/3) | 七大方向研究、M16差异、V0.3候选台账 | 保留；避免和#9/#16改出多套索引 |
 | [#2](https://github.com/olala95/allgongnengyixue/pull/2) | 大型P0/P1综合候选资产 | **不能整体合并**；按专业模块/合同拆分 |
-| [#17](https://github.com/olala95/allgongnengyixue/pull/17) | SingleSource、01—09核心规格物理归位；DOCX/修订前快照/32个一次性脚本归档 | **目录前置**，Draft；待完成最终静态检查与P0审查，尚未合入main |
+| [#17](https://github.com/olala95/allgongnengyixue/pull/17) | SingleSource物理归位 + PR #14的P0 Judge安全修订 | **当前集成候选**，Draft；114个文件/108个提交，静态CI两次PASS，尚未合入main |
 
-各PR仍为Draft；**不要靠PR编号、文件名版本号或CI绿灯判断哪一版“正式生效”**。
+当前5个开放PR（#2/#3/#9/#16/#17）均为Draft；PR #14已并入PR #17分支，GitHub标记merged=true，但这只代表进入PR #17候选分支，**不是进入main**。**不要靠PR编号、文件名版本号或CI绿灯判断哪一版“正式生效”**。
 
 ## 真正的执行顺序：先收口，不再扩写
 
@@ -42,7 +41,7 @@
 2. **统一架构和模块Owner**：以#9的GDEC-04为候选工程细规，对照#16的M03/M04；将对象Owner、事实流、事件、记忆、计划和审核边界冲突逐项裁决。
 3. **统一任务台账**：核对#3的V0.3工作簿和#16的V0.4新增映射，确认任务ID/Pack/验收映射；保留一个权威工作簿，未批准不覆盖main的V0.2。
 4. **拆分#2后才决定合入**：把P0、P1、机器契约、运行时参考和执行证据拆开审查。避免150文件的大包覆盖已经独立完善的规格。
-5. **审查PR #17物理目录归位**：确认根目录唯一SingleSource、脚本引用和索引后再讨论合并；PR #16已按#17堆叠，PR #14已堆叠于#17，PR #2/#9的旧路径合同增量须单独迁移，不能恢复旧目录。任何删除必须有可回退记录。**不按“旧”字删除原件、审批证据或历史版本。**
+5. **继续审查PR #17集成候选**：根目录唯一SingleSource、脚本引用和索引已完成静态检查；PR #14的P0 Judge安全修订已集成，PR #16仍堆叠于#17。PR #2/#9的旧路径合同增量须单独迁移，不能恢复旧目录。任何删除必须有可回退记录。**不按“旧”字删除原件、审批证据或历史版本。**
 
 正式编码、生产MCP、生产数据库迁移和真实用户试验目前都**不在本轮工作范围**。
 
@@ -56,7 +55,7 @@ M17独立Judge原始资产已迁入[私有Judge仓库](https://github.com/olala9
 - **P0 OPEN / HOLD。** 不得把全仓作为业务Agent/RAG可读资料，也不得将Oracle、完整未来场景或独立判分答案复制入Prompt、普通CI、日志和生成文档。
 - `controller_input/agent_visible.json`是公开合成输入（10案例/300日），不含Oracle；“Controller only”是运行时边界，不是GitHub ACL。完整日程已公开，不可当作保密留出测试集；业务Agent只能接收当前日投影。
 - 原始ZIP/DOCX/Oracle SHA-256及受限派生Git Blob指纹属于私有完整性元数据，只保存在Judge私有manifest；公开工程材料不得展示这些指纹。
-- **当前main与PR #17基线仍含旧版公开文件中的私有指纹；PR #14脱敏修订尚未合入。** 在脱敏修订进入最终合并树前，不得把P0标记完成，也不得先单独合并PR #17。
+- **PR #14脱敏修订已进入PR #17当前候选树**：PR #17的11个安全审计文件已知私有SHA-256/Git Blob指纹扫描0命中；公开main仍有4个关键审计文件命中旧指纹。当前树脱敏不等于历史清理，Stage A2仍须扫描全部可达历史对象。P0完成前不得合入main，也不得把PR #17静态CI通过等同于安全验收。
 
 证据与操作边界：[Stage A / A2复核记录](00_文件管理/11_Judge历史清理阶段A与A2复核记录_V1.0_20261105.md) · [Issue #11](https://github.com/olala95/allgongnengyixue/issues/11)。
 
