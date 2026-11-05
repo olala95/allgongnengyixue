@@ -78,7 +78,7 @@ P1 SingleSource当前为 1.4.0-candidate.2 / PROPOSED_NOT_APPROVED。P0-B机器�
 | core_schemas.py | 增加M02分组模型、M04关系模型、M16路径结果模型；扩展FactVersion、M04PathwayHypothesisProposal、M16RetrievalReceipt；更新CoreContract联合类型 | SingleSource Python权威源 | 手工修改 |
 | core_contracts.schema.json | 同步新增模型、字段、枚举、约束及继承字段 | Python模型派生 | 只能运行generate_contracts.py生成，不得手工编辑 |
 | core_contracts.sql | M02事实字段、M02分组表、M04评估表及关系表、M16查询门禁和RLS | 唯一可执行DDL正文 | 手工修改，需PG16验收 |
-| deep_patch_extensions.fragment.sql | 增加M02观察组和成员表的构建输入 | DDL构建输入 | 手工修改，并与core_contracts.sql镜像块一致 |
+| deep_patch_extensions.fragment.sql | 增加M02观察组和成员表的构建输入 | DDL构建输入 | 手工修改，并与core_contracts.sql镜像块一致；不得重跑父目录的一次性apply_deep_patches.py |
 | m16_recursive_path_contract.sql | 使用m16_release_queryable；明确graph_release_ref输出；统一NOT_FOUND和TRUNCATED语义 | M16参数化路径查询 | 手工修改 |
 | m16_m03_reference.py | 统一Python/SQL状态枚举、路径节点/边结构、路径排序和结果Hash | M16合成参考实现 | 手工修改 |
 | ownership_registry.json | 登记4个新关系对象及唯一写Owner、只读Owner、迁移边界 | Owner登记 | 手工修改，全部保持NOT_APPROVED |
@@ -91,8 +91,10 @@ P1 SingleSource当前为 1.4.0-candidate.2 / PROPOSED_NOT_APPROVED。P0-B机器�
 | tests/pg16_contract_regression.sql | 增加来源组、成员、RLS、append-only、0/1组和HIGH门禁测试 | PG16合成测试 | 手工修改 |
 | tests/pg16_m16_m03_regression.sql | 增加合成图正向寻路、角色/switch/tenant/revocation/过期/RAG隔离测试 | PG16合成测试 | 手工修改 |
 | tests/test_p0a_python_schema_alignment.py | 更新模型数/字段数基线；保留破坏性负向测试 | Python静态测试 | 手工修改 |
-| tests/test_r03_contracts.py | 新增DTO、路径状态、哈希绑定、分组门禁和计数派生测试 | Python合成测试 | 新增一个测试文件 |
+| tests/test_r03_contracts.py | 新增DTO、路径状态、哈希绑定、分组门禁、计数派生及fragment/DDL字节同步测试 | Python合成测试 | 新增一个测试文件 |
 | README_契约使用与隔离运行.md | 更新候选版本、R03文件关系、模型/字段计数、测试步骤及未批准边界 | 使用说明 | 手工修改 |
+
+**deep_patch_extensions.fragment.sql的特殊同步规则：** 仓库父目录中的 apply_deep_patches.py 已核实存在，但其代码标注为One-time surgical candidate revision，内部硬编码从1.4.0-candidate.1到1.4.0-candidate.2的替换，属于已执行的一次性补丁，不是可重复运行的生成器。候选补丁实施时不得再次运行或把它当作fragment builder；应在获批补丁中同步修改deep_patch_extensions.fragment.sql与core_contracts.sql中对应的唯一DDL片段，并增加字节级一致性测试，确认fragment在core_contracts.sql的PEV guard前只出现一次。
 
 **本轮不应修改：**
 
