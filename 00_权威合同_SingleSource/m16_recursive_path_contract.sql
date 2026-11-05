@@ -78,7 +78,8 @@ BEGIN
    RAISE EXCEPTION 'M16_READ_SCOPE_DENIED';
  END IF;
 
- IF p_pathway IS NULL
+ IF p_release_ref IS NULL OR p_start_code IS NULL
+    OR p_pathway IS NULL
     OR p_pathway NOT IN ('ONE_CARBON','TCA_ENERGY','BIOTRANSFORMATION',
                          'TRYPTOPHAN','GUT_BRAIN','ENDOCRINE')
     OR p_direction IS NULL

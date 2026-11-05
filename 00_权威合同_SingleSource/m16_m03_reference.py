@@ -55,6 +55,13 @@ def _m16_sha256_json(value):
     ).hexdigest()
 
 
+def _m16_sha256_json(value):
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, ensure_ascii=False,
+                   separators=(',', ':'), allow_nan=False).encode('utf-8')
+    ).hexdigest()
+
+
 def graph_paths(pack, query:M16PathQuery, *, synthetic_switch=False,
                 runtime_scope='PRODUCTION', tenant_ref=None, timeout_occurred=False):
     """Deterministic bounded FIFO BFS reference; synthetic fixture only.
@@ -88,53 +95,15 @@ def graph_paths(pack, query:M16PathQuery, *, synthetic_switch=False,
         or query.release_ref != pack.get('release_ref')):
         return blocked('WAIT_RELEASE', 'RELEASE_MANIFEST_OR_SCOPE_MISMATCH')
 
-    nodes = {n['canonical_code']: n for n in pack['nodes']}
-    if query.start_node_code not in nodes:
-        return dict(status='NOT_FOUND', complete=True, truncation_reason=None,
-                    paths=(), expansions=0, frontier_peak=0,
-                    candidate_path_count_lower_bound=0, returned_path_count=0)
-    start_node = nodes[query.start_node_code]
-    if query.pathway_code not in start_node['pathway_codes']:
-        return dict(status='NOT_FOUND', complete=True, truncation_reason=None,
-                    paths=(), expansions=0, frontier_peak=0,
-                    candidate_path_count_lower_bound=0, returned_path_count=0)
-    if any(ch in query.start_node_code for ch in ('\x1e', '\x1f')):
-        return blocked('WAIT_RELEASE', 'NONCANONICAL_NODE_CODE')
-
     relations = tuple(sorted(set(query.allowed_relations)))
     if len(relations) != len(query.allowed_relations):
         return blocked('REJECTED', 'DUPLICATE_RELATION_CODE')
     if any(not r or not r.isascii() or not r.replace('_', '').isalnum()
            or r.upper() != r for r in relations):
         return blocked('REJECTED', 'INVALID_RELATION_CODE')
-
-    links = {}
-    for edge in pack['edges']:
-        if edge['pathway_code'] != query.pathway_code:
-            continue
-        if edge['relation_type'] not in relations:
-            continue
-        if edge['edge_semantics'] not in ('BIOCHEMICAL', 'ASSOCIATION'):
-            continue
-        if query.direction == 'DOWNSTREAM':
-            source_code, next_code = edge['from_code'], edge['to_code']
-        else:
-            source_code, next_code = edge['to_code'], edge['from_code']
-        if source_code not in nodes or next_code not in nodes:
-            return blocked('WAIT_RELEASE', 'GRAPH_REFERENCE_INTEGRITY')
-        if query.pathway_code not in nodes[next_code]['pathway_codes']:
-            continue
-        if any(ch in next_code for ch in ('\x1e', '\x1f')):
-            return blocked('WAIT_RELEASE', 'NONCANONICAL_NODE_CODE')
-        edge_id = edge['edge_id'].lower()
-        if not edge_id.isascii():
-            return blocked('WAIT_RELEASE', 'NONCANONICAL_EDGE_ID')
-        links.setdefault(source_code, []).append((next_code, edge_id, edge))
-
-    for source_code in links:
-        links[source_code].sort(
-            key=lambda item: (item[0].encode('utf-8'), item[1].encode('ascii'))
-        )
+    available_relations = {edge['relation_type'] for edge in pack['edges']}
+    if not set(relations).issubset(available_relations):
+        return blocked('REJECTED', 'RELATION_NOT_IN_RELEASE')
 
     query_payload = {
         'domain': 'M16-PATH-QUERY-V1',
@@ -171,6 +140,43 @@ def graph_paths(pack, query:M16PathQuery, *, synthetic_switch=False,
                     result_sha256=_m16_sha256_json(result_payload),
                     paths=(), expansions=0, frontier_peak=0,
                     candidate_path_count_lower_bound=0, returned_path_count=0)
+
+    nodes = {n['canonical_code']: n for n in pack['nodes']}
+    if query.start_node_code not in nodes:
+        return not_found()
+    start_node = nodes[query.start_node_code]
+    if query.pathway_code not in start_node['pathway_codes']:
+        return not_found()
+    if any(ch in query.start_node_code for ch in ('\x1e', '\x1f')):
+        return blocked('WAIT_RELEASE', 'NONCANONICAL_NODE_CODE')
+
+    links = {}
+    for edge in pack['edges']:
+        if edge['pathway_code'] != query.pathway_code:
+            continue
+        if edge['relation_type'] not in relations:
+            continue
+        if edge['edge_semantics'] not in ('BIOCHEMICAL', 'ASSOCIATION'):
+            continue
+        if query.direction == 'DOWNSTREAM':
+            source_code, next_code = edge['from_code'], edge['to_code']
+        else:
+            source_code, next_code = edge['to_code'], edge['from_code']
+        if source_code not in nodes or next_code not in nodes:
+            return blocked('WAIT_RELEASE', 'GRAPH_REFERENCE_INTEGRITY')
+        if query.pathway_code not in nodes[next_code]['pathway_codes']:
+            continue
+        if any(ch in next_code for ch in ('\x1e', '\x1f')):
+            return blocked('WAIT_RELEASE', 'NONCANONICAL_NODE_CODE')
+        edge_id = edge['edge_id'].lower()
+        if not edge_id.isascii():
+            return blocked('WAIT_RELEASE', 'NONCANONICAL_EDGE_ID')
+        links.setdefault(source_code, []).append((next_code, edge_id, edge))
+
+    for source_code in links:
+        links[source_code].sort(
+            key=lambda item: (item[0].encode('utf-8'), item[1].encode('ascii'))
+        )
 
     queue = [{
         'node_ids': (start_node['node_id'],),
