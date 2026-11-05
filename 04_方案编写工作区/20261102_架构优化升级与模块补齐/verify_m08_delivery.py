@@ -2,7 +2,7 @@
 from pathlib import Path
 import datetime, hashlib, importlib, json, re, subprocess, sys
 BASE=Path(__file__).resolve().parent
-ROOT=BASE.parents[1]; SS=BASE/'00_统一代码契约_SingleSource'
+ROOT=BASE.parents[1]; SS=BASE.parents[1]/'00_权威合同_SingleSource'
 sys.path.insert(0,str(SS))
 import core_schemas as c
 def dump(path,obj):path.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
