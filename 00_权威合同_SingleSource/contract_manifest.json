@@ -113,8 +113,8 @@
     },
     {
       "path": "core_contracts.sql",
-      "bytes": 170846,
-      "sha256": "d61da120ce35f851dced54ca0dda3de54498d47360d2789ba04bb40bdfd9dda0"
+      "bytes": 169220,
+      "sha256": "0137940e78c7a312f307987516e72a4d720d41d1da271c6fdde07323e744564a"
     },
     {
       "path": "core_schemas.py",
@@ -183,13 +183,13 @@
     },
     {
       "path": "m16_m03_reference.py",
-      "bytes": 9005,
-      "sha256": "b41fee34d216f202bd35258b12b65601b72b8befc24f454525b8d8e9ba95feb6"
+      "bytes": 16032,
+      "sha256": "8ecf0367aafa6c49a8614b6eeee8d202fcbdcef8b5988c291f268076bedae845"
     },
     {
       "path": "m16_recursive_path_contract.sql",
-      "bytes": 3273,
-      "sha256": "2a02098e4c13f92f047337bd893222a6510ad214631d6eb38cc446dce1928e6e"
+      "bytes": 10198,
+      "sha256": "daba842b6866c5c3500b4d79b0c6261e1e8ff857c97b022d9a1890b3dea60e2c"
     },
     {
       "path": "m16_retrieval_extensions.sql",
@@ -213,8 +213,8 @@
     },
     {
       "path": "README_契约使用与隔离运行.md",
-      "bytes": 5845,
-      "sha256": "5b8d13d3675871512f4c7381cb82d0e22c32baea1c1b25c5e40951fa6b4f659d"
+      "bytes": 6756,
+      "sha256": "6937ba8aaef761ebad52e1dde2c1e3f34397a96fb99b4b36ef3c55400dd793c2"
     },
     {
       "path": "requirements-candidate.txt",
@@ -258,7 +258,8 @@
     "M16": {
       "version": "M16-1.0-candidate.1",
       "status": "S1_NOT_APPROVED",
-      "production_enabled": false
+      "production_enabled": false,
+      "path_query_algorithm": "BOUNDED_FIFO_BFS_CANDIDATE"
     },
     "M03": {
       "version": "M03-1.0-candidate.1",
