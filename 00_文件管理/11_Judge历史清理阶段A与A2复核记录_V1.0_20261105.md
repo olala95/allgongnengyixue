@@ -45,9 +45,9 @@ Stage A2必须在新的实际引用快照上重新验证650个成员的路径、
 
 本轮通过GitHub API重新枚举当前引用并逐个读取tree：
 
-- 当前分支：19个；19/19个分支tip均未发现7条受限路径，也未发现第03/05卷17个分块路径。
+- 当前分支：21个；21/21个分支tip均未发现7条受限路径，也未发现第03/05卷17个分块路径。
 - Git标签：0个。
-- GitHub PR refs：17个；逐个tree检查无截断。
+- GitHub PR refs：18个；逐个tree检查无截断。
 - 仍能在PR ref最新tree中读取受限路径的6个引用：
 
 | PR ref | 受限路径数 |
@@ -59,7 +59,7 @@ Stage A2必须在新的实际引用快照上重新验证650个成员的路径、
 | refs/pull/8/head | 7/7 |
 | refs/pull/10/head | 2/7 |
 
-其余11个PR refs当前tree未发现上述7条受限路径。注意：tree扫描只验证最新文件树，不验证所有历史对象；6个旧PR refs仍有路径残留，且Stage A证据表明17个归档分块对象仍在历史中可达。
+其余12个PR refs当前tree未发现上述7条受限路径。对全部18个PR refs的tree扫描也未发现第03/05卷17个分块路径；但tree扫描只验证最新文件树，不验证所有历史对象。旧Stage A镜像仍记录17个归档分块对象可达，当前远端历史对象是否仍可达必须由新Stage A2全历史扫描确认。
 
 ## 5. 旧Stage A快照已经过期，不得直接推送
 
@@ -69,11 +69,11 @@ Stage A开始时快照为14个分支、0个标签和13个PR refs。预演期间�
 - refs/pull/9/head
 - refs/pull/9/merge
 
-此后仓库又新增/更新分支与PR refs；截至2026-11-05已是19个分支和17个PR refs。本次整理还推进了PR #14分支。旧Stage A改写镜像不包含这些新引用和新提交，禁止将旧Stage A镜像直接force-push到远端。
+此后仓库又新增/更新分支与PR refs；截至2026-11-05最新只读枚举为21个分支、0个标签和18个PR refs。PR #16/#17堆叠及PR #17 merge ref均在旧Stage A快照之后。旧Stage A改写镜像不包含这些新引用和新提交，禁止将旧Stage A镜像直接force-push到远端。
 
 ## 6. Stage A2必须完成的动作（仍未执行）
 
-1. 在Owner批准的写入冻结窗口重新抓取所有refs，记录19个分支、0个标签、17个PR refs的最新SHA；若数量或SHA变化，按新快照重新审阅。
+1. 在Owner批准的写入冻结窗口重新抓取所有refs，记录21个分支、0个标签、18个PR refs的最新SHA；若数量或SHA变化，按新快照重新审阅。
 2. 从最新远端快照重新创建原始备份镜像和独立改写镜像；不得复用旧Stage A镜像作为推送源。
 3. 使用路径清单同时过滤7条受限路径和上述17个codex-import分块路径。
 4. 依据受限本地完整成员清单，逐项核验650个非受限成员仍有获准保留的相同路径副本，大小与SHA-256一致。
@@ -86,12 +86,12 @@ Stage B必须由Owner对具体快照、changed-refs、First Changed Commit(s)、
 
 ## 8. 最终判定
 
-- 当前分支最新树：PASS（19/19，仅树级检查）。
-- 当前PR refs最新树：FAIL / HOLD（17个中6个仍有受限路径）。
+- 当前分支最新树：PASS（21/21，仅树级检查）。
+- 当前PR refs最新树：FAIL / HOLD（18个中6个仍有受限路径）。
 - 本地Stage A：PARTIAL（7条直接路径清除，但17个归档分块仍可达）。
 - Stage A2：NOT_RUN。
 - 远端历史改写/force-push：NOT_RUN。
 - GitHub PR refs/Support清理：NOT_RUN。
 - ACL、Judge Runner ALLOW、Codex/业务Agent DENY、M17四角色隔离和独立PG16 Judge：NOT_RUN。
 
-**P0继续OPEN / HOLD。不得因19/19分支tip清洁或Stage A直接路径检查通过而关闭P0。**
+**P0继续OPEN / HOLD。不得因21/21分支tip树级清洁或Stage A直接路径检查通过而关闭P0。**
