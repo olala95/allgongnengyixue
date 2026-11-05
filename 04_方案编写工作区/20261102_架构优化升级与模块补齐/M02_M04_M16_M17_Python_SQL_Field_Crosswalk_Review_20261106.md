@@ -864,9 +864,9 @@ Schema 验收必须包括：
 |---|---|---|
 | tests/test_core_contracts.py | FactVersion 等 Python 合同测试 | Python/reference，不是 PG16 |
 | tests/test_m16_m03_contracts.py | Python BFS、query/result Hash、静态 SQL token 检查 | Python/reference；不能证明 SQL BFS 一致 |
-| tests/pg16_contract_regression.sql | 16 项合成数据库断言 | 文件声明 NOT_RUN；不覆盖本次新 ObservationGroup |
-| tests/pg16_m16_m03_regression.sql | 10 项主要负向断言 | 无真实正向 m16_bounded_bfs 路径验收；并发/超时/扩展另列未执行 |
-| tests/pg16_m07_m09_m11_m17_regression.sql | 7 项权限/约束/触发器断言 | 不等于完整 M17 正向审核/资质撤回/并发验收 |
+| tests/pg16_contract_regression.sql | 17 项合成数据库断言 | 文件声明 NOT_RUN；不覆盖本次新 ObservationGroup |
+| tests/pg16_m16_m03_regression.sql | 11 项主要负向断言 | 无真实正向 m16_bounded_bfs 路径验收；并发/超时/扩展另列未执行 |
+| tests/pg16_m07_m09_m11_m17_regression.sql | 8 项权限/约束/触发器断言 | 不等于完整 M17 正向审核/资质撤回/并发验收 |
 | .github/workflows | 只有 singlesource-layout-check.yml | 当前没有 PG16 service/container workflow |
 
 **状态标注规则：** 没有真实 PG16 输出的测试必须保持 NOT_RUN；Python mock/reference PASS、静态 SQL 检查 PASS、文档完整均不得写成 PG16 PASS 或 M17 独立 Judge PASS。
