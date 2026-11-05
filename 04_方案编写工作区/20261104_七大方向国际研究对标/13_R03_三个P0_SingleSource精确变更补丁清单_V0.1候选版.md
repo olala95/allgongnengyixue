@@ -870,7 +870,7 @@ def release_pair_consistency(self):
 M16PathQueryResult还必须回显statement_timeout_ms和include_action_constraints；request_sha256覆盖这两个字段，避免相同Hash对应不同执行预算或约束开关。
 request_sha256规范化时必须将allowed_relations排序并去重；tenant_id取已认证上下文，不接受LLM传入。graph_release_ref来自M16PathQuery.release_ref，不能来自知识Release字段。
 
-CoreContract Union新增6个顶层合同模型：M02ObservationGroup、M02ObservationGroupMember、M04PathwayHypothesisDraft、M04PathwayAssessmentObservationGroup、M04PathwayAssessmentEdge、M16PathQueryResult。M16PathQueryPath作为M16PathQueryResult的嵌套模型进入JSON Schema $defs。Manifest.models新增7个模型定义。
+公共CoreContract Union新增4个顶层合同模型：M04PathwayHypothesisDraft、M04PathwayAssessmentObservationGroup、M04PathwayAssessmentEdge、M16PathQueryResult。M16PathQueryPath作为M16PathQueryResult的嵌套模型进入公共JSON Schema $defs。M02ObservationGroup和M02ObservationGroupMember作为M02内部专用模型单独登记、单独生成内部Schema，不进入公共Union。Manifest模型定义新增7项，但必须分别统计公共Union与模块内部模型。
 
 ### 11.2 core_contracts.schema.json：只生成、不手改
 
@@ -1504,7 +1504,7 @@ M16PathQueryResult的持久化工件Owner仍由P0B-10/P0B-12决定；本节不�
 
 tests/test_p0a_python_schema_alignment.py：
 - 保留Python AST、JSON Schema、Manifest三方一致性审计。
-- 94模型改为最终生成后真实模型数101。
+- 原94项Manifest模型定义新增7项，目标登记数为101；公共CoreContract变体数不得直接写成101，必须由实际Union成员统计。M02内部模型不进入公共Union。
 - 1,111字段断言必须在生成器执行后按实际字段数更新；不准预估。
 - 增加M04PathwayHypothesisDraft不含group refs/count/Release/Invocation字段的断言。
 - 增加M04最终Proposal中independent_observation_groups最小值为0、HIGH必须VERIFIED的断言。
@@ -1568,7 +1568,8 @@ Manifest：
 
 输入：
 - contract_manifest.json；
-- core_contracts.schema.json；
+- core_contracts.schema.json（公共Schema）；
+- M02内部Schema生成目标（独立文件/命名空间，路径由M02 Owner批准）；
 - ownership_registry.json；
 - core_contracts.sql；
 - deep_patch_extensions.fragment.sql；
@@ -1578,7 +1579,7 @@ Manifest：
 - 当前p0a_global_contract_crosswalk.json中的人工维护区。
 
 生成规则：
-1. models与Schema $defs逐项一一对应。
+1. 公共models与公共Schema $defs逐项对应；M02内部模型与独立M02内部Schema逐项对应，禁止将内部模型混入公共Schema。
 2. Registry对象和SQL物理表分别生成Object行；逻辑模型、物理表、视图不自动认定语义等价。
 3. 每个Schema字段生成唯一Field行；SQL目标默认sql:OWNER_REVIEW，disposition=OWNER_DECISION，approval_status=PENDING_OWNER。
 4. 不通过字段同名推断SQL语义映射。
