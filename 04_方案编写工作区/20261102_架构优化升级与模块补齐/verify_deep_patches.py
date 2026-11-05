@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import datetime,timezone,timedelta
 import hashlib,io,json,re,subprocess,sys,unittest
 import pypdfium2 as pdf
-B=Path(__file__).resolve().parent;S=B/'00_统一代码契约_SingleSource';ROOT=B.parents[1]
+B=Path(__file__).resolve().parent;S=B.parents[1]/'00_权威合同_SingleSource';ROOT=B.parents[1]
 sys.path.insert(0,str(S))
 import core_schemas as c
 
