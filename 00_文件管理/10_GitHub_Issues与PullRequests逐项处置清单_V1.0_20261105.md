@@ -26,7 +26,7 @@
 | [#2](https://github.com/olala95/allgongnengyixue/pull/2) | 功能医学健康管理Agent全架构升级与P0/P1候选整改 | 150 | 585 | Draft | `research/full-agent-technology-transfer-v1` | diverged / behind main 4; mergeable=false |
 | [#3](https://github.com/olala95/allgongnengyixue/pull/3) | 七大方向国际研究对标与架构升级补充规格 V1.0 | 32 | 91 | Draft | `research/20261104-seven-directions-v1` | diverged / behind main 4; mergeable=false |
 | [#9](https://github.com/olala95/allgongnengyixue/pull/9) | 全局架构总审查与P0决议执行矩阵 | 38 | 143 | Draft | `audit/20261104-global-architecture-v1-rebased` | diverged / behind main 2; mergeable=true but Draft |
-| [#14](https://github.com/olala95/allgongnengyixue/pull/14) | Judge历史引用审查与P0 Runbook | 9 | 47 | Draft | `p0/judge-pr-ref-audit-20261104` | stacked on #17; ahead 47 / behind 0; P0 HOLD |
+| [#14](https://github.com/olala95/allgongnengyixue/pull/14) | Judge历史引用审查与P0 Runbook | 9 | 50 | Draft | `p0/judge-pr-ref-audit-20261104` | stacked on #17; ahead 50 / behind 0; P0 HOLD |
 | [#16](https://github.com/olala95/allgongnengyixue/pull/16) | M03/M04长期记忆与自主运行统一整改 | 3 | 11 | Draft | `research/m03-m04-memory-runtime-v1` | stacked on #17; ahead 11 / behind 0 |
 | [#17](https://github.com/olala95/allgongnengyixue/pull/17) | SingleSource唯一契约目录物理归位与引用修复 | 62 | 41 | Draft | `cleanup/20261105-singlesource-physical-consolidation` | ahead 41 / behind 0; static CI PASS |
 
