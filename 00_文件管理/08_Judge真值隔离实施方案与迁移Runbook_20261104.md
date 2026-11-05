@@ -233,7 +233,7 @@ git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads
 |---|---|
 | 分支tip最新文件树 | 21/21未发现7条受限路径，也未发现17个分块路径 |
 | Git标签 | 0 |
-| GitHub PR refs | 17个 |
+| GitHub PR refs | 18个 |
 | 仍显示受限路径的PR refs | 6个 |
 | 干净PR refs | 11个 |
 
