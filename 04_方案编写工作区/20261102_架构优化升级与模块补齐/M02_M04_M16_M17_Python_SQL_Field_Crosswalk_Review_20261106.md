@@ -682,8 +682,32 @@ JSON Schema 必须由批准后的 `core_schemas.py` 唯一生成，不允许手�
         "release_ref": {"type": "string", "readOnly": true, "description": "Deprecated alias; must equal knowledge_release_ref"}
       }
     },
+    "M17TechAssertion": {
+      "type": "object",
+      "required": ["assertion_code", "status", "policy_release_ref"],
+      "properties": {
+        "assertion_code": {"type": "string", "minLength": 1},
+        "status": {"type": "string", "enum": ["PASS", "FAIL", "NOT_APPLICABLE"]},
+        "blocking_path": {"type": "string"},
+        "policy_release_ref": {"type": "string", "minLength": 1},
+        "reason_code": {"type": "string"}
+      }
+    },
+    "TechVerificationReceipt": {
+      "properties": {
+        "domain_coverage": {"type": "array", "minItems": 1, "uniqueItems": true},
+        "assertions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/M17TechAssertion"}}
+      }
+    },
     "ReviewWorkItem": {"properties": {"tech_status": {"const": "PASS", "default": "PASS"}}},
-    "ProfessionalReviewDecision": {"properties": {"tech_status": {"const": "PASS", "default": "PASS"}}}
+    "ProfessionalReviewDecision": {
+      "properties": {
+        "tech_status": {"const": "PASS", "default": "PASS"},
+        "qualified_roles": {"type": "array", "minItems": 1, "uniqueItems": true},
+        "domain_scope": {"type": "array", "minItems": 1, "uniqueItems": true},
+        "action_scope_codes": {"type": "array", "minItems": 1, "uniqueItems": true}
+      }
+    }
   }
 }
 ```
@@ -797,7 +821,10 @@ Schema 验收必须包括：
     "M02ObservationGroupMember": {"visibility":"MODULE_INTERNAL","public_union":false},
     "M04Task": {"visibility":"MODULE_INTERNAL","public_union":false},
     "M04ToolInvocation": {"visibility":"MODULE_INTERNAL","public_union":false},
-    "M16PathQueryResult": {"visibility":"MODULE_INTERNAL","public_union":false}
+    "M16PathQueryResult": {"visibility":"MODULE_INTERNAL","public_union":false},
+    "M17CredentialAttestation": {"visibility":"MODULE_INTERNAL","public_union":false},
+    "M17CredentialRevocation": {"visibility":"MODULE_INTERNAL","public_union":false},
+    "M17DecisionRevocation": {"visibility":"MODULE_INTERNAL","public_union":false}
   }
 }
 ```
