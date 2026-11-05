@@ -117,7 +117,7 @@ jobs:
 
           # The M02 wrapper must include the root SingleSource SQL, not a second DDL.
           wrapper = workspace / "02_M02健康事实双时态与假设分表_DDL.sql"
-          match = re.search(r"(?m)^\\\\ir\s+([^\s]+)", wrapper.read_text(encoding="utf-8"))
+          match = re.search(r"(?m)^\\ir\s+([^\s]+)", wrapper.read_text(encoding="utf-8"))
           assert match, "psql wrapper include missing"
           included = (wrapper.parent / match.group(1)).resolve()
           assert included == (ss / "core_contracts.sql").resolve(), "psql wrapper points outside canonical SQL"
@@ -189,7 +189,7 @@ jobs:
           checked = 0
           for file in docs:
               assert file.is_file(), f"required navigation file missing: {file}"
-              for raw_target in re.findall(r"\\]\\(([^)]+)\\)", file.read_text(encoding="utf-8")):
+              for raw_target in re.findall(r"\]\(([^)]+)\)", file.read_text(encoding="utf-8")):
                   target = unquote(raw_target.split("#", 1)[0].split("?", 1)[0])
                   if not target or re.match(r"^[a-z][a-z0-9+.-]*://", target, re.I) or target.startswith("mailto:"):
                       continue
@@ -223,7 +223,7 @@ jobs:
 
           sql = Path("00_权威合同_SingleSource/core_contracts.sql").read_text(encoding="utf-8")
           matches = re.findall(
-              r"CREATE(?: OR REPLACE)? FUNCTION\\s+fm_v14\\.m16_release_active\\s*\\([^)]*\\)[\\s\\S]*?AS \\$\\$(.*?)\\$\\$;",
+              r"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.m16_release_active\s*\([^)]*\)[\s\S]*?AS \$\$(.*?)\$\$;",
               sql,
               flags=re.IGNORECASE,
           )
