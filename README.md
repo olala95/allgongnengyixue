@@ -5,7 +5,7 @@
 ## 先看这里：3个入口就够了
 
 1. **了解项目做什么**：[项目资料导航](00_先看这里.md) → [ARCH V1.4当前可见候选总控（Markdown）](04_方案编写工作区/20261102_架构优化升级与模块补齐/01_项目总控与唯一架构基线裁决清单_V1.4候选版.md)。
-2. **核对机器契约**：[SingleSource使用说明](00_权威合同_SingleSource/README_契约使用与隔离运行.md)。实体目录已在Draft PR #17中物理归位至仓库根目录`00_权威合同_SingleSource/`（26个文件，25个Blob原样保留，README仅修正路径）；PR #17的静态CI已通过。PR #14与#16将以#17为目录前置，未合入前main仍保留原路径。不得复制第二份权威源。
+2. **核对机器契约**：[SingleSource使用说明](00_权威合同_SingleSource/README_契约使用与隔离运行.md)。实体目录已在Draft PR #17中物理归位至仓库根目录`00_权威合同_SingleSource/`（26个文件，25个Blob原样保留，README仅修正路径）；PR #17的静态CI已通过。PR #16已堆叠于#17；PR #14将以#17为目录前置，未合入前main仍保留原路径。不得复制第二份权威源。
 3. **知道下一步办什么**：[GitHub Issues/PR逐项处置清单](00_文件管理/10_GitHub_Issues与PullRequests逐项处置清单_V1.0_20261105.md) → [P0 Judge隔离Issue #11](https://github.com/olala95/allgongnengyixue/issues/11)。
 
 **不需要从01、02、03、04、90、99目录逐份阅读几百个文件。** 先按上面入口理解目前的候选基线、未决项、仓库状态。其他文件只在需要追溯具体模块时打开。
@@ -18,7 +18,7 @@
 | 机器合同 | 仓库根目录`00_权威合同_SingleSource/`（PR #17候选归位），`1.4.0-candidate.2` | 唯一当前可见候选来源；非生产DDL |
 | 正式留存在main的开发台账 | 11号`V0.2.xlsx`：32任务，Pack0—9 | 不等于已开发 |
 | [PR #3](https://github.com/olala95/allgongnengyixue/pull/3)的工作簿 | V0.3候选：43任务、129条EV | 仅PR分支候选；非main现行台账 |
-| [PR #16](https://github.com/olala95/allgongnengyixue/pull/16)的映射 | V0.4目标：46任务、138条EV | 候选映射，**不是已有V0.4工作簿** |
+| [PR #16](https://github.com/olala95/allgongnengyixue/pull/16)的映射 | V0.4目标：47任务、141条EV | 候选映射，**不是已有V0.4工作簿** |
 | CR/Owner/医学规则/正式M17 | 以对应裁决和可复核执行证据为准 | 未审批项保持HOLD/NOT_APPROVED/NOT_RUN |
 
 **测试层级不能偷换：** 静态/Mock/合成PG16/参考模型PASS，不等于正式M17独立评测、真实业务端到端、专业审查或生产放行。开发、测试和评测阶段只用合成虚拟用户、模拟档案及隔离环境，不招募真实用户试验。
@@ -50,8 +50,8 @@
 
 M17独立Judge原始资产已迁入[私有Judge仓库](https://github.com/olala95/allgongnengyixue-judge-private)，但**隔离尚未验收通过**：
 
-- 19/19个分支tip当前树对已知7条受限路径检查清洁；这**不能说明Git历史安全**。
-- 17个GitHub PR refs中仍有6个可读取受限路径；本地Stage A虽清除了已知7条直接路径，但17个归档分块仍可达。
+- 21/21个分支tip当前树对已知7条受限路径检查清洁；这**不能说明Git历史安全**。
+- 18个GitHub PR refs中仍有6个可读取受限路径；21个分支tip均未发现7条直接路径。17个归档分块在旧Stage A改写镜像中仍可达；本轮新扫描仅检查当前ref树，不代表已完成当前远端全历史对象扫描。
 - Stage A2、远端历史清理、GitHub Support处理、Agent身份DENY/Judge ALLOW、四角色运行隔离和独立PG16 Judge验证仍未完成。
 - **P0 OPEN / HOLD。** 不得把全仓作为业务Agent/RAG可读资料，也不得将Oracle、完整未来场景或独立判分答案复制入Prompt、普通CI、日志和生成文档。
 
