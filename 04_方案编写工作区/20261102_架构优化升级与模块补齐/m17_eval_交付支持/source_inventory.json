@@ -32,7 +32,7 @@
       "refs/pull/10/head"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
-    "pr_ref_scan_count": 18,
+    "pr_ref_scan_count": 17,
     "stage_a_local_rewrite": {
       "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
       "tool_version": "2.47.0",
@@ -87,7 +87,7 @@
       "refs/pull/10/head"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
-    "pr_ref_scan_count": 18,
+    "pr_ref_scan_count": 17,
     "stage_a_local_rewrite": {
       "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
       "tool_version": "2.47.0",
@@ -204,7 +204,7 @@
       "refs/pull/8/head"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
-    "pr_ref_scan_count": 18,
+    "pr_ref_scan_count": 17,
     "stage_a_local_rewrite": {
       "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
       "tool_version": "2.47.0",
@@ -238,7 +238,7 @@
       "refs/pull/8/head"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
-    "pr_ref_scan_count": 18,
+    "pr_ref_scan_count": 17,
     "stage_a_local_rewrite": {
       "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
       "tool_version": "2.47.0",
@@ -272,7 +272,7 @@
       "refs/pull/8/head"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
-    "pr_ref_scan_count": 18,
+    "pr_ref_scan_count": 17,
     "stage_a_local_rewrite": {
       "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
       "tool_version": "2.47.0",
@@ -306,7 +306,7 @@
       "refs/pull/8/head"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
-    "pr_ref_scan_count": 18,
+    "pr_ref_scan_count": 17,
     "stage_a_local_rewrite": {
       "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
       "tool_version": "2.47.0",
@@ -340,7 +340,7 @@
       "refs/pull/8/head"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
-    "pr_ref_scan_count": 18,
+    "pr_ref_scan_count": 17,
     "stage_a_local_rewrite": {
       "status": "PARTIAL_LOCAL_PREVIEW_ONLY",
       "tool_version": "2.47.0",
