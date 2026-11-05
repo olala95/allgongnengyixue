@@ -85,6 +85,7 @@ P1 SingleSource当前为 1.4.0-candidate.2 / PROPOSED_NOT_APPROVED。P0-B机器�
 | contract_manifest.json | 更新模型清单、候选CR状态、模块补充、文件大小与SHA-256 | 契约版本清单 | 手工更新，Hash必须由本地工具重新计算 |
 | deep_patch_field_crosswalk.json | 增加source_context_kind及M02分组字段映射 | 字段映射 | 手工更新 |
 | p0a_global_contract_crosswalk.json | 更新模型、字段、Registry对象、SQL表的全量源清单 | 全局候选Crosswalk | 必须由确定性生成器重建，不得手工编辑687KB文件 |
+| build_p0a_global_contract_crosswalk.py | 从Manifest、JSON Schema、Owner Registry、SQL CREATE TABLE及EventEnvelope重建objects/fields；保留ports/events原有待签核状态 | 全局候选Crosswalk生成器 | 新增确定性源清单生成工具；不批准Owner/CR |
 | validate_p0a_global_crosswalk_inventory.py | 保持只读；验证重建后的对象/字段/SQL表数量及引用覆盖 | 静态审计 | 原则上不改，除非生成器输出契约变化 |
 | validate_p0a_python_schema_alignment.py | 保持只读；验证Python与JSON Schema逐字段一致 | 静态审计 | 原则上不改 |
 | tests/pg16_contract_regression.sql | 增加来源组、成员、RLS、append-only、0/1组和HIGH门禁测试 | PG16合成测试 | 手工修改 |
@@ -196,7 +197,8 @@ UNIQUE(tenant_id, subject_person_id, grouping_rule_version, fact_version_id)
 - 新增observation_group_rule_sha256；
 - 新增observation_group_verification_state：VERIFIED / UNVERIFIED / NOT_EVALUATED；
 - 新增observation_group_refs；
-- independent_observation_groups改为允许0，且仅为M04服务从M02关联关系派生的计数，不接受LLM自行填写；
+- observation_group_rule_version、observation_group_rule_sha256、observation_group_refs及selected_path_indexes均由M04受控服务根据M02/M16结果填充，不接受LLM直接输出；
+- independent_observation_groups在Python DTO中应为computed_field/只读派生字段，VERIFIED时等于distinct observation_group_refs数量，否则为0；SQL缓存列由M04服务写入并由延迟约束核验；
 - 若状态不是VERIFIED，组引用为空、派生计数为0；
 - 若状态为VERIFIED，派生计数必须等于distinct observation_group_refs数量；
 - HIGH必须同时满足VERIFIED、至少2个distinct组、异常SIGNIFICANT，并保留现有EvidenceTier/Grade/补充剂门禁；
@@ -246,8 +248,8 @@ M17不能信任M04的状态、refs或整数；必须从m04_hypothesis_evidence.f
 - M16RetrievalRequest.knowledge_release_ref：知识/文献发布。
 - M16RetrievalRequest.graph_release_ref：本次图谱发布。
 - M16PathQuery.release_ref：保留现有字段名，但唯一语义固定为graph_release_ref。
-- M16RetrievalReceipt：新增显式knowledge_release_ref和graph_release_ref；现有release_ref作为过渡别名，必须等于knowledge_release_ref。
-- M04PathwayHypothesisProposal：新增knowledge_release_ref、graph_release_ref；knowledge_release_ref必须属于父ClinicalHypothesis.knowledge_release_refs。
+- M16RetrievalReceipt：新增显式knowledge_release_ref和graph_release_ref（当前M16RetrievalRequest两者均为必需）；现有release_ref作为过渡别名，必须等于knowledge_release_ref。
+- M04PathwayHypothesisProposal：新增knowledge_release_ref、graph_release_ref、path_query_invocation_id、selected_path_indexes；这些字段由M04受控服务生成，不接受LLM直接构造；knowledge_release_ref必须属于父ClinicalHypothesis.knowledge_release_refs。
 
 两个Release可相同，也可分离；分离时必须分别校验tenant、baseline兼容、seal、有效期、revocation和发布Hash。
 
@@ -260,7 +262,7 @@ M17不能信任M04的状态、refs或整数；必须从m04_hypothesis_evidence.f
 - depth；
 - 校验：node_ids数量必须等于edge_ids数量+1；depth必须等于edge_ids数量。
 
-新增领域DTO M16PathQueryResult：
+新增领域DTO M16PathQueryResult（由M16服务组装，不接受LLM直接构造）：
 
 - contract_kind = M16_PATH_QUERY_RESULT；
 - tenant_id；
@@ -479,7 +481,7 @@ M16PathQueryResult不新增物理表，结果工件Owner等待P0B-10决议。
 - 每个Schema字段和EventEnvelope字段均有唯一Field Crosswalk行；
 - coverage计数与源文件实际计数一致。
 
-因此实施时不得手工编辑大JSON或只改inventory_summary。必须先增加/恢复一个确定性Crosswalk生成器，重建objects/fields，同时保留ports/events原有PENDING状态和人工签核数据。生成器不得自动批准Owner/CR，不得把SQL同名字段推断成语义映射。
+因此实施时不得手工编辑大JSON或只改inventory_summary。必须先增加build_p0a_global_contract_crosswalk.py，确定性读取Manifest、JSON Schema、Owner Registry、core_contracts.sql/m04_runtime_extensions.sql/m00_dev05_worker_extensions.sql及EventEnvelope，重建objects/fields，同时保留ports/events原有PENDING状态和人工签核数据。生成器不得自动批准Owner/CR，不得把SQL同名字段推断成语义映射。
 
 现有tests/test_p0a_python_schema_alignment.py硬编码94模型/1111字段；补丁后必须根据实际生成结果更新断言，不能凭估算写入新数字。README中的94/1111统计也同步更新。
 
