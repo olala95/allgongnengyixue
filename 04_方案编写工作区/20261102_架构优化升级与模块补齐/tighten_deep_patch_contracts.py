@@ -1,5 +1,5 @@
 from pathlib import Path
-B=Path(__file__).resolve().parent;S=B/'00_统一代码契约_SingleSource'
+B=Path(__file__).resolve().parent;S=B.parents[1]/'00_权威合同_SingleSource'
 
 def main():
     p=S/'core_contracts.sql';s=p.read_text(encoding='utf-8')
