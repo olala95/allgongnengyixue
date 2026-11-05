@@ -4,7 +4,7 @@ from datetime import datetime,timedelta,timezone
 from decimal import Decimal,localcontext
 from uuid import UUID
 import copy,json,sys,unittest
-B=Path(__file__).resolve().parents[1];SS=B/'00_统一代码契约_SingleSource';sys.path.insert(0,str(SS))
+B=Path(__file__).resolve().parents[1];SS=B.parents[1]/'00_权威合同_SingleSource';sys.path.insert(0,str(SS))
 import core_schemas as c
 import m16_m03_reference as ref
 T=UUID('10000000-0000-4000-8000-000000000001');S=UUID('20000000-0000-4000-8000-000000000002')
