@@ -187,7 +187,7 @@ UNIQUE(tenant_id, subject_person_id, grouping_rule_version, fact_version_id)
 
 同一事实在同一规则版本下最多归属一个组；规则版本升级可追加新映射，不覆盖历史。
 
-读取权限：M02拥有完整SELECT/INSERT；M04和M17只获得必要列的SELECT（group_ref、subject、rule_version/hash、basis、verified_by/at及fact_version成员关系），不得读取source_identity_ref或source_identity_hmac。RLS仍按tenant+subject+HEALTH_READ约束。HMAC唯一约束由数据库执行，M17不需要取得HMAC密钥或原始身份。
+读取权限：M02拥有完整SELECT/INSERT；M04和M17只获得必要列的SELECT（group_ref、subject、rule_version/hash、basis、key_version、verified_by/at及fact_version成员关系），不得读取source_identity_hmac。RLS仍按tenant+subject+HEALTH_READ约束。HMAC唯一约束由数据库执行，M17不需要取得HMAC密钥或原始身份。
 
 不新增resolution_receipt_ref或assignment_receipt_ref字段，以免在M02内再造一套没有既有Owner合同的Receipt系统。M02 group/member本身append-only，M00按批准事件合同记录摘要/引用。
 
@@ -200,7 +200,7 @@ UNIQUE(tenant_id, subject_person_id, grouping_rule_version, fact_version_id)
 - 新增observation_group_verification_state：VERIFIED / UNVERIFIED / NOT_EVALUATED；
 - 新增observation_group_refs；
 - observation_group_rule_version、observation_group_rule_sha256、observation_group_refs及selected_path_indexes均由M04受控服务根据M02/M16结果填充，不接受LLM直接输出；
-- independent_observation_groups在Python DTO中应为computed_field/只读派生字段，VERIFIED时等于distinct observation_group_refs数量，否则为0；SQL缓存列由M04服务写入并由延迟约束核验；
+- independent_observation_groups在最终Proposal中是M04服务生成的普通输出字段；LLM Draft不包含此字段；M04服务从M02关联关系派生，SQL缓存列由延迟约束核验；
 - 若状态不是VERIFIED，组引用为空、派生计数为0；
 - 若状态为VERIFIED，派生计数必须等于distinct observation_group_refs数量；
 - HIGH必须同时满足VERIFIED、至少2个distinct组、异常SIGNIFICANT，并保留现有EvidenceTier/Grade/补充剂门禁；
@@ -240,7 +240,7 @@ M17不能信任M04的状态、refs或整数；必须从m04_hypothesis_evidence.f
 - 同一报告多标本，只有不同标本/采集事件身份可核验时才拆组。
 - 重复OCR、重新上传、重新解析同一原始报告不得增加组数。
 - panel_group_ref表达面板/曲线关系，不是样本身份。
-- source_report_ref是来源追溯，不是唯一组ID。
+- FactVersion.source_ref/source_context_ref和M02 member关系承担来源追溯；不在ObservationGroup重复存储source_report_ref或source_identity_ref。
 - “来源/采集事件可区分”不等于统计学独立样本，也不证明因果独立。
 
 ---
@@ -1102,10 +1102,10 @@ CREATE TABLE fm_v14.m04_pathway_assessment_observation_groups (
  grouping_rule_sha256 text NOT NULL CHECK(grouping_rule_sha256~'^[0-9a-f]{64}$'),
  observation_group_ref uuid NOT NULL,
  PRIMARY KEY(tenant_id,hypothesis_id,hypothesis_version,observation_group_ref),
- FOREIGN KEY(tenant_id,subject_person_id,hypothesis_id,hypothesis_version,
+ FOREIGN KEY(tenant_id,hypothesis_id,hypothesis_version,subject_person_id,
              grouping_rule_version,grouping_rule_sha256)
   REFERENCES fm_v14.m04_pathway_hypothesis_assessments
-   (tenant_id,subject_person_id,hypothesis_id,hypothesis_version,
+    (tenant_id,hypothesis_id,hypothesis_version,subject_person_id,
     observation_group_rule_version,observation_group_rule_sha256),
  FOREIGN KEY(tenant_id,subject_person_id,observation_group_ref,
              grouping_rule_version,grouping_rule_sha256)
@@ -1132,9 +1132,9 @@ CREATE TABLE fm_v14.m04_pathway_assessment_edges (
  from_node_id uuid NOT NULL,
  to_node_id uuid NOT NULL,
  PRIMARY KEY(tenant_id,hypothesis_id,hypothesis_version,path_index,edge_position),
- FOREIGN KEY(tenant_id,subject_person_id,hypothesis_id,hypothesis_version,graph_release_ref)
+ FOREIGN KEY(tenant_id,hypothesis_id,hypothesis_version,subject_person_id,graph_release_ref)
   REFERENCES fm_v14.m04_pathway_hypothesis_assessments
-   (tenant_id,subject_person_id,hypothesis_id,hypothesis_version,graph_release_ref),
+    (tenant_id,hypothesis_id,hypothesis_version,subject_person_id,graph_release_ref)
  FOREIGN KEY(tenant_id,graph_release_ref,edge_id,from_node_id,to_node_id)
   REFERENCES fm_v14.m16_kg_edges
    (tenant_id,release_ref,edge_id,from_node_id,to_node_id)
@@ -1352,7 +1352,7 @@ walk(node_id,node_path,edge_path,depth) AS (
   -- 原始root与recursive term保持tenant/release/relation/cycle过滤
   ...
 )
-SEARCH BREADTH FIRST BY node_path,edge_path SET bfs_order,
+SEARCH BREADTH FIRST BY edge_path,node_path SET bfs_order
 bounded AS MATERIALIZED (
  SELECT node_id,node_path,edge_path,depth,bfs_order
  FROM walk
