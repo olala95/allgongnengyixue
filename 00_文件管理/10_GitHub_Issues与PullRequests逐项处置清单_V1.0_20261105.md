@@ -1,5 +1,7 @@
 # GitHub Issues 与 Pull Requests 逐项处置清单 V1.0
 
+> **2026-11-05实时状态补记（优先于下方早期交叉表）：** 当前开放PR为#2/#3/#9/#14/#16/#17，共294条文件变更记录、277个唯一路径；#15已关闭未合并。PR #16已堆叠于#17，PR #14正在准备堆叠于#17。PR #17完成26个文件物理归位，静态CI PASS。当前仓库21个分支、0个标签、18个PR refs；21/21分支tip树级无7条受限路径，18个PR ref树中6个仍能看到受限路径。旧Stage A镜像的17个归档分块对象仍曾可达；本次只读树扫描不验证当前远端历史对象可达性，Stage A2仍NOT_RUN，P0保持OPEN/HOLD。下方交叉表中PR #15和旧路径的历史记录应按本补记理解；PR #2/#9的SingleSource增量必须迁移到根目录唯一目标，不得恢复旧目录。
+
 - 仓库：`olala95/allgongnengyixue`
 - 审查日期：2026-11-05
 - 审查范围：5个开放Issue、6个开放PR、PR #8历史重复、相关PR refs与关键交付证据
@@ -33,7 +35,7 @@
 1. 全部PR继续保持Draft，直至P0历史/refs清理、目标分支同步、文件权威关系和Owner/CR门禁满足。
 2. 不按“PR显示mergeable=true”直接合并；PR #9虽显示mergeable，但仍是Draft且相对main落后2个提交。
 3. PR #2/#3分别落后main 4个提交且compare为diverged；不能直接合并。
-4. PR #16已堆叠在PR #17分支上；PR #14尚待堆叠。PR #17相对main无behind提交，静态CI通过，但所有相关PR仍受P0历史/refs治理和正式审核门禁约束。
+4. PR #16已堆叠在PR #17分支上；PR #14本轮将堆叠。PR #17相对main无behind提交，静态CI通过，但所有相关PR仍受P0历史/refs治理和正式审核门禁约束。
 5. 六个开放PR当前均无正式Review提交；不得把作者自审、CI成功或AI审查写成Owner批准。
 
 ## 3. Issues逐项处置
@@ -111,7 +113,7 @@ Issue #12当前描述容易让人误认为`p1/unified-specifications-v2`相对ma
 
 PR #14的Runbook/source_inventory显示：
 - 原始10人30天DOCX与ZIP已迁入独立私有仓库，源完整性核验通过。
-- 7个受限路径在14/14分支tip当前树中不存在。
+- 7个受限路径在21/21分支tip当前树中不存在。
 - 原始DOCX/ZIP仍在以下GitHub PR refs中可见：`refs/pull/1/head`、`refs/pull/2/merge`、`refs/pull/3/merge`、`refs/pull/7/head`、`refs/pull/8/head`、`refs/pull/10/head`。
 - Oracle派生文本旧refs子集为PR #1、#2、#8。
 - 上述6个refs不是“6个当前开放PR”：#1/#7/#10已合并，#8已关闭未合并，#2/#3仍开放。
@@ -212,7 +214,7 @@ PR #14的Runbook/source_inventory显示：
 
 ## 8. 推荐执行顺序
 
-1. **先完成P0 #11**：用当前19分支/18 PR refs新快照执行Stage A2（7条受限路径+17个归档分块），复核650个非受限成员保全；Owner批准后才做远端推送，再处理GitHub Support、ACL、旧clone/缓存和真实身份DENY/ALLOW。
+1. **先完成P0 #11**：用当前21分支/18 PR refs新快照执行Stage A2（7条受限路径+17个归档分块），复核650个非受限成员保全；Owner批准后才做远端推送，再处理GitHub Support、ACL、旧clone/缓存和真实身份DENY/ALLOW。
 2. **同步PR #14安全治理文档**：核对14/14分支tip、六个旧PR refs、source_inventory元数据；P0仍HOLD。
 3. **收口PR #9**：GDEC-04文件保持一个候选交付包；将core_contracts.sql独立审查；补充71个Owner/CR物理映射缺口计划。
 4. **收口PR #16**：完成M03/M04与GDEC-03、M00/M02/M08/M11/M17的唯一Owner和任务映射。
