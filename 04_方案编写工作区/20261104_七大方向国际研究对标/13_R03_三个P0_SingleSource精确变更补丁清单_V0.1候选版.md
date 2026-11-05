@@ -187,6 +187,8 @@ UNIQUE(tenant_id, subject_person_id, grouping_rule_version, fact_version_id)
 
 同一事实在同一规则版本下最多归属一个组；规则版本升级可追加新映射，不覆盖历史。
 
+读取权限：M02拥有完整SELECT/INSERT；M04和M17只获得必要列的SELECT（group_ref、subject、rule_version/hash、basis、verified_by/at及fact_version成员关系），不得读取source_identity_ref或source_identity_hmac。RLS仍按tenant+subject+HEALTH_READ约束。HMAC唯一约束由数据库执行，M17不需要取得HMAC密钥或原始身份。
+
 不新增resolution_receipt_ref或assignment_receipt_ref字段，以免在M02内再造一套没有既有Owner合同的Receipt系统。M02 group/member本身append-only，M00按批准事件合同记录摘要/引用。
 
 ### 3.4 M04评估模型与关联表
@@ -204,7 +206,7 @@ UNIQUE(tenant_id, subject_person_id, grouping_rule_version, fact_version_id)
 - HIGH必须同时满足VERIFIED、至少2个distinct组、异常SIGNIFICANT，并保留现有EvidenceTier/Grade/补充剂门禁；
 - 删除“组数只要不超过fact_version数量就算有效”的旧验证，改为M02成员映射验证。
 
-新增关系DTO/SQL表：M04PathwayAssessmentObservationGroup / m04_pathway_assessment_observation_groups。
+新增关系DTO/SQL表：M04PathwayAssessmentObservationGroup / m04_pathway_assessment_observation_groups。M04拥有SELECT/INSERT，M17只拥有subject-scoped SELECT；不向M17暴露source identity原始值。
 
 字段：
 
@@ -229,6 +231,8 @@ FK同时绑定M04评估主体及M02 group的tenant/subject/group/rule复合键�
 增加延迟约束/受控事务校验：事务提交时，M04缓存计数必须等于关联表中的distinct group数量；VERIFIED状态要求本假设的每个必要evidence fact都能按同一grouping_rule_version映射到一个已验证M02组。任一缺失、重复、跨tenant/subject或规则Hash不一致均拒绝。
 
 M17不能信任M04的状态、refs或整数；必须从m04_hypothesis_evidence.fact_version_id出发，独立连接M02 members/groups，重算完整group集合。
+
+当前P1 SQL没有向M17开放m04_clinical_hypotheses、m04_hypothesis_evidence、m04_tool_invocations和pathway assessment的完整读取链。CR-01/04必须显式增加M17的subject-scoped最小列SELECT或等价只读Review Port，至少覆盖hypothesis/task/evidence fact refs、assessment、M04 invocation字段及M02 group/member映射；不得授予M17无范围的全表/全租户读取。
 
 ### 3.6 M02分组边界
 
@@ -316,7 +320,7 @@ m04_pathway_hypothesis_assessments.path_query_invocation_id
 - M00 AuditPort只存批准的摘要/引用；
 - 不出现第二Receipt Archive或重复result_ref字段。
 
-M04 assessment写入前的受控校验必须确认：path_query_invocation_id属于同一tenant、subject和hypothesis task；tool_name为M16_PATH_QUERY；external_state为SUCCEEDED；receipt_ref非空。M17还需核对M04 canonical_args_hash = M16PathQueryResult.request_sha256，以及M05 result_hash = M16PathQueryResult.result_sha256。
+M04 assessment写入前的受控校验必须确认：path_query_invocation_id属于同一tenant、subject和hypothesis task；tool_name为M16_PATH_QUERY；external_state为SUCCEEDED；receipt_ref非空。M17还需核对M04 canonical_args_hash = M16PathQueryResult.request_sha256，以及M05 result_hash = M16PathQueryResult.result_sha256。当前P1 SQL没有向M17开放m04_tool_invocations或m04_hypothesis_evidence读取；必须通过subject-scoped列权限或专用M17只读Review Port补齐，不能假定M17可直接JOIN。
 
 ### 4.4 M04路径边规范化
 
@@ -352,7 +356,7 @@ path_index建议从0开始；edge_position从1开始。M17必须检查每条路�
 - M05 Receipt正文只保存P0-B批准的最小控制元数据、result_hash和result_ref，不默认保存完整M16路径响应。
 - M05 result_hash必须等于M16PathQueryResult.result_sha256。
 - M05 result_ref必须解析到同一不可变M16领域结果工件。
-- M04通过path_query_invocation_id和receipt_ref追溯，不重复保存result_ref。
+- M04通过path_query_invocation_id和receipt_ref追溯，不重复保存result_ref。M17通过受限M04 Review Port读取调用字段，并通过P0-B批准的M05 Receipt Port解析result_ref；不得假设M17拥有M05 Archive全表读取权限。
 - P0B-10必须批准result_ref目标Owner、对象授权、数据分类、版本、过期与撤权。
 - P0B-12必须批准Archive Owner、RLS、加密、留存删除、法律保留和灾备。
 - 未批准前，不得声称路径结果已持久化闭环；不得将临时结果写成正式M04 assessment或HIGH。
@@ -438,6 +442,8 @@ synthetic_switch只能用SET LOCAL/set_config(..., true)在测试事务开启；
 同时：
 
 - Python和SQL统一node_ids/edge_ids结构及排序；
+- SQL当前bounded CTE对递归walk直接LIMIT(max_expansions+1)，没有显式ORDER BY；仅对最终selected排序不足以保证预算截断前N条路径确定性。必须定义稳定BFS序号/确定性遍历顺序后再应用expansion cap；Python按相同顺序输出。
+- SQL的frontier预算按每个depth的frontier行数计算，Python当前按整个queue长度计算；两者必须统一为同一frontier定义，并增加插入顺序打乱的同结果Hash回归测试。
 - SQL的NOT_FOUND条件改为result_count=0，不能只检查expansions=0；
 - NOT_FOUND解释为当前查询范围没有路径，不解释为生物学机制不存在；
 - TRUNCATED应带明确预算截断原因；
@@ -452,10 +458,10 @@ synthetic_switch只能用SET LOCAL/set_config(..., true)在测试事务开启；
 
 | 对象 | module_owner | authoritative_write_owner | read_contract_owner | 状态 |
 |---|---|---|---|---|
-| m02_observation_groups | M02 | M02/FACT01 | M02；M04/M17只读 | OWNED_CANDIDATE / NOT_APPROVED |
-| m02_observation_group_members | M02 | M02/FACT01 | M02；M04/M17只读 | OWNED_CANDIDATE / NOT_APPROVED |
-| m04_pathway_assessment_observation_groups | M04 | M04 | M04；M17只读 | OWNED_CANDIDATE / NOT_APPROVED |
-| m04_pathway_assessment_edges | M04 | M04 | M04；M17只读 | OWNED_CANDIDATE / NOT_APPROVED |
+| m02_observation_groups | M02 | M02/FACT01 | M02完整；M04/M17仅限列SELECT | OWNED_CANDIDATE / NOT_APPROVED |
+| m02_observation_group_members | M02 | M02/FACT01 | M02完整；M04/M17仅限列SELECT | OWNED_CANDIDATE / NOT_APPROVED |
+| m04_pathway_assessment_observation_groups | M04 | M04 | M04完整；M17仅subject-scoped SELECT | OWNED_CANDIDATE / NOT_APPROVED |
+| m04_pathway_assessment_edges | M04 | M04 | M04完整；M17仅subject-scoped SELECT | OWNED_CANDIDATE / NOT_APPROVED |
 
 所有新增对象的migration_owner仍须按M00 reviewed candidate规则处理；不得因为Registry登记就认为已获得迁移批准。
 
