@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,re,hashlib,shutil
 B=Path(__file__).resolve().parent
-S=B/'00_统一代码契约_SingleSource'
+S=B.parents[1]/'00_权威合同_SingleSource'
 C=B/'deep_patches_审阅缓存'
 TOTAL='01_项目总控与唯一架构基线裁决清单_V1.4候选版'
 M02='02_M02健康事实双时态主库与假设物理分表工程规格_V1.2候选版'
