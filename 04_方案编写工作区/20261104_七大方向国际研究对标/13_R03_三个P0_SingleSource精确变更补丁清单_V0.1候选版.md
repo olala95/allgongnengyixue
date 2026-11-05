@@ -733,6 +733,7 @@ proposed_confidence_band只是模型建议，不是最终置信等级。M04服�
 - 新增observation_group_rule_version、observation_group_rule_sha256、observation_group_verification_state、observation_group_refs。
 - independent_observation_groups改为允许0；它是M04服务根据已验证关系行计算的输出字段。
 - M04最终Proposal只能由受控服务构造，不能直接把M04PathwayHypothesisDraft反序列化成最终Proposal。
+selected_path_indexes是从m04_pathway_assessment_edges.path_index集合派生的响应投影，不在SQL assessment表中另存一份数组；这样不会出现数组与规范化边行双写不一致。
 
 目标字段片段：
 
@@ -825,7 +826,9 @@ class M16PathQueryResult(Contract):
     max_depth: Annotated[int, Field(ge=1, le=6)]
     max_rows: Annotated[int, Field(ge=1, le=200)]
     max_frontier: Annotated[int, Field(ge=1, le=1000)]
-    max_expansions: Annotated[int, Field(ge=1, le=5000)]
+max_expansions: Annotated[int, Field(ge=1, le=5000)]
+    statement_timeout_ms: Annotated[int, Field(ge=1, le=1500)]
+    include_action_constraints: bool = False
     status: Literal[
         "OK_WITHIN_BOUNDED_SCOPE", "TRUNCATED",
         "NOT_FOUND", "WAIT_RELEASE", "ERROR",
@@ -847,6 +850,24 @@ Result模型的附加校验：
 - clinical_completeness_claim恒为false。
 
 M16RetrievalReceipt新增knowledge_release_ref与graph_release_ref；原release_ref仅作为knowledge_release_ref过渡别名，model_validator强制两者相等。M16RetrievalRequest现有双Release字段不删除。
+
+目标校验片段：
+
+~~~python
+knowledge_release_ref: OpaqueValue
+graph_release_ref: OpaqueValue
+release_ref: OpaqueValue  # 旧字段只作knowledge_release_ref别名
+
+@model_validator(mode="after")
+def release_pair_consistency(self):
+    if self.release_ref != self.knowledge_release_ref:
+        raise ValueError("RELEASE_ALIAS_MISMATCH")
+    if any(hit.release_ref != self.knowledge_release_ref for hit in self.hits):
+        raise ValueError("HIT_KNOWLEDGE_RELEASE_MISMATCH")
+    return self
+~~~
+
+M16PathQueryResult还必须回显statement_timeout_ms和include_action_constraints；request_sha256覆盖这两个字段，避免相同Hash对应不同执行预算或约束开关。
 
 CoreContract Union新增6个顶层合同模型：M02ObservationGroup、M02ObservationGroupMember、M04PathwayHypothesisDraft、M04PathwayAssessmentObservationGroup、M04PathwayAssessmentEdge、M16PathQueryResult。M16PathQueryPath作为M16PathQueryResult的嵌套模型进入JSON Schema $defs。Manifest.models新增7个模型定义。
 
@@ -985,6 +1006,7 @@ UNIQUE(tenant_id,release_ref,edge_id,from_node_id,to_node_id)
 5. 任一不满足抛出明确异常码，拒绝插入assessment。
 
 新增DEFERRABLE INITIALLY DEFERRED的m04_pathway_group_consistency_guard()：
+触发器实际校验必须使用同一事务快照，并在M04 assessment写入后、所有group关系行插入后延迟执行；不得把仅存在于Proposal JSON中的group refs当成数据库成员证据。
 - VERIFIED时，关联组行数必须等于independent_observation_groups。
 - 每个m04_hypothesis_evidence.fact_version_id必须能按同一grouping_rule_version映射到一个M02已验证group/member。
 - M04关联group集合必须与从M02 member/group重算的集合相等。
@@ -1045,6 +1067,7 @@ CREATE TABLE fm_v14.m02_observation_group_members (
 ~~~
 
 新增m02_observation_group_rule_guard() BEFORE INSERT触发器：
+advisory lock键必须显式规范化为hashtextextended(NEW.tenant_id::text || ':' || NEW.grouping_rule_version,0)，禁止依赖uuid与text的隐式拼接转换。
 - 使用pg_advisory_xact_lock(hashtextextended(tenant_id || grouping_rule_version,0))串行化同tenant、同rule version的写入。
 - 检查已有同tenant、同grouping_rule_version的记录，其grouping_rule_sha256和source_identity_key_version必须与新记录完全一致。
 - 不一致抛出OBSERVATION_GROUP_RULE_VERSION_COLLISION。
@@ -1264,6 +1287,18 @@ GRANT SELECT (
 
 M17对两个新M04关联表也只获subject-scoped列级SELECT。现有runtime_read、assessment_read和M02 HEALTH_READ RLS继续生效；不得创建BYPASSRLS角色或SECURITY DEFINER宽权限读取函数。
 
+~~~sql
+GRANT SELECT (
+ tenant_id,subject_person_id,hypothesis_id,hypothesis_version,
+ grouping_rule_version,grouping_rule_sha256,observation_group_ref
+) ON fm_v14.m04_pathway_assessment_observation_groups TO fm_v14_m17;
+
+GRANT SELECT (
+ tenant_id,subject_person_id,hypothesis_id,hypothesis_version,
+ graph_release_ref,path_index,edge_position,edge_id,from_node_id,to_node_id
+) ON fm_v14.m04_pathway_assessment_edges TO fm_v14_m17;
+~~~
+
 ### 11.6 m16_release_queryable：生产门禁不变、合成查询单独开放
 
 新增函数只用于图节点/边受控查询：
@@ -1335,6 +1370,7 @@ bounded AS MATERIALIZED (
 ~~~
 
 没有ORDER BY，预算截断前的路径集合不确定。仅对selected最终排序不能修复此前已被不确定截掉的行。
+**重要执行器风险：** SEARCH BREADTH FIRST生成排序键，但在递归CTE结果上ORDER BY bfs_order再LIMIT，可能要求先完整物化/排序walk，令max_expansions不再是实际计算上限。不得仅凭SQL文本认为预算已生效。获批实现必须先在PG16密集合成图上用EXPLAIN (ANALYZE,BUFFERS)证明递归执行确实受限；若需要完整排序/物化，则不得使用该CTE作为最终执行器，改用下述只读、有界PL/pgSQL层级BFS。
 
 After目标：
 1. params的Release gate改为m16_release_queryable($1,$2)。
@@ -1396,6 +1432,13 @@ selected AS (
 SQL结果适配器必须把node_path/edge_path映射为M16PathQueryPath.node_ids/edge_ids；path_index稳定从0开始。TRUNCATED必须输出明确原因码。statement_timeout取消时产生ERROR/timeout执行回执，不产生NOT_FOUND或CLEAR。
 
 **预算定义：**
+
+**优先执行器合同（推荐）：** 新增M16-owned的只读函数fm_v14.m16_path_query_bounded(...)，LANGUAGE plpgsql STABLE SECURITY INVOKER，固定search_path；只使用内存数组/JSONB保存当前frontier和next_frontier，不创建临时表、不写数据库。函数每层按父path的(edge_ids,node_ids)稳定顺序遍历，每个父节点的出边按edge_id、next_node_id排序；每层形成完整next_frontier后再进入下一层。这样BFS顺序可重放，max_expansions可在生成下一条path-state前硬停止，max_frontier可按层计数，max_rows可限制结果数组。函数返回status、paths、truncation_reason_code、discovered_states、max_frontier_seen；外层M16适配器补齐tenant、hash、Release和时间字段。
+- 该函数不得使用TEMP TABLE、INSERT/UPDATE或SECURITY DEFINER，必须能在现有READ ONLY事务内执行。
+- 如果采用此函数，m16_recursive_path_contract.sql改为调用该函数；递归CTE保留为参考实现/对照测试，不作为线上预算执行器。
+- 函数EXECUTE只授予fm_v14_m04、fm_v14_m16；M17通过Review Port读取结果，不直接调用生产路径查询。
+- 若M16 Owner坚持递归CTE，必须提供PG16 EXPLAIN证据证明max_expansions确实限制数据库实际展开量；否则CR-04不得通过。
+
 - max_expansions是发现的path-state总数上限，包含depth=0根节点。
 - SQL多取一条哨兵记录只用于判定是否超限；selected不得输出哨兵记录。
 - max_frontier是单个BFS depth的path-state数量上限，包含根节点层，不是整个queue长度。
