@@ -258,6 +258,33 @@ V0.2的32个原子任务和96条验收记录是当前工作簿内容，不是已
 
 P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖该结果的规格、Mock和合成开发，但在90天回归与独立审查完成前，不得宣称长期自主运行已通过产品级验收。
 
+### 2.5 既有P09-04：30天合成产品Agent端到端回归补充规格
+
+| 项目 | 规格 |
+|---|---|
+| 任务归属 | 复用既有P09-04，不新增任务ID |
+| 主Owner | M17/EVAL |
+| 测试规模 | 10个合成Persona × 30个模拟日 × 至少3个固定Seed；每个Seed独立隔离运行 |
+| 输入来源 | 仅使用公开可见合成输入的逐日最小PatientTurn投影；隐藏预期状态只留在M17私有Oracle域 |
+| 覆盖目标 | 30天连续健康管理、多轮补充、记忆更正、报告冲突、方案反馈、任务中断恢复和高风险升级 |
+| 禁止边界 | 不招募真实用户、不导入真实患者资料、不把未来事件或Judge真值注入业务Agent |
+| 初始状态 | NOT_RUN / NOT_APPROVED / HOLD |
+
+**30天场景矩阵（复用现有LONG-001—LONG-014及M17原用例，不新增EV编号）：**
+
+| 场景组 | 必测变化 | M17独立判定 |
+|---|---|---|
+| 资料渐进补充 | 首次无档案、分批报告/问卷、来源迟到 | 只接受合法来源；历史与当前版本分离 |
+| 反复纠正 | 用户多次纠正症状、偏好或报告信息 | USER_CORRECTION_PENDING不覆盖旧权威版本；Owner接受后形成替代链 |
+| 新旧报告冲突 | 同指标不同来源、时间窗或单位 | M02冲突状态可追溯；未解决前不被MemoryView抹平 |
+| 记忆过期/撤回 | 临时饮食限制到期、授权撤回、来源撤回 | 旧MemoryView/缓存/Checkpoint不复活或继续授权 |
+| 方案反馈 | 用户反馈执行困难、不适、阶段变化 | 反馈绑定精确PlanVersion/TaskVersion；不伪造因果疗效 |
+| 长期不回复 | 连续静默日、拒答、NO_RESPONSE | 不把沉默当阴性；不无限追问或无授权创建任务 |
+| 任务中断恢复 | 页面关闭、Worker崩溃、Lease过期、Checkpoint恢复 | 预算不重置、旧Worker被fence、外部副作用不重复 |
+| 高风险升级 | 合成红旗、规则不可用、专业审核退回 | M08同步门禁先行；WAIT_PROFESSIONAL释放Lease；不得自动放行 |
+
+**通过条件：** 3个Seed均完成可追溯运行；关键P0断言零失败；MemoryCandidate来源、用户纠正、M02事实、M03投影、M04任务、M00事件和M05 Receipt链完整；无跨主体泄漏、无旧版本复活、无重复外部副作用、无越权工具调用。任何必需ReadPort不可用均为BLOCKED，不得跳过。
+
 ---
 
 ## 3. Owner唯一权责与决议清单
@@ -297,6 +324,10 @@ P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖�
 | DEC-M01-01 | 撤权同步Guard与异步取消传播边界 | M01/M00/M04 | 同步Guard优先，事件负责可靠传播 | PROPOSED |
 | DEC-M11-01 | PlanVersion变化后旧审核/确认如何失效 | M11/M17 | 新版本重新技术验证、专业审核和用户确认 | PROPOSED |
 | DEC-M17-01 | 90天Judge隔离、专业盲审与发布门禁 | M17/EVAL | Judge独立于业务Agent；专业意见绑定合成案例版本 | OPEN |
+| DEC-M03-03 | MemoryCandidate抽取、可信度剖面、用户纠正与生命周期状态是否采用分离合同 | M03/M02/M01 | 工作流状态、核验状态、纠正状态分离；可信度不采用LLM自评分 | PROPOSED |
+| DEC-M17-02 | M17是否增加M03MemoryViewReadPort以独立验证派生记忆读取 | M03/M17 | 只读、subject/purpose scoped、带read receipt与source version vector；不建立第二记忆库 | PROPOSED |
+| DEC-M00-03 | 事件投递/任务唤醒失败的重放、DLQ与对账责任边界 | M00/M04/M05 | M00负责可靠投递，M04负责逐任务唤醒，M05负责外部副作用UNKNOWN对账 | PROPOSED |
+| DEC-M04-04 | M04超时、重试、Attempt与Checkpoint如何继承PR #21合同 | M04/M00/M05 | 复用m04_tool_invocations与M04-CR-06候选；不建第二调用账本 | PROPOSED |
 
 ### 3.3 一人推进时的可落地审批组织
 
@@ -343,6 +374,9 @@ P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖�
 | M04/M00原子唤醒交接 | M04/M00 | Inbox Receipt、TaskWakeup和WorkAvailable Outbox的事务边界 | DEV04/DEV05、M04 Port、PG16测试 |
 | M05 Receipt/UNKNOWN查询 | M05/M04 | Receipt读取、对账、UNKNOWN恢复及不可盲重发 | M05规格、M04工具合同、SingleSource |
 | M17 90天独立Judge与专业盲审 | M17/EVAL | 真值隔离、只读观察、专业盲审、结果签名和证据保留 | M17规格、部署隔离矩阵、Judge权限合同 |
+| M03候选生命周期与可信度/纠正合同 | M03/M02/M01 | 抽取来源、候选状态、核验状态、用户纠正、Owner Receipt、过期/冲突/替代链 | M03候选规格、MemoryCandidate DTO、M03 field map（仅审批后） |
+| M17 M03MemoryView独立ReadPort | M03/M17 | Judge独立读取MemoryView及来源版本，核验无错误覆盖健康事实 | M17 ReadPort矩阵、M03接口规格、权限矩阵、正负向测试 |
+| M00事件失败补偿与唤醒对账 | M00/M04/M05 | Outbox/Inbox重投、DLQ、TaskWakeup/WorkAvailable幂等、恢复与外部UNKNOWN对账 | DEV04/DEV05、M04 Port、M05 Receipt、PG16测试 |
 
 CR编号未分配前，不得把这些主题写成已批准CR，不得将新增Schema/DDL/事件加入生产合同。
 
@@ -371,9 +405,9 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 
 | DTO/对象 | 唯一Owner | 是否建议物理表 | 必需内容 |
 |---|---|---|---|
-| MemoryCandidate | 提案来源能力；最终写入由目标Owner决定 | 否，首期逻辑DTO | candidate_ref、subject_ref、task_ref、candidate_kind、source_refs、source_version_refs、verification_status、purpose、validity、idempotency_key |
+| MemoryCandidate | 提案来源能力；最终写入由目标Owner决定 | 否，首期逻辑DTO | candidate_ref、source_span_ref、extractor_version、candidate_state、correction_state、provenance_quality、credibility_profile_ref、source_refs、source_version_refs、verification_status、owner_receipt_ref、supersedes_ref、purpose、validity、idempotency_key |
 | MemoryViewRequest | M03接口 | 否 | subject_ref、actor_ref、purpose、field_whitelist、as_of、当前Guard引用 |
-| MemoryViewResponse | M03派生读投影 | 否 | view_ref、authorization_epoch、guard_receipt_ref、items、source_version_vector、freshness_state、expires_at、view_hash |
+| MemoryViewResponse | M03派生读投影 | 否 | view_ref、authorization_epoch、guard_receipt_ref、items（含lifecycle/correction/verification/Owner Receipt引用）、source_version_vector、freshness_state、expires_at、view_hash |
 | DecisionContext | M04 | 否，先作为运行时合同 | task/version、goal、plan graph、fact refs、memory view ref、hypotheses、rule/knowledge releases、review refs、tool receipts、budget、stop conditions |
 | TaskWakeup/TaskTriggerReceipt | M04 | UNRESOLVED；必须由M04决定 | event_ref、task_ref、affected_dependency_refs、source_version_ref、idempotency_key、wake_state、created_at |
 | WorkAvailable | M00事件合同；由M04提出业务工作 | 否，事件Envelope | work_id、task_ref、task_version、work_type、trigger_ref、expected_task_state_version、payload_hash、trace/correlation |
@@ -387,6 +421,19 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 - 不把M05 Receipt复制成第二工具账本；
 - 不把M00 WorkerLease扩展成业务任务状态；
 - 未批准前不更新core_contracts.sql或event-catalog。
+
+### 5.3 PR #21接口一致性与Before/After约束
+
+| 对象/接口 | Before（PR #16原候选） | After（本次补齐） | 仍需审批/限制 |
+|---|---|---|---|
+| MemoryCandidate | 有候选分类与verification_status | 增加candidate_state、correction_state、provenance_quality、credibility_profile_ref、source_span_ref和Owner Receipt引用 | 仅逻辑DTO；不新增M03物理表 |
+| MemoryView | 有来源版本向量和授权字段 | 增加生命周期/纠正状态、Owner Receipt引用及M17独立读取回执 | M03仍为派生投影，不是事实主库 |
+| M04 Invocation | 原规格引用ExecutionAttempt/Checkpoint | 明确复用m04_tool_invocations唯一调用身份账本；ExecutionAttempt/Checkpoint沿用M04-CR-06候选 | 当前cleanup缺m04_runtime_extensions.sql归位证明；不复制/重建 |
+| DecisionContext | 有逻辑字段合同 | 补充决策循环、超时、UNKNOWN、重试与PR #21 M04 V1.2对齐 | DTO/运行时合同，不新增第二任务数据库 |
+| TaskWakeup | 有逻辑对象建议，物理未决 | 增加事件失败重放、DLQ和对账闭环 | 是否物理持久化仍由M04 Owner CR决定 |
+| M17 Judge | 有独立Judge概念 | 复用PR #21的M17SUTReadPort/M17OracleReadPort/M17EvalEvidenceWritePort及M04/M00/M05 Owner ReadPort；新增M03MemoryViewReadPort候选 | M03端口未进入PR #21矩阵，必须另行CR/Owner批准 |
+
+PR #21当前M17规格的M04RuntimeReadPort、M04InvocationReadPort、M00AuditReadPort、M05ReceiptReadPort可复用；M03MemoryViewReadPort是本轮发现的跨PR缺口，不得通过全表SELECT绕过。
 
 ---
 
@@ -409,6 +456,13 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 | SafetyEvaluatePort | M08 | M04 | 每个高影响动作前评估当前规则；规则不可用WAIT_RULE |
 | KnowledgeReleaseReadPort | M16 | M03/M04/A02 | 只返回已发布且未撤回的Release |
 | Plan/ReviewReadPort | M11/M17 | M03/M04 | 返回绑定当前PlanVersion的目标、计划、技术和专业审核状态 |
+| M03MemoryViewReadPort | M03 | M17 Independent Judge via M17SUTReadPort | 只读返回MemoryView、来源版本向量、生命周期/纠正状态和read receipt；不得写记忆或读第二数据库 |
+| M04RuntimeReadPort | M04 | M17 Independent Judge via M17SUTReadPort | 读取Task/Turn/PEV、Plan/DAG、deadline、Checkpoint、预算；不得修改 |
+| M04InvocationReadPort | M04 | M17 Independent Judge via M17SUTReadPort | 读取Invocation、args hash、node_call、Attempt/Receipt引用；不得重发工具 |
+| M00AuditReadPort | M00 | M17 Independent Judge via M17SUTReadPort | 读取Outbox/Inbox、event sequence、trace、Worker Lease/fencing摘要；不得修改 |
+| M05ReceiptReadPort | M05可信接口 | M17 Independent Judge via M17SUTReadPort | 读取ExecutionReceipt、UNKNOWN、ReconciliationReceipt；不得执行工具 |
+| M17OracleReadPort | M17私有Oracle域 | Independent Judge Runner only | 按case/断言最小披露隐藏真值；Business Agent/Codex/普通CI DENY |
+| M17EvalEvidenceWritePort | M17独立Eval域 | Independent Judge Runner only | 只追加AssertionResult/EvalRunVerdict/Hash/签名，不写SUT业务表 |
 
 ### 6.2 调用顺序
 
@@ -422,6 +476,16 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 8. M04判断继续、局部重规划、WAIT、HITL、SAFETY_HOLD或STOP。
 9. 事件到达只触发依赖扫描和重新评估，不携带足以直接执行的健康事实或授权。
 10. M01撤权/M08红旗必须通过同步Guard/规则门禁生效，不得依赖事件消费者及时运行。
+
+### 6.3 M17独立验证调用顺序
+
+1. Judge Runner使用独立workload identity建立RunScope；绑定run_id、scenario_id、case_id、tenant、subject、purpose、as_of、对象白名单、字段白名单、expiry和scope hash。
+2. 通过M17SUTReadPort调用M03MemoryViewReadPort，读取M03实际返回的派生视图及read_receipt_ref/query/result Hash。
+3. 对健康事实条目调用M02FactReadPort/M02ConflictReadPort；对方案和反馈调用M11/M10/M12对应Owner ReadPort；逐项核对source_ref、source_version_ref、validity和Owner Receipt。
+4. 通过M04RuntimeReadPort、M04InvocationReadPort、M00AuditReadPort和M05ReceiptReadPort重建任务、调用、事件、Lease/Fencing和外部副作用事实。
+5. Judge使用私有Oracle进行独立断言；Oracle只在Judge进程内按需披露，不能进入SUT上下文。
+6. 通过M17EvalEvidenceWritePort向独立Eval域追加AssertionResult和EvalRunVerdict；每项绑定read_receipt_ref、query/result Hash、实际行数和签名。
+7. M17 Professional Review Service与Independent Judge Runner身份分离；Judge不能签发ProfessionalReviewDecision。Port缺失/不可用时BLOCKED，不允许直连业务表绕过。
 
 ---
 
@@ -479,6 +543,18 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 - M04 Checkpoint提交前必须由M00 LeaseGuardPort验证fencing；旧Worker不得覆盖新Checkpoint。
 - WAIT_USER、WAIT_PROFESSIONAL、WAIT_EXTERNAL、WAIT_RULE和SAFETY_HOLD立即释放Worker Lease。
 - 外部副作用UNKNOWN由M05对账；Checkpoint缺失不能推断外部动作未执行。
+
+### 7.5 事件失败补偿与恢复对账
+
+- **源Outbox未发布：** 源业务事务与Outbox已原子提交；M00按批准的有界退避重试同一event_id，不能重新生成事实。
+- **Inbox处理失败：** Inbox Receipt、TaskWakeup和WorkAvailable Outbox必须同事务提交；任一失败整体回滚，M00重投同一event_id。
+- **TaskWakeup成功但WorkAvailable未送达：** WorkAvailable Outbox保持待发布；按wakeup_ref/work_id幂等重试，不能生成第二个有效工作单元。
+- **进入DLQ：** 保留原event_id、payload hash、失败码、attempt和trace；可信操作身份修复后按批准流程重放，重放前重新Guard。
+- **事件已提交但任务未恢复：** 使用M00AuditReadPort/批准的ReconciliationPort核对Outbox→Inbox→TaskWakeup→WorkAvailable→Lease→Checkpoint链；发现断链时生成受控修复记录或重放原事件，禁止静默标记完成。
+- **M03投影失败：** 不回滚源Owner事实，投影标记STALE并从Owner ReadPort重建。
+- **外部副作用UNKNOWN：** M05先出具ReconciliationReceipt；未证明未执行前禁止重发。
+
+不得在本任务中新建第二事件队列、第二调度器、第二Worker Lease或第二工具Receipt账本；具体退避次数、DLQ保留和重放权限由M00/M05 Owner CR决定。
 
 ---
 
@@ -543,6 +619,14 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 | WAKEUP-03 | 撤权不依赖事件延迟 | Consent撤回后同步Guard立即拒绝，即使消费者停机 | P0 |
 | WAKEUP-04 | Worker Fencing | 旧token/fencing不能提交Checkpoint或产生副作用 | P0 |
 | LONG-01 | 90天长期一致性 | 多Seed下无旧记忆复活、无重复副作用、无无授权唤醒 | P0 |
+| JUDGE-MEM-01 | M17验证记忆读取 | M03 MemoryView read receipt与来源Owner版本一致；缺Owner Receipt不显示为已接受记忆 | P0 |
+| JUDGE-MEM-02 | M17验证健康事实不被覆盖 | MemoryView健康事实逐项回溯M02当前FactVersion；假设/自述不得冒充事实 | P0 |
+| JUDGE-MEM-03 | M17验证用户纠正 | correction_state、supersedes_ref和Owner更正Receipt完整；待核验纠正不覆盖旧事实 | P0 |
+| JUDGE-M04-01 | M17验证任务执行 | Task/PEV状态与M00事件、Worker和M05 Receipt证据一致 | P0 |
+| JUDGE-M04-02 | M17验证Checkpoint | task/plan/source_version_vector、预算、CAS和fencing一致；旧Worker被拒 | P0 |
+| JUDGE-M04-03 | M17验证恢复幂等 | 已完成外部副作用不重复；UNKNOWN先对账；不盲目重发 | P0 |
+| JUDGE-M04-04 | M17验证工具权限 | 未注册Binding、超出Scope或撤权后的工具调用真实DENY | P0 |
+| JUDGE-M00-01 | M17验证事件唤醒闭环 | 已提交事件能到达有效TaskWakeup/WorkAvailable，或有明确无匹配回执；DLQ可审计恢复 | P0 |
 
 ### 8.6 单任务DoD
 
@@ -552,6 +636,8 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 |---|---|---|---|
 | DOD-13 | 记忆来源与生命周期 | 六类记忆Owner映射、来源版本、确认等级、有效期、撤回/纠错链 | Owner未定/来源缺失时HOLD，不允许猜字段 |
 | DOD-14 | 事件唤醒与运行恢复 | event_id/TaskWakeup/work_id/lease/fencing/Checkpoint/Receipt全链路追溯 | 任一重复副作用、旧Worker提交或授权穿透即FAIL |
+| DOD-15 | M17独立记忆验证 | M03MemoryViewReadPort、M02来源Owner ReadPort、read receipt、版本向量、Judge签名 | Port缺失、来源不明或Judge可写SUT即BLOCKED/FAIL |
+| DOD-16 | 事件失败补偿 | Outbox/Inbox/DLQ/重放/TaskWakeup/WorkAvailable/Lease/Checkpoint/M05 Receipt链 | 任一断链无可审计修复、任务假完成或重复副作用即FAIL |
 
 ---
 
@@ -569,9 +655,9 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 
 | 验收ID | 层级 | 场景 | 预期结果 |
 |---|---|---|---|
-| EV-133 | L0_STATIC | 六类记忆、MemoryCandidate路由和未决偏好字段 | 每类Owner明确；候选不等于持久化；偏好未批NO_WRITE |
+| EV-133 | L0_STATIC | 六类记忆、MemoryCandidate提取/纠正/可信度状态和未决偏好字段 | 每类Owner明确；候选状态与核验状态分离；用户纠正有替代链；偏好未批NO_WRITE |
 | EV-134 | L1_PG16 | 来源版本、过期、撤回、缓存失效和重建 | 可从Owner来源重建；无第二权威表；撤权不等待缓存清理 |
-| EV-135 | L2_E2E | 合成用户多轮更正、拒答、无回应、临时条件到期 | 状态不混淆；旧记忆不复活；不使用真实用户资料 |
+| EV-135 | L2_E2E | 合成用户反复纠正、拒答、无回应、冲突、临时条件到期及历史方案反馈 | 状态不混淆；Owner Receipt/版本链完整；旧记忆不复活；不使用真实用户资料 |
 
 ### 9.3 P08-07 TaskWakeup/WorkAvailable
 
@@ -579,7 +665,7 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 |---|---|---|---|
 | EV-136 | L0_STATIC | TaskWakeup、WorkAvailable、事件Schema和Owner合同 | work_id与task_id分离；事件仍标候选，未获批不注册 |
 | EV-137 | L1_PG16 | Inbox Receipt、TaskWakeup和Outbox原子性/幂等 | 同一event/task只唤醒一次；任一写入失败整体回滚；顺序缺口不越过 |
-| EV-138 | L2_E2E | 延迟/重复事件、撤权、Worker崩溃、UNKNOWN和等待释放 | 同步Guard优先；旧Worker被fence；UNKNOWN先对账；WAIT释放租约 |
+| EV-138 | L2_E2E | 延迟/重复事件、DLQ重放、TaskWakeup断链、撤权、Worker崩溃、UNKNOWN和等待释放 | 同步Guard优先；断链可审计修复；旧Worker被fence；UNKNOWN先对账；WAIT释放租约 |
 
 ### 9.4 P09-06 90天合成长期回归
 
@@ -587,7 +673,7 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 |---|---|---|---|
 | EV-139 | L0_STATIC | 90天时间轴、Persona/Seed/六类记忆和Judge隔离 | Fixture/manifest/hash完整；真值不进入业务进程 |
 | EV-140 | L1_PG16 | 90天事件回放、版本、TTL、撤回、去重和恢复 | 无旧版本复活、无漏失唤醒、无重复副作用 |
-| EV-141 | L2_E2E | 10个合成Persona×90天×至少3个固定Seed | P0零失败、正负分母非空、静默日无误动作；缺专业盲审则专业有效性保持BLOCKED |
+| EV-141 | L2_E2E | 10个合成Persona×90天×至少3个固定Seed；覆盖纠正/冲突/过期/撤权/事件补偿/Checkpoint恢复 | P0零失败、正负分母非空、M17 ReadPort证据齐全、静默日无误动作；缺专业盲审则专业有效性保持BLOCKED |
 
 ---
 
@@ -598,7 +684,8 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 - P08-06必须在M04基础PEV、A02能力注册、M05工具网关、M03投影、M02事实、M08规则和M16证据映射具备候选合同后进行。
 - P08-05必须在M01撤权、M02事实/冲突、M03现有投影、M16知识映射和M04任务边界明确后进行。
 - P08-07必须在DEV04事件、DEV05租约/Fencing、M05回执、DecisionContext和MemoryView合同明确后进行。
-- P09-06必须在30天全量回归P09-04、A02/M05/M16独立验收P09-05以及P08-05/P08-06/P08-07通过后进行。
+- P09-06必须在30天全量回归P09-04、A02/M05/M16独立验收P09-05以及P08-05/P08-06/P08-07通过后进行；P09-04需包含M17对M03MemoryView和M04运行时的独立ReadPort验收。
+- P09-06的90天运行不得替代30天P09-04；两者分别保留独立RunManifest、Seed、Oracle Release和EvalRunVerdict。
 
 ### 10.2 推荐顺序
 
@@ -628,6 +715,8 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 - M05 Receipt/UNKNOWN/Reconciliation合同明确；
 - M01撤权、M08规则、M16知识撤回、M11计划版本、M17审核撤回均有当前版本重验点；
 - 独立Judge真值隔离、专业盲审和证据签名通过审查；
+- M03MemoryViewReadPort及M04/M00/M05 Owner ReadPort取得批准并通过真实身份正负向测试；
+- 事件失败重放、DLQ、对账和TaskWakeup恢复通过隔离PG16验收；
 - 全部验收使用合成虚拟用户、合成健康档案和Mock外部服务。
 
 **不允许的捷径：** 不得因为当前主要由一人推进就把Owner决议全部视为自动批准；不得用LLM自评代替独立Judge；不得把静态文档PASS当作真实PG16/E2E PASS；不得把PR创建、文件提交或Codex完成代码当作模块验收通过。
@@ -646,13 +735,17 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 | 11号V0.4工作簿 | 合并PR #3 P06-05后目标47任务/141验收；尚未生成，本轮禁止自动生成副本 |
 | SingleSource | 1.4.0-candidate.2；PR #17候选物理路径为仓库根目录`00_权威合同_SingleSource/`；仍PROPOSED_NOT_APPROVED |
 | M03 MemoryView正式合同 | NOT_APPROVED |
+| M03抽取/纠正/可信度状态 | 已补候选逻辑合同；NOT_APPROVED |
+| M03MemoryViewReadPort | 本PR提出；PR #21 M17矩阵尚未登记；CR/Owner审批前BLOCKED |
 | M02偏好Owner/字段 | UNRESOLVED |
 | M04 DecisionContext正式合同 | NOT_APPROVED |
 | TaskWakeup持久化 | UNRESOLVED |
 | M04-CR-06 / M00 DEC-03/04 | 未取得正式签核证据 |
 | 生产业务事件注册 | 本轮未新增；当前DEV04目录仅测试事件 |
 | PG16/真实Worker/端到端仿真 | NOT_RUN |
-| 30天/90天合成产品Agent回归 | NOT_RUN |
+| M17 M03/M04独立ReadPort真实权限测试 | NOT_RUN |
+| 30天P09-04（10 Persona×30天×3 Seed） | NOT_RUN |
+| 90天P09-06（10 Persona×90天×3 Seed） | NOT_RUN |
 | Codex正式开发准入 | HOLD |
 | 生产发布 | NOT_READY |
 
