@@ -607,3 +607,480 @@ Manifest.models新增7个模型定义：M02ObservationGroup、M02ObservationGrou
 10. 完成独立复核后，再由Owner决定是否进入Codex正式开发准入。
 
 **本文件完成的只是精确补丁设计。三个CR、SingleSource变更、数据库执行和正式开发准入仍全部保持待批准。**
+
+
+---
+
+## 11. 逐文件 Before/After 工程草案（供获批后Codex执行）
+
+本节把前述CR转成文件级补丁合同。代码片段是目标形态，不是已经写入SingleSource的实现；标记为“受控服务生成”的字段，LLM、浏览器端和普通API调用方均不得直接提供。
+
+### 11.0 P1实施基线Blob SHA（不可跳过）
+
+下列SHA是本轮实际读取的p1/v1.2-remediation-20261105 Git Blob SHA，不是文件内容SHA-256。正式实施前必须重新读取当时最新P1基线；任何一项变化都要重新审查差异，禁止按路径直接覆盖。
+
+| 文件 | P1基线Blob SHA | 处理 |
+|---|---|---|
+| core_schemas.py | 476dbdf8fbb4c967eb50750eeb5a0d6594300052 | 修改 |
+| core_contracts.schema.json | ceb14224431c40e665dd8c03223696c9833626ac | 只由生成器重建 |
+| core_contracts.sql | d11716f67d8395efebfc01d928af975aeb15052d | 修改 |
+| deep_patch_extensions.fragment.sql | ff0b37dd5e30db2eb4766e41056e39a2fc2ff0fa | 修改并与内嵌块校准 |
+| m16_recursive_path_contract.sql | b552101532be1b58e6e5e9d91f09de1a4f9c8ff7 | 修改 |
+| m16_m03_reference.py | 708017e7e54ac62bb1336596d35e883c12775a98 | 修改 |
+| ownership_registry.json | 89a5835c8b9332caa6c7a782baf2b12429a55ddc | 新增4个对象 |
+| contract_manifest.json | db43376ed9d72d23301d60aa361f30941ee12242 | 新增模型/文件/候选状态 |
+| deep_patch_field_crosswalk.json | d2d0841fc7e366f7d9a011529f1ae911075dd7ac | 更新新增字段映射 |
+| p0a_global_contract_crosswalk.json | e471e968df8d3c4cbc9904a5e721130ed506156f | 只由确定性生成器重建 |
+| generate_contracts.py | eb6df6626782b6062ee595c6652ae4ceb55e9a61 | 不修改，先在副本运行 |
+| m04_runtime_extensions.sql | 6f2b00c02b3fae4b342dd378acccaf5735c8c480 | 不修改，M04-CR-06独立 |
+| m00_dev05_worker_extensions.sql | 169e5582fa9244357ce532ab9e2611ac63749cc6 | 不修改，DEV05独立 |
+| m16_retrieval_extensions.sql | c59d47607984ffd8b39435d7324e841fb69d31da | 不修改，embedding仍走生产门禁 |
+| README_契约使用与隔离运行.md | ee5c360ee265b363818f5e1a57867bb0c5ef9261 | 更新候选版本和测试说明 |
+| tests/test_p0a_python_schema_alignment.py | 24a338224af529c5200e9d7056d3b24e4824d787 | 修改断言 |
+| tests/pg16_contract_regression.sql | 08694718240eba81d4dd66c1dfd52c9dd9ab012c | 增加CR-01/04测试 |
+| tests/pg16_m16_m03_regression.sql | c43771ba5719f72ab33aa2092eaa6a5d1f6a7736 | 增加合成图正向查询 |
+
+**基线差异事实：** 当前R03研究分支与P1候选分支的core_schemas.py Blob SHA相同，但core_contracts.sql、ownership_registry.json、contract_manifest.json不同。因此不能把R03分支视为SingleSource实施基线。
+
+### 11.1 core_schemas.py：模型和字段 Before/After
+
+#### A. FactVersion来源类型
+
+Before：
+
+~~~python
+source_ref: OpaqueValue
+source_context_ref: OpaqueValue
+source_tier: SourceTier
+~~~
+
+After：
+
+~~~python
+source_ref: OpaqueValue
+source_context_ref: OpaqueValue
+source_context_kind: Literal[
+    "REPORT_FIELD", "SPECIMEN", "COLLECTION_EVENT",
+    "DEVICE_SESSION", "SELF_REPORTED_EVENT",
+    "OTHER_VERIFIED", "UNKNOWN",
+] = "UNKNOWN"
+source_tier: SourceTier
+~~~
+
+约束：
+- 旧FactVersion缺少该字段时默认UNKNOWN；不得根据旧source_context_ref字符串推断为SPECIMEN或COLLECTION_EVENT。
+- REPORT_FIELD只是报告字段定位，不代表一个独立标本；M02来源解析器必须追溯到可核验采集事件后才允许建立ObservationGroup。
+- source_context_ref仍是OpaqueValue，不改变现有字段语义，也不把原始标本号、设备账号或采集者身份放入模型上下文。
+
+#### B. M02内部ObservationGroup DTO
+
+新增模型，只有M02服务可以构造和序列化完整对象：
+
+~~~python
+class M02ObservationGroup(Contract):
+    contract_kind: Literal["M02_OBSERVATION_GROUP"] = "M02_OBSERVATION_GROUP"
+    tenant_id: UUID
+    subject_person_id: UUID
+    observation_group_ref: UUID
+    grouping_rule_version: OpaqueValue
+    grouping_rule_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    grouping_basis: Literal[
+        "COLLECTION_EVENT_REF", "SPECIMEN_REF",
+        "VERIFIED_SOURCE_CONTEXT",
+    ]
+    source_identity_hmac: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    source_identity_key_version: OpaqueValue
+    verified_by_actor_ref: OpaqueValue
+    verified_at: AwareDatetime
+    created_at: AwareDatetime
+~~~
+
+**隐私修正：** 不新增source_identity_ref，不保存原始标本标识，也不复制source_report_ref。FactVersion.source_ref/source_context_ref与ObservationGroupMember承担来源追溯。HMAC是敏感伪名数据，只能由M02内部代码访问，禁止出现在M04/M17 DTO、普通日志、模型上下文、Issue和合成金标。
+
+新增成员模型：
+
+~~~python
+class M02ObservationGroupMember(Contract):
+    contract_kind: Literal["M02_OBSERVATION_GROUP_MEMBER"] = "M02_OBSERVATION_GROUP_MEMBER"
+    tenant_id: UUID
+    subject_person_id: UUID
+    observation_group_ref: UUID
+    grouping_rule_version: OpaqueValue
+    fact_version_id: UUID
+    assigned_by_actor_ref: OpaqueValue
+    assigned_at: AwareDatetime
+~~~
+
+#### C. 将LLM草案和M04最终Proposal分离
+
+新增模型M04PathwayHypothesisDraft，它才是LLM可以提交的窄输入：
+
+~~~python
+class M04PathwayHypothesisDraft(Contract):
+    contract_kind: Literal["M04_PATHWAY_HYPOTHESIS_DRAFT"] = "M04_PATHWAY_HYPOTHESIS_DRAFT"
+    pathway_code: OpaqueValue
+    evidence_version_refs: tuple[UUID, ...] = Field(min_length=1)
+    proposed_abnormality_severity: Literal["MILD", "SIGNIFICANT", "UNKNOWN"]
+    proposed_confidence_band: Literal["MECHANISM_ONLY", "LOW", "MODERATE", "HIGH"]
+    alternative_explanation_refs: tuple[OpaqueValue, ...] = Field(min_length=1)
+~~~
+
+proposed_confidence_band只是模型建议，不是最终置信等级。M04服务必须重新检查FactVersion、M02分组、M16路径、M08规则及证据等级。
+
+修改M04PathwayHypothesisProposal：
+- 删除LLM可输入的graph_path_edge_refs权威数组。
+- 新增knowledge_release_ref、graph_release_ref、path_query_invocation_id、selected_path_indexes。
+- 新增observation_group_rule_version、observation_group_rule_sha256、observation_group_verification_state、observation_group_refs。
+- independent_observation_groups改为允许0；它是M04服务根据已验证关系行计算的输出字段。
+- M04最终Proposal只能由受控服务构造，不能直接把M04PathwayHypothesisDraft反序列化成最终Proposal。
+
+目标字段片段：
+
+~~~python
+knowledge_release_ref: OpaqueValue
+graph_release_ref: OpaqueValue
+path_query_invocation_id: UUID
+selected_path_indexes: tuple[Annotated[int, Field(ge=0)], ...] = Field(min_length=1)
+
+observation_group_rule_version: OpaqueValue | None = None
+observation_group_rule_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
+observation_group_verification_state: Literal[
+    "VERIFIED", "UNVERIFIED", "NOT_EVALUATED",
+] = "NOT_EVALUATED"
+observation_group_refs: tuple[OpaqueValue, ...] = ()
+independent_observation_groups: Annotated[int, Field(ge=0)] = 0
+~~~
+
+模型级校验：
+1. 非VERIFIED时group refs必须为空、计数必须为0、rule version/hash不得被伪造为已验证值。
+2. VERIFIED时rule version/hash必须存在，group refs去重后至少1个，计数必须等于distinct group refs数量。
+3. HIGH必须同时满足VERIFIED、计数≥2、abnormality_severity=SIGNIFICANT。
+4. 现有EVIDENCE_TIER_C、Grade和补充剂门禁全部保留。
+5. 上述Pydantic校验只检查结构；是否真实存在M02成员关系必须由M04受控服务和数据库延迟约束验证。
+
+**不使用computed_field的原因：** 当前export_json_schema()通过TypeAdapter(CoreContract).json_schema()生成默认验证Schema；现有AST审计器只统计AnnAssign模型字段。把independent_observation_groups改成property/computed_field可能造成验证Schema与字段Crosswalk漏项。这里采用“LLM Draft不含计数、M04服务生成Final Proposal”的边界，不依赖computed_field。
+
+新增关联DTO：
+
+~~~python
+class M04PathwayAssessmentObservationGroup(Contract):
+    contract_kind: Literal["M04_PATHWAY_ASSESSMENT_OBSERVATION_GROUP"] = "M04_PATHWAY_ASSESSMENT_OBSERVATION_GROUP"
+    tenant_id: UUID
+    subject_person_id: UUID
+    hypothesis_id: UUID
+    hypothesis_version: Annotated[int, Field(ge=1)]
+    grouping_rule_version: OpaqueValue
+    grouping_rule_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    observation_group_ref: UUID
+
+
+class M04PathwayAssessmentEdge(Contract):
+    contract_kind: Literal["M04_PATHWAY_ASSESSMENT_EDGE"] = "M04_PATHWAY_ASSESSMENT_EDGE"
+    tenant_id: UUID
+    subject_person_id: UUID
+    hypothesis_id: UUID
+    hypothesis_version: Annotated[int, Field(ge=1)]
+    graph_release_ref: OpaqueValue
+    path_index: Annotated[int, Field(ge=0)]
+    edge_position: Annotated[int, Field(ge=1)]
+    edge_id: UUID
+    from_node_id: UUID
+    to_node_id: UUID
+~~~
+
+#### D. M16路径DTO和双Release
+
+M16PathQuery现有release_ref字段暂时保留，唯一语义固定为graph_release_ref；SQL参数$2仍映射到m16_kg_edges.release_ref。不能把它解释成knowledge_release_ref。
+
+新增：
+
+~~~python
+class M16PathQueryPath(Contract):
+    path_index: Annotated[int, Field(ge=0)]
+    node_ids: tuple[UUID, ...] = Field(min_length=2)
+    edge_ids: tuple[UUID, ...] = Field(min_length=1)
+    depth: Annotated[int, Field(ge=1)]
+
+    @model_validator(mode="after")
+    def path_shape(self):
+        if len(self.node_ids) != len(self.edge_ids) + 1:
+            raise ValueError("PATH_NODE_EDGE_ARITY_MISMATCH")
+        if self.depth != len(self.edge_ids):
+            raise ValueError("PATH_DEPTH_MISMATCH")
+        return self
+
+
+class M16PathQueryResult(Contract):
+    contract_kind: Literal["M16_PATH_QUERY_RESULT"] = "M16_PATH_QUERY_RESULT"
+    tenant_id: UUID
+    request_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    graph_release_ref: OpaqueValue
+    start_node_code: OpaqueValue
+    pathway_code: Literal[
+        "ONE_CARBON", "TCA_ENERGY", "BIOTRANSFORMATION",
+        "TRYPTOPHAN", "GUT_BRAIN", "ENDOCRINE",
+    ]
+    direction: Literal["UPSTREAM", "DOWNSTREAM"]
+    allowed_relations: tuple[OpaqueValue, ...]
+    max_depth: Annotated[int, Field(ge=1, le=6)]
+    max_rows: Annotated[int, Field(ge=1, le=200)]
+    max_frontier: Annotated[int, Field(ge=1, le=1000)]
+    max_expansions: Annotated[int, Field(ge=1, le=5000)]
+    status: Literal[
+        "OK_WITHIN_BOUNDED_SCOPE", "TRUNCATED",
+        "NOT_FOUND", "WAIT_RELEASE", "ERROR",
+    ]
+    paths: tuple[M16PathQueryPath, ...] = ()
+    truncation_reason_code: OpaqueValue | None = None
+    algorithm_version: OpaqueValue
+    sql_contract_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    executed_at: AwareDatetime
+    result_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    clinical_completeness_claim: Literal[False] = False
+~~~
+
+Result模型的附加校验：
+- paths按path_index严格递增、从0开始且不得重复。
+- NOT_FOUND必须paths为空；OK_WITHIN_BOUNDED_SCOPE必须至少有一条path。
+- WAIT_RELEASE/ERROR不得带可供临床推理使用的paths。
+- TRUNCATED可以携带有界部分路径，但必须有truncation_reason_code，不能用于完整通路结论或HIGH。
+- clinical_completeness_claim恒为false。
+
+M16RetrievalReceipt新增knowledge_release_ref与graph_release_ref；原release_ref仅作为knowledge_release_ref过渡别名，model_validator强制两者相等。M16RetrievalRequest现有双Release字段不删除。
+
+CoreContract Union新增6个顶层合同模型：M02ObservationGroup、M02ObservationGroupMember、M04PathwayHypothesisDraft、M04PathwayAssessmentObservationGroup、M04PathwayAssessmentEdge、M16PathQueryResult。M16PathQueryPath作为M16PathQueryResult的嵌套模型进入JSON Schema $defs。Manifest.models新增7个模型定义。
+
+### 11.2 core_contracts.schema.json：只生成、不手改
+
+Before：94个Manifest模型、1,111个Schema字段；M04 Proposal要求independent_observation_groups≥1，且包含graph_path_edge_refs。
+
+After：
+- Manifest与CoreContract Union及JSON Schema $defs必须包含101个模型。
+- FactVersion增加source_context_kind，默认UNKNOWN。
+- M04 Proposal增加分组、双Release和Invocation字段；independent_observation_groups最小值为0；graph_path_edge_refs不再是权威输入。
+- M16RetrievalReceipt出现knowledge_release_ref、graph_release_ref及release_ref等值校验。
+- 新增7个模型的$defs。
+- 全部字段数以运行生成器后的真实结果为准，不得提前猜测。
+
+generate_contracts.py不只是生成JSON Schema，还会重写core_contracts.sql中的GENERATED PEV GUARD。因此获批后只能在隔离副本运行：
+1. 先备份当时P1的core_schemas.py、core_contracts.sql、core_contracts.schema.json。
+2. 修改core_schemas.py。
+3. 在副本运行generate_contracts.py。
+4. 比较PEV GUARD块SHA；本次没有PEV_EDGES变更，生成器不得引入非预期PEV差异。
+5. 检查Schema $defs、Manifest.models、AST字段审计三者完全一致。
+6. 通过后才把生成结果纳入候选补丁；禁止手工编辑core_contracts.schema.json。
+
+### 11.3 core_contracts.sql：字段、外键、调用门禁
+
+#### A. FactVersion来源类型
+
+Before：
+
+~~~sql
+metric_code text NOT NULL, source_ref text NOT NULL, source_context_ref text NOT NULL,
+source_tier text NOT NULL CHECK(source_tier IN (...)),
+~~~
+
+After：
+
+~~~sql
+metric_code text NOT NULL,
+source_ref text NOT NULL,
+source_context_ref text NOT NULL,
+source_context_kind text NOT NULL DEFAULT 'UNKNOWN'
+ CHECK(source_context_kind IN (
+  'REPORT_FIELD','SPECIMEN','COLLECTION_EVENT','DEVICE_SESSION',
+  'SELF_REPORTED_EVENT','OTHER_VERIFIED','UNKNOWN'
+ )),
+source_tier text NOT NULL CHECK(source_tier IN (...)),
+~~~
+
+不允许通过SQL迁移把历史UNKNOWN批量改成SPECIMEN或COLLECTION_EVENT。
+
+#### B. M04 Pathway Assessment表
+
+Before核心字段：
+
+~~~sql
+pathway_code text NOT NULL,
+knowledge_release_ref text NOT NULL,
+graph_path_edge_refs uuid[] NOT NULL CHECK(cardinality(graph_path_edge_refs)>0),
+retrieval_receipt_ref text NOT NULL,
+...
+independent_observation_groups integer NOT NULL CHECK(independent_observation_groups>0),
+~~~
+
+After核心字段：
+
+~~~sql
+pathway_code text NOT NULL,
+knowledge_release_ref text NOT NULL,
+graph_release_ref text NOT NULL,
+path_query_invocation_id uuid NOT NULL,
+retrieval_receipt_ref text NOT NULL,
+observation_group_rule_version text,
+observation_group_rule_sha256 text
+ CHECK(observation_group_rule_sha256 IS NULL OR observation_group_rule_sha256~'^[0-9a-f]{64}$'),
+observation_group_verification_state text NOT NULL DEFAULT 'NOT_EVALUATED'
+ CHECK(observation_group_verification_state IN ('VERIFIED','UNVERIFIED','NOT_EVALUATED')),
+independent_observation_groups integer NOT NULL DEFAULT 0
+ CHECK(independent_observation_groups>=0),
+...
+FOREIGN KEY(tenant_id,knowledge_release_ref)
+ REFERENCES fm_v14.m16_knowledge_releases(tenant_id,release_ref),
+FOREIGN KEY(tenant_id,graph_release_ref)
+ REFERENCES fm_v14.m16_knowledge_releases(tenant_id,release_ref),
+FOREIGN KEY(tenant_id,path_query_invocation_id)
+ REFERENCES fm_v14.m04_tool_invocations(tenant_id,invocation_id),
+UNIQUE(tenant_id,hypothesis_id,hypothesis_version,subject_person_id,graph_release_ref),
+UNIQUE(tenant_id,hypothesis_id,hypothesis_version,subject_person_id,
+       observation_group_rule_version,observation_group_rule_sha256),
+CHECK(
+ confidence_band<>'HIGH'
+ OR (
+  observation_group_verification_state='VERIFIED'
+  AND independent_observation_groups>=2
+  AND abnormality_severity='SIGNIFICANT'
+ )
+),
+CHECK(
+ (observation_group_verification_state='VERIFIED'
+  AND observation_group_rule_version IS NOT NULL
+  AND observation_group_rule_sha256 IS NOT NULL
+  AND independent_observation_groups>=1)
+ OR
+ (observation_group_verification_state<>'VERIFIED'
+  AND observation_group_rule_version IS NULL
+  AND observation_group_rule_sha256 IS NULL
+  AND independent_observation_groups=0)
+)
+~~~
+
+说明：
+- 删除graph_path_edge_refs权威数组，不做双写。
+- path_query_invocation_id只指向M04自己的调用账本；不能直接指向M05 Receipt或M16结果工件。
+- knowledge_release_ref必须属于父ClinicalHypothesis.knowledge_release_refs；这是跨表条件，由M04 BEFORE INSERT受控触发器检查。
+- Invocation必须同tenant、同subject、同hypothesis task、tool_name=M16_PATH_QUERY、external_state=SUCCEEDED且receipt_ref非空；由M04 BEFORE INSERT触发器检查。
+- FK保证Invocation存在；触发器负责FK无法表达的subject/task/tool/state语义。
+- 结果工件与M05 result_hash/result_ref的一致性由M17 Review Port独立核对，不能仅靠数据库FK声称闭环。
+- independent_observation_groups是缓存输出，不是权威输入；延迟约束触发器核对其与关联行数量一致。
+
+#### C. M16边端点复合引用
+
+在m16_kg_edges现有主键(tenant_id,release_ref,edge_id)之外增加：
+
+~~~sql
+UNIQUE(tenant_id,release_ref,edge_id,from_node_id,to_node_id)
+~~~
+
+这允许M04规范化边关系通过同一graph_release_ref和edge_id绑定实际from/to节点，防止只存UUID数组却无法验证节点连续性。
+
+#### D. M04调用与分组校验触发器
+
+新增m04_pathway_assessment_guard()：
+1. 按tenant、subject、hypothesis_id、hypothesis_version读取父m04_clinical_hypotheses。
+2. 检查knowledge_release_ref属于父记录knowledge_release_refs。
+3. 检查path_query_invocation_id在m04_tool_invocations中属于同一tenant、subject和父hypothesis.task_id。
+4. 检查tool_name=M16_PATH_QUERY、external_state=SUCCEEDED、receipt_ref非空。
+5. 任一不满足抛出明确异常码，拒绝插入assessment。
+
+新增DEFERRABLE INITIALLY DEFERRED的m04_pathway_group_consistency_guard()：
+- VERIFIED时，关联组行数必须等于independent_observation_groups。
+- 每个m04_hypothesis_evidence.fact_version_id必须能按同一grouping_rule_version映射到一个M02已验证group/member。
+- M04关联group集合必须与从M02 member/group重算的集合相等。
+- 非VERIFIED状态不允许关联组行、不允许非零计数、不允许HIGH。
+- 任一跨tenant、跨subject、规则hash不一致、事实缺组、组不属于本hypothesis evidence或计数篡改均拒绝事务提交。
+
+### 11.4 deep_patch_extensions.fragment.sql：M02 group/member及镜像校准
+
+当前P1基线核对发现：fragment与core_contracts.sql内嵌块只有两处内容差异，不能假称已经字节一致。
+
+获批补丁首先把fragment中的：
+1. GRANT SELECT ON fm_v14.m01_consents,fm_v14.m01_authorization_barriers ... 改为只授予现存的m01_authorization_barriers；AUTH03仍处于BLOCKED_BASELINE，不能重新引入m01_consents。
+2. 删除delivery_grade说明注释这一行非执行注释，使fragment与core内嵌块相同。
+
+然后在现有m02_panel_groups定义之后追加以下候选DDL：
+
+~~~sql
+CREATE TABLE fm_v14.m02_observation_groups (
+ tenant_id uuid NOT NULL,
+ subject_person_id uuid NOT NULL,
+ observation_group_ref uuid NOT NULL,
+ grouping_rule_version text NOT NULL,
+ grouping_rule_sha256 text NOT NULL CHECK(grouping_rule_sha256~'^[0-9a-f]{64}$'),
+ grouping_basis text NOT NULL CHECK(grouping_basis IN
+  ('COLLECTION_EVENT_REF','SPECIMEN_REF','VERIFIED_SOURCE_CONTEXT')),
+ source_identity_hmac text NOT NULL CHECK(source_identity_hmac~'^[0-9a-f]{64}$'),
+ source_identity_key_version text NOT NULL,
+ verified_by_actor_ref text NOT NULL,
+ verified_at timestamptz NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(tenant_id,subject_person_id,observation_group_ref,grouping_rule_version),
+ UNIQUE(tenant_id,subject_person_id,grouping_rule_version,
+        grouping_basis,source_identity_key_version,source_identity_hmac),
+ UNIQUE(tenant_id,subject_person_id,observation_group_ref,
+        grouping_rule_version,grouping_rule_sha256),
+ FOREIGN KEY(tenant_id,subject_person_id)
+  REFERENCES fm_v14.m01_subjects(tenant_id,subject_person_id)
+);
+
+CREATE TABLE fm_v14.m02_observation_group_members (
+ tenant_id uuid NOT NULL,
+ subject_person_id uuid NOT NULL,
+ observation_group_ref uuid NOT NULL,
+ grouping_rule_version text NOT NULL,
+ fact_version_id uuid NOT NULL,
+ assigned_by_actor_ref text NOT NULL,
+ assigned_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ PRIMARY KEY(tenant_id,subject_person_id,observation_group_ref,
+             grouping_rule_version,fact_version_id),
+ UNIQUE(tenant_id,subject_person_id,grouping_rule_version,fact_version_id),
+ FOREIGN KEY(tenant_id,subject_person_id,observation_group_ref,grouping_rule_version)
+  REFERENCES fm_v14.m02_observation_groups
+   (tenant_id,subject_person_id,observation_group_ref,grouping_rule_version),
+ FOREIGN KEY(tenant_id,fact_version_id,subject_person_id)
+  REFERENCES fm_v14.m02_health_facts
+   (tenant_id,fact_version_id,subject_person_id)
+);
+~~~
+
+新增m02_observation_group_rule_guard() BEFORE INSERT触发器：
+- 使用pg_advisory_xact_lock(hashtextextended(tenant_id || grouping_rule_version,0))串行化同tenant、同rule version的写入。
+- 检查已有同tenant、同grouping_rule_version的记录，其grouping_rule_sha256和source_identity_key_version必须与新记录完全一致。
+- 不一致抛出OBSERVATION_GROUP_RULE_VERSION_COLLISION。
+- HMAC key rotation必须升级grouping_rule_version；同一rule version不得混用key version或算法配置。
+
+两个M02表均要求：
+- UPDATE/DELETE由append_only触发器拒绝。
+- ENABLE ROW LEVEL SECURITY + FORCE ROW LEVEL SECURITY。
+- SELECT策略按has_scope(tenant_id,subject_person_id,'HEALTH_READ')。
+- INSERT策略只授予fm_v14_m02并要求FACT_WRITE。
+- M02拥有完整SELECT/INSERT。
+- M04/M17仅列级SELECT：tenant_id、subject_person_id、observation_group_ref、grouping_rule_version、grouping_rule_sha256、grouping_basis、source_identity_key_version、verified_by_actor_ref、verified_at、created_at，以及member表的fact_version_id/assigned_at。
+- 不向M04/M17授予source_identity_hmac列权限；不保存source_identity_ref或原始标本号。
+
+**M04关联表放置位置：** m04_pathway_hypothesis_assessments在core_contracts.sql中先创建；M02 group/member由fragment内嵌到core_contracts.sql后创建。因此m04_pathway_assessment_observation_groups必须放在fragment执行之后、PEV GUARD之前，避免引用尚未创建的M02 group表。
+
+m04_pathway_assessment_observation_groups：
+- 字段：tenant_id、subject_person_id、hypothesis_id、hypothesis_version、grouping_rule_version、grouping_rule_sha256、observation_group_ref。
+- PK：(tenant_id,hypothesis_id,hypothesis_version,observation_group_ref)。
+- FK绑定M04 assessment的tenant/subject/hypothesis/version/rule version/hash。
+- FK绑定M02 group的tenant/subject/group/rule version/hash。
+- M04拥有SELECT/INSERT；M17只拥有subject-scoped列级SELECT。
+- append-only、RLS；M04 INSERT要求HYPOTHESIS_WRITE，SELECT要求HEALTH_READ。
+
+m04_pathway_assessment_edges：
+- 字段：tenant_id、subject_person_id、hypothesis_id、hypothesis_version、graph_release_ref、path_index、edge_position、edge_id、from_node_id、to_node_id。
+- PK：(tenant_id,hypothesis_id,hypothesis_version,path_index,edge_position)。
+- FK绑定M04 assessment的tenant/subject/hypothesis/version/graph_release_ref。
+- FK绑定m16_kg_edges(tenant_id,release_ref,edge_id,from_node_id,to_node_id)。
+- path_index>=0，edge_position>=1。
+- DEFERRABLE约束触发器检查每条path的edge_position从1连续递增，且前一条edge.to_node_id等于后一条edge.from_node_id。
+- M04拥有SELECT/INSERT；M17只拥有subject-scoped列级SELECT。
+- 不再把graph_path_edge_refs作为权威数组写入。
+
+最终同步测试：
+- fragment规范化后必须完整出现在core_contracts.sql中，且恰好一次。
+- 内嵌块必须位于BEGIN GENERATED PEV GUARD之前。
+- 任何差异都FAIL，不允许手工忽略。
+- 不得重跑apply_deep_patches.py；它不是可重复生成器。
