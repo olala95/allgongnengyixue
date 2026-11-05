@@ -16,10 +16,10 @@ Python源和SQL之间仍有物理存储列、服务端生成字段及Port字段�
 
 ## 可复现检查
 
-从本轮目录运行，使用已验证的Python环境（本轮为Python 3.12.14、Pydantic 2.14.1）：
+在仓库的 `04_方案编写工作区/20261102_架构优化升级与模块补齐/` 目录运行，使用此前已验证的Python环境（本轮为Python 3.12.14、Pydantic 2.14.1）：
 
 ```powershell
-python .\00_统一代码契约_SingleSource\generate_contracts.py
+python ..\..\00_权威合同_SingleSource\generate_contracts.py
 python -m unittest discover -s .\tests -p 'test_*.py' -v
 ```
 
@@ -58,4 +58,4 @@ SET LOCAL上下文只能由已完成AUTH01认证及AUTH03授权的中间件构�
 
 ## 七项深层补丁修订入口
 
-2026年11月2日追加修订总控V1.4、M02 V1.2、M04 V1.2及SingleSource。最新变更和分层验证见[七项补丁联动与验收](../七项深层补丁_联动与验收.md)。M04 V1.1及历史manifest保留各自时点，不再作为当前M04入口。deep_patch_models.py只定义新增字段，由core_schemas.py统一导出JSON Schema；deep_patch_reference.py提供有界合成参考函数；deep_patch_extensions.fragment.sql为构建输入，唯一可执行DDL仍为core_contracts.sql。apply_deep_patches.py是一次性修订脚本，不在日常生成流程重复执行。
+2026年11月2日追加修订总控V1.4、M02 V1.2、M04 V1.2及SingleSource。最新变更和分层验证见[七项补丁联动与验收](../04_方案编写工作区/20261102_架构优化升级与模块补齐/七项深层补丁_联动与验收.md)。M04 V1.1及历史manifest保留各自时点，不再作为当前M04入口。deep_patch_models.py只定义新增字段，由core_schemas.py统一导出JSON Schema；deep_patch_reference.py提供有界合成参考函数；deep_patch_extensions.fragment.sql为构建输入，唯一可执行DDL仍为core_contracts.sql。apply_deep_patches.py是一次性修订脚本，不在日常生成流程重复执行。

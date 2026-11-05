@@ -9,7 +9,7 @@
 在本目录运行以下命令，Python需安装requirements-candidate.txt列明的Pydantic版本。首次执行先确认解释器环境；本次验证使用Codex运行包Python。
 
 ```powershell
-python ./00_统一代码契约_SingleSource/generate_contracts.py
+python ../../00_权威合同_SingleSource/generate_contracts.py
 python ./verify_m08_delivery.py
 ```
 

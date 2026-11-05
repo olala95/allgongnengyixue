@@ -1,7 +1,7 @@
 """Isolated candidate DDL extension; no connection or existing production migration."""
 from pathlib import Path
 import json,sys,re
-B=Path(__file__).resolve().parent;SS=B/'00_统一代码契约_SingleSource';sys.path.insert(0,str(SS))
+B=Path(__file__).resolve().parent;SS=B.parents[1]/'00_权威合同_SingleSource';sys.path.insert(0,str(SS))
 from m07_m09_m11_m17_reference import PLAN_EDGES,REVIEW_EDGES
 sql=r'''
 -- BEGIN M07 M09 M11 M17 CANDIDATE 1.0

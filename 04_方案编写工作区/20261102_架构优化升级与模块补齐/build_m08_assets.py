@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib, json
 
 BASE = Path(__file__).resolve().parent
-SS = BASE / '00_统一代码契约_SingleSource'
+SS = BASE.parents[1] / '00_权威合同_SingleSource'
 SCOPE = 'SYNTHETIC_DEV_SANDBOX_ONLY'
 APPROVAL = 'SYNTHETIC_TEST_FIXTURE'
 def dump(p, obj):

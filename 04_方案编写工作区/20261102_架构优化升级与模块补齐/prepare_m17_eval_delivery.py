@@ -14,7 +14,7 @@ sources+=list(ROOT.glob('90_来源资料包/Agent项目_当前工作资料包_20
 sources+=list(ROOT.glob('03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT/*任务书*.docx'))
 sources+=list(ROOT.glob('03_模块方案/M00_工程底座/DEV04_可靠事件/**/10_DELIVERABLES/*规格*.docx'))
 sources+=list(ROOT.glob('03_模块方案/M00_工程底座/DEV05_异步任务/*规格*.docx'))
-sources+=list(B.glob('0[1-8]_*.md'))+[B/'00_统一代码契约_SingleSource/core_contracts.sql',B/'00_统一代码契约_SingleSource/core_schemas.py']
+sources+=list(B.glob('0[1-8]_*.md'))+[B.parents[1]/'00_权威合同_SingleSource/core_contracts.sql',B.parents[1]/'00_权威合同_SingleSource/core_schemas.py']
 inventory=[]
 for p in sources:
     if not p.is_file():continue

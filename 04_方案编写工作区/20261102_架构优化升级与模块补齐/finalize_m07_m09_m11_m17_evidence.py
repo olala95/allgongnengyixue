@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib,json
 import pypdfium2 as pdf
-B=Path(__file__).resolve().parent;SS=B/'00_统一代码契约_SingleSource'
+B=Path(__file__).resolve().parent;SS=B.parents[1]/'00_权威合同_SingleSource'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def dump(p,x):p.write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 rf=B/'m07_m09_m11_m17_验证结果.json';result=json.loads(rf.read_text(encoding='utf-8'))

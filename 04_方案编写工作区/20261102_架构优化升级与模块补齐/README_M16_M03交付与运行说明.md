@@ -21,7 +21,7 @@ M16通用知识图不含患者主体、报告值或剂量；患者假设仍归M0
 ```powershell
 python ./build_m16_seed.py
 python ./add_m16_m03_sql.py
-python ./00_统一代码契约_SingleSource/generate_contracts.py
+python ../../00_权威合同_SingleSource/generate_contracts.py
 python ./verify_m16_m03_delivery.py
 ```
 

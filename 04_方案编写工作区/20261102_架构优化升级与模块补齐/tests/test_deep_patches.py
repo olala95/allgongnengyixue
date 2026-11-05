@@ -3,7 +3,7 @@ from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
 import sys,unittest,json
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'00_统一代码契约_SingleSource'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'00_权威合同_SingleSource'))
 import core_schemas as c
 import deep_patch_models as m
 import deep_patch_reference as r
@@ -195,7 +195,7 @@ class DeepPatches(unittest.TestCase):
         with self.assertRaises(ValueError):m.TelemetryPoint(measured_at=NOW,value='0',quality_flag='MISSING')
 
     def test_sql_confirmation_age_cannot_fabricate_sample_time(self):
-        s=(Path(__file__).resolve().parents[1]/'00_统一代码契约_SingleSource'/'core_contracts.sql').read_text(encoding='utf-8')
+        s=(Path(__file__).resolve().parents[3]/'00_权威合同_SingleSource'/'core_contracts.sql').read_text(encoding='utf-8')
         self.assertIn("IF p.time_basis='USER_CONFIRMATION'",s)
         self.assertIn("basis_time:=(NEW.tier2b_confirmation->>'confirmed_at')::timestamptz",s)
         self.assertNotIn('NEW.effective_time=basis_time',s)
@@ -298,7 +298,7 @@ class DeepPatches(unittest.TestCase):
         with self.assertRaises(ValueError):m.SBARReviewCard(**(base|{'evidence_refs':()}))
 
     def test_sql_telemetry_has_no_hfg_or_outbox_trigger(self):
-        s=(Path(__file__).resolve().parents[1]/'00_统一代码契约_SingleSource'/'core_contracts.sql').read_text(encoding='utf-8')
+        s=(Path(__file__).resolve().parents[3]/'00_权威合同_SingleSource'/'core_contracts.sql').read_text(encoding='utf-8')
         section=s[s.index('CREATE TABLE fm_v14.m02_timeseries_telemetry'):s.index('CREATE TABLE fm_v14.m02_panel_groups')]
         self.assertNotIn('fact_emit_event',section);self.assertNotIn('hfg_decision',section)
         self.assertIn('FORCE ROW LEVEL SECURITY',section);self.assertIn('TO fm_v14_m07',section)

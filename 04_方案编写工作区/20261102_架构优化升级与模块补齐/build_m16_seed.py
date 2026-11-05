@@ -2,7 +2,7 @@
 from pathlib import Path
 from uuid import uuid5, NAMESPACE_URL
 import hashlib, json
-B=Path(__file__).resolve().parent; SS=B/'00_统一代码契约_SingleSource'
+B=Path(__file__).resolve().parent; SS=B.parents[1]/'00_权威合同_SingleSource'
 def dump(p,x):p.write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 def uid(code):return str(uuid5(NAMESPACE_URL,'fm-v14/m16/synthetic/'+code))
 def protect():

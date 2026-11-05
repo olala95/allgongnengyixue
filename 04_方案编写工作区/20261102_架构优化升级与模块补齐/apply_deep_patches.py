@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,hashlib
 B=Path(__file__).resolve().parent
-S=B/'00_统一代码契约_SingleSource'
+S=B.parents[1]/'00_权威合同_SingleSource'
 
 def replace(text,old,new):
     assert old in text,old[:120]

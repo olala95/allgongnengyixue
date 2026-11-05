@@ -9,7 +9,7 @@ import unittest
 from uuid import UUID
 
 BASE = Path(__file__).resolve().parents[1]
-CONTRACTS = BASE / '00_统一代码契约_SingleSource'
+CONTRACTS = BASE.parents[1] / '00_权威合同_SingleSource'
 sys.path.insert(0,str(CONTRACTS))
 import core_schemas as c
 

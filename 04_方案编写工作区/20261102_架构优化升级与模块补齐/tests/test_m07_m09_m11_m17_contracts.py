@@ -4,7 +4,7 @@ import sys,unittest
 from datetime import datetime,timedelta,timezone
 from uuid import UUID
 from decimal import Decimal
-B=Path(__file__).resolve().parents[1];sys.path.insert(0,str(B/'00_统一代码契约_SingleSource'))
+B=Path(__file__).resolve().parents[1];sys.path.insert(0,str(B.parents[1]/'00_权威合同_SingleSource'))
 import core_schemas as c
 import m07_m09_m11_m17_reference as r
 U=lambda n:UUID(int=n)
@@ -135,7 +135,7 @@ class PlanTests(unittest.TestCase):
     def test_missing_meal_recalculation_blocks(self):
         p,t,d,u,k=plan_fixture();p=p.model_copy(update={'solver_solution_ref':U(88)});self.assertFalse(r.activation_guard(p,t,[d],u,**k)[0])
     def test_sql_guards_present(self):
-        sql=(B/'00_统一代码契约_SingleSource/core_contracts.sql').read_text(encoding='utf-8')
+        sql=(B.parents[1]/'00_权威合同_SingleSource/core_contracts.sql').read_text(encoding='utf-8')
         for token in ['M11_AUTHORIZATION_EPOCH_CHANGED','M11_EIGHT_DOMAIN_MANIFEST_REQUIRED','M17_PROFESSIONAL_INDEPENDENCE','M11_PROFESSIONAL_APPROVAL_NOT_CURRENT','a.transaction_id=pg_current_xact_id()','e.production_usable','M11_M08_CURRENT_RELEASE_REQUIRED']:self.assertIn(token,sql)
 
 def guard_case(field,value):

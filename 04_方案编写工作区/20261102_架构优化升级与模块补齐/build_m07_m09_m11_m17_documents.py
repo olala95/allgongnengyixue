@@ -3,7 +3,7 @@ from pathlib import Path
 from docx.shared import Cm,Pt
 from docx.oxml import OxmlElement
 import sys
-sys.path.insert(0,str(Path(__file__).resolve().parent/'00_统一代码契约_SingleSource'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'00_权威合同_SingleSource'))
 from build_m16_m03_documents import Spec
 from m07_m09_m11_m17_reference import PLAN_EDGES,REVIEW_EDGES
 B=Path(__file__).resolve().parent

@@ -1,6 +1,6 @@
 """Append the isolated M16/M03 candidate block, preserving prior module DDL."""
 from pathlib import Path
-B=Path(__file__).resolve().parent;SS=B/'00_统一代码契约_SingleSource'
+B=Path(__file__).resolve().parent;SS=B.parents[1]/'00_权威合同_SingleSource'
 block=r'''
 -- BEGIN M16 M03 CANDIDATE 1.0
 -- The inherited synthetic DB guard applies. This is not a production migration.
