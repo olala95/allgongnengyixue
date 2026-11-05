@@ -1,6 +1,6 @@
 # GitHub Issues 与 Pull Requests 逐项处置清单 V1.0
 
-> **2026-11-05实时状态补记（优先于下方早期交叉表）：** 当前开放PR为#2/#3/#9/#14/#16/#17，共294条文件变更记录、277个唯一路径；#15已关闭未合并。PR #16已堆叠于#17，PR #14正在准备堆叠于#17。PR #17完成26个文件物理归位，静态CI PASS。当前仓库21个分支、0个标签、18个PR refs；21/21分支tip树级无7条受限路径，18个PR ref树中6个仍能看到受限路径。旧Stage A镜像的17个归档分块对象仍曾可达；本次只读树扫描不验证当前远端历史对象可达性，Stage A2仍NOT_RUN，P0保持OPEN/HOLD。下方交叉表中PR #15和旧路径的历史记录应按本补记理解；PR #2/#9的SingleSource增量必须迁移到根目录唯一目标，不得恢复旧目录。
+> **2026-11-05实时状态补记（优先于下方早期交叉表）：** 当前开放PR为#2/#3/#9/#14/#16/#17，共294条文件变更记录、277个唯一路径；#15已关闭未合并。PR #16已堆叠于#17，PR #14已堆叠于#17。PR #17完成26个文件物理归位，静态CI PASS。当前仓库21个分支、0个标签、18个PR refs；21/21分支tip树级无7条受限路径，18个PR ref树中6个仍能看到受限路径。旧Stage A镜像的17个归档分块对象仍曾可达；本次只读树扫描不验证当前远端历史对象可达性，Stage A2仍NOT_RUN，P0保持OPEN/HOLD。下方交叉表中PR #15和旧路径的历史记录应按本补记理解；PR #2/#9的SingleSource增量必须迁移到根目录唯一目标，不得恢复旧目录。
 
 - 仓库：`olala95/allgongnengyixue`
 - 审查日期：2026-11-05
@@ -14,7 +14,7 @@
 - 当前开放PR：6个（#2、#3、#9、#14、#16、#17），全部Draft；PR #15已关闭未合并；当前6个开放PR均无正式Review提交。
 - 当前开放Issue：5个（#4、#5、#6、#11、#12）。
 - 六个开放PR合计294条文件变更记录，涉及277个不同路径；跨PR存在重复修改。
-- PR #2是150文件/585提交的大型综合候选；PR #3是32文件/91提交研究与V0.3候选；PR #9是38文件/143提交全局审查与GDEC-04；PR #14是9文件/43提交P0治理；PR #16是3文件/11提交M03/M04专项（已堆叠在#17上）；PR #17是62文件/41提交SingleSource物理归位。
+- PR #2是150文件/585提交的大型综合候选；PR #3是32文件/91提交研究与V0.3候选；PR #9是38文件/143提交全局审查与GDEC-04；PR #14是9文件/47提交P0治理；PR #16是3文件/11提交M03/M04专项（已堆叠在#17上）；PR #17是62文件/41提交SingleSource物理归位。
 - PR #8已关闭未合并，其4个变更路径全部包含在PR #9中，应视为被PR #9替代的历史PR，不重开。
 - P0 Judge隔离仍是最高阻断：最新只读扫描21/21分支tip树级清洁；18个PR refs中仍有6个可读取受限路径。旧Stage A镜像曾发现17个归档分块对象可达；本轮未完成当前远端全历史对象复扫，Stage A2和远端推送未完成；私有仓库迁移已核验，ACL未独立验证。
 - 不允许把静态测试、合成参考模型或候选PG16测试写成产品E2E、官方M17 PASS、临床有效性或生产放行。
@@ -26,7 +26,7 @@
 | [#2](https://github.com/olala95/allgongnengyixue/pull/2) | 功能医学健康管理Agent全架构升级与P0/P1候选整改 | 150 | 585 | Draft | `research/full-agent-technology-transfer-v1` | diverged / behind main 4; mergeable=false |
 | [#3](https://github.com/olala95/allgongnengyixue/pull/3) | 七大方向国际研究对标与架构升级补充规格 V1.0 | 32 | 91 | Draft | `research/20261104-seven-directions-v1` | diverged / behind main 4; mergeable=false |
 | [#9](https://github.com/olala95/allgongnengyixue/pull/9) | 全局架构总审查与P0决议执行矩阵 | 38 | 143 | Draft | `audit/20261104-global-architecture-v1-rebased` | diverged / behind main 2; mergeable=true but Draft |
-| [#14](https://github.com/olala95/allgongnengyixue/pull/14) | Judge历史引用审查与P0 Runbook | 9 | 43 | Draft | `p0/judge-pr-ref-audit-20261104` | pending stack on #17; do not merge to main yet |
+| [#14](https://github.com/olala95/allgongnengyixue/pull/14) | Judge历史引用审查与P0 Runbook | 9 | 47 | Draft | `p0/judge-pr-ref-audit-20261104` | stacked on #17; ahead 47 / behind 0; P0 HOLD |
 | [#16](https://github.com/olala95/allgongnengyixue/pull/16) | M03/M04长期记忆与自主运行统一整改 | 3 | 11 | Draft | `research/m03-m04-memory-runtime-v1` | stacked on #17; ahead 11 / behind 0 |
 | [#17](https://github.com/olala95/allgongnengyixue/pull/17) | SingleSource唯一契约目录物理归位与引用修复 | 62 | 41 | Draft | `cleanup/20261105-singlesource-physical-consolidation` | ahead 41 / behind 0; static CI PASS |
 
@@ -35,7 +35,7 @@
 1. 全部PR继续保持Draft，直至P0历史/refs清理、目标分支同步、文件权威关系和Owner/CR门禁满足。
 2. 不按“PR显示mergeable=true”直接合并；PR #9虽显示mergeable，但仍是Draft且相对main落后2个提交。
 3. PR #2/#3分别落后main 4个提交且compare为diverged；不能直接合并。
-4. PR #16已堆叠在PR #17分支上；PR #14本轮将堆叠。PR #17相对main无behind提交，静态CI通过，但所有相关PR仍受P0历史/refs治理和正式审核门禁约束。
+4. PR #16已堆叠在PR #17分支上；PR #14已堆叠。PR #17相对main无behind提交，静态CI通过，但所有相关PR仍受P0历史/refs治理和正式审核门禁约束。
 5. 六个开放PR当前均无正式Review提交；不得把作者自审、CI成功或AI审查写成Owner批准。
 
 ## 3. Issues逐项处置
