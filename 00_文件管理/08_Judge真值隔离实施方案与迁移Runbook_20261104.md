@@ -2,9 +2,14 @@
 
 - 仓库：`olala95/allgongnengyixue`
 - 记录日期：2026-11-04
-- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / PUBLIC_CONTROLLER_INPUT_CLASSIFIED / CURRENT_21_BRANCH_TIPS_CLEAN / 6_OF_18_PR_REFS_DIRTY / PRIVATE_FINGERPRINTS_WITHHELD_FROM_PUBLIC / LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN / STAGE_A2_REQUIRED / REMOTE_PUSH_NOT_RUN / ACL_NOT_VERIFIED`
+- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / PUBLIC_CONTROLLER_INPUT_CLASSIFIED / CURRENT_21_BRANCH_TIPS_CLEAN / 6_OF_18_PR_REFS_DIRTY / PRIVATE_FINGERPRINTS_REDACTED_FROM_PR17_TREE_MAIN_HAS_4_AUDIT_FILE_HITS / LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN / STAGE_A2_REQUIRED / REMOTE_PUSH_NOT_RUN / ACL_NOT_VERIFIED`
 - 目标：让业务 Agent、Codex 和普通测试执行进程无法读取 Independent Judge 的隐藏真值；只有受控 Judge Runner 可以读取。
 - 本文是实施规格和迁移操作手册，不是权限已经配置或隔离已经通过的证明。
+
+- **2026-11-05集成补记：** PR #14的11个安全治理文件已快进集成到PR #17候选分支；PR #14已关闭并显示merged=true，但仅合入PR #17分支，**PR #17仍未进入main**。PR #14的历史从63个提交整理为59个，删除了5个临时修订提交并用1个汇总提交替代；最终Git Tree SHA保持不变。
+- PR #17当前head：`09a9f2cc6128b666921dd9cbddba153e15f53c82`；相对main为108个提交、114个变更文件，仍为Draft。
+- PR #17集成树的11个PR #14安全审计文件，已知私有SHA-256/Git Blob指纹扫描0命中；公开main仍有4个关键审计文件命中旧指纹。该扫描仅为当前树级检查，不代表旧历史Blob已清除。
+- SingleSource静态CI在集成提交上有2次运行，均PASS；测试范围仅为目录布局、脚本语法和指定链接，不代表PG16、M17、ACL或全历史验收。
 
 ## 1. 结论：原先只识别 ZIP 不够，必须同时隔离 DOCX
 
@@ -235,7 +240,7 @@ git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads
 | Git标签 | 0 |
 | GitHub PR refs | 18个 |
 | 仍显示受限路径的PR refs | 6个 |
-| 干净PR refs | 11个 |
+| 干净PR refs | 12个 |
 
 6个残留ref及受限路径数：
 
@@ -248,7 +253,7 @@ git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads
 | refs/pull/8/head | 7/7 |
 | refs/pull/10/head | 2/7 |
 
-其余11个PR refs的最新tree未发现上述7条路径。tree扫描只验证当前tip树，不代表历史对象已清除。
+其余12个PR refs的最新tree未发现上述7条路径。tree扫描只验证当前tip树，不代表历史对象已清除。
 
 ### 6.6 Stage A/A2复核摘要
 
