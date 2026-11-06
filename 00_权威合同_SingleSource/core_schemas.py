@@ -1764,6 +1764,7 @@ class ReviewWorkItem(Contract):
     subject_person_id: UUID
     plan_version_ref: UUID
     tech_verification_receipt_ref: UUID
+    tech_status: Literal['PASS'] = 'PASS'
     state: Literal['QUEUED','ASSIGNED','IN_REVIEW','WAITING_FOR_INFO','PAUSED','CLOSED','CANCELLED']
     work_item_version: Annotated[int, Field(ge=1)]
     required_roles: tuple[OpaqueValue, ...] = Field(min_length=1, json_schema_extra={'uniqueItems': True})
