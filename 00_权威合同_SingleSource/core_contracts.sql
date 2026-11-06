@@ -1,4 +1,4 @@
--- Candidate 1.4.0-candidate.2. NEW disposable synthetic database ONLY.
+-- Candidate 1.4.0-candidate.3. NEW disposable synthetic database ONLY.
 -- Precondition: DB name fm_v14_synthetic_<suffix>; SET fm_v14.synthetic_ddl='on'.
 -- No production migration, existing table replacement, clinical rule approval,
 -- extension availability, integration PASS or latency guarantee is implied.
@@ -143,6 +143,7 @@ CREATE TABLE m02_health_facts (
  fact_type text NOT NULL CHECK(fact_type IN ('ANTHROPOMETRIC','VITAL_SIGN','LAB_RESULT','SYMPTOM_REPORT',
  'MEDICATION_STATEMENT','ALLERGY_STATEMENT','CONDITION_HISTORY','PREFERENCE','LIFESTYLE_OBSERVATION','DERIVED_VALUE')),
  metric_code text NOT NULL, source_ref text NOT NULL, source_context_ref text NOT NULL,
+ source_context_kind text NOT NULL DEFAULT 'UNKNOWN' CHECK(source_context_kind IN ('REPORT_FIELD','SPECIMEN','COLLECTION_EVENT','DEVICE_SESSION','SELF_REPORTED_EVENT','OTHER_VERIFIED','UNKNOWN')),
  source_tier text NOT NULL CHECK(source_tier IN ('TIER_1_CLINICIAN_VERIFIED','TIER_2_LAB_REPORT_VERIFIED','TIER_2A_LAB_REPORT_VERIFIED','TIER_2B_USER_CONFIRMED_REPORT',
  'TIER_3_WEARABLE_DEVICE','TIER_4_USER_SELF_REPORTED')),
  source_weight numeric(3,2) GENERATED ALWAYS AS (CASE source_tier
