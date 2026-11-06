@@ -545,6 +545,20 @@
           "title": "Source Context Ref",
           "type": "string"
         },
+        "source_context_kind": {
+          "default": "UNKNOWN",
+          "enum": [
+            "REPORT_FIELD",
+            "SPECIMEN",
+            "COLLECTION_EVENT",
+            "DEVICE_SESSION",
+            "SELF_REPORTED_EVENT",
+            "OTHER_VERIFIED",
+            "UNKNOWN"
+          ],
+          "title": "Source Context Kind",
+          "type": "string"
+        },
         "source_tier": {
           "$ref": "#/$defs/SourceTier"
         },
@@ -4479,7 +4493,7 @@
         "absolute_rate_ge": {
           "anyOf": [
             {
-              "exclusiveMinimum": 0.0,
+              "exclusiveMinimum": 0,
               "type": "number"
             },
             {
@@ -4663,7 +4677,7 @@
         "ul_value": {
           "anyOf": [
             {
-              "exclusiveMinimum": 0.0,
+              "exclusiveMinimum": 0,
               "type": "number"
             },
             {
@@ -10259,6 +10273,6 @@
     }
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:functional-medicine:contracts:1.4.0-candidate.2",
+  "$id": "urn:functional-medicine:contracts:1.4.0-candidate.3",
   "title": "Functional medicine agent candidate core contracts"
-}
+}
