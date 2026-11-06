@@ -1,4 +1,4 @@
--- Candidate 1.4.0-candidate.2. NEW disposable synthetic database ONLY.
+-- Candidate 1.4.0-candidate.4. NEW disposable synthetic database ONLY.
 -- Precondition: DB name fm_v14_synthetic_<suffix>; SET fm_v14.synthetic_ddl='on'.
 -- No production migration, existing table replacement, clinical rule approval,
 -- extension availability, integration PASS or latency guarantee is implied.
