@@ -1442,8 +1442,10 @@ BEGIN
     OR jsonb_typeof(a->'assertion_code')<>'string' OR btrim(a->>'assertion_code')=''
     OR jsonb_typeof(a->'status')<>'string' OR a->>'status' NOT IN ('PASS','FAIL','NOT_APPLICABLE')
     OR jsonb_typeof(a->'policy_release_ref')<>'string' OR btrim(a->>'policy_release_ref')='' THEN RETURN false; END IF;
-  IF a ? 'blocking_path' AND (jsonb_typeof(a->'blocking_path')<>'string' OR a->>'blocking_path'='') THEN RETURN false; END IF;
-  IF a ? 'reason_code' AND (jsonb_typeof(a->'reason_code')<>'string' OR btrim(a->>'reason_code')='') THEN RETURN false; END IF;
+  IF a ? 'blocking_path' AND jsonb_typeof(a->'blocking_path') NOT IN ('string','null') THEN RETURN false; END IF;
+  IF jsonb_typeof(a->'blocking_path')='string' AND a->>'blocking_path'='' THEN RETURN false; END IF;
+  IF a ? 'reason_code' AND jsonb_typeof(a->'reason_code') NOT IN ('string','null') THEN RETURN false; END IF;
+  IF jsonb_typeof(a->'reason_code')='string' AND btrim(a->>'reason_code')='' THEN RETURN false; END IF;
   code:=a->>'assertion_code'; st:=a->>'status';
   IF st='FAIL' THEN has_fail:=true; IF nullif(a->>'blocking_path','') IS NOT NULL THEN has_blocking_fail:=true; END IF; END IF;
   IF p_status='PASS' AND st='FAIL' THEN RETURN false; END IF;
@@ -1456,6 +1458,10 @@ BEGIN
                     WHERE x.value->>'assertion_code'=m.code AND x.value->>'status'='PASS')
  );
 END $;
+REVOKE ALL ON FUNCTION fm_v14.m17_text_array_unique_nonempty(text[]) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fm_v14.m17_tech_assertions_valid(jsonb,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fm_v14.m17_text_array_unique_nonempty(text[]) TO fm_v14_m17;
+GRANT EXECUTE ON FUNCTION fm_v14.m17_tech_assertions_valid(jsonb,text) TO fm_v14_m17;
 CREATE TABLE fm_v14.m17_tech_verification_receipts (
  tenant_id uuid NOT NULL,subject_person_id uuid NOT NULL,receipt_ref uuid NOT NULL,plan_version_ref uuid NOT NULL,plan_content_sha256 text NOT NULL,dependency_sha256 text NOT NULL,authorization_epoch bigint NOT NULL CHECK(authorization_epoch>0),
  verifier_actor_ref text NOT NULL,planner_actor_ref text NOT NULL,implementation_release_ref text NOT NULL,independent_validation_evidence_ref text NOT NULL,
