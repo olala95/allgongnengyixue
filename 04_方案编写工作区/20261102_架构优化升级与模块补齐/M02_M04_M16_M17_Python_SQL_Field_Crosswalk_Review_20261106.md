@@ -10,8 +10,8 @@
 
 - Repository：`olala95/allgongnengyixue`
 - Baseline branch：`cleanup/20261105-singlesource-physical-consolidation`
-- Baseline commit：`39180a93c89a5aad3f057075f5d45ea1002fc774`
-- PR #21：`engineering/20261105-m02-m04-m16-m17-contracts`，已包含cleanup主线同步提交；本次审计基线更新为当前tip `39180a93c89a5aad3f057075f5d45ea1002fc774`。cleanup在上次同步后新增的提交只改CI workflow，相关SingleSource文件Blob SHA未变化；同步提交待最后更新，PR仍为Draft。
+- Baseline commit：`a0905c2b7697bb771099db7554ef366e2349a032`
+- PR #21：`engineering/20261105-m02-m04-m16-m17-contracts`，head `43056d8999cb940473c8c6955de03911f4f72b17` 已同步最新 cleanup base `a0905c2b7697bb771099db7554ef366e2349a032`；compare 为 ahead 38 / behind 0，仍为 Draft。cleanup 自前一审查祖先新增 2 个提交，改动 workflow、全量文件索引和 Judge 隔离 Runbook；本次确认 SingleSource 核心 Blob 未变化。
 - 本文所有 Before 字段、DDL、函数和权限均以该 cleanup tip 的 `00_权威合同_SingleSource/` 为准。不得把 P1/R03 旧分支的 SQL、字段映射或测试文件覆盖到此基线。
 
 ### 0.2 本次读取的权威候选文件
@@ -811,7 +811,7 @@ Schema 验收必须包括：
 
 ```json
 {
-  "baseline_commit": "39180a93c89a5aad3f057075f5d45ea1002fc774",
+  "baseline_commit": "a0905c2b7697bb771099db7554ef366e2349a032",
   "baseline_files": {
     "core_schemas.py": "476dbdf8fbb4c967eb50750eeb5a0d6594300052",
     "core_contracts.sql": "9780e05fb799fe2633c1335a1864c13984c9d669",
@@ -953,7 +953,7 @@ Schema 验收必须包括：
 
 ## 11. 字段类型、SQL 有效约束与跨模块遗漏的第二轮核对
 
-本节补充原有字段名映射中尚未完整表达的 SQL 类型、NULL/default/generated/CHECK/UNIQUE/FK 语义，以及会影响真实执行的差异。基线固定为 cleanup tip 39180a93c89a5aad3f057075f5d45ea1002fc774；所有 After 仍为候选，不改变权威源。
+本节补充原有字段名映射中尚未完整表达的 SQL 类型、NULL/default/generated/CHECK/UNIQUE/FK 语义，以及会影响真实执行的差异。基线固定为 cleanup tip a0905c2b7697bb771099db7554ef366e2349a032；所有 After 仍为候选，不改变权威源。
 
 ### 11.1 Python/Schema 实际导出链
 
@@ -1169,3 +1169,25 @@ MedRAGChecker 思想必须落实到 claim-level 的原子主张、证据片段�
 7. M17 decision guard 会核对 assignment/credential ref 与 planner/verifier/hash，但没有完整验证资质当前有效性和角色范围。
 
 以上均为候选审查发现，不构成 CR 批准。PR #21 继续保持 Draft；SingleSource 未修改；PG16 仍 NOT_RUN；不得批准合并。
+
+
+### 11.9 六类测试的具体补充用例
+
+原有 M02/M04/M16/M17 正向、负向、并发用例保留。以下边界、权限、回归用例必须加入最终执行登记；当前均 NOT_RUN。
+
+| 模块 | 边界 B | 权限 PERM | 回归 R |
+|---|---|---|---|
+| M02 | 时间精度 YEAR/MONTH/DATE/UNKNOWN 互斥；TTL 到期前/到期点/过期后；HMAC 长度 31/32/33 bytes；同 rule_version 的 SHA/key_version 冲突 | M02 可读 HMAC；M04/M17 只读非敏感 group/member；普通 Agent/Judge 不可读 HMAC、密钥或原始来源身份 | 旧 FactVersion JSON、旧 HFG 回执、重复报告/OCR 不增加独立组；source_context_kind 缺省兼容 UNKNOWN |
+| M04 | steps=0/最大值/最大值+1；repair=0/1/2；questions=0/3/4；deadline 前/到期点/超时后；tool timeout 与 task deadline 先后触发 | 仅授权 Tool Port 可执行；任意 tool_name、失效 authorization_epoch、跨 subject Receipt、M04 写 M17 decision 均 DENY | PEV 状态图、RuntimeBudget 旧 DTO、旧 task/invocation 记录、M05 Receipt/UNKNOWN 对账行为 |
+| M16 | max_depth/rows/frontier/expansions 的 N-1/N/N+1；空图、单节点、环路、密集同层；statement_timeout 前/触发/后 | synthetic 只允许受限图 BFS；RAG、Embedding、canonical chunks、legacy projection 不得读 synthetic；普通用户/错误角色/跨 tenant DENY | SQL/Python 黄金 Hash；打乱节点/边插入顺序；Release seal/revoke；active/queryable 拆分前后回归 |
+| M17 | credential valid_from/valid_until 临界点；decision valid_until；空 roles/domain/action；重复 assertion_code；SHA 63/64/65 位 | Judge SUT READ ONLY；Eval 仅 append；Business Agent/Codex/CI DENY Oracle；M17 Professional Review 不得写 M02/M04/M16 | 旧 ReviewWorkItem/Decision、tech_status 固定 PASS、credential revoke 历史、M11 activation gate 与旧授权 epoch |
+
+### 11.10 当前 CI 的阻断定位
+
+- PR #21 已同步 cleanup base a0905c2b7697bb771099db7554ef366e2349a032；当前 head 43056d8999cb940473c8c6955de03911f4f72b17。
+- 当前 workflow run #132（commit 43056d8）两个 Job 均 FAILURE：static-layout-manifest-security、m16-production-gate-invariant。
+- m16-production-gate-invariant 的第一步要求 candidate 的 m16_release_active 与 PR base 完全相同；第二步又要求 m16_release_active 不包含 synthetic_dev_sandbox_only / synthetic_test_fixture / synthetic_path_query / pg_has_role。
+- cleanup 当前基线本身包含 synthetic 分支，且 Issue #20 明确 CR_NOT_APPROVED。故这两个断言在当前基线下逻辑冲突：保留 base 原样就会保留 synthetic 分支，移除 synthetic 分支又会违反“与 base 完全一致”。不得通过未经批准修改 SQL 来迎合第二个断言。
+- 正确处理是由 CI/Issue Owner 修正 workflow：CR 未批准期间只检查 m16_release_active 与 base 不变；只有 Issue #20 获批并实施 active/queryable 拆分后，才启用 production-only 断言。
+- static-layout-manifest-security 的 Job log 当前 GitHub API 返回 404，具体失败断言尚不能声称已定位。已确认本 PR 新增的交叉核对 Markdown 未进入 00_文件管理/03_全量文件索引.md；本次应补索引并重跑，之后仍需读取可用日志确认其余断言。
+- 以上 CI 问题不授权改动 cleanup 权威 SQL；也不代表 PG16 SQL 验收已执行。
