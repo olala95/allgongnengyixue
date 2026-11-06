@@ -90,7 +90,7 @@ END $$;
 -- Positive insert: valid identity + Outbox event with scalar-only allowlisted payload.
 SET LOCAL ROLE fm_v14_m00;
 SELECT set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000091',true);
-DO $
+DO $$
 DECLARE
   v_tenant uuid := '00000000-0000-4000-8000-000000000091';
   v_event uuid := '00000000-0000-4000-8000-000000000092';
@@ -186,7 +186,7 @@ END $$;
 -- Idempotency: duplicate event identity, Outbox primary key and Inbox consumer key must fail.
 SET LOCAL ROLE fm_v14_m00;
 SELECT set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000091',true);
-DO $
+DO $$
 DECLARE
   v_tenant uuid := '00000000-0000-4000-8000-000000000091';
   v_event uuid := '00000000-0000-4000-8000-000000000092';
@@ -307,7 +307,7 @@ ROLLBACK TO SAVEPOINT issue26_successful_emit_rollback;
 RELEASE SAVEPOINT issue26_successful_emit_rollback;
 RESET ROLE;
 SELECT set_config('fm_v14.test.rollback_event_id', :'rollback_event_id', true);
-DO $
+DO $$
 DECLARE e uuid:=current_setting('fm_v14.test.rollback_event_id')::uuid;
 BEGIN
   IF EXISTS(SELECT 1 FROM fm_v14.m00_event_identity
@@ -319,7 +319,7 @@ BEGIN
               AND trace_ref='issue26-successful-rollback') THEN
     RAISE EXCEPTION 'PG-V16-I26-023 successful event rollback left partial identity/Outbox/audit rows';
   END IF;
-END $;
+END $$;
 
 -- M00 runtime role can read its tenant only; cross-tenant rows remain invisible.
 SET LOCAL ROLE fm_v14_m00;
@@ -340,9 +340,9 @@ BEGIN
     WHERE tenant_id='00000000-0000-4000-8000-000000000091'
       AND event_id='00000000-0000-4000-8000-000000000092'
   ) THEN RAISE EXCEPTION 'PG-V16-I26-019 M00 cross-tenant Outbox leak'; END IF;
-END $;
+END $$;
 SELECT set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000095',true);
-DO $
+DO $$
 BEGIN
   BEGIN
     INSERT INTO fm_v14.m00_event_identity(tenant_id,event_id,producer,payload_hash,occurred_at)
@@ -351,7 +351,7 @@ BEGIN
     RAISE EXCEPTION 'PG-V16-I26-024 cross-tenant event identity insert unexpectedly accepted';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
-END $;
+END $$;
 RESET ROLE;
 
 ROLLBACK;
