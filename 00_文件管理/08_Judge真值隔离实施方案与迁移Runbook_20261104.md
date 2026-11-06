@@ -647,7 +647,25 @@ def read_blob_ids(path):
         raise RuntimeError("no exact private content blobs were identified")
     return ids
 
-def scan_all_objects(repo, rules, blob_ids_out=None):
+def purge_blob_ids(repo, path_file):
+    result = set()
+    for path in Path(path_file).read_text(encoding="utf-8-sig").splitlines():
+        if not path.strip() or path.lstrip().startswith("#"):
+            continue
+        spec = ":(literal)" + path.strip()
+        commits = git(repo, "log", "--all", "--full-history", "--format=%H", "--", spec)
+        for commit in commits.decode("ascii").splitlines():
+            listing = git(repo, "ls-tree", "-r", "-z", commit, "--", spec)
+            for record in listing.split(b"\0"):
+                if record:
+                    meta, _ = record.split(b"\t", 1)
+                    _, kind, oid = meta.split(b" ", 2)
+                    if kind == b"blob":
+                        result.add(oid.decode("ascii"))
+    return result
+
+def scan_all_objects(repo, rules, blob_ids_out=None, known_blob_ids=()):
+    known_blob_ids = set(known_blob_ids)
     p = subprocess.Popen(
         ["git", "-C", str(repo), "cat-file", "--batch-all-objects", "--batch"],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE
@@ -695,7 +713,8 @@ def scan_all_objects(repo, rules, blob_ids_out=None):
         counts[obj_type] = counts.get(obj_type, 0) + 1
         content_hash_hit = False
         if digest is not None:
-            if oid in sha1_fingerprints or digest.hexdigest() in sha256_fingerprints:
+            if (oid in known_blob_ids or oid in sha1_fingerprints or
+                    digest.hexdigest() in sha256_fingerprints):
                 matched_blob_ids.add(oid)
                 content_hash_hit = True
         if text_hit:
@@ -738,7 +757,7 @@ def tree_map(repo, ref):
             continue
         meta, path = record.split(b"\t", 1)
         mode, obj_type, oid = meta.split(b" ", 2)
-        result[path] = (obj_type, oid.decode("ascii").lower())
+        result[path] = (mode, obj_type, oid.decode("ascii").lower())
     return result
 
 def blob(repo, oid):
@@ -761,7 +780,7 @@ def compare_trees(before, after, rules, purge_file, blob_ids_file):
         old_paths, new_paths = set(old_tree), set(new_tree)
         for path in old_paths - new_paths:
             removed += 1
-            old_type, old_oid = old_tree[path]
+            _, old_type, old_oid = old_tree[path]
             if path in purge:
                 continue
             if old_type == b"blob" and old_oid in private_blob_ids:
@@ -770,11 +789,11 @@ def compare_trees(before, after, rules, purge_file, blob_ids_file):
             unexpected += 1
         unexpected += len(new_paths - old_paths)
         for path in old_paths & new_paths:
-            old_type, old_oid = old_tree[path]
-            new_type, new_oid = new_tree[path]
-            if (old_type, old_oid) == (new_type, new_oid):
+            old_mode, old_type, old_oid = old_tree[path]
+            new_mode, new_type, new_oid = new_tree[path]
+            if (old_mode, old_type, old_oid) == (new_mode, new_type, new_oid):
                 continue
-            if old_type != b"blob" or new_type != b"blob":
+            if old_mode != new_mode or old_type != b"blob" or new_type != b"blob":
                 unexpected += 1
                 continue
             if old_oid not in old_cache:
@@ -844,6 +863,8 @@ def main():
     s.add_argument("--repo", required=True)
     s.add_argument("--rules", required=True)
     s.add_argument("--blob-ids-out")
+    s.add_argument("--paths")
+    s.add_argument("--known-blob-ids")
     c = sub.add_parser("compare")
     c.add_argument("--before", required=True)
     c.add_argument("--after", required=True)
@@ -856,7 +877,10 @@ def main():
     a = ap.parse_args()
     try:
         if a.mode == "scan":
-            result = scan_all_objects(a.repo, read_rules(a.rules), a.blob_ids_out)
+            known = read_blob_ids(a.known_blob_ids) if a.known_blob_ids else set()
+            if a.paths:
+                known.update(purge_blob_ids(a.repo, a.paths))
+            result = scan_all_objects(a.repo, read_rules(a.rules), a.blob_ids_out, known)
         elif a.mode == "compare":
             result = compare_trees(
                 a.before, a.after, read_rules(a.rules), a.paths, a.blob_ids
@@ -877,7 +901,7 @@ if __name__ == "__main__":
 [System.IO.File]::WriteAllText($Verifier, $verifierSource, (New-Object System.Text.UTF8Encoding($false)))
 
 # Pre-scan the original backup. A zero-hit result means fingerprint coverage must be reconciled.
-$preScan = & python $Verifier scan --repo $Backup --rules $RulesFile --blob-ids-out $BlobIdsFile
+$preScan = & python $Verifier scan --repo $Backup --rules $RulesFile --paths $PathFile --blob-ids-out $BlobIdsFile
 Assert-GitExit 'pre-rewrite full-object fingerprint and exact-blob scan'
 $preScan | Out-File (Join-Path $Evidence 'object-scan-before.json') -Encoding UTF8
 $preResult = $preScan | ConvertFrom-Json
@@ -886,6 +910,10 @@ if ($preResult.matched_private_blobs -lt 17) { throw 'STOP: fewer than 17 exact 
 $matchedBlobIds = @(Get-Content -LiteralPath $BlobIdsFile -Encoding ASCII)
 $missingChunkBlobIds = @($chunkBlobIds | Where-Object { $matchedBlobIds -notcontains $_ })
 if ($missingChunkBlobIds.Count -ne 0) { throw 'STOP: one or more of the 17 expected archive chunk Blobs are absent from the current mirror object scan.' }
+# Check the independent preservation baseline before rewriting, too.
+& python $Verifier preserve --repo $Backup --csv $PreserveCsv |
+    Out-File (Join-Path $Evidence 'members-preservation-before.json') -Encoding UTF8
+Assert-GitExit '650-member baseline before rewrite'
 
 # E. One local rewrite: remove 24 paths and replace private fingerprints in blobs and commit/tag messages.
 $filterArgs = @(
@@ -902,7 +930,7 @@ if ($filterExit -ne 0) { throw 'STOP: git-filter-repo failed. Keep both mirrors;
 
 # Scan all objects immediately after filter-repo, before explicit reflog expiry/GC.
 # This captures any old/unreachable objects still present at this point.
-$preGcScan = & python $Verifier scan --repo $Mirror --rules $RulesFile
+$preGcScan = & python $Verifier scan --repo $Mirror --rules $RulesFile --known-blob-ids $BlobIdsFile
 Assert-GitExit 'post-filter pre-GC full-object fingerprint scan'
 $preGcScan | Out-File (Join-Path $Evidence 'object-scan-before-gc.json') -Encoding UTF8
 
@@ -957,7 +985,7 @@ if ($fsckText -match '(?i)\b(unreachable|dangling)\b') {
     throw 'STOP: unreachable or dangling Git objects remain after pruning.'
 }
 
-$postScan = & python $Verifier scan --repo $Mirror --rules $RulesFile
+$postScan = & python $Verifier scan --repo $Mirror --rules $RulesFile --known-blob-ids $BlobIdsFile
 Assert-GitExit 'post-rewrite full-object fingerprint scan'
 $postScan | Out-File (Join-Path $Evidence 'object-scan-after.json') -Encoding UTF8
 $postResult = $postScan | ConvertFrom-Json
@@ -1011,9 +1039,11 @@ Write-Host 'Do not upload private rules, purge paths, preservation CSV, raw LFS 
 
 上面PowerShell会在Work目录生成一个仅本地使用的Python标准库验证器。它执行三项检查：
 
-1. 使用git cat-file --batch-all-objects --batch逐对象读取对象数据库中的blob、commit、tree、tag内容；扫描所有私有路径/指纹文本，并对每个Blob计算SHA-256、同时核对Git Blob SHA。17个分块的Git Blob SHA-1与SHA-256必须逐一命中原始镜像对象库，并被加入strip-blobs-with-ids输入。按匹配结果生成仅本地使用的私有Blob ID清单，供git-filter-repo的--strip-blobs-with-ids精确剔除重复内容。该范围不局限于git rev-list --objects --all可达对象；输出只含对象总数、命中数和匹配Blob数量，不输出指纹值、路径或对象ID。
-2. 对每个原始/改写ref tip执行git ls-tree -r -z比较。允许的差异只有24条指定路径删除、经内容SHA-256/Git Blob SHA确认的私有重复Blob别名删除，以及旧Blob中的私有路径/指纹文本被精确替换。新增文件、非预期内容变化、ref名变化均失败。
-3. 对650条保全清单逐项查找历史提交中的同路径blob，并核对字节数与SHA-256；任一成员缺失或不一致即失败。
+1. 使用git cat-file --batch-all-objects --batch逐对象读取对象数据库中的blob、commit、tree、tag内容；扫描所有私有路径/指纹文本，并对每个Blob计算SHA-256、同时核对Git Blob SHA及24条受限路径的所有历史Blob。按匹配结果生成仅本地使用的私有Blob ID清单，供git-filter-repo的--strip-blobs-with-ids精确剔除重复内容；同时保留17个分块指纹基线逐项命中与缺失即停止的门禁；路径历史Blob识别不能代替该私有基线。改写后继续用原始私有Blob清单复扫，不能从清理后的路径重建基线。该范围不局限于git rev-list --objects --all可达对象；输出只含对象总数、命中数和匹配Blob数量，不输出指纹值、路径或对象ID。
+2. 对每个原始/改写ref tip执行git ls-tree -r -z比较，连同文件模式核验。允许的差异只有24条指定路径删除、经确认的私有重复Blob别名删除，以及旧Blob中的私有路径/指纹文本被精确替换。新增文件、模式变化、非预期内容变化、ref名变化均失败。
+3. 在改写前后均对650条独立保全清单逐项查找历史提交中的同路径blob，并核对字节数与SHA-256；任一成员缺失或不一致即失败。若受限Blob别名剔除影响保全成员，后验检查必须阻断。
+
+2026-11-06合成验证：在临时Git仓库中用git-filter-repo 2.47.0实际执行候选改写，12项检查通过，覆盖24路径删除、压缩二进制SHA-256匹配、仅对象ID匹配、无独立指纹的路径Blob别名剔除、不可达对象扫描、3个refs保留、650成员前后保全及模式/摘要变化拒绝。只使用合成数据；这不是目标仓库Stage A2验收。PowerShell 7.4外层流程仍未实际执行；云端真实执行还需要登录、私有manifest、覆盖确认和可核验冻结快照。
 
 ### 9.4 Stage A2通过标准与停止条件
 
@@ -1022,7 +1052,7 @@ Write-Host 'Do not upload private rules, purge paths, preservation CSV, raw LFS 
 - 改写前refs快照与冻结窗口内GitHub API和git ls-remote完全对应；仓库必须为Private，标签为0，所有PR refs均已抓取。
 - 7条受限来源/派生路径和17个归档分块路径在所有refs历史中均无记录；17个分块的Git Blob SHA-1与SHA-256均在原始镜像逐项命中、在改写后全对象库中逐项零命中；24条路径文本在改写后全部Git对象（含commit/tag/tree/blob）中零命中。
 - 650个非受限成员全部同路径、同字节数、同SHA-256。
-- 所有refs tip Tree比较无非预期变化；仅允许24条受限路径删除、精确私有Blob别名删除和私有路径/指纹文本替换。
+- 所有refs tip Tree比较无非预期变化；仅允许24条受限路径删除、精确私有Blob别名删除和私有路径/指纹文本替换；文件模式必须保持一致。
 - git fsck --full --no-reflogs --unreachable无unreachable/dangling对象。
 - git cat-file --batch-all-objects --batch全对象扫描的私有路径/指纹文本命中数为0，且按SHA-256/Git Blob SHA识别的精确私有内容Blob命中数为0。
 - Git LFS全历史清单、各ref的git lfs fsck --objects --pointers和orphaned_lfs_objects均已检查；若存在LFS orphan，保留本地清单并列为GitHub Support处理项，不得自行推断服务器端已删除。
@@ -1042,3 +1072,4 @@ Stage A2通过只代表本地候选历史已满足验证条件，不授权远端
 - [Git LFS fsck文档](https://github.com/git-lfs/git-lfs/blob/main/docs/man/git-lfs-fsck.adoc)
 
 **本补充不改变当前状态：Stage A2仍为NOT_RUN，Stage B仍为OWNER_APPROVAL_REQUIRED，Issue #11继续OPEN / P0 HOLD。上述脚本尚未在Owner本地隔离环境执行，不得标记为验收PASS。**
+
