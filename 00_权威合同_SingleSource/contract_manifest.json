@@ -109,8 +109,8 @@
   "files": [
     {
       "path": "core_contracts.schema.json",
-      "bytes": 273432,
-      "sha256": "b069577e81d9cd5403d6f98bd41a1bd6391521148b91ca0fd3e794dd75b81c7c"
+      "bytes": 273434,
+      "sha256": "94be5b23153e6853495f0b5143e255cbb3d286d88822c48f04b338bab0452ddb"
     },
     {
       "path": "core_contracts.sql",
@@ -129,8 +129,8 @@
     },
     {
       "path": "deep_patch_field_crosswalk.json",
-      "bytes": 2343,
-      "sha256": "97e30d13da2b8dc73981297829d526e3050401092d731c6f2885f6bfb3f2825a"
+      "bytes": 2342,
+      "sha256": "03e1f215821dd893bad1941fe1ba4a2e56b3ffa10804d98a8f10b254e5b72806"
     },
     {
       "path": "deep_patch_models.py",
