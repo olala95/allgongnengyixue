@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 jobs:
   static-layout-manifest-security:
@@ -256,8 +257,30 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
-      - name: Ensure m16_release_active is unchanged from PR base
+      - name: Read explicit Owner decision for Issue 20
+        id: cr20
         if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          comments="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/20/comments" --jq '.[] | select(.user.login == "olala95") | .body')"
+          marker="CR_DECISION: R03-CR-07=APPROVE_SYNTHETIC_DEV_ONLY"
+          baseline="CR_BASELINE: a0905c2b7697bb771099db7554ef366e2349a032"
+          scope="CR_SCOPE: synthetic graph-path query only; no production enablement"
+          if printf '%s\n' "$comments" | grep -F "$marker" >/dev/null \
+             && printf '%s\n' "$comments" | grep -F "$baseline" >/dev/null \
+             && printf '%s\n' "$comments" | grep -F "$scope" >/dev/null; then
+            echo "approved=true" >> "$GITHUB_OUTPUT"
+            echo "CR20_OWNER_DECISION_APPROVED_SYNTHETIC_DEV_ONLY"
+          else
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Issue #20 has no explicit Owner approval marker; preserve current active gate unchanged and defer production-only split assertion."
+          fi
+      - name: Ensure m16_release_active is unchanged from PR base before CR approval
+        if: github.event_name == 'pull_request' && steps.cr20.outputs.approved != 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         shell: bash
@@ -299,46 +322,55 @@ jobs:
           )
           candidate_sql = Path("00_权威合同_SingleSource/core_contracts.sql").read_text(encoding="utf-8")
           assert active_body(candidate_sql) == active_body(base_sql), (
-              "BLOCKED: m16_release_active differs from PR base. Issue #20 is CR_NOT_APPROVED; "
-              "keep the production gate unchanged until an approved separate query gate exists."
+              "BLOCKED: m16_release_active differs from PR base before explicit CR #20 Owner approval."
+          )
+          assert not re.search(r"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.m16_release_queryable\s*\(", candidate_sql, re.I), (
+              "BLOCKED: m16_release_queryable introduced before CR #20 approval."
           )
           print("M16_ACTIVE_UNCHANGED_FROM_BASE_PASS")
           PY
-      - name: Keep m16_release_active production-only until Issue 20 CR approval
+      - name: Enforce production-only active and synthetic-only queryable after CR approval
+        if: github.event_name == 'pull_request' && steps.cr20.outputs.approved == 'true'
         shell: bash
         run: |
           python - <<'PY'
           import re
           from pathlib import Path
 
-          sql = Path("00_权威合同_SingleSource/core_contracts.sql").read_text(encoding="utf-8")
-          matches = re.findall(
-              r"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.m16_release_active\s*\([^)]*\)[\s\S]*?AS \$\$([\s\S]*?)\$\$;",
-              sql,
-              flags=re.IGNORECASE,
-          )
-          assert len(matches) == 1, "expected exactly one m16_release_active definition"
-          body = matches[0].lower()
-          required = (
-              "environment_scope='production'",
-              "approval_status='approved'",
-              "k.enabled",
-              "m16_release_seals",
-              "m16_release_revocations",
-          )
-          for token in required:
-              assert token in body, f"production Release predicate missing: {token}"
-          forbidden = (
-              "synthetic_dev_sandbox_only",
-              "synthetic_test_fixture",
-              "synthetic_path_query",
-              "pg_has_role",
-          )
-          for token in forbidden:
-              assert token not in body, (
-                  "BLOCKED: m16_release_active contains a synthetic branch. "
-                  "Issue #20 is CR_NOT_APPROVED; preserve the production gate and "
-                  "wait for an approved separate m16_release_queryable design."
+          root = Path("00_权威合同_SingleSource")
+          core_sql = (root / "core_contracts.sql").read_text(encoding="utf-8")
+          path_sql = (root / "m16_recursive_path_contract.sql").read_text(encoding="utf-8")
+          retrieval_sql = (root / "m16_retrieval_extensions.sql").read_text(encoding="utf-8")
+
+          def body(sql, name):
+              matches = re.findall(
+                  rf"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.{re.escape(name)}\s*\([^)]*\)[\s\S]*?AS \$\$([\s\S]*?)\$\$;",
+                  sql,
+                  flags=re.IGNORECASE,
               )
-          print("M16_PRODUCTION_GATE_PASS")
+              assert len(matches) == 1, f"expected exactly one {name} definition, found {len(matches)}"
+              return matches[0].lower()
+
+          active = body(core_sql, "m16_release_active")
+          required_active = ("environment_scope='production'", "approval_status='approved'", "k.enabled",
+                             "m16_release_seals", "m16_release_revocations")
+          for token in required_active:
+              assert token in active, f"production active predicate missing: {token}"
+          forbidden_active = ("synthetic_dev_sandbox_only", "synthetic_test_fixture",
+                              "synthetic_path_query", "pg_has_role")
+          for token in forbidden_active:
+              assert token not in active, f"synthetic predicate leaked into production active: {token}"
+
+          queryable = body(core_sql, "m16_release_queryable")
+          required_queryable = ("synthetic_dev_sandbox_only", "synthetic_test_fixture",
+                                "synthetic_path_query", "pg_has_role",
+                                "m16_release_seals", "m16_release_revocations")
+          for token in required_queryable:
+              assert token in queryable, f"synthetic queryable predicate missing: {token}"
+
+          bfs = body(path_sql, "m16_bounded_bfs")
+          assert "m16_release_queryable" in bfs, "bounded BFS must use queryable gate"
+          assert "m16_release_active" not in bfs, "bounded BFS must not bypass queryable gate"
+          assert "m16_release_active" in retrieval_sql.lower(), "RAG/Embedding retrieval must remain production-active gated"
+          print("M16_RELEASE_SPLIT_PASS")
           PY
