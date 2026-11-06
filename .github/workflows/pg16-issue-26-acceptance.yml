@@ -9,6 +9,7 @@ on:
       - '04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_contract_regression.sql'
       - '04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_issue26_outbox.sql'
       - '04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_issue26_concurrency.sh'
+      - '04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_m07_m09_m11_m17_regression.sql'
       - '.github/workflows/pg16-issue-26-acceptance.yml'
   workflow_dispatch:
 
@@ -100,6 +101,12 @@ jobs:
           set -o pipefail
           bash 04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_issue26_concurrency.sh 2>&1 | tee pg16_issue26_concurrency.log
 
+      - name: Run M07/M09/M11/M17 synthetic PG16 regression
+        shell: bash
+        run: |
+          set -o pipefail
+          psql -X -v ON_ERROR_STOP=1 -f 04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_m07_m09_m11_m17_regression.sql 2>&1 | tee pg16_m07_m09_m11_m17_regression.log
+
       - name: Upload raw PG16 execution evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -113,5 +120,6 @@ jobs:
             pg16_contract_regression.log
             pg16_issue26_outbox.log
             pg16_issue26_concurrency.log
+            pg16_m07_m09_m11_m17_regression.log
           if-no-files-found: warn
           retention-days: 14
