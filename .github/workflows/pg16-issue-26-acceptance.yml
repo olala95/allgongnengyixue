@@ -1,0 +1,117 @@
+name: Issue #26 synthetic PostgreSQL 16 acceptance
+
+on:
+  pull_request:
+    paths:
+      - '00_权威合同_SingleSource/core_contracts.sql'
+      - '00_权威合同_SingleSource/contract_manifest.json'
+      - '00_文件管理/03_全量文件索引.md'
+      - '04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_contract_regression.sql'
+      - '04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_issue26_outbox.sql'
+      - '04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_issue26_concurrency.sh'
+      - '.github/workflows/pg16-issue-26-acceptance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pg16-issue26:
+    name: PG16 DDL, permissions, transaction, idempotency and concurrency
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fm_v14_synthetic_i26
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fm_v14_synthetic_i26"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: fm_v14_synthetic_i26
+      PGOPTIONS: "-c fm_v14.synthetic_ddl=on"
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Wait for synthetic PostgreSQL 16
+        shell: bash
+        run: |
+          ready=0
+          for attempt in $(seq 1 30); do
+            if pg_isready -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE"; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" -eq 1
+
+      - name: Record execution identity and verify server major
+        shell: bash
+        run: |
+          set -o pipefail
+          printf 'commit=%s\nrun_id=%s\nrun_attempt=%s\ndatabase=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PGDATABASE" > pg16_metadata.txt
+          sha256sum 00_权威合同_SingleSource/core_contracts.sql > pg16_source_sha256.txt
+          psql -X -v ON_ERROR_STOP=1 -Atc "SHOW server_version_num" | tee pg16_server_version_num.txt
+          version="$(cat pg16_server_version_num.txt)"
+          if (( version < 160000 || version >= 170000 )); then
+            echo "Expected PostgreSQL 16, got server_version_num=$version" >&2
+            exit 1
+          fi
+
+      - name: Execute complete canonical SingleSource DDL
+        shell: bash
+        run: |
+          set -o pipefail
+          psql -X -v ON_ERROR_STOP=1 -f 00_权威合同_SingleSource/core_contracts.sql 2>&1 | tee pg16_ddl.log
+
+      - name: Run existing synthetic PG16 contract regression
+        shell: bash
+        run: |
+          set -o pipefail
+          psql -X -v ON_ERROR_STOP=1 -f 04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_contract_regression.sql 2>&1 | tee pg16_contract_regression.log
+
+      - name: Run Issue #26 Outbox positive, negative, role, RLS and transaction regression
+        shell: bash
+        run: |
+          set -o pipefail
+          psql -X -v ON_ERROR_STOP=1 -f 04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_issue26_outbox.sql 2>&1 | tee pg16_issue26_outbox.log
+
+      - name: Run concurrent idempotency regression
+        shell: bash
+        run: |
+          set -o pipefail
+          bash 04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_issue26_concurrency.sh 2>&1 | tee pg16_issue26_concurrency.log
+
+      - name: Upload raw PG16 execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-26-pg16-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            pg16_metadata.txt
+            pg16_source_sha256.txt
+            pg16_server_version_num.txt
+            pg16_ddl.log
+            pg16_contract_regression.log
+            pg16_issue26_outbox.log
+            pg16_issue26_concurrency.log
+          if-no-files-found: warn
+          retention-days: 14
