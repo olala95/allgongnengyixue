@@ -159,7 +159,6 @@ def render_case(old,new):
         with self.assertRaisesRegex(ValueError,'POST_RENDER'):r.verify_cooking_text(m,changed)
     return test
 for name,old,new in [('food','SYN_FOOD_A','SYN_FOOD_B'),('raw','生可食克数=10','生可食克数=15'),('cooked','熟可食克数=5','熟可食克数=9'),('limit','1000','9999'),('extra','','\n另加一勺盐')]:setattr(SolverTests,'test_render_tamper_'+name,render_case(old,new))
-if __name__=='__main__':unittest.main()
 
 
 
@@ -212,3 +211,4 @@ class M17ReceiptConstraintTests(unittest.TestCase):
             self.work_item(required_roles=('ROLE_A','ROLE_A'))
         with self.assertRaises(ValueError):
             self.work_item(domain_scope=('NUTRITION','NUTRITION'))
+if __name__=='__main__':unittest.main()
