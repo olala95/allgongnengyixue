@@ -11,7 +11,7 @@
 - Repository：`olala95/allgongnengyixue`
 - Baseline branch：`cleanup/20261105-singlesource-physical-consolidation`
 - Baseline commit：`a0905c2b7697bb771099db7554ef366e2349a032`
-- PR #21：`engineering/20261105-m02-m04-m16-m17-contracts`，head `43056d8999cb940473c8c6955de03911f4f72b17` 已同步最新 cleanup base `a0905c2b7697bb771099db7554ef366e2349a032`；compare 为 ahead 38 / behind 0，仍为 Draft。cleanup 自前一审查祖先新增 2 个提交，改动 workflow、全量文件索引和 Judge 隔离 Runbook；本次确认 SingleSource 核心 Blob 未变化。
+- PR #21：`engineering/20261105-m02-m04-m16-m17-contracts` 已同步cleanup base `a0905c2b7697bb771099db7554ef366e2349a032`；本次字段复核分支保持Draft。cleanup相对先前审计祖先新增的提交更新了CI workflow、全量文件索引和Judge隔离Runbook；相关SingleSource Blob SHA已逐项固定在下表。
 - 本文所有 Before 字段、DDL、函数和权限均以该 cleanup tip 的 `00_权威合同_SingleSource/` 为准。不得把 P1/R03 旧分支的 SQL、字段映射或测试文件覆盖到此基线。
 
 ### 0.2 本次读取的权威候选文件
@@ -27,6 +27,7 @@
 | `m16_recursive_path_contract.sql` | `24632aa2173701be3b61edb22212a73a9c0a2919` | 10,251 |
 | `m16_m03_reference.py` | `2d9f877c1a274f3ef06fb86addb40de68c6e63f4` | 16,056 |
 | `m16_retrieval_extensions.sql` | `c59d47607984ffd8b39435d7324e841fb69d31da` | 4,607 |
+| `m16_synthetic_pathway_seed.json` | `deb12b4cc2dac9ff22f8528e59e31ab50cc3a7e5` | 246,856 |
 
 ### 0.3 审批及执行状态
 
@@ -820,7 +821,8 @@ Schema 验收必须包括：
     "contract_manifest.json": "35bc3c5645f771d68e813037d102cc3c54d28f32",
     "m16_recursive_path_contract.sql": "24632aa2173701be3b61edb22212a73a9c0a2919",
     "m16_m03_reference.py": "2d9f877c1a274f3ef06fb86addb40de68c6e63f4",
-    "m16_retrieval_extensions.sql": "c59d47607984ffd8b39435d7324e841fb69d31da"
+    "m16_retrieval_extensions.sql": "c59d47607984ffd8b39435d7324e841fb69d31da",
+    "m16_synthetic_pathway_seed.json": "deb12b4cc2dac9ff22f8528e59e31ab50cc3a7e5"
   },
   "sources": {
     "R03-CR-01": "OPEN_NOT_APPROVED",
@@ -917,10 +919,13 @@ Schema 验收必须包括：
 
 | 决议项 | 推荐结果 | 允许推进的范围 | 必须保持的阻断 |
 |---|---|---|---|
-| D01 / R03-CR-01 / Issue #18 | REVISE_THEN_APPROVE_SYNTHETIC_DEV_ONLY | 采用source_context_kind + M02 ObservationGroup/Member内部模型；HMAC仅M02受限列可见；M04计数由关系派生；0组/1组可保留MECHANISM_ONLY/LOW | HIGH仍需VERIFIED且至少2个可区分组；生产启用等待隐私/安全与临床审核 |
+| D01 / R03-CR-01 / Issue #18 | REVISE_THEN_APPROVE_SYNTHETIC_DEV_ONLY | 采用source_context_kind + M02 ObservationGroup/Member内部模型；把deep_patch_models导入模型纳入字段核对；FreshnessPolicy与DB Record分离映射；HMAC仅M02受限列可见；M04计数由关系派生，0组/1组可保留MECHANISM_ONLY/LOW | HIGH仍需VERIFIED且至少2个可区分组；PanelGroup不得充当ObservationGroup；生产启用等待隐私/安全与临床审核 |
 | D02 / R03-CR-04 / Issue #19 | SPLIT_APPROVAL_AFTER_P0B | 可先批准双Release、M16 PathQueryResult DTO、规范化路径边和BFS算法目标 | P0B-10 result_ref目标Owner、P0B-12 Receipt Archive存储/加密/RLS/留存未决前，不批准最终结果持久化链；不得新建第二Receipt系统 |
-| D03 / R03-CR-07 / Issue #20 | REVISE_THEN_APPROVE_SYNTHETIC_DEV_ONLY | active收敛为production-only；queryable仅供BFS与图节点/边受控RLS；使用cleanup真实GUC `fm_v14.synthetic_path_query` | 事务级GUC泄漏测试、RAG/Embedding/legacy projection隔离、PG16正向SQL BFS未通过前不得关闭 |
-| D04 / M17 Issue #11 | HOLD | 可继续完善不含私有Oracle的ReviewPort合同和公开合成测试输入 | Stage A2、私有Judge真实ACL、四角色隔离及独立Judge运行证据未通过前，不启用正式JudgeReadPort |
+| D03 / R03-CR-07 / Issue #20 | REVISE_THEN_APPROVE_SYNTHETIC_DEV_ONLY | active收敛为production-only；queryable仅供BFS与图节点/边受控RLS；使用cleanup真实GUC `fm_v14.synthetic_path_query` | 事务级GUC/连接池隔离测试、RAG/Embedding/legacy projection隔离、PG16正向SQL BFS未通过前不得关闭 |
+| D04 / M17 Issue #11 | HOLD | 可继续完善不含私有Oracle的ReviewPort合同和公开合成测试输入；M17决议写入时校验资质，M11激活时保留第二道重验 | Stage A2、私有Judge真实ACL、四角色隔离及独立Judge运行证据未通过前，不启用正式JudgeReadPort |
+| D05 / M16 Evidence Intelligence | HOLD_SEPARATE_CR | 另立独立CR，补Atomic Claim、ClaimEvidenceLink、ClaimValidationReceipt、反向证据召回、KnowledgeDependency失效传播和Retrieval execution Port；继续复用PostgreSQL + Hybrid RAG/GraphRAG，不建设第二图数据库 | 不把这些新增主张级能力塞入R03-CR-04路径算法审批；未完成前不得宣称M16 Evidence Intelligence全链路完成 |
+| D06 / M04 Runtime / M04-CR-06 / M00 DEV05 | HOLD_EXISTING_DEPENDENCY | 复用现有M04-CR-06与M00 DEV05处理idempotency scope、UNKNOWN/对账、wall-clock deadline、per-tool timeout、Attempt/Checkpoint Owner | 当前idempotency_key无UNIQUE；未确定M05 Receipt和M00 Checkpoint归属前，不增加第二套Attempt/Checkpoint/Receipt表 |
+| D07 / M16 legacy ownership | HOLD_SEPARATE_OWNER_DECISION | 对旧m16_knowledge_chunks/kg_nodes/kg_edges作LEGACY_FROZEN/NO_RUNTIME_READ/NO_AUTHORITATIVE_WRITE候选处置，使Registry与最终SQL权限一致 | 不删除历史表、不恢复旧表运行时读取/写入；取得M16/M00 Owner决议前不改Registry权威源 |
 
 **D02的分阶段边界：** M16算法/DTO与M05通用Receipt存储是两个审批面。M04仅保存 `path_query_invocation_id`；链路为 M04 invocation → `receipt_ref` → M05 ToolExecutionReceipt → `result_ref` → 不可变 M16PathQueryResult 工件。P0B-10/12未决时只能冻结前段字段/算法合同，不能假定result_ref归M04、M05或M16任一方所有。
 
@@ -936,7 +941,7 @@ Schema 验收必须包括：
 
 ### 10.3 批准后的唯一实施顺序
 
-1. 冻结 cleanup baseline SHA 和五份 SingleSource 文件 Blob SHA。
+1. 冻结 cleanup baseline SHA 和本审阅件0.2表中全部相关 SingleSource 文件 Blob SHA。
 2. 逐项记录 CR 决议与批准证据。
 3. 先改 Python model 与 SQL 字段合同，按上表逐项实施。
 4. 从 Python 唯一生成 JSON Schema。
@@ -1115,7 +1120,8 @@ MedRAGChecker 思想必须落实到 claim-level 的原子主张、证据片段�
 
 - m17_work_item_guard：只检查 QUEUED 初始状态、状态迁移、work_item_version 递增及主体/计划/Receipt 引用不变；没有要求 ASSIGNED/IN_REVIEW/WAITING_FOR_INFO/PAUSED 必须同时具备 assigned_actor_ref + credential_verification_ref。
 - m17_decision_guard：会检查 work item 当前 IN_REVIEW、reviewer_actor_ref 与 assigned_actor_ref 一致、credential_verification_ref 与 work item 当前绑定一致、decision_version CAS、reviewer 不等于 verifier/planner、plan/dependency SHA 匹配。
-- m17_decision_guard 不等于 credential validator；当前没有完整检查 credential.actor_ref 是否等于 reviewer、valid_from/valid_until、credential_revocations、qualified_roles、domain_scope、action_scope_codes、jurisdiction 与当前 decision/action 是否匹配。
+- m17_decision_guard 不等于 credential validator；该触发器本身没有完整检查 credential.actor_ref 是否等于 reviewer、valid_from/valid_until、credential_revocations、qualified_roles、domain_scope、action_scope_codes、jurisdiction 与当前 decision/action 是否匹配。
+- 但不能据此说系统完全没有资质复核：后续 m11_activation_guard 会再次 JOIN credential_attestations，并检查 q.actor_ref、valid_from/valid_until、jurisdiction、qualified_roles/domain_scope/action_scope_codes 覆盖、credential_revocations、decision_revocations及更新版本。该检查能阻止无效决定进入计划激活，但不能阻止不合格的 ProfessionalReviewDecision 先被插入；After应在M17决议写入时也执行当前资质校验，M11激活时保留第二道重验。
 - m17_credential_attestations 当前 action_scope_codes text[] 没有 cardinality > 0 CHECK；m17_tech_verification_receipts.domain_coverage text[] 没有非空/枚举 CHECK；plan_content_sha256/dependency_sha256 是 text，SQL 没有 64 位小写 hex CHECK；assertions 仅 CHECK jsonb_typeof='array'，未校验 mandatory assertion、唯一 assertion_code 和 PASS/FAIL 关系。
 - ReviewWorkItem/ProfessionalReviewDecision 的 tech_status 在 SQL 已固定 PASS 并参与复合 FK；Python/Schema 缺少该 Literal 字段。
 - Independent Judge Runner、JudgeReadPort、Eval append-only Store、Oracle ACL 和四角色隔离没有在当前 SingleSource 真实实现；fm_v14_m17 是专业审核业务角色，不是 Judge。
@@ -1189,5 +1195,5 @@ MedRAGChecker 思想必须落实到 claim-level 的原子主张、证据片段�
 - m16-production-gate-invariant 的第一步要求 candidate 的 m16_release_active 与 PR base 完全相同；第二步又要求 m16_release_active 不包含 synthetic_dev_sandbox_only / synthetic_test_fixture / synthetic_path_query / pg_has_role。
 - cleanup 当前基线本身包含 synthetic 分支，且 Issue #20 明确 CR_NOT_APPROVED。故这两个断言在当前基线下逻辑冲突：保留 base 原样就会保留 synthetic 分支，移除 synthetic 分支又会违反“与 base 完全一致”。不得通过未经批准修改 SQL 来迎合第二个断言。
 - 正确处理是由 CI/Issue Owner 修正 workflow：CR 未批准期间只检查 m16_release_active 与 base 不变；只有 Issue #20 获批并实施 active/queryable 拆分后，才启用 production-only 断言。
-- static-layout-manifest-security 的 Job log 当前 GitHub API 返回 404，具体失败断言尚不能声称已定位。已确认本 PR 新增的交叉核对 Markdown 未进入 00_文件管理/03_全量文件索引.md；本次应补索引并重跑，之后仍需读取可用日志确认其余断言。
+- static-layout-manifest-security 的 Job log 当前 GitHub API 返回 404，具体失败断言尚不能声称已定位。已确认交叉核对 Markdown 已进入索引，四份模块规格字节数也已更新；当前索引仅剩 `.github/workflows/singlesource-layout-check.yml` 字节数与最新base不一致（索引16,136，实际17,505），修正后必须重跑并复核其余断言。
 - 以上 CI 问题不授权改动 cleanup 权威 SQL；也不代表 PG16 SQL 验收已执行。
