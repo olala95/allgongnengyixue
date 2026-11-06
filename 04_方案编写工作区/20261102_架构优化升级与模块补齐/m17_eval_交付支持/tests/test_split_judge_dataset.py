@@ -69,10 +69,10 @@ class SplitJudgeDatasetTests(unittest.TestCase):
                 self.assertNotIn("oracle_private_json", manifest)
             with zipfile.ZipFile(judge) as z:
                 self.assertEqual(set(z.namelist()), {"README_JUDGE_PRIVATE.md", splitter.ORACLE_MEMBER_NAME, splitter.PRIVATE_SOURCE_ARCHIVE_MEMBER, splitter.PRIVATE_SOURCE_DOCX_MEMBER, "manifest.judge.json"})
-                self.assertIn(b"DO_NOT_LEAK", z.read("oracle_private.json"))
-                self.assertEqual(z.read("source_hidden_truth_design.docx"), docx.read_bytes())
-                with zipfile.ZipFile(z.open("source_bundle_original.zip")) as original:
-                    self.assertIn("oracle_private.json", original.namelist())
+                self.assertIn(b"DO_NOT_LEAK", z.read(splitter.ORACLE_MEMBER_NAME))
+                self.assertEqual(z.read(splitter.PRIVATE_SOURCE_DOCX_MEMBER), docx.read_bytes())
+                with zipfile.ZipFile(z.open(splitter.PRIVATE_SOURCE_ARCHIVE_MEMBER")) as original:
+                    self.assertIn(splitter.ORACLE_MEMBER_NAME, original.namelist())
                     self.assertIn("agent_visible.json", original.namelist())
                 private_manifest = json.loads(z.read("manifest.judge.json"))
                 self.assertEqual(private_manifest["business_agent_access"], "DENY")
@@ -122,7 +122,7 @@ class SplitJudgeDatasetTests(unittest.TestCase):
             with zipfile.ZipFile(source, "w", compression=zipfile.ZIP_DEFLATED) as z:
                 z.writestr("README.md", b"synthetic fixture")
                 z.writestr("../agent_visible.json", b"{}")
-                z.writestr("oracle_private.json", b"{}")
+                z.writestr(splitter.ORACLE_MEMBER_NAME, b"{}")
                 z.writestr("manifest.json", b"{}")
             with self.assertRaisesRegex(ValueError, "unsafe archive path"):
                 splitter.load_source_archive(source, "")

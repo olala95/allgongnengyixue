@@ -21,7 +21,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-ORACLE_MEMBER_NAME = os.environ.get("JUDGE_ORACLE_MEMBER_NAME", "judge_oracle_payload.json")
+ORACLE_MEMBER_NAME = os.environ.get("JUDGE_ORACLE_MEMBER_NAME", "judge_payload.json")
 PRIVATE_SOURCE_ARCHIVE_MEMBER = "private_source_archive.bin"
 PRIVATE_SOURCE_DOCX_MEMBER = "private_source_document.docx"
 EXPECTED_MEMBERS = {"README.md", "agent_visible.json", ORACLE_MEMBER_NAME, "manifest.json"}
@@ -389,7 +389,7 @@ def main() -> int:
     parser.add_argument("--version", default="v0.1")
     parser.add_argument("--expected-source-sha256", default=os.environ.get("JUDGE_EXPECTED_SOURCE_SHA256"))
     parser.add_argument("--expected-docx-sha256", default=os.environ.get("JUDGE_EXPECTED_DOCX_SHA256"))
-    parser.add_argument("--oracle-member-name", default=os.environ.get("JUDGE_ORACLE_MEMBER_NAME", "judge_oracle_payload.json"))
+    parser.add_argument("--oracle-member-name", default=os.environ.get("JUDGE_ORACLE_MEMBER_NAME", "judge_payload.json"))
     parser.add_argument("--overwrite", action="store_true", help="replace existing outputs after explicit review")
     args = parser.parse_args()
     if not args.expected_source_sha256 or not re.fullmatch(r"[a-fA-F0-9]{64}", args.expected_source_sha256):

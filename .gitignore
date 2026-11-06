@@ -45,9 +45,9 @@ Thumbs.db
 # Judge-private source assets and derived caches.
 # Exact source filenames, paths, member names and fingerprints exist only in the Judge-private manifest.
 **/oracle_*.json
-**/judge_oracle_payload.json
+**/judge_*payload.json
 **/archive_oracle_*.json.txt
-**/archive_agent_visible.json.txt
+**/archive_agent_visible*.txt
 **/*虚拟测试资料包*.zip
 **/*虚拟用户*推演*.docx
 **/*虚拟用户*推演*.source.txt
