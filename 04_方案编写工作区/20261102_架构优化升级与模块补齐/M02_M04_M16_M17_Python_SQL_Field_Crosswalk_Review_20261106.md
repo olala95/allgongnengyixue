@@ -434,7 +434,7 @@ cleanup `m16_recursive_path_contract.sql` 已有：
 
 | ID | 类型 | 输入/动作 | 通过标准 |
 |---|---|---|---|
-| M16-P01 | 正向 | 合成 PG16、受限 M04/M16 角色、transaction-local switch、已 seal 合成 Release，执行 A→B 真实 SQL BFS | 返回准确 node/edge/path_index、OK_WITHIN_BOUNDED_SCOPE |
+| M16-P01 | 正向 | 合成 PG16、受限 M04/M16 角色、transaction-local `fm_v14.synthetic_path_query`、已 seal 合成 Release，执行 A→B 真实 SQL BFS | 返回准确 node/edge/path_index、OK_WITHIN_BOUNDED_SCOPE |
 | M16-P02 | 正向 | 相同请求重复执行 | request/result/path Hash 完全一致 |
 | M16-P03 | 正向 | 节点/边插入顺序随机打乱 | 输出顺序和 Hash 不变 |
 | M16-P04 | 正向 | 密集分支图分别达到 per-depth frontier 和 discovered-state 上限 | SQL/Python 同时按 CR-04 After 预算截断，root 计入 discovered-state |
@@ -454,7 +454,8 @@ cleanup `m16_recursive_path_contract.sql` 已有：
 | M16-C01 | 并发 | Release seal 与节点/边插入同时发生 | advisory lock 保证 seal 后不可追加 |
 | M16-C02 | 并发 | Release revoke 与路径查询并发 | 按 READ COMMITTED/事务边界验证撤回后的新查询不通过 |
 | M16-C03 | 并发 | 相同 request 多 worker 并行执行 | 结果 Hash 一致，无共享状态污染 |
-| M16-C04 | 并发 | 一个事务开启 synthetic switch，另一个事务不设置 | switch 为 transaction-local，不串事务泄漏 |
+| M16-C04 | 并发 | 一个事务通过 `set_config('fm_v14.synthetic_path_query','on',true)` 开启查询，另一个事务不设置 | 第二事务不得继承开关；transaction-local 结束后自动恢复 |
+| M16-C05 | 并发/连接池 | 连接池连接先前存在 session-level GUC 残留，再被复用于无 synthetic 请求 | Driver checkout/reset 必须清除 session-level 状态；不得仅依赖 SQL 函数读取 GUC 值判断其来源 |
 
 ---
 
@@ -550,7 +551,7 @@ SQL 已有 `m17_required_review_roles(primary_role,special_population,dssi,high_
 必须区分两个身份：
 
 1. **M17 Professional Review Service**：处理专业审核工作项与专业决定；仅读取 subject-scoped、最小列的业务审核资料。
-2. **Independent Judge Runner**：独立读取 SUT 证据、运行独立断言；不得与 Business Agent、Codex、Scenario Controller、Virtual Patient Actor、Simulator、普通 CI 共用身份。
+2. **Independent Judge Runner**：使用独立身份经 M17JudgeReadPort 只读读取 SUT 证据；其评测结果通过另一身份/连接写入独立 Eval Store 的 M17EvalAppendPort（APPEND_ONLY），不得对 SUT 数据库取得任何写权限；不得与 Business Agent、Codex、Scenario Controller、Virtual Patient Actor、Simulator、普通 CI 共用身份。
 
 候选最小 ReadPort：
 
@@ -564,7 +565,7 @@ SQL 已有 `m17_required_review_roles(primary_role,special_population,dssi,high_
 | 身份 | 私有 Oracle | SUT 证据 | 业务写权限 | 明确禁止 |
 |---|---|---|---|---|
 | Repository Owner | 管理/保管 | 审计 | 仓库管理 | 不作为 Judge Runner |
-| Independent Judge Runner | READ ONLY | 经 M17JudgeReadPort READ ONLY | 仅独立 Eval 追加写 | 不得写 SUT/业务事实 |
+| Independent Judge Runner | READ ONLY | 经 M17JudgeReadPort READ ONLY | 仅通过独立 M17EvalAppendPort 写入隔离 Eval Store | 不得写 SUT/业务事实；不得复用 SUT 数据库身份写 Eval |
 | M17 Professional Review Service | DENY | M17ReviewReadPort 最小读取 | 仅 M17 work item/decision | 不得读取 Oracle |
 | Business Agent / M04 | DENY | 仅自身获授权 Port | 不得写 M17 决定 | 不得读取 Oracle/Judge 真值 |
 | Codex / 开发工作区 | DENY | 仅公开合成/脱敏证据 | 不得写生产数据 | 不得读取 Oracle |
@@ -581,7 +582,7 @@ SQL 已有 `m17_required_review_roles(primary_role,special_population,dssi,high_
 | M17-P02 | 正向 | QUEUED→ASSIGNED→IN_REVIEW，当前 reviewer + 有效 credential | 状态转移和身份绑定通过 |
 | M17-P03 | 正向 | Reviewer 角色/领域/行动范围覆盖计划所需范围，COI clear，版本 Hash 一致 | ProfessionalReviewDecision 可通过业务审核门 |
 | M17-P04 | 正向 | M17ReviewReadPort 按 tenant/subject 返回最小审核字段 | 不暴露 HMAC/原始来源身份 |
-| M17-P05 | 正向 | 独立 Judge Runner 读取 SUT 证据并追加 Eval 结果 | Oracle 只读，SUT 不可写 |
+| M17-P05 | 正向 | 独立 Judge Runner 通过只读 M17JudgeReadPort 读取 SUT；另用 M17EvalAppendPort 追加结果 | Oracle 只读，SUT 不可写，Eval Store 与 SUT 物理/权限隔离 |
 | M17-N01 | 负向 | PASS Receipt 缺 mandatory assertion / 存在 FAIL / assertion 重复 | SQL 拒绝 |
 | M17-N02 | 负向 | FAIL Receipt 没有 blocking_path | SQL/Python 拒绝 |
 | M17-N03 | 负向 | ReviewWorkItem 进入 ASSIGNED/IN_REVIEW 但缺 actor 或 credential | SQL 拒绝 |
@@ -592,11 +593,13 @@ SQL 已有 `m17_required_review_roles(primary_role,special_population,dssi,high_
 | M17-N08 | 负向 | Codex/Business Agent/普通 CI 读取私有 Oracle | DENY |
 | M17-N09 | 负向 | Judge Runner 写入 M02/M04/M16/M11 SUT 表 | DENY |
 | M17-N10 | 负向 | M17 通过宽泛 SELECT 读取跨 tenant 或 HMAC 列 | RLS/权限拒绝 |
+| M17-N11 | 负向 | TechVerificationReceipt.domain_coverage 为空或包含未注册领域 | Python/SQL 同步拒绝 |
 | M17-C01 | 并发 | 两名 reviewer 对同一 work_item_version 并发提交决定 | `FOR UPDATE` + decision_version CAS 只允许一个当前版本 |
 | M17-C02 | 并发 | 两个事务同时分配同一 work item | work_item_version CAS 只允许一个 assignment |
 | M17-C03 | 并发 | credential revoke 与 decision insert 并发 | READ COMMITTED + subject/credential lock 使撤回后的新决定不能通过 |
 | M17-C04 | 并发 | tech receipt/dependency 更新与专业决定并发 | 版本 Hash 不匹配时拒绝 |
 | M17-C05 | 并发 | Judge 重复提交相同 eval run | idempotency key/unique run ref 只产生一个逻辑结果 |
+| M17-C06 | 并发 | Judge SUT 读取权限被撤销/授权 epoch 变化时继续提交 Eval | 读取快照和授权版本失效后不得继续；Eval 记录标记拒绝原因，不得写回 SUT |
 
 ---
 
@@ -757,14 +760,17 @@ Schema 验收必须包括：
   ],
   "read_ports": [
     {"port_id":"M17ReviewReadPort","module_owner":"M17","caller_role":"fm_v14_m17","mode":"READ_ONLY","scope":["tenant_id","subject_person_id","purpose"],"approval_status":"NOT_APPROVED"},
-    {"port_id":"M17JudgeReadPort","module_owner":"M17","caller_role":"dedicated_fm_v14_m17_judge_ro","mode":"SUT_READ_ONLY_EVAL_APPEND_ONLY","scope":["registered_synthetic_run_id"],"approval_status":"NOT_APPROVED"},
+    {"port_id":"M17JudgeReadPort","module_owner":"M17","caller_role":"dedicated_fm_v14_m17_judge_ro","mode":"SUT_READ_ONLY","scope":["registered_synthetic_run_id"],"approval_status":"NOT_APPROVED"},
     {"port_id":"M05ReceiptReviewPort","module_owner":"M05","caller_role":"fm_v14_m17","mode":"READ_ONLY","scope":["tenant_id","subject_person_id","receipt_ref"],"approval_status":"NOT_APPROVED"},
     {"port_id":"M16HistoricalReleaseReviewPort","module_owner":"M16","caller_role":"fm_v14_m17","mode":"READ_ONLY","scope":["tenant_id","graph_release_ref","purpose"],"approval_status":"NOT_APPROVED"}
+  ],
+  "write_ports": [
+    {"port_id":"M17EvalAppendPort","module_owner":"M17","caller_role":"dedicated_m17_eval_append","target":"isolated_eval_store_only","mode":"APPEND_ONLY","may_write_sut":false,"approval_status":"NOT_APPROVED"}
   ]
 }
 ```
 
-以上为增量片段；保留当前 Registry 的 contract_version/status/sql_enforcement/slice_isolation。read_ports 必须增加机器校验，不能只写文档。
+以上为增量片段；保留当前 Registry 的 contract_version/status/sql_enforcement/slice_isolation。read_ports/write_ports 必须增加机器校验，不能只写文档；Judge SUT READ ONLY 与 Eval Store APPEND ONLY 必须使用分离的权限边界，不能把二者合并成同一SUT角色。
 
 ### 7.3 必须补充的模型/物理对象关联
 
