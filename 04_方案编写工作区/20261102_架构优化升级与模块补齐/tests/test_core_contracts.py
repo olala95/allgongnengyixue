@@ -46,6 +46,15 @@ def policy(**changes):
 class IdentityAndFacts(unittest.TestCase):
     def test_fact_keeps_decimal_zero(self):
         self.assertEqual(fact(normalized_value=Decimal('0')).normalized_value,Decimal('0'))
+    def test_source_context_kind_defaults_to_unknown(self):
+        self.assertEqual(fact().source_context_kind,'UNKNOWN')
+
+    def test_source_context_kind_accepts_registered_values(self):
+        for value in ['REPORT_FIELD','SPECIMEN','COLLECTION_EVENT','DEVICE_SESSION','SELF_REPORTED_EVENT','OTHER_VERIFIED','UNKNOWN']:
+            with self.subTest(value=value): self.assertEqual(fact(source_context_kind=value).source_context_kind,value)
+
+    def test_source_context_kind_rejects_unregistered_value(self):
+        with self.assertRaises(ValueError): fact(source_context_kind='PANEL_GROUP')
     def test_fact_rejects_hypothesis_discriminator(self):
         with self.assertRaises(ValueError):fact(record_kind='HYPOTHESIS')
     def test_fact_rejects_ai_extension(self):

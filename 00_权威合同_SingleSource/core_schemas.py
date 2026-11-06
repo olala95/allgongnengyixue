@@ -18,7 +18,7 @@ from pydantic import (
     field_validator, model_validator,
 )
 
-CONTRACT_VERSION = "1.4.0-candidate.2"
+CONTRACT_VERSION = "1.4.0-candidate.3"
 BASELINE_RELEASE = "ARCH-20261102-V1.4-CANDIDATE"
 
 
@@ -144,6 +144,7 @@ class FactVersion(Contract):
     metric_code: OpaqueValue
     source_ref: OpaqueValue
     source_context_ref: OpaqueValue
+    source_context_kind: Literal["REPORT_FIELD", "SPECIMEN", "COLLECTION_EVENT", "DEVICE_SESSION", "SELF_REPORTED_EVENT", "OTHER_VERIFIED", "UNKNOWN"] = "UNKNOWN"
     source_tier: SourceTier
     source_origin: OpaqueValue
     ingestion_method: OpaqueValue
