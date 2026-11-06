@@ -1,8 +1,8 @@
 {
-  "status": "FULL_TEXT_EXTRACTED_AND_INDEXED",
+  "status": "SANITIZED_PUBLIC_VIEW",
   "semantic_review": "见逐文件缺陷定位表；提取成功不等于设计通过",
   "source_files": 122,
-  "source_characters": 2110928,
+  "source_characters": null,
   "protected_files": 122,
   "files": [
     {
@@ -919,11 +919,13 @@
     },
     {
       "id": "S115",
-      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
-      "sha256": "ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f",
-      "bytes": 57928,
-      "characters": 18163,
-      "extra_parts": 2
+      "path": "JUDGE_PRIVATE_SOURCE_01",
+      "sha256": null,
+      "bytes": null,
+      "characters": null,
+      "extra_parts": 2,
+      "fingerprint_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
+      "status": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
     },
     {
       "id": "S116",
@@ -981,5 +983,9 @@
       "characters": 37106,
       "extra_parts": 0
     }
-  ]
+  ],
+  "original_audit_status": "FULL_TEXT_EXTRACTED_AND_INDEXED",
+  "withheld_private_source_records": 1,
+  "withheld_private_hash_occurrences": 2,
+  "private_integrity_evidence_location": "JUDGE_PRIVATE_MANIFEST"
 }

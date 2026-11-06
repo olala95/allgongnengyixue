@@ -35,7 +35,7 @@ class SplitJudgeDatasetTests(unittest.TestCase):
         members = {
             "README.md": b"synthetic fixture",
             "agent_visible.json": json.dumps(visible).encode(),
-            "oracle_private.json": json.dumps(oracle).encode(),
+            splitter.ORACLE_MEMBER_NAME: json.dumps(oracle).encode(),
             "manifest.json": json.dumps({"version": "v0.1", "synthetic_only": True, "real_agent_tested": False}).encode(),
         }
         if extra:
@@ -68,17 +68,20 @@ class SplitJudgeDatasetTests(unittest.TestCase):
                 self.assertFalse(manifest["business_agent_direct_mount"])
                 self.assertNotIn("oracle_private_json", manifest)
             with zipfile.ZipFile(judge) as z:
-                self.assertEqual(set(z.namelist()), {"README_JUDGE_PRIVATE.md", "oracle_private.json", "source_bundle_original.zip", "source_hidden_truth_design.docx", "manifest.judge.json"})
-                self.assertIn(b"DO_NOT_LEAK", z.read("oracle_private.json"))
-                self.assertEqual(z.read("source_hidden_truth_design.docx"), docx.read_bytes())
-                with zipfile.ZipFile(z.open("source_bundle_original.zip")) as original:
-                    self.assertIn("oracle_private.json", original.namelist())
+                self.assertEqual(set(z.namelist()), {"README_JUDGE_PRIVATE.md", splitter.ORACLE_MEMBER_NAME, splitter.PRIVATE_SOURCE_ARCHIVE_MEMBER, splitter.PRIVATE_SOURCE_DOCX_MEMBER, "manifest.judge.json"})
+                self.assertIn(b"DO_NOT_LEAK", z.read(splitter.ORACLE_MEMBER_NAME))
+                self.assertEqual(z.read(splitter.PRIVATE_SOURCE_DOCX_MEMBER), docx.read_bytes())
+                with zipfile.ZipFile(z.open(splitter.PRIVATE_SOURCE_ARCHIVE_MEMBER")) as original:
+                    self.assertIn(splitter.ORACLE_MEMBER_NAME, original.namelist())
                     self.assertIn("agent_visible.json", original.namelist())
                 private_manifest = json.loads(z.read("manifest.judge.json"))
                 self.assertEqual(private_manifest["business_agent_access"], "DENY")
             receipt = json.loads(Path(result["agent_package_receipt"]).read_text(encoding="utf-8"))
             self.assertNotIn("oracle_private_json", receipt)
             self.assertNotIn("oracle_sha256", receipt)
+            self.assertNotIn("source_archive_sha256", manifest)
+            self.assertNotIn("source_archive_sha256", receipt)
+            self.assertNotIn("source_archive_sha256", result)
             self.assertEqual(receipt["status"], "PACKAGED_NOT_ACL_VERIFIED")
 
     def test_rejects_source_archive_sha_mismatch(self):
@@ -119,7 +122,7 @@ class SplitJudgeDatasetTests(unittest.TestCase):
             with zipfile.ZipFile(source, "w", compression=zipfile.ZIP_DEFLATED) as z:
                 z.writestr("README.md", b"synthetic fixture")
                 z.writestr("../agent_visible.json", b"{}")
-                z.writestr("oracle_private.json", b"{}")
+                z.writestr(splitter.ORACLE_MEMBER_NAME, b"{}")
                 z.writestr("manifest.json", b"{}")
             with self.assertRaisesRegex(ValueError, "unsafe archive path"):
                 splitter.load_source_archive(source, "")

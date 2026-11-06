@@ -11,25 +11,25 @@
     "bytes": 14330
   },
   {
-    "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
+    "path": "JUDGE_PRIVATE_SOURCE_01",
     "sha256": null,
-    "bytes": 57928,
-    "extracted_chars": 16097,
+    "bytes": null,
+    "extracted_chars": null,
     "storage_class": "JUDGE_PRIVATE_SOURCE",
-    "migrated_to_repository": "olala95/allgongnengyixue-judge-private",
-    "migrated_to_path": "datasets/health-management-agent-10x30/v0.1/source_hidden_truth_design.docx",
+    "migrated_to_repository": "JUDGE_PRIVATE_REPOSITORY",
+    "migrated_to_path": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
     "migration_status": "COPIED_AND_SHA256_VERIFIED",
-    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
+    "history_purge_status": "WITHHELD_IN_RESTRICTED_EVIDENCE; STAGE_A2_REQUIRED",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
     "current_tree_status": "ABSENT_FROM_ALL_21_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
-      "refs/pull/1/head",
-      "refs/pull/2/merge",
-      "refs/pull/3/merge",
-      "refs/pull/7/head",
-      "refs/pull/8/head",
-      "refs/pull/10/head"
+      "WITHHELD_REF_01",
+      "WITHHELD_REF_02",
+      "WITHHELD_REF_03",
+      "WITHHELD_REF_04",
+      "WITHHELD_REF_05",
+      "WITHHELD_REF_06"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
     "pr_ref_scan_count": 17,
@@ -46,45 +46,43 @@
     "branch_tip_scan_count": 21,
     "branch_tip_audit_checked_at": "2026-11-05",
     "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY",
-    "private_integrity_record": "Private Judge manifest.judge.json only"
+    "private_integrity_record": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
+    "git_blob_sha": null,
+    "path_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
   },
   {
-    "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
+    "path": "JUDGE_PRIVATE_SOURCE_02",
     "sha256": null,
-    "bytes": 21367,
+    "bytes": null,
     "members": [
       {
-        "name": "README.md",
-        "bytes": 1062
+        "member_id": "PRIVATE_MEMBER_01"
       },
       {
-        "name": "agent_visible.json",
-        "bytes": 55612
+        "member_id": "PRIVATE_MEMBER_02"
       },
       {
-        "name": "oracle_private.json",
-        "bytes": 164142
+        "member_id": "PRIVATE_MEMBER_03"
       },
       {
-        "name": "manifest.json",
-        "bytes": 222
+        "member_id": "PRIVATE_MEMBER_04"
       }
     ],
     "storage_class": "JUDGE_PRIVATE_SOURCE",
-    "migrated_to_repository": "olala95/allgongnengyixue-judge-private",
-    "migrated_to_path": "datasets/health-management-agent-10x30/v0.1/source_bundle_original.zip",
+    "migrated_to_repository": "JUDGE_PRIVATE_REPOSITORY",
+    "migrated_to_path": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
     "migration_status": "COPIED_AND_SHA256_VERIFIED",
-    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
+    "history_purge_status": "WITHHELD_IN_RESTRICTED_EVIDENCE; STAGE_A2_REQUIRED",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
     "current_tree_status": "ABSENT_FROM_ALL_21_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
-      "refs/pull/1/head",
-      "refs/pull/2/merge",
-      "refs/pull/3/merge",
-      "refs/pull/7/head",
-      "refs/pull/8/head",
-      "refs/pull/10/head"
+      "WITHHELD_REF_01",
+      "WITHHELD_REF_02",
+      "WITHHELD_REF_03",
+      "WITHHELD_REF_04",
+      "WITHHELD_REF_05",
+      "WITHHELD_REF_06"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
     "pr_ref_scan_count": 17,
@@ -101,7 +99,9 @@
     "branch_tip_scan_count": 21,
     "branch_tip_audit_checked_at": "2026-11-05",
     "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY",
-    "private_integrity_record": "Private Judge manifest.judge.json only"
+    "private_integrity_record": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
+    "git_blob_sha": null,
+    "path_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
   },
   {
     "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\03_F01_用户接入与渐进建档\\健康管理Agent_F01_V0.6静态审查结果与结构化验收用例.json",
@@ -187,21 +187,21 @@
     "bytes": 80996
   },
   {
-    "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\archive_oracle_private.json.txt",
+    "path": "JUDGE_PRIVATE_SOURCE_03",
     "sha256": null,
     "git_blob_sha": null,
-    "bytes": 168121,
-    "content_class": "JUDGE_PRIVATE_ORACLE_TEXT_DERIVATIVE",
+    "bytes": null,
+    "content_class": "JUDGE_PRIVATE_SOURCE_OR_DERIVATIVE",
     "storage_class": "JUDGE_PRIVATE_DERIVATIVE",
     "migration_status": "NOT_COPIED_DUPLICATE_SOURCE",
-    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
+    "history_purge_status": "WITHHELD_IN_RESTRICTED_EVIDENCE; STAGE_A2_REQUIRED",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
     "current_tree_status": "ABSENT_FROM_ALL_21_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
-      "refs/pull/1/head",
-      "refs/pull/2/merge",
-      "refs/pull/8/head"
+      "WITHHELD_REF_01",
+      "WITHHELD_REF_02",
+      "WITHHELD_REF_03"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
     "pr_ref_scan_count": 17,
@@ -218,24 +218,25 @@
     "branch_tip_scan_count": 21,
     "branch_tip_audit_checked_at": "2026-11-05",
     "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY",
-    "private_integrity_record": "Private Judge manifest.judge.json / restricted local evidence only"
+    "private_integrity_record": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
+    "path_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
   },
   {
-    "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt",
+    "path": "JUDGE_PRIVATE_SOURCE_04",
     "sha256": null,
     "git_blob_sha": null,
-    "bytes": 34554,
-    "content_class": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
+    "bytes": null,
+    "content_class": "JUDGE_PRIVATE_SOURCE_OR_DERIVATIVE",
     "storage_class": "JUDGE_PRIVATE_DERIVATIVE",
     "migration_status": "NOT_COPIED_DUPLICATE_SOURCE",
-    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
+    "history_purge_status": "WITHHELD_IN_RESTRICTED_EVIDENCE; STAGE_A2_REQUIRED",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
     "current_tree_status": "ABSENT_FROM_ALL_21_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
-      "refs/pull/1/head",
-      "refs/pull/2/merge",
-      "refs/pull/8/head"
+      "WITHHELD_REF_01",
+      "WITHHELD_REF_02",
+      "WITHHELD_REF_03"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
     "pr_ref_scan_count": 17,
@@ -252,24 +253,25 @@
     "branch_tip_scan_count": 21,
     "branch_tip_audit_checked_at": "2026-11-05",
     "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY",
-    "private_integrity_record": "Private Judge manifest.judge.json / restricted local evidence only"
+    "private_integrity_record": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
+    "path_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
   },
   {
-    "path": "99_审阅缓存\\review_work\\text\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+    "path": "JUDGE_PRIVATE_SOURCE_05",
     "sha256": null,
     "git_blob_sha": null,
-    "bytes": 36307,
-    "content_class": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
+    "bytes": null,
+    "content_class": "JUDGE_PRIVATE_SOURCE_OR_DERIVATIVE",
     "storage_class": "JUDGE_PRIVATE_DERIVATIVE",
     "migration_status": "NOT_COPIED_DUPLICATE_SOURCE",
-    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
+    "history_purge_status": "WITHHELD_IN_RESTRICTED_EVIDENCE; STAGE_A2_REQUIRED",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
     "current_tree_status": "ABSENT_FROM_ALL_21_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
-      "refs/pull/1/head",
-      "refs/pull/2/merge",
-      "refs/pull/8/head"
+      "WITHHELD_REF_01",
+      "WITHHELD_REF_02",
+      "WITHHELD_REF_03"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
     "pr_ref_scan_count": 17,
@@ -286,24 +288,25 @@
     "branch_tip_scan_count": 21,
     "branch_tip_audit_checked_at": "2026-11-05",
     "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY",
-    "private_integrity_record": "Private Judge manifest.judge.json / restricted local evidence only"
+    "private_integrity_record": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
+    "path_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
   },
   {
-    "path": "99_审阅缓存\\重新提取\\sources\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+    "path": "JUDGE_PRIVATE_SOURCE_06",
     "sha256": null,
     "git_blob_sha": null,
-    "bytes": 36400,
-    "content_class": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
+    "bytes": null,
+    "content_class": "JUDGE_PRIVATE_SOURCE_OR_DERIVATIVE",
     "storage_class": "JUDGE_PRIVATE_DERIVATIVE",
     "migration_status": "NOT_COPIED_DUPLICATE_SOURCE",
-    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
+    "history_purge_status": "WITHHELD_IN_RESTRICTED_EVIDENCE; STAGE_A2_REQUIRED",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
     "current_tree_status": "ABSENT_FROM_ALL_21_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
-      "refs/pull/1/head",
-      "refs/pull/2/merge",
-      "refs/pull/8/head"
+      "WITHHELD_REF_01",
+      "WITHHELD_REF_02",
+      "WITHHELD_REF_03"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
     "pr_ref_scan_count": 17,
@@ -320,24 +323,25 @@
     "branch_tip_scan_count": 21,
     "branch_tip_audit_checked_at": "2026-11-05",
     "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY",
-    "private_integrity_record": "Private Judge manifest.judge.json / restricted local evidence only"
+    "private_integrity_record": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
+    "path_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
   },
   {
-    "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\archive_agent_visible.json.txt",
+    "path": "JUDGE_PRIVATE_SOURCE_07",
     "sha256": null,
     "git_blob_sha": null,
-    "bytes": 57760,
-    "content_class": "SCENARIO_CONTROLLER_FULL_SCHEDULE_DERIVATIVE",
+    "bytes": null,
+    "content_class": "JUDGE_PRIVATE_SOURCE_OR_DERIVATIVE",
     "storage_class": "CONTROLLER_ONLY_DERIVATIVE",
     "migration_status": "DUPLICATE_CONTROLLER_INPUT_NOT_COPIED",
-    "history_purge_status": "LOCAL_STAGE_A_PARTIAL_7_DIRECT_PATHS_REMOVED_17_ARCHIVE_CHUNKS_REMAIN_STAGE_A2_REQUIRED_REMOTE_PUSH_NOT_RUN",
+    "history_purge_status": "WITHHELD_IN_RESTRICTED_EVIDENCE; STAGE_A2_REQUIRED",
     "access_control_status": "NOT_INDEPENDENTLY_VERIFIED",
     "current_tree_status": "ABSENT_FROM_ALL_21_BRANCH_TIPS",
     "pr_ref_visibility_status": "VISIBLE_IN_GITHUB_PR_REF_TREE",
     "pr_refs_with_exact_path": [
-      "refs/pull/1/head",
-      "refs/pull/2/merge",
-      "refs/pull/8/head"
+      "WITHHELD_REF_01",
+      "WITHHELD_REF_02",
+      "WITHHELD_REF_03"
     ],
     "pr_ref_audit_checked_at": "2026-11-05",
     "pr_ref_scan_count": 17,
@@ -353,7 +357,8 @@
     },
     "branch_tip_scan_count": 21,
     "branch_tip_audit_checked_at": "2026-11-05",
-    "fingerprint_visibility": "WITHHELD_CONTROLLER_ONLY_DERIVATIVE"
+    "fingerprint_visibility": "WITHHELD_CONTROLLER_ONLY_DERIVATIVE",
+    "path_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
   },
   {
     "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/controller_input/agent_visible.json",
