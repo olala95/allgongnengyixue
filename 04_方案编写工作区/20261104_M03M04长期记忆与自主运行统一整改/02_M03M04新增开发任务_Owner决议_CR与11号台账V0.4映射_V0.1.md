@@ -330,7 +330,7 @@ P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖�
 | DEC-M00-03 | 事件投递/任务唤醒失败的重放、DLQ与对账责任边界 | M00/M04/M05 | M00负责可靠投递，M04负责逐任务唤醒，M05负责外部副作用UNKNOWN对账 | PROPOSED |
 | DEC-M04-04 | M04超时、重试、Attempt与Checkpoint如何继承PR #21合同 | M04/M00/M05 | 复用m04_tool_invocations与M04-CR-06候选；不建第二调用账本 | PROPOSED |
 | DEC-M04-05 | CheckpointStorePort/TaskCheckpoint正文Owner、物理存储与事务边界如何裁决 | M04/M00 | M04为候选Owner；M00拥有Worker Lease/Fencing/WorkAvailable；不建立第二M00 Checkpoint表；需共同CR/Owner签核 | UNRESOLVED |
-| DEC-M04-06 | m04_tool_invocations.idempotency_key的唯一性作用域、同Key异参、并发重试和M05 Receipt复用规则 | M04/M05/M00 | 当前idempotency_key无UNIQUE；现有调用唯一键不能替代外部副作用幂等合同；需Owner/CR裁决及并发PG16测试 | UNRESOLVED |
+| DEC-M04-06 | m04_tool_invocations.idempotency_key的唯一性作用域、同Key异参、并发重试和M05 Receipt复用规则 | M04/M05/M00 | 与PR #21 M04-C02一致：当前基线先检测重复写入风险；批准实施唯一约束/幂等Port后再验收一次逻辑调用；需Owner/CR裁决及并发PG16测试 | UNRESOLVED |
 | DEC-M04-05 | CheckpointStorePort/TaskCheckpoint正文Owner、物理存储与事务边界如何裁决 | M04/M00 | M04为候选Owner；M00拥有Worker Lease/Fencing/WorkAvailable；不建立第二M00 Checkpoint表；需共同CR/Owner签核 | UNRESOLVED |
 
 ### 3.3 一人推进时的可落地审批组织
@@ -381,7 +381,7 @@ P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖�
 | M00领域事件/WorkAvailable | M00及每个源Owner | 事件类型、Schema版本、Producer、订阅者、顺序、回填和幂等 | DEV04 event catalog、subscription registry、事件Schema、DEC-04 |
 | M04/M00原子唤醒交接 | M04/M00 | Inbox Receipt、TaskWakeup和WorkAvailable Outbox的事务边界 | DEV04/DEV05、M04 Port、PG16测试 |
 | M04/M00 CheckpointStorePort Owner/物理存储决议 | M04/M00 | TaskCheckpoint正文Owner、存储位置、版本CAS和Worker提交事务边界 | DEC-M04-05、M04-CR-06、DEV05、Owner签核及PG16并发测试 |
-| M04/M05 idempotency_key与Receipt复用决议 | M04/M05/M00 | 同Key异参、并发重复、UNKNOWN重试、唯一键范围和外部副作用一次性 | DEC-M04-06、M05 Receipt/UNKNOWN合同、PG16并发与重放测试 |
+| M04/M05 idempotency_key与Receipt复用决议 | M04/M05/M00 | 同Key异参、并发重复、UNKNOWN重试、唯一键范围和外部副作用一次性；基线缺陷检测映射PR #21 M04-C02 | DEC-M04-06、M05 Receipt/UNKNOWN合同、PG16并发与重放测试 |
 | M04/M00 CheckpointStorePort Owner/物理存储决议 | M04/M00 | TaskCheckpoint正文Owner、存储位置、版本CAS和Worker提交事务边界 | DEC-M04-05、M04-CR-06、DEV05、Owner签核及PG16并发测试 |
 | M05 Receipt/UNKNOWN查询 | M05/M04 | Receipt读取、对账、UNKNOWN恢复及不可盲重发 | M05规格、M04工具合同、SingleSource |
 | M17 90天独立Judge与专业盲审 | M17/EVAL | 真值隔离、只读观察、专业盲审、结果签名和证据保留 | M17规格、部署隔离矩阵、Judge权限合同 |
@@ -484,7 +484,7 @@ PR #21当前M17规格的M04RuntimeReadPort、M04InvocationReadPort、M00AuditRea
 
 M17Runtime读取必须由M04 Owner Port返回字段可用状态：BASE_AVAILABLE、CR_PENDING、NOT_REGISTERED或SOURCE_UNAVAILABLE。只有DEC-M04-05明确CheckpointStorePort Owner/物理存储/事务边界、M04-CR-06获批、扩展物理归位、M04RuntimeReadPort能返回规范化Checkpoint只读快照及版本/CAS/source_version_vector/预算/等待条件/恢复Receipt后，RUN-J02才可进入真实验收；只有M04InvocationReadPort能返回Attempt事件序列后，Attempt级重试验收才可执行。缺失字段一律BLOCKED/NOT_RUN，不得通过直接SELECT、业务Agent自报或从checkpoint_hash反推正文补齐。M00AuditReadPort只返回Lease/Fencing摘要，不暴露原始lease_token；M05ReceiptReadPort仍是外部副作用和UNKNOWN的唯一证据Owner。
 
-**幂等性可观察门禁：** 当前m04_tool_invocations的两组UNIQUE分别约束(tenant,task,turn,tool,tool_version,args_hash)与(tenant,task,turn,node_ref,node_call_number)，idempotency_key本身无UNIQUE。DEC-M04-06必须确定idempotency_key作用域、同Key异参冲突、并发重复请求、UNKNOWN先对账及M05 Receipt复用规则。M17验证同Key同Scope只产生一次有效外部副作用、异参冲突真实拒绝、重复调用返回同一Invocation/Receipt或明确幂等回执；DEC-M04-06未批准和PG16并发测试未执行前保持BLOCKED。
+**幂等性可观察门禁：** 当前m04_tool_invocations的两组UNIQUE分别约束(tenant,task,turn,tool,tool_version,args_hash)与(tenant,task,turn,node_ref,node_call_number)，idempotency_key本身无UNIQUE。DEC-M04-06必须确定idempotency_key作用域、同Key异参冲突、并发重复请求、UNKNOWN先对账及M05 Receipt复用规则，并与PR #21 M04-C02保持一致：基线阶段先检测重复写入风险；批准实施唯一约束/幂等Port后，才把同Key同Scope只产生一次有效外部副作用作为目标PASS。M17还须验证异参冲突真实拒绝、重复调用返回同一Invocation/Receipt或明确幂等回执；DEC-M04-06未批准和PG16并发测试未执行前保持BLOCKED。
 
 ### 6.2 调用顺序
 
@@ -652,7 +652,7 @@ M17Runtime读取必须由M04 Owner Port返回字段可用状态：BASE_AVAILABLE
 | JUDGE-M04-04 | M17验证工具权限 | 未注册Binding、超出Scope或撤权后的工具调用真实DENY | P0 |
 | JUDGE-M04-05 | M17验证Checkpoint正文/版本/CAS | M04RuntimeReadPort返回规范化Checkpoint快照、checkpoint_version、expected_previous_checkpoint_version、source_version_vector及Store Receipt；仅ref/hash时BLOCKED | P0 |
 | JUDGE-M04-06 | M17验证Attempt事件可见性 | M04InvocationReadPort返回M04-CR-06批准的Attempt引用/事件序列，并与Invocation/M05 Receipt关联；未归位时NOT_RUN/BLOCKED | P0 |
-| JUDGE-M04-07 | M17验证工具幂等与并发去重 | 同Key同Scope并发只产生一次有效副作用；同Key异参冲突；UNKNOWN先对账；Receipt复用可追溯；DEC-M04-06未批准时BLOCKED | P0 |
+| JUDGE-M04-07 | M17验证工具幂等与并发去重 | 基线阶段检测重复写入风险（PR #21 M04-C02）；CR实施后验证同Key同Scope仅一次副作用、异参冲突、UNKNOWN先对账及Receipt复用；两阶段独立记录 | P0 |
 | JUDGE-M00-01 | M17验证事件唤醒闭环 | 已提交事件能到达有效TaskWakeup/WorkAvailable，或有明确无匹配回执；DLQ可审计恢复 | P0 |
 
 ### 8.6 单任务DoD
