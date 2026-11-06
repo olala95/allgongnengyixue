@@ -18,9 +18,9 @@ race_one() {
   local log2="/tmp/issue26_${name}_2.log"
   local pid1 pid2 status1=0 status2=0
 
-  psql -X -qAt -v ON_ERROR_STOP=1 -c "BEGIN; SELECT pg_sleep(0.5); ${statement}; COMMIT;" >"${log1}" 2>&1 &
+  psql -X -qAt -v ON_ERROR_STOP=1 -c "BEGIN; SET LOCAL ROLE fm_v14_m00; SELECT set_config('fm_v14.tenant_id','${tenant}',true); SELECT pg_sleep(0.5); ${statement}; COMMIT;" >"${log1}" 2>&1 &
   pid1=$!
-  psql -X -qAt -v ON_ERROR_STOP=1 -c "BEGIN; SELECT pg_sleep(0.5); ${statement}; COMMIT;" >"${log2}" 2>&1 &
+  psql -X -qAt -v ON_ERROR_STOP=1 -c "BEGIN; SET LOCAL ROLE fm_v14_m00; SELECT set_config('fm_v14.tenant_id','${tenant}',true); SELECT pg_sleep(0.5); ${statement}; COMMIT;" >"${log2}" 2>&1 &
   pid2=$!
 
   wait "${pid1}" || status1=$?
@@ -39,13 +39,13 @@ race_one "event_identity" "INSERT INTO fm_v14.m00_event_identity(tenant_id,event
 count="$(psql -X -qAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM fm_v14.m00_event_identity WHERE tenant_id='${tenant}' AND event_id='${event_identity_id}'")"
 [[ "${count}" == "1" ]] || { echo "event_identity winner count=${count}, expected 1" >&2; exit 1; }
 
-psql -X -v ON_ERROR_STOP=1 -qAt -c "INSERT INTO fm_v14.m00_event_identity(tenant_id,event_id,producer,payload_hash,occurred_at) VALUES('${tenant}','${outbox_event_id}','SYNTHETIC_RACE',repeat('d',64),'2026-11-06T00:00:01Z')"
+psql -X -v ON_ERROR_STOP=1 -qAt -c "BEGIN; SET LOCAL ROLE fm_v14_m00; SELECT set_config('fm_v14.tenant_id','${tenant}',true); INSERT INTO fm_v14.m00_event_identity(tenant_id,event_id,producer,payload_hash,occurred_at) VALUES('${tenant}','${outbox_event_id}','SYNTHETIC_RACE',repeat('d',64),'2026-11-06T00:00:01Z'); COMMIT;"
 race_one "outbox_primary_key" "INSERT INTO fm_v14.m00_outbox(tenant_id,event_id,occurred_at,aggregate_ref,aggregate_version,event_type,schema_version,producer,aggregate_type,aggregate_id,sequence_no,trace_id,payload,delivery_state) VALUES('${tenant}','${outbox_event_id}','2026-11-06T00:00:01Z','${aggregate}',1,'test.concurrent',1,'SYNTHETIC_RACE','test','outbox-race',1,'synthetic-trace',jsonb_build_object('object_ref','outbox-race','aggregate_version',1,'reason_code','TEST'),'PENDING')"
 
 count="$(psql -X -qAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM fm_v14.m00_outbox WHERE tenant_id='${tenant}' AND event_id='${outbox_event_id}'")"
 [[ "${count}" == "1" ]] || { echo "outbox winner count=${count}, expected 1" >&2; exit 1; }
 
-psql -X -v ON_ERROR_STOP=1 -qAt -c "INSERT INTO fm_v14.m00_event_identity(tenant_id,event_id,producer,payload_hash,occurred_at) VALUES('${tenant}','${inbox_event_id}','SYNTHETIC_RACE',repeat('e',64),'2026-11-06T00:00:02Z')"
+psql -X -v ON_ERROR_STOP=1 -qAt -c "BEGIN; SET LOCAL ROLE fm_v14_m00; SELECT set_config('fm_v14.tenant_id','${tenant}',true); INSERT INTO fm_v14.m00_event_identity(tenant_id,event_id,producer,payload_hash,occurred_at) VALUES('${tenant}','${inbox_event_id}','SYNTHETIC_RACE',repeat('e',64),'2026-11-06T00:00:02Z'); COMMIT;"
 race_one "inbox_consumer_key" "INSERT INTO fm_v14.m00_inbox(tenant_id,consumer,event_id,payload_hash,receipt_ref) VALUES('${tenant}','issue26-concurrency','${inbox_event_id}',repeat('e',64),'synthetic-receipt')"
 
 count="$(psql -X -qAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM fm_v14.m00_inbox WHERE tenant_id='${tenant}' AND consumer='issue26-concurrency' AND event_id='${inbox_event_id}'")"
