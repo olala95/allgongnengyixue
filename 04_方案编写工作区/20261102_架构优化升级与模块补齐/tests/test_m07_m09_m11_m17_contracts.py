@@ -204,6 +204,10 @@ class M17ReceiptConstraintTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.work_item(state='CLOSED',assigned_actor_ref=c.ActorRef(value='SYN_REVIEWER'))
 
+    def test_work_item_rejects_invalid_role_reference(self):
+        with self.assertRaises(ValueError):
+            self.work_item(required_roles=('ROLE WITH SPACE',))
+
     def test_work_item_rejects_duplicate_roles_and_domains(self):
         with self.assertRaises(ValueError):
             self.work_item(required_roles=('ROLE_A','ROLE_A'))
