@@ -112,6 +112,7 @@ jobs:
       - name: Capture PostgreSQL client, server and SQL fingerprints
         run: |
           psql --version | tee gdec04-pg16-evidence/psql-version.txt
+          docker image inspect postgres:16 --format '{{index .RepoDigests 0}}' | tee gdec04-pg16-evidence/container-image-digest.txt
           psql -v ON_ERROR_STOP=1 -Atc "SELECT current_database(), current_setting('server_version_num')" \
             | tee gdec04-pg16-evidence/server-version.txt
           sha256sum \

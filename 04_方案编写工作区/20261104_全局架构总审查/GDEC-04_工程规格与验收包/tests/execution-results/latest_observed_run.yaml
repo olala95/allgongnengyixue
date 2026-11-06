@@ -1,0 +1,49 @@
+schema_version: 1
+suite_id: GDEC-04
+observed_at: "2026-11-06T00:39:18Z"
+classification: NOT_RUN_RUNNER_UNAVAILABLE
+workflow:
+  name: "GDEC-04 Static and PG16 Candidate Tests"
+  run_id: "42138385271"
+  run_url: "https://github.com/olala95/allgongnengyixue/actions/runs/42138385271"
+  event: "push"
+  status: "completed"
+  conclusion: "failure"
+  commit_sha: "582d37050db3d625ffa428f6dbc8f27c652c6745"
+  runner:
+    assigned: false
+    runner_id: 0
+    runner_name: null
+  jobs:
+    - name: "Validate GDEC-04 schemas, fixtures, matrix and ownership guards"
+      conclusion: "failure"
+      runner_id: 0
+      steps_executed: 0
+      test_result: NOT_RUN
+    - name: "Run the independent 40-case synthetic reference-model suite"
+      conclusion: "failure"
+      runner_id: 0
+      steps_executed: 0
+      test_result: NOT_RUN
+    - name: "Run disposable PostgreSQL 16 SingleSource and GDEC-04 regression"
+      conclusion: "failure"
+      runner_id: 0
+      steps_executed: 0
+      test_result: NOT_RUN
+pg16:
+  database: NOT_CREATED
+  server_version_num: NOT_RUN
+  container_image_digest: NOT_RUN
+  test_data_id: NOT_CREATED
+  ddl_sha256: NOT_RUN
+  sql_test_sha256: NOT_RUN
+  execution_logs: NOT_AVAILABLE
+  evidence_artifact: NOT_AVAILABLE
+acceptance:
+  static_contract_suite: NOT_RUN
+  synthetic_reference_model_40: NOT_RUN
+  pg16_single_source_ddl: NOT_RUN
+  pg16_gdec04_regression: NOT_RUN
+  end_to_end_76: NOT_RUN
+  independent_judge_m17: NOT_RUN
+interpretation: "GitHub reports conclusion=failure, but runner_id=0 and steps_executed=0 for every job. No assertion or database command ran; this is infrastructure unavailability, not a test failure and not a PASS."

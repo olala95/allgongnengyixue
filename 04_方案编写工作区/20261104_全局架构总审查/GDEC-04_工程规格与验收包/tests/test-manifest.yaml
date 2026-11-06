@@ -4,8 +4,8 @@ suite:
   data_policy: synthetic_only
   expected_test_cases: 76
   synthetic_reference_suite_cases: 40
-  synthetic_reference_suite_status: PASS_REFERENCE_MODEL
-  synthetic_reference_suite_result_label: PASS_REFERENCE_MODEL
+  synthetic_reference_suite_status: NOT_RUN_RUNNER_UNAVAILABLE
+  synthetic_reference_suite_result_label: NOT_RUN
   initial_status: NOT_RUN
   skip_policy: "Any P0 SKIP or NOT_RUN keeps the acceptance package HOLD."
   layers:
@@ -30,6 +30,7 @@ suite:
     - tests/fact01_05_field_crosswalk.csv
     - tests/fact01_05_physical_mapping_gaps.csv
     - tests/test_gdec04_40_synthetic.py
+    - tests/execution-results/latest_observed_run.yaml
     - tests/gdec04_candidate_schema.sql
     - tests/pg16_gdec04_regression.sql
   invariants:
@@ -69,16 +70,30 @@ suite:
     - stdout_stderr_redacted
     - independent_judge_receipt
   current_execution:
-    latest_workflow_run: "41860109149"
-    static_tests: PASS_59_TESTS
-    existing_m02_m01_pg16_regression: PASS_16_ASSERTIONS
-    gdec04_candidate_pg16_regression: PASS_40_NAMED_ASSERTIONS
-    synthetic_reference_suite: PASS_40_REFERENCE_MODEL_CASES
+    latest_workflow_run: "42138385271"
+    latest_workflow_url: "https://github.com/olala95/allgongnengyixue/actions/runs/42138385271"
+    commit_sha: "582d37050db3d625ffa428f6dbc8f27c652c6745"
+    runner_assigned: false
+    runner_id: 0
+    runner_name: null
+    executed_steps: 0
+    static_tests: NOT_RUN_RUNNER_UNAVAILABLE
+    existing_m02_m01_pg16_regression: NOT_RUN_RUNNER_UNAVAILABLE
+    gdec04_candidate_pg16_regression: NOT_RUN_RUNNER_UNAVAILABLE
+    synthetic_reference_suite: NOT_RUN_RUNNER_UNAVAILABLE
     full_76_scenario_matrix: NOT_RUN
     cross_module_tests: NOT_RUN
     longitudinal_simulation: NOT_RUN
     independent_judge: NOT_RUN
-    field_crosswalk: PASS_INVENTORY_216_FIELDS_145_MAPPED_71_CR_GAPS
-    generic_source_owner_placeholders: 0
+    field_crosswalk: INVENTORY_219_FIELDS_149_CANDIDATE_MAPPED_69_NOT_MAPPED_1_RESERVED
+    python_model_field_mapping: PARTIAL_22_OF_219
+    gdec04_candidate_objects_in_ownership_registry: 0
+    gdec04_candidate_objects_in_contract_manifest: 0
+    m00_outbox_ddl: BLOCKED_CR_16_INVALID_COLUMN_REFERENCES
+    pg_server_version_num: NOT_RUN
+    container_image_digest: NOT_RUN
+    ddl_sha256: NOT_RUN
+    sql_test_sha256: NOT_RUN
+    execution_artifact: NOT_AVAILABLE_RUNNER_UNAVAILABLE
     owner_cr_approval: NOT_APPROVED
     release: HOLD
