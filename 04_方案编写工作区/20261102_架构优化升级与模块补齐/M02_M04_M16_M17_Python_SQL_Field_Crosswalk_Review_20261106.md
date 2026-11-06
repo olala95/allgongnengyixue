@@ -1466,3 +1466,36 @@ Issue #11：P0_HOLD / NOT_RUN / NO_REMOTE_WRITE_AUTHORIZATION。
 | 最终状态 | NOT_APPROVED | NOT_APPROVED | NOT_APPROVED | PENDING |
 
 **本节状态：** 三项R03 CR与一项M17专业审核技术CR的决议包已形成；项目负责人仅确认方向；Owner/DB/Security 正式批准、权威源变更和 PG16 真实验收均未完成。
+
+
+### 14.6 M17剩余核心合同：单独跟踪 M17-CR-01 / Issue #25
+
+第5节已发现M17字段/约束、资质当前有效性、Owner ReadPort和Judge/Eval权限边界缺口。它们**不属于**R03-CR-01/04/07的批准范围，也不能混入Issue #11的Stage A2历史清理。为避免把M17缺口误判为已由三个功能CR覆盖，单独建立：
+
+[M17-CR-01：M17技术合同字段一致性、Owner ReadPort与独立验证权限闭环](https://github.com/olala95/allgongnengyixue/issues/25)
+
+**Issue #25当前状态：OPEN / CANDIDATE_DETAIL_V0.1 / CR_NOT_APPROVED / NO_SINGLE_SOURCE_CHANGE_AUTHORIZED。**
+
+| 字段/对象 | cleanup Before | M17-CR-01 After候选 | 迁移/兼容要求 |
+|---|---|---|---|
+| TechVerificationReceipt.plan_content_sha256 / dependency_sha256 | SQL TEXT NN，无64位小写hex CHECK；Python Sha256 | SQL增加64位小写hex CHECK；Python/Schema保持同一格式 | 先扫描历史非法值，不静默修复；异常进入REVIEW_REQUIRED |
+| TechVerificationReceipt.domain_coverage | SQL TEXT[] NN但缺非空/枚举CHECK；Python tuple缺min_length | SQL非空/唯一/受控枚举；Python Field(min_length=1) | 历史空数组/未知值保留并标记待复核，不伪造覆盖 |
+| M17TechAssertion / assertions JSONB | Python有逐项结构、mandatory/唯一性/PASS-FAIL校验；SQL主要检查array类型 | SQL逐项validator与Python同规则 | 历史Receipt先只读扫描；旧PASS不自动升级 |
+| ReviewWorkItem.tech_status | SQL固定TEXT 'PASS'并参与复合FK；Python/Schema缺字段 | Python/Schema Literal['PASS'] | 不改历史SQL值，重新生成Schema |
+| ProfessionalReviewDecision.tech_status | 同上 | 同上 | 同上 |
+| ReviewWorkItem状态前置条件 | Python要求ASSIGNED/IN_REVIEW/WAITING_FOR_INFO/PAUSED具备actor+credential；SQL guard缺等价检查 | SQL/Python状态前置条件一致 | 先扫描历史异常状态，不伪造资质引用 |
+| credential_attestations / credential_revocations / decision_revocations | SQL对象存在；Python typed model/Schema映射缺失 | MODULE_INTERNAL typed models或明确DB-only合同；决议写入时校验actor、有效期、撤回、role/domain/action/jurisdiction | 历史决定缺资质证据不自动补造；标记REVIEW_REQUIRED |
+| M17 ReadPort / Judge / Eval | Registry没有read_ports/write_ports；无完整Judge独立身份和Eval append-only实现 | subject/run-scoped最小ReadPort；Judge SUT READ ONLY；Eval独立APPEND ONLY身份 | 不读取私有Oracle；业务Agent/Codex/普通CI不得访问Oracle或修改Judge结果 |
+
+Owner/权限边界：
+- M17业务审核角色不等于Independent Judge；`fm_v14_m17`不得冒充Judge。
+- Judge SUT读取身份与Eval追加身份必须分离；Judge不得写SUT，Eval身份不得读取/修改私有Oracle。
+- M17 ReviewReadPort只能读取授权tenant/subject的最小列；M05 Receipt和M16历史Release必须通过各自Owner Port。
+- 当前Ownership Registry只有objects结构；若要登记read_ports/write_ports，必须先批准Registry格式版本扩展或等价机器可验证权限合同，不能直接塞入未定义键。
+- Issue #11继续独立P0 HOLD，负责Stage A2历史对象/私有指纹/远端refs/真实Oracle ACL治理；Issue #25负责M17业务与Judge运行时合同，不替代Issue #11。
+
+Issue #25必须覆盖六类测试：正向Receipt/资质/读取/Eval追加；负向mandatory断言缺失、重复assertion、PASS隐藏FAIL、非法SHA、资质失效/撤回、跨tenant、Judge写SUT、业务身份写Eval；边界valid_from/valid_until与SHA长度；并发撤权与decision CAS；权限ALLOW/DENY；M11激活二次校验和历史Receipt回归。PG16仅在一次性合成数据库执行，真实身份/ACL还需私有Judge边界证据。当前均NOT_RUN。
+
+**M17-CR-01签核：** M17 Owner、DB/Security Owner、项目负责人决议、正式CR编号、批准Blob SHA、迁移/回滚负责人均待真实填写；当前NOT_APPROVED。
+
+**PR #21总阻断更新：** 三项R03功能CR（#18/#19/#20）之外，M17字段/权限合同还需Issue #25；Issue #11仍独立P0 HOLD。四项均未批准前，PR #21不能达到合并准入。
