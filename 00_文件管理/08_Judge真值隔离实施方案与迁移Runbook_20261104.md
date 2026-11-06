@@ -447,7 +447,7 @@ foreach ($fp in $extraFingerprints) {
 $fingerprints = @($fingerprints + $extraFingerprints | Sort-Object -Unique)
 if ($fingerprints.Count -lt 5) { throw 'STOP: fewer than five private fingerprints found; reconcile the private manifest.' }
 
-$rules = @($fingerprints | ForEach-Object { "literal:$($_)==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST" })
+$rules = @($fingerprints | ForEach-Object { "$($_)==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST" })
 Write-PrivateLines -FilePath $RulesFile -Lines $rules
 
 $freeze = Read-Host 'Confirm all remote writes/merges are frozen. Type REFS_FROZEN'
@@ -527,9 +527,9 @@ def read_rules(path):
         line = raw.strip()
         if not line:
             continue
-        if not line.startswith("literal:") or "==>" not in line:
+        if "==>" not in line:
             raise RuntimeError("invalid replacement rules")
-        value = line[len("literal:"):].split("==>", 1)[0].encode("ascii")
+        value = line.split("==>", 1)[0].encode("ascii")
         if not re.fullmatch(rb"(?:[0-9a-f]{40}|[0-9a-f]{64})", value, re.I):
             raise RuntimeError("invalid fingerprint rule")
         values.append(value.lower())
