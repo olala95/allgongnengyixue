@@ -33,7 +33,7 @@ DO $$ BEGIN
  IF NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgname='m11_activation_receipt_guard' AND NOT tgisinternal) OR NOT EXISTS(SELECT 1 FROM pg_trigger WHERE tgname='m17_professional_guard' AND NOT tgisinternal) THEN RAISE EXCEPTION 'PG-007 workflow guard missing'; END IF;
 END $$;
 
-DO $
+DO $m17$
 DECLARE pass_assertions jsonb; fail_assertions jsonb; missing_assertions jsonb;
 BEGIN
  pass_assertions:=jsonb_build_array(
@@ -58,7 +58,7 @@ BEGIN
  IF fm_v14.m17_text_array_unique_nonempty(ARRAY['ROLE WITH SPACE']) THEN RAISE EXCEPTION 'M17-011 invalid role reference accepted'; END IF;
  IF NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='fm_v14.m17_tech_verification_receipts'::regclass AND pg_get_constraintdef(oid) LIKE '%m17_tech_assertions_valid%') THEN RAISE EXCEPTION 'M17-009 receipt assertion CHECK missing'; END IF;
  IF NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='fm_v14.m17_review_work_items'::regclass AND pg_get_constraintdef(oid) LIKE '%ASSIGNED%') THEN RAISE EXCEPTION 'M17-010 assignment state CHECK missing'; END IF;
-END $;
+END $m17$;
 
 ROLLBACK;
 \echo Prepared 7 database assertions completed and rolled back.
