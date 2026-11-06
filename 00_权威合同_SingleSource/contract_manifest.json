@@ -113,8 +113,8 @@
     },
     {
       "path": "core_contracts.sql",
-      "bytes": 0,
-      "sha256": "2d59ac3b8198b7bbcc1d905f3c815211d12afc3fb6ecaf749c6d685a8c132333"
+      "bytes": 173232,
+      "sha256": "9d41d36bbfef6af2e7d0039fbd021e6d611804e4d070e34c38d534cc2b1eae71"
     },
     {
       "path": "core_schemas.py",
