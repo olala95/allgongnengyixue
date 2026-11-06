@@ -329,23 +329,23 @@ INSERT INTO fm_v14.m02_hfg_reconciliation_receipts(
 ) VALUES
  (fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000103',
   'proposal-syn-001',repeat('4',64),repeat('1',64),'MATCHED_NOT_COMMITTED',NULL,NULL,NULL,
-  'synthetic-actor-m02','["reconcile-evidence-001"]'::jsonb,clock_timestamp()),
+  '{"kind":"ACTOR","value":"synthetic-actor-m02"}'::jsonb,'["reconcile-evidence-001"]'::jsonb,clock_timestamp()),
  (fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000104',
   'proposal-syn-committed',repeat('5',64),repeat('2',64),'MATCHED_COMMITTED','decision-syn-committed',
-  'fact-version-syn-committed','event-syn-committed','synthetic-actor-m02',
+  'fact-version-syn-committed','event-syn-committed','{"kind":"ACTOR","value":"synthetic-actor-m02"}'::jsonb,
   '["reconcile-evidence-002"]'::jsonb,clock_timestamp()),
  (fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000105',
   'proposal-syn-processing',repeat('6',64),repeat('3',64),'STILL_PROCESSING',NULL,NULL,NULL,
-  'synthetic-actor-m02','["reconcile-evidence-003"]'::jsonb,clock_timestamp()),
+  '{"kind":"ACTOR","value":"synthetic-actor-m02"}'::jsonb,'["reconcile-evidence-003"]'::jsonb,clock_timestamp()),
  (fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000106',
   'proposal-syn-hash-mismatch',repeat('7',64),repeat('4',64),'HASH_MISMATCH',NULL,NULL,NULL,
-  'synthetic-actor-m02','["reconcile-evidence-004"]'::jsonb,clock_timestamp()),
+  '{"kind":"ACTOR","value":"synthetic-actor-m02"}'::jsonb,'["reconcile-evidence-004"]'::jsonb,clock_timestamp()),
  (fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000107',
   'proposal-syn-manual-review',repeat('8',64),repeat('5',64),'MANUAL_REVIEW',NULL,NULL,NULL,
-  'synthetic-actor-m02','["reconcile-evidence-005"]'::jsonb,clock_timestamp()),
+  '{"kind":"ACTOR","value":"synthetic-actor-m02"}'::jsonb,'["reconcile-evidence-005"]'::jsonb,clock_timestamp()),
  (fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000108',
   'proposal-syn-not-found',repeat('9',64),repeat('6',64),'NOT_FOUND_WITHIN_RETENTION',NULL,NULL,NULL,
-  'synthetic-actor-m02','["reconcile-evidence-006"]'::jsonb,clock_timestamp());
+  '{"kind":"ACTOR","value":"synthetic-actor-m02"}'::jsonb,'["reconcile-evidence-006"]'::jsonb,clock_timestamp());
 DO $reconciliation_assert$
 BEGIN
  IF (SELECT count(*) FROM fm_v14.m02_hfg_reconciliation_receipts)<>6 THEN
@@ -366,7 +366,7 @@ BEGIN
    resolution_code,original_receipt_ref,actor_ref,evidence_refs
   ) VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000109',
    'proposal-syn-invalid-not-committed',repeat('a',64),repeat('7',64),'MATCHED_NOT_COMMITTED',
-   'must-not-exist','synthetic-actor-m02','[]'::jsonb);
+   'must-not-exist','{"kind":"ACTOR","value":"synthetic-actor-m02"}'::jsonb,'[]'::jsonb);
   RAISE EXCEPTION 'G04-PG-047 MATCHED_NOT_COMMITTED accepted an original receipt';
  EXCEPTION WHEN check_violation THEN NULL;
  END;
@@ -376,7 +376,7 @@ BEGIN
    resolution_code,actor_ref,evidence_refs
   ) VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000110',
    'proposal-syn-invalid-unknown',repeat('b',64),repeat('8',64),'UNKNOWN',
-   'synthetic-actor-m02','[]'::jsonb);
+   '{"kind":"ACTOR","value":"synthetic-actor-m02"}'::jsonb,'[]'::jsonb);
   RAISE EXCEPTION 'G04-PG-048 UNKNOWN was accepted as a server resolution code';
  EXCEPTION WHEN check_violation THEN NULL;
  END;
@@ -386,7 +386,7 @@ BEGIN
    resolution_code,actor_ref,evidence_refs
   ) VALUES(fm_v14.ctx_tenant(),fm_v14.ctx_subject(),'00000000-0000-4000-8000-000000000111',
    'proposal-syn-invalid-duplicate-evidence',repeat('c',64),repeat('9',64),'STILL_PROCESSING',
-   'synthetic-actor-m02','["duplicate-ref","duplicate-ref"]'::jsonb);
+   '{"kind":"ACTOR","value":"synthetic-actor-m02"}'::jsonb,'["duplicate-ref","duplicate-ref"]'::jsonb);
   RAISE EXCEPTION 'G04-PG-049 duplicate evidence_refs were accepted';
  EXCEPTION WHEN check_violation THEN NULL;
  END;

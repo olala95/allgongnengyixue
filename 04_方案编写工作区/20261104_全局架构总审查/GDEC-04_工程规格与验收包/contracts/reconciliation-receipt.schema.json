@@ -69,9 +69,27 @@
       "uniqueItems": true
     },
     "actor_ref": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 160
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "ACTOR",
+          "default": "ACTOR",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^\\S+$",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "ActorRef",
+      "type": "object"
     }
   }
 }

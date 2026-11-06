@@ -295,7 +295,7 @@ class GDEC04ContractTests(unittest.TestCase):
             if physical.startswith("NOT_MAPPED"):
                 unmapped += 1
                 self.assertIn("CR", physical, row)
-        self.assertEqual(unmapped, 71)
+        self.assertEqual(unmapped, 69)
 
 
     def test_physical_mapping_gap_register_matches_crosswalk(self) -> None:
@@ -309,8 +309,8 @@ class GDEC04ContractTests(unittest.TestCase):
             if row["physical_column_mapping"].startswith("NOT_MAPPED")
         }
         actual = {(row["subdomain"], row["object"], row["field"]) for row in gaps}
-        self.assertEqual(len(gaps), 71)
-        self.assertEqual(len({row["gap_id"] for row in gaps}), 71)
+        self.assertEqual(len(gaps), 69)
+        self.assertEqual(len({row["gap_id"] for row in gaps}), 69)
         self.assertEqual(actual, expected)
         self.assertTrue(all(row["required_owner_decision"].strip() for row in gaps))
         self.assertTrue(all(row["approval_status"] in {"CANDIDATE_OWNER_REVIEW", "RESERVED_OWNER_DECISION"} for row in gaps))
@@ -342,13 +342,23 @@ class GDEC04ContractTests(unittest.TestCase):
             else:
                 self.assertIn(field, table)
         self.assertIn("evidence_refs jsonb", table)
-        self.assertIn("actor_ref text", table)
+        self.assertIn("actor_ref jsonb", table)
         self.assertIn("gdec04_is_unique_text_ref_array", ddl)
         self.assertIn("length(operation_ref) BETWEEN 1 AND 160", table)
-        self.assertIn("length(actor_ref) BETWEEN 1 AND 160", table)
+        self.assertIn("length(actor_ref->>'value') BETWEEN 1 AND 128", table)
         self.assertIn("MATCHED_COMMITTED", table)
         self.assertIn("MATCHED_NOT_COMMITTED", table)
         self.assertNotIn("'UNKNOWN'", table)
+
+    def test_reconciliation_receipt_actor_ref_matches_single_source_actor_ref(self) -> None:
+        receipt = self.load_schema("reconciliation-receipt.schema.json")
+        repo_root = ROOT.parents[2]
+        core = json.loads((repo_root / "00_权威合同_SingleSource" / "core_contracts.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(receipt["properties"]["actor_ref"], core["$defs"]["ActorRef"])
+        ddl = (TESTS / "gdec04_candidate_schema.sql").read_text(encoding="utf-8")
+        self.assertIn("actor_ref jsonb NOT NULL", ddl)
+        self.assertIn("actor_ref->>'kind'='ACTOR'", ddl)
+        self.assertIn("actor_ref->>'value'", ddl)
 
     def test_unknown_is_caller_observation_not_server_idempotency_state(self) -> None:
         ddl = (TESTS / "gdec04_candidate_schema.sql").read_text(encoding="utf-8")

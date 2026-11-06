@@ -94,7 +94,7 @@ UNKNOWN表示调用方没有收到确定结果，不表示服务端失败或成�
 - MANUAL_REVIEW：状态无法自动判定；
 - NOT_FOUND_WITHIN_RETENTION：超出可查范围，转人工，不自动创建新写入。
 
-ReconciliationReceipt记录reconciliation_ref、operation_ref、key hash、request_hash、resolution_code、original_receipt_ref、fact_version_ref、event_ref、checked_at、evidence_refs[]和actor_ref，不回显敏感原文或密钥。
+ReconciliationReceipt记录reconciliation_ref、operation_ref、key hash、request_hash、resolution_code、original_receipt_ref、fact_version_ref、event_ref、checked_at、evidence_refs[]和actor_ref，不回显敏感原文或密钥。actor_ref必须复用SingleSource的ActorRef对象形状（kind可省略，默认ACTOR；value为1至128字符的非空白不透明引用），不得改成自由文本或写入原始身份信息。
 
 ## 11. 冲突与更正
 
