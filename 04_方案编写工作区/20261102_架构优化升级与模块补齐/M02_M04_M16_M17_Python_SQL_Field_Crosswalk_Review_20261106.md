@@ -1356,7 +1356,7 @@ R03-CR-01、R03-CR-04、R03-CR-07已分别在对应Issue评论形成独立Owner�
 - 权限：M02 受控写；M04/M17 最小列只读；普通角色不得读取 HMAC/KMS key/原始来源身份。
 - 回归：FactVersion CAS、HFG 决策、FreshnessPolicy 租户/版本/审批状态不回退。
 
-签核：项目负责人方向 CONFIRMED；M02/M04 Owner、M17/Security/DB 审查 PENDING；正式 CR NOT_APPROVED；SingleSource 修改 NOT_AUTHORIZED；PG16 NOT_RUN。
+签核：M02/M04/M17 临时模块Owner（@olala95）已于2026-11-06作出范围内 PARTIAL_OWNER_APPROVED；DB/Security/Privacy审查 PENDING；正式CR整体仍未批准；SingleSource修改 NOT_AUTHORIZED；PG16 NOT_RUN。
 
 ### 14.2 R03-CR-04 / Issue #19：M04 执行合同、M16 Evidence Intelligence、双 Release 与 Receipt
 
@@ -1382,7 +1382,7 @@ R03-CR-01、R03-CR-04、R03-CR-07已分别在对应Issue评论形成独立Owner�
 - BFS：root 计入 discovered-state；per-depth frontier；max_expansions+1 哨兵；同 depth 稳定排序；跨 Release edge 拒绝；request/path/result SHA 黄金向量。
 - 回滚：兼容旧 DTO；保留历史调用；迁移失败可回滚；不得重放外部副作用。
 
-签核：项目负责人方向 CONFIRMED；M04/M16/M05/M00 Owner、DB/Security PENDING；P0-B M05 Receipt 决议依赖 PENDING；正式 CR NOT_APPROVED；SingleSource 修改 NOT_AUTHORIZED；PG16 NOT_RUN。
+签核：M04/M16/M17 临时模块Owner（@olala95）已于2026-11-06作出范围内 PARTIAL_OWNER_APPROVED；M05/M00/DB/Security/QA及P0-B Receipt决议仍PENDING；正式CR整体仍未批准；SingleSource修改 NOT_AUTHORIZED；PG16 NOT_RUN。
 
 ### 14.3 R03-CR-07 / Issue #20：生产 Release 与 synthetic queryable 隔离
 
@@ -1404,7 +1404,7 @@ R03-CR-01、R03-CR-04、R03-CR-07已分别在对应Issue评论形成独立Owner�
 - 并发/连接池：事务提交/回滚后，同连接下一事务、池中另一请求、session-level GUC 残留均不得放行。
 - 回滚：迁移中断可恢复；生产 Release 和生产数据不变；事务结束 switch 恢复默认。
 
-签核：项目负责人方向 CONFIRMED；M16/M00/DB/M04/M17/Security PENDING；正式 CR NOT_APPROVED；SingleSource 修改 NOT_AUTHORIZED；PG16 NOT_RUN。
+签核：M16/M04/M17 临时模块Owner（@olala95）已于2026-11-06作出范围内 PARTIAL_OWNER_APPROVED；M00/DB/Security/QA PENDING；正式CR整体仍未批准；SingleSource修改 NOT_AUTHORIZED；PG16 NOT_RUN。
 
 
 ### 14.4 Issue #5：专业审核与合格审核人前置条件（不另建重复技术 CR）
@@ -1431,19 +1431,18 @@ Issue #11：P0_HOLD / NOT_RUN / NO_REMOTE_WRITE_AUTHORIZATION。
 
 | 签核字段 | R03-CR-01 | R03-CR-04 | R03-CR-07 | M17-CR-01 |
 |---|---|---|---|
-| 正式 CR 编号 | 待登记 | 待登记 | 待登记 | 待登记 |
-| 项目负责人批准人/时间 | 待签 | 待签 | 待签 | 待签 |
-| 模块 Owner 角色/账号 | 待登记 | 待登记 | 待登记 | 待登记 |
-| Owner 决议 | PENDING | PENDING | PENDING | PENDING |
-| DB/Security 审查 | PENDING | PENDING | PENDING | PENDING |
-| 批准的基线 commit/Blob SHA | 待冻结 | 待冻结 | 待冻结 | 待冻结 |
-| 批准的目标文件/Blob SHA | 待生成 | 待生成 | 待生成 | 待生成 |
-| 回滚方案/批准人 | 待登记 | 待登记 | 待登记 | 待登记 |
+| 正式 CR 编号 | R03-CR-01 / #18 | R03-CR-04 / #19 | R03-CR-07 / #20 | M17-CR-01 / #25 |
+| 项目负责人/临时Owner决议 | @olala95 / INTERIM_OWNER / 2026-11-06 | @olala95 / INTERIM_OWNER / 2026-11-06 | @olala95 / INTERIM_OWNER / 2026-11-06 | @olala95 / INTERIM_OWNER / 2026-11-06 |
+| 模块Owner范围内决议 | M02/M04/M17 PARTIAL_OWNER_APPROVED | M04/M16/M17 PARTIAL_OWNER_APPROVED | M04/M16/M17 PARTIAL_OWNER_APPROVED | M17 PARTIAL_OWNER_APPROVED |
+| DB/Security/其他Owner审查 | PENDING | M00/M05/DB/Security/QA PENDING | M00/DB/Security/QA PENDING | M01/M03/M04/M05/M16/M11/DB/Security/QA按Port范围PENDING |
+| 批准的基线 commit/Blob SHA | cleanup `47433af0c0d7610f1176c55b8cd6d9ec4d6df024` / 5个核心Blob SHA见Issue #18 | cleanup `47433af0c0d7610f1176c55b8cd6d9ec4d6df024` / 7个Blob SHA见Issue #19 | cleanup `47433af0c0d7610f1176c55b8cd6d9ec4d6df024` / 5个Blob SHA见Issue #20 | cleanup `47433af0c0d7610f1176c55b8cd6d9ec4d6df024` / 5个核心Blob SHA见Issue #25 |
+| 批准的目标文件/Blob SHA | NOT_GENERATED | NOT_GENERATED | NOT_GENERATED | NOT_GENERATED |
+| 回滚方案/批准人 | 候选回滚原则已记录；DB/Security确认PENDING | 候选回滚原则已记录；M00/M05/DB确认PENDING | 候选回滚原则已记录；M00/DB/Security确认PENDING | 候选回滚原则已记录；DB/Security/M11确认PENDING |
 | 正向/负向/并发/权限测试 | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
 | 独立合成 PG16 | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
-| 最终状态 | NOT_APPROVED | NOT_APPROVED | NOT_APPROVED | NOT_APPROVED |
+| 最终状态 | PARTIAL_OWNER_APPROVED / EXTERNAL_OWNER_PENDING | PARTIAL_OWNER_APPROVED / EXTERNAL_OWNER_PENDING | PARTIAL_OWNER_APPROVED / EXTERNAL_OWNER_PENDING | PARTIAL_OWNER_APPROVED / EXTERNAL_OWNER_PENDING |
 
-**本节状态：** 三项R03 CR与一项M17专业审核技术CR的决议包已形成；项目负责人仅确认方向；Owner/DB/Security 正式批准、权威源变更和 PG16 真实验收均未完成。
+**本节状态：** 项目负责人已授权 @olala95 临时兼任M02/M04/M16/M17模块技术Owner；四项CR均已取得范围内PARTIAL_OWNER_APPROVED。未覆盖的M00/M01/M03/M05/M11/DB/Security/Privacy/QA依赖仍PENDING；权威源变更未授权，PG16真实验收未执行。
 
 
 ### 14.7 M17剩余核心合同：单独跟踪 M17-CR-01 / Issue #25
@@ -1452,7 +1451,7 @@ Issue #11：P0_HOLD / NOT_RUN / NO_REMOTE_WRITE_AUTHORIZATION。
 
 [M17-CR-01：M17技术合同字段一致性、Owner ReadPort与独立验证权限闭环](https://github.com/olala95/allgongnengyixue/issues/25)
 
-**Issue #25当前状态：OPEN / CANDIDATE_DETAIL_V0.1 / CR_NOT_APPROVED / NO_SINGLE_SOURCE_CHANGE_AUTHORIZED。**
+**Issue #25当前状态：OPEN / M17_SCOPE_PARTIAL_OWNER_APPROVED / EXTERNAL_OWNER_PENDING / NO_SINGLE_SOURCE_CHANGE_AUTHORIZED。**
 
 | 字段/对象 | cleanup Before | M17-CR-01 After候选 | 迁移/兼容要求 |
 |---|---|---|---|
@@ -1474,7 +1473,7 @@ Owner/权限边界：
 
 Issue #25必须覆盖六类测试：正向Receipt/资质/读取/Eval追加；负向mandatory断言缺失、重复assertion、PASS隐藏FAIL、非法SHA、资质失效/撤回、跨tenant、Judge写SUT、业务身份写Eval；边界valid_from/valid_until与SHA长度；并发撤权与decision CAS；权限ALLOW/DENY；M11激活二次校验和历史Receipt回归。PG16仅在一次性合成数据库执行，真实身份/ACL还需私有Judge边界证据。当前均NOT_RUN。
 
-**M17-CR-01签核：** M17 Owner、DB/Security Owner、项目负责人决议、正式CR编号、批准Blob SHA、迁移/回滚负责人均待真实填写；当前NOT_APPROVED。
+**M17-CR-01签核：** M17临时Owner @olala95 已于2026-11-06作出范围内PARTIAL_OWNER_APPROVED；M11、M01/M03/M04/M05/M16源Port、DB/Security、Privacy/QA及Issue #11安全边界仍PENDING；目标Blob SHA、PG16/ACL证据和实施授权未完成。
 
 **PR #21总阻断更新：** 三项R03功能CR（#18/#19/#20）之外，M17字段/权限合同还需Issue #25；Issue #11仍独立P0 HOLD。四项均未批准前，PR #21不能达到合并准入。
 
@@ -1485,7 +1484,7 @@ PR #16（当前HEAD `ada43c77ff2cef7c5222c844f9066c49a5dc3a5d`）已提出M03/M0
 
 | 接口/对象 | Owner与当前Before | PR #21需要的After响应合同 | 未满足时的M17状态 |
 |---|---|---|---|
-| M03MemoryViewReadPort | M03候选Owner；当前PR #21 M17 ReadPort矩阵未登记该Port | 经M17SUTReadPort代理；RunScope/M01 Guard绑定；固定query/field allowlist/max_rows；返回read_receipt_ref、query/result Hash、snapshot_ref、view_hash、source_version_vector、authorization_epoch、guard_receipt_ref、freshness_state、expires_at | M03/M17 Owner CR未批、Owner Adapter未实现或授权/来源版本不一致：BLOCKED |
+| M03MemoryViewReadPort | M03候选Owner；当前PR #21 M17 ReadPort矩阵未登记该Port | 经M17SUTReadPort代理；RunScope/M01 Guard绑定；固定query/field allowlist/max_rows；返回read_receipt_ref、query/result Hash、snapshot_ref、view_hash、source_version_vector、authorization_epoch、guard_receipt_ref、freshness_state、expires_at | M17 Judge消费端合同已获临时Owner范围内批准；M03源Owner/M01 Guard/DB Security及Owner Adapter未批准或未实现、授权/来源版本不一致：BLOCKED |
 | M04RuntimeReadPort | cleanup当前m04_tasks只有基础Task/PEV字段及checkpoint_ref/hash | 基础字段可BASE_AVAILABLE；Checkpoint规范化只读快照、版本/CAS、Plan/DAG、source_version_vector、预算/deadline/wait/stop及Store Receipt仅在DEC-M04-05 + M04-CR-06 + DEV05获批归位后返回 | 只有ref/hash：Checkpoint完整性断言BLOCKED |
 | M04InvocationReadPort | cleanup当前m04_tool_invocations只有基础Invocation身份/args hash/node_call/external_state/receipt_ref；idempotency_key无UNIQUE | 基础字段可BASE_AVAILABLE；Attempt引用、attempt_no、append-only事件序列仅在M04-CR-06获批归位后返回；幂等语义由DEC-M04-06/M05 Receipt合同证明 | Attempt未归位或幂等未批准：Attempt级/一次性副作用断言BLOCKED |
 | CheckpointStorePort | M04候选Owner；M00拥有Worker Lease/Fencing/WorkAvailable；M04/M00共同批准事务边界 | 单一Owner Port提供版本CAS与规范化Checkpoint快照；不建立第二M00 Checkpoint表或M04 Attempt账本 | DEC-M04-05未批准：不得宣称恢复验收通过 |
@@ -1498,7 +1497,7 @@ PR #16（当前HEAD `ada43c77ff2cef7c5222c844f9066c49a5dc3a5d`）已提出M03/M0
 3. M04基础Task/Invocation字段与M04-CR-06扩展字段必须分开标注；PR #16中提出的候选字段不代表cleanup SQL已经存在这些字段/表。
 4. 当前m04_tool_invocations的两组身份唯一约束不能替代idempotency_key唯一性或M05外部副作用幂等保证；DEC-M04-06未批准前必须先暴露基线重复写入风险，不得写成当前PASS。
 5. Checkpoint正文、版本CAS与Attempt事件级验证必须等待DEC-M04-05、M04-CR-06、M00 DEV05和M05 P0-B相应Owner决议及真实Port/PG16证据。
-6. M03 MemoryView独立验证必须等待M03/M17 Owner对ReadPort、Scope、撤权、快照、Hash和来源版本向量的CR批准与真实权限测试。
+6. M03 MemoryView独立验证的M17消费端合同已获临时Owner范围内批准；仍须M03源Owner/M01 Guard/DB Security批准ReadPort、Scope、撤权、快照、Hash和来源版本向量，并完成真实权限测试。
 
 #### 跨PR测试映射
 
@@ -1513,3 +1512,26 @@ PR #16（当前HEAD `ada43c77ff2cef7c5222c844f9066c49a5dc3a5d`）已提出M03/M0
 | XPR-M04-C01 | 并发 | Checkpoint CAS、Worker Fencing、Attempt/M05 Receipt UNKNOWN对账 | NOT_RUN |
 
 **责任边界：** M03 ReadPort由M03 Owner提供，M17定义Judge消费合同；CheckpointStorePort由M04候选提供者与M00共同批准事务边界；M05 Receipt仍由M05拥有。Issue #25只跟踪M17消费端与Judge权限合同，不替代M03/M04/M00/M05各自的Owner CR。
+
+
+### 14.9 临时单人Owner授权与四项CR范围内决议（2026-11-06）
+
+项目负责人已在当前项目对话明确授权由 @olala95 暂时兼任M02、M04、M16、M17四个模块的技术Owner。授权及边界已登记于 [Issue #4](https://github.com/olala95/allgongnengyixue/issues/4)。该授权只覆盖四个模块本身，不转移M00/M01/M03/M05/M11/DB/Security/Privacy/QA及专业临床审核职责；M17技术Owner不兼任Independent Judge。授权持续至项目负责人撤销或正式模块Owner接任。
+
+| CR | 已作出范围内决议的模块 | 主要决议 | 未决依赖 | 当前状态 |
+|---|---|---|---|---|
+| R03-CR-01 / #18 | M02、M04、M17 | 规范化可验证ObservationGroup；HMAC由M02受控服务/KMS持钥；M04只引用已验证组；0/1组可LOW/MECHANISM_ONLY；HIGH须VERIFIED且distinct group≥2、SIGNIFICANT；M17最小读取且不见HMAC | DB/M00/Security/Privacy：KMS、RLS、并发、ReadPort权限 | PARTIAL_OWNER_APPROVED |
+| R03-CR-04 / #19 | M04、M16、M17 | 保留PL/pgSQL FIFO BFS；After采用per-depth frontier/discovered-state预算/确定性排序/截断与SQL-Python黄金向量；PathQueryResult为DTO，不建第二Receipt Archive；双Release显式绑定 | M00/M05/DB/Security/QA；P0-B Receipt；M04-CR-06/DEV05；Hash字节规范 | PARTIAL_OWNER_APPROVED |
+| R03-CR-07 / #20 | M04、M16、M17 | active生产专用；queryable仅用于BFS与graph node/edge RLS；RAG/chunks/Embedding/legacy projection保持active；synthetic fixture严格隔离；GUC不作为认证凭据 | M00/DB/Security/QA：可信事务上下文、角色/RLS、连接池复用 | PARTIAL_OWNER_APPROVED |
+| M17-CR-01 / #25 | M17 | SHA/domain/assertions/状态机/资质模型与SQL一致；Judge SUT RO、Eval APPEND ONLY；M17只定义受控ReadPort消费端 | M01/M03/M04/M05/M16/M11源Port、DB/Security/Privacy/QA；Issue #11 P0 | PARTIAL_OWNER_APPROVED |
+
+**审批状态解释：** PARTIAL_OWNER_APPROVED只表示临时模块Owner在其授权范围内作出了明确技术决议；不等于跨Owner CR整体批准，不等于正式数据库变更授权，不等于PG16/ACL/CI验收通过。
+
+**实施门禁：**
+1. 先根据四项范围内决议生成逐字段/对象/函数/权限的精确Patch Plan，列出Before Blob SHA、目标变更、Schema/Registry/Manifest增量、向前迁移、回滚和正向/负向/并发/RLS测试。
+2. 对跨Owner部分继续保持PENDING；不得通过临时Owner兼任将M00/M01/M03/M05/M11/DB/Security/QA职责一并吸收。
+3. 只有范围内决议和所需外部Owner批准均满足后，才逐项授权修改SingleSource；每个CR独立提交、独立验证，不把多个CR合成一个无边界大补丁。
+4. 所有PG16真实验收仅使用一次性合成数据库；生产数据库禁止连接。
+5. Issue #11 Stage A2与远端历史处理独立保持P0 HOLD；不因本节决议而执行force-push、PR refs改写或Oracle ACL变更。
+
+**当前总状态：** 四项CR已取得临时模块Owner范围内决议；跨Owner批准、目标Blob SHA、PG16/真实ACL证据仍未完成。PR #21保持DRAFT；SingleSource尚未修改；不允许合并main。
