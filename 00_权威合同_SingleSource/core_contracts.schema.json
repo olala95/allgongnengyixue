@@ -8444,7 +8444,8 @@
           },
           "minItems": 1,
           "title": "Required Roles",
-          "type": "array"
+          "type": "array",
+          "uniqueItems": true
         },
         "domain_scope": {
           "items": {
@@ -8462,7 +8463,8 @@
           },
           "minItems": 1,
           "title": "Domain Scope",
-          "type": "array"
+          "type": "array",
+          "uniqueItems": true
         },
         "requesting_organization_ref": {
           "maxLength": 128,
