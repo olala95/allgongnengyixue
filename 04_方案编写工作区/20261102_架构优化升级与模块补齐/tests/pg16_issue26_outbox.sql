@@ -87,6 +87,62 @@ BEGIN
   END LOOP;
 END $$;
 
+-- Positive M02 preservation probe: the original health-fact CHECKs must still reject invalid values.
+DO $
+DECLARE
+  v_tenant uuid := '00000000-0000-4000-8000-000000000081';
+  v_subject uuid := '00000000-0000-4000-8000-000000000082';
+  v_fact uuid := '00000000-0000-4000-8000-000000000083';
+  v_fact_version uuid := '00000000-0000-4000-8000-000000000084';
+  v_decision uuid := '00000000-0000-4000-8000-000000000085';
+  v_constraint text;
+  v_rejected boolean := false;
+BEGIN
+  INSERT INTO fm_v14.m01_subjects(tenant_id,subject_person_id,subject_ref,subject_version)
+  VALUES(v_tenant,v_subject,'issue26-m02-check-probe',1);
+
+  INSERT INTO fm_v14.m02_fact_heads(tenant_id,subject_person_id,fact_id,current_version_no)
+  VALUES(v_tenant,v_subject,v_fact,0);
+
+  INSERT INTO fm_v14.m02_hfg_decisions(
+    tenant_id,decision_id,subject_person_id,proposal_ref,idempotency_key,
+    request_hash,outcome,submitted_by_actor_ref
+  ) VALUES(
+    v_tenant,v_decision,v_subject,
+    '00000000-0000-4000-8000-000000000086',
+    'issue26-m02-check-probe',repeat('a',64),'ACCEPTED','synthetic-qa'
+  );
+
+  BEGIN
+    INSERT INTO fm_v14.m02_health_facts(
+      tenant_id,subject_person_id,fact_id,fact_version_id,version_no,expected_version,
+      fact_type,metric_code,source_ref,source_context_ref,source_tier,
+      source_origin,ingestion_method,source_check_state,
+      asserted_by_actor_ref,recorded_by_actor_ref,submitted_by_actor_ref,
+      effective_time_precision,normalized_value,normalized_unit,unit_dictionary_version,
+      hfg_decision_ref,payload_schema_ref,payload
+    ) VALUES(
+      v_tenant,v_subject,v_fact,v_fact_version,1,0,
+      'LAB_RESULT','SYNTHETIC_LAB_VALUE','synthetic-source','synthetic-context',
+      'TIER_4_USER_SELF_REPORTED','SYNTHETIC','MANUAL','USER_ASSERTED',
+      'synthetic-qa','synthetic-qa','synthetic-qa',
+      'UNKNOWN','NaN'::numeric,'mg/dL','synthetic-units-v1',
+      v_decision,'synthetic.fact.v1',jsonb_build_object('record_kind','FACT')
+    );
+    RAISE EXCEPTION 'PG-V16-I26-025 M02 accepted a non-finite normalized_value';
+  EXCEPTION WHEN check_violation THEN
+    GET STACKED DIAGNOSTICS v_constraint = CONSTRAINT_NAME;
+    IF v_constraint NOT LIKE 'm02_health_facts_check%' THEN
+      RAISE EXCEPTION 'PG-V16-I26-026 expected M02 health-fact CHECK, got %',v_constraint;
+    END IF;
+    v_rejected := true;
+  END;
+
+  IF NOT v_rejected THEN
+    RAISE EXCEPTION 'PG-V16-I26-027 M02 CHECK rejection was not observed';
+  END IF;
+END $;
+
 -- Positive insert: valid identity + Outbox event with scalar-only allowlisted payload.
 SET LOCAL ROLE fm_v14_m00;
 SELECT set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000091',true);
