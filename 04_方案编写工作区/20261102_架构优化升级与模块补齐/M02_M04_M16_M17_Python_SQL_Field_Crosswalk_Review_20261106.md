@@ -1100,15 +1100,16 @@ After 候选必须由 M04/M00/M05 Owner 决定幂等键作用域，例如 tenant
 
 当前 evidence_sources、canonical_chunks、edge_evidence、Evidence Tier、GRADE、quarantine、curation、Release seal/revocation、embedding profile/vector table 已存在。但当前 edge_evidence 只有 supporting_claim_code，没有 claim stance；也没有完整原子主张验证闭环。
 
-必须补成候选合同（仍复用当前 PostgreSQL/GraphRAG，不建设独立图数据库）：
-1. Atomic Claim：claim_ref、claim_text、claim_sha256、claim_scope、population_scope、source_ref/source_version、excerpt_locator。
-2. ClaimEvidenceLink：claim_ref、chunk/edge/source ref、SUPPORTS / CONTRADICTS / CONTEXTUALIZES / NO_EVIDENCE / NOT_APPLICABLE、evidence locator、evidence tier、GRADE。
-3. ClaimValidationReceipt：验证器版本、输入证据快照 Hash、验证状态 SUPPORTED / CONTRADICTED / INSUFFICIENT / CONFLICTED / NOT_APPLICABLE、冲突说明、不确定性、验证时间。
-4. Reverse Evidence Retrieval：必须能够以同一 claim 找到反对证据，不得只做支持性召回；记录 counter-evidence coverage。
-5. KnowledgeDependency：source→chunk→claim→edge/path→retrieval result→M04 assessment 的依赖关系；来源撤稿、Release revoke、chunk/claim 更新后触发下游失效与重评估。
-6. Retrieval execution Port：m16_retrieval_extensions.sql 当前创建 embedding profiles、chunk embeddings、release guard 和索引，不等于存在完整 RetrievalRequest SQL 查询闭环。需定义 lexical/vector/GraphRAG 融合、tenant/Release 过滤、重排、反向证据召回和 RetrievalReceipt 绑定。
+必须补成候选执行合同，同时遵守M16模块规格15.2/15.9的DTO-only边界（仍复用当前PostgreSQL/Hybrid RAG/GraphRAG，不建设独立图数据库）：
+1. Atomic Claim：ClaimSpec为任务级DTO，包含atomic_claim_text、claim_sha256、claim_scope、population_scope、source_ref/source_version、chunk_ref和excerpt_locator；不新增EvidenceClaim权威表。
+2. ClaimEvidenceAssessment：任务级DTO表达SUPPORTS / CONTRADICTS / CONTEXTUALIZES / INSUFFICIENT / NOT_APPLICABLE、evidence locator、Evidence Tier、GRADE、适用性和不确定性。
+3. 当前m16_edge_evidence只有supporting_claim_code，没有claim stance；如需持久化stance，优先经CR批准扩展现有m16_edge_evidence列及CHECK，不另建ClaimEvidence表。
+4. ClaimValidationResult：记录验证器版本、输入证据快照Hash、状态SUPPORTED / CONTRADICTED / INSUFFICIENT / CONFLICTED / NOT_APPLICABLE、冲突说明和不确定性；保持任务级结果DTO，通过M05通用Receipt追溯，M05仍是唯一Receipt Archive Owner。
+5. Reverse Evidence Retrieval：复用同一受控Retrieval Port和Release，以contradiction-first查询召回阴性、反例、撤稿、更正和不适用人群；检索未完成、超时或截断不得默认“无反证”。
+6. Knowledge Dependency：从现有source/source_version、canonical chunk、edge/path、Release manifest、M00事件及M04引用关系派生依赖；如需持久化索引，先CR评估扩展现有manifest/关系对象，不新建第二依赖数据库。
+7. Retrieval execution Port：m16_retrieval_extensions.sql当前只有embedding profile、chunk embedding、release guard和索引；尚无完整生产RetrievalRequest查询闭环。必须定义lexical/vector/GraphRAG融合、tenant/Release过滤、重排、反向召回和M05 Receipt绑定。
 
-MedRAGChecker 思想必须落实到 claim-level 的原子主张、证据片段定位、支持/反驳判定、知识图谱兼容性、验证器版本和失败门禁；不能仅在 Prompt 中写“请核验证据”。
+MedRAGChecker思想必须落实到任务级原子主张、证据片段定位、支持/反驳判定、知识图谱兼容性、验证器版本和失败门禁；不能仅在Prompt中写“请核验证据”。
 
 #### C. M16 BFS 预算和结果合同补充
 
@@ -1140,7 +1141,7 @@ MedRAGChecker 思想必须落实到 claim-level 的原子主张、证据片段�
 | m04_tool_invocations.idempotency_key | text NN，无 UNIQUE | 经 CR 确认 scope 后 UNIQUE；不得预先假定 scope | 当前唯一键没有约束该字段 | 先查历史重复键和冲突参数 | M04/M00；同 key 同 args、同 key 不同 args 并发测试 |
 | RuntimeBudget wall-clock fields | 无 deadline/timeout/elapsed | 候选 max_runtime_ms/deadline_at/per-tool timeout/elapsed receipt | 次数预算不等于延迟预算 | 新字段对旧 task 采用显式迁移默认，不伪造已运行时间 | M04/M00；超时边界、取消传播、重启恢复 |
 | M16PathQueryResult | 无独立模型；SQL JSONB | MODULE_INTERNAL DTO，含 graph_release_ref、request/path/result Hash、path_index、status、budget echo | 结果可重放、可独立验证 | 旧结果不能补造 Hash；旧 release_ref 不自动当双 Release | M16/M04/M05；SQL/Python 黄金向量 |
-| M16Claim/ClaimEvidenceLink/ClaimValidationReceipt | 无完整主张级关系 | MODULE_INTERNAL + 同一 PostgreSQL Release 结构 | 支持/反驳证据和 MedRAGChecker 主张验证 | 只从可追溯 source/chunk 建立；缺 locator 的标记 INSUFFICIENT | M16/M17/M04；反向召回与撤稿失效传播 |
+| ClaimSpec/ClaimEvidenceAssessment/ClaimValidationResult | 当前无完整可执行DTO/Port；m16_edge_evidence只有supporting_claim_code | 任务级MODULE_INTERNAL DTO；如需持久化stance，CR批准后只扩展现有m16_edge_evidence，不新增EvidenceClaim/Receipt表 | 落实MedRAGChecker主张级验证并避免第二知识库 | 不迁移成新权威实体；只有可追溯source/chunk/excerpt才能进入SUPPORTED/CONTRADICTED | M16/M17/M04/M05；反向召回、M05 Receipt与撤稿失效传播 |
 | M16旧表 ownership | Registry 写 Owner M16/KNOW；SQL 已 revoke M16/M04 写/读 | Owner 批准后改为 LEGACY_FROZEN/NO_RUNTIME_READ/NO_AUTHORITATIVE_WRITE | SQL 有效权限与 Registry 冲突 | 不删表、不迁移/删除历史数据 | M16/M00；权限矩阵回归 |
 | ReviewWorkItem.tech_status | SQL text NN DEFAULT PASS CHECK PASS；Python/Schema 缺失 | Literal['PASS'] | 复合 FK 依赖该字段 | 现有 SQL 值固定 PASS；Python/Schema 同步 | M17；Schema 生成回归 |
 | ProfessionalReviewDecision.tech_status | SQL text NN DEFAULT PASS CHECK PASS；Python/Schema 缺失 | Literal['PASS'] | 复合 FK 依赖该字段 | 同上 | M17；决策 CAS 回归 |
@@ -1170,7 +1171,7 @@ MedRAGChecker 思想必须落实到 claim-level 的原子主张、证据片段�
 2. FreshnessPolicy 与 m02_freshness_policies 不是一对一映射，缺 tenant_id/policy_version。
 3. M04 当前 idempotency_key 没有 UNIQUE；原 M04-C02 的“当前 SQL 幂等已保证”表述不成立。
 4. M04 现有次数预算不包含墙钟 deadline/per-tool timeout；checkpoint 只有 ref/hash，M00 无 checkpoint 表。
-5. M16 Evidence Intelligence 仍缺原子主张、支持/反驳立场、claim validation receipt、反向检索和知识依赖失效传播。
+5. M16候选规格现已定义任务级ClaimSpec/ClaimEvidenceAssessment/ClaimValidationResult方向；当前SingleSource仍缺可执行claim stance、验证Port、反向检索和依赖失效传播。必须遵守DTO-only/现有表扩展/M05 Receipt边界，不新增EvidenceClaim或第二Receipt库。
 6. M16 旧知识表的 Ownership Registry write owner 与最终 SQL revoke 权限冲突。
 7. M17 decision guard 会核对 assignment/credential ref 与 planner/verifier/hash，但没有完整验证资质当前有效性和角色范围。
 
