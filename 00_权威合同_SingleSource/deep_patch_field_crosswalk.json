@@ -1,8 +1,9 @@
 {
-  "contract_version": "1.4.0-candidate.2",
+  "contract_version": "1.4.0-candidate.3",
   "status": "PROPOSED_NOT_APPROVED",
   "fact_columns": {
     "panel_group_ref": "panel_group_ref",
+    "source_context_kind": "source_context_kind",
     "assay_method_code": "assay_method_code",
     "lab_ref_low": "lab_ref_low",
     "lab_ref_high": "lab_ref_high",
@@ -51,4 +52,4 @@
       "mapping": "M17 UI projection bound to exact plan/dependency/M08; required_roles flows into existing work item/domain contract"
     }
   ]
-}
+}
