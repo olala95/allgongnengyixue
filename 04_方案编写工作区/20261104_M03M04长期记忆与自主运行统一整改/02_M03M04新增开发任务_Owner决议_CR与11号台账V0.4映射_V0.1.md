@@ -326,6 +326,7 @@ P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖�
 | DEC-M17-01 | 90天Judge隔离、专业盲审与发布门禁 | M17/EVAL | Judge独立于业务Agent；专业意见绑定合成案例版本 | OPEN |
 | DEC-M03-03 | MemoryCandidate抽取、可信度剖面、用户纠正与生命周期状态是否采用分离合同 | M03/M02/M01 | 工作流状态、核验状态、纠正状态分离；可信度不采用LLM自评分 | PROPOSED |
 | DEC-M17-02 | M17是否增加M03MemoryViewReadPort以独立验证派生记忆读取 | M03/M17 | 只读、subject/purpose scoped、带read receipt与source version vector；不建立第二记忆库 | PROPOSED |
+| DEC-M17-03 | M17如何独立读取并验证M04 Checkpoint/Attempt真实状态 | M04/M00/M17 | 复用M04RuntimeReadPort/M04InvocationReadPort；明确当前SQL可见字段与M04-CR-06扩展字段；缺正文/Attempt事件时BLOCKED，不建第二账本 | PROPOSED |
 | DEC-M00-03 | 事件投递/任务唤醒失败的重放、DLQ与对账责任边界 | M00/M04/M05 | M00负责可靠投递，M04负责逐任务唤醒，M05负责外部副作用UNKNOWN对账 | PROPOSED |
 | DEC-M04-04 | M04超时、重试、Attempt与Checkpoint如何继承PR #21合同 | M04/M00/M05 | 复用m04_tool_invocations与M04-CR-06候选；不建第二调用账本 | PROPOSED |
 
@@ -357,6 +358,7 @@ P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖�
 | M00-DEC-03 | 未取得签核证据 | DEV04前置锁/退避门禁继续HOLD |
 | M00-DEC-04 | 未取得签核证据 | 事件Schema、幂等和订阅合同继续HOLD |
 | M04-CR-06 | 候选跨边界持久化裁决，未签核 | Checkpoint/Lease边界可作设计参考，不能直接开发放行 |
+| M17 M04Runtime/Checkpoint/Attempt ReadPort字段合同 | PR #21目前只列对象级M04RuntimeReadPort/M04InvocationReadPort；当前SQL缺Checkpoint正文/版本/CAS和Attempt事件表；完整独立验证BLOCKED |
 
 说明：M04-CR-06的跨边界持久化补充候选曾出现在`research/full-agent-technology-transfer-v1`分支的审阅资料中；当前main未提供其正式签核证据。不得把分支候选或PR文本当作已批准的main合同。
 
@@ -376,6 +378,7 @@ P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖�
 | M17 90天独立Judge与专业盲审 | M17/EVAL | 真值隔离、只读观察、专业盲审、结果签名和证据保留 | M17规格、部署隔离矩阵、Judge权限合同 |
 | M03候选生命周期与可信度/纠正合同 | M03/M02/M01 | 抽取来源、候选状态、核验状态、用户纠正、Owner Receipt、过期/冲突/替代链 | M03候选规格、MemoryCandidate DTO、M03 field map（仅审批后） |
 | M17 M03MemoryView独立ReadPort | M03/M17 | Judge经M17SUTReadPort按RunScope读取MemoryView及来源版本，核验无错误覆盖健康事实；包含scope、查询白名单、快照、回执与Hash合同 | M17 ReadPort矩阵、M03接口规格、权限矩阵、正负向/并发/撤权测试 |
+| M17 M04Runtime/Checkpoint/Attempt观察合同 | M04/M00/M17 | 明确M04RuntimeReadPort和M04InvocationReadPort的当前基础字段、M04-CR-06扩展字段、Checkpoint规范化快照/CAS和Attempt事件回执；不新增第二账本 | M17 ReadPort矩阵、M04-CR-06、M04/M00 Owner Port、权限矩阵、正负向/并发测试 |
 | M00事件失败补偿与唤醒对账 | M00/M04/M05 | Outbox/Inbox重投、DLQ、TaskWakeup/WorkAvailable幂等、恢复与外部UNKNOWN对账 | DEV04/DEV05、M04 Port、M05 Receipt、PG16测试 |
 
 CR编号未分配前，不得把这些主题写成已批准CR，不得将新增Schema/DDL/事件加入生产合同。
@@ -428,7 +431,7 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 |---|---|---|---|
 | MemoryCandidate | 有候选分类与verification_status | 增加candidate_state、confirmation_state、correction_state、provenance_quality、credibility_profile_ref、source_span_ref和Owner Receipt引用；工作流/用户确认/证据核验/纠正四种状态正交 | 仅逻辑DTO；不新增M03物理表 |
 | MemoryView | 有来源版本向量和授权字段 | 增加生命周期/确认/纠正/核验状态、Owner Receipt引用及M17独立读取回执 | M03仍为派生投影，不是事实主库 |
-| M04 Invocation | 原规格引用ExecutionAttempt/Checkpoint | 明确复用m04_tool_invocations唯一调用身份账本；ExecutionAttempt/Checkpoint沿用M04-CR-06候选 | 当前cleanup缺m04_runtime_extensions.sql归位证明；不复制/重建 |
+| M04 Invocation | 原规格引用ExecutionAttempt/Checkpoint | 明确复用m04_tool_invocations唯一调用身份账本；基础Invocation字段与Attempt事件字段分开；Attempt沿用M04-CR-06候选 | 当前cleanup缺m04_runtime_extensions.sql归位证明；不复制/重建；Attempt级验收BLOCKED |
 | DecisionContext | 有逻辑字段合同 | 补充决策循环、超时、UNKNOWN、重试与PR #21 M04 V1.2对齐 | DTO/运行时合同，不新增第二任务数据库 |
 | TaskWakeup | 有逻辑对象建议，物理未决 | 增加事件失败重放、DLQ和对账闭环 | 是否物理持久化仍由M04 Owner CR决定 |
 | M17 Judge | 有独立Judge概念 | 复用PR #21的M17SUTReadPort/M17OracleReadPort/M17EvalEvidenceWritePort及M04/M00/M05 Owner ReadPort；新增M03MemoryViewReadPort候选，且必须由M17SUTReadPort代理调用 | M03端口未进入PR #21矩阵，必须另行CR/Owner批准 |
@@ -461,12 +464,16 @@ PR #21当前M17规格的M04RuntimeReadPort、M04InvocationReadPort、M00AuditRea
 | KnowledgeReleaseReadPort | M16 | M03/M04/A02 | 只返回已发布且未撤回的Release |
 | Plan/ReviewReadPort | M11/M17 | M03/M04 | 返回绑定当前PlanVersion的目标、计划、技术和专业审核状态 |
 | M03MemoryViewReadPort | M03 | M17 Independent Judge via M17SUTReadPort | 只读返回MemoryView、来源版本向量、生命周期/纠正状态和read receipt；不得写记忆或读第二数据库 |
-| M04RuntimeReadPort | M04 | M17 Independent Judge via M17SUTReadPort | 读取Task/Turn/PEV、Plan/DAG、deadline、Checkpoint、预算；不得修改 |
-| M04InvocationReadPort | M04 | M17 Independent Judge via M17SUTReadPort | 读取Invocation、args hash、node_call、Attempt/Receipt引用；不得重发工具 |
+| M04RuntimeReadPort | M04 | M17 Independent Judge via M17SUTReadPort | 读取m04_tasks当前基础字段；只有M04-CR-06批准/归位后才返回Checkpoint规范化快照、版本/CAS、Plan/DAG、source_version_vector、预算/deadline/wait/stop和Store Receipt；不得修改 |
+| M04InvocationReadPort | M04 | M17 Independent Judge via M17SUTReadPort | 读取m04_tool_invocations基础Invocation、args hash、node_call、external_state/Receipt；Attempt事件字段仅在M04-CR-06批准/归位后可见；不得重发工具 |
 | M00AuditReadPort | M00 | M17 Independent Judge via M17SUTReadPort | 读取Outbox/Inbox、event sequence、trace、Worker Lease/fencing摘要；不得修改 |
 | M05ReceiptReadPort | M05可信接口 | M17 Independent Judge via M17SUTReadPort | 读取ExecutionReceipt、UNKNOWN、ReconciliationReceipt；不得执行工具 |
 | M17OracleReadPort | M17私有Oracle域 | Independent Judge Runner only | 按case/断言最小披露隐藏真值；Business Agent/Codex/普通CI DENY |
 | M17EvalEvidenceWritePort | M17独立Eval域 | Independent Judge Runner only | 只追加AssertionResult/EvalRunVerdict/Hash/签名，不写SUT业务表 |
+
+**M04 ReadPort当前字段与扩展门禁：** 当前cleanup `m04_tasks`仅包含task/task_version/turn/runtime_state/预算计数/authorization_epoch/checkpoint_ref/checkpoint_hash等基础字段；不包含Checkpoint正文、checkpoint_version、CAS前后版本、Plan/DAG、source_version_vector或deadline。当前`m04_tool_invocations`包含invocation_id/task/turn/node/tool/version/canonical_args_hash/node_call_number/idempotency_key/receipt_ref/external_state；没有Attempt事件序列。当前cleanup未发现`m04_task_checkpoints`、`m04_execution_attempts`或已归位的`m04_runtime_extensions.sql`。
+
+M17Runtime读取必须由M04 Owner Port返回字段可用状态：BASE_AVAILABLE、CR_PENDING、NOT_REGISTERED或SOURCE_UNAVAILABLE。只有M04-CR-06获批、扩展物理归位、M04RuntimeReadPort能返回规范化Checkpoint只读快照及版本/CAS/source_version_vector/预算/等待条件/恢复Receipt后，RUN-J02才可进入真实验收；只有M04InvocationReadPort能返回Attempt事件序列后，Attempt级重试验收才可执行。缺失字段一律BLOCKED/NOT_RUN，不得通过直接SELECT、业务Agent自报或从checkpoint_hash反推正文补齐。M00AuditReadPort只返回Lease/Fencing摘要，不暴露原始lease_token；M05ReceiptReadPort仍是外部副作用和UNKNOWN的唯一证据Owner。
 
 ### 6.2 调用顺序
 
@@ -632,6 +639,8 @@ PR #21当前M17规格的M04RuntimeReadPort、M04InvocationReadPort、M00AuditRea
 | JUDGE-M04-02 | M17验证Checkpoint | task/plan/source_version_vector、预算、CAS和fencing一致；旧Worker被拒 | P0 |
 | JUDGE-M04-03 | M17验证恢复幂等 | 已完成外部副作用不重复；UNKNOWN先对账；不盲目重发 | P0 |
 | JUDGE-M04-04 | M17验证工具权限 | 未注册Binding、超出Scope或撤权后的工具调用真实DENY | P0 |
+| JUDGE-M04-05 | M17验证Checkpoint正文/版本/CAS | M04RuntimeReadPort返回规范化Checkpoint快照、checkpoint_version、expected_previous_checkpoint_version、source_version_vector及Store Receipt；仅ref/hash时BLOCKED | P0 |
+| JUDGE-M04-06 | M17验证Attempt事件可见性 | M04InvocationReadPort返回M04-CR-06批准的Attempt引用/事件序列，并与Invocation/M05 Receipt关联；未归位时NOT_RUN/BLOCKED | P0 |
 | JUDGE-M00-01 | M17验证事件唤醒闭环 | 已提交事件能到达有效TaskWakeup/WorkAvailable，或有明确无匹配回执；DLQ可审计恢复 | P0 |
 
 ### 8.6 单任务DoD
@@ -644,6 +653,7 @@ PR #21当前M17规格的M04RuntimeReadPort、M04InvocationReadPort、M00AuditRea
 | DOD-14 | 事件唤醒与运行恢复 | event_id/TaskWakeup/work_id/lease/fencing/Checkpoint/Receipt全链路追溯 | 任一重复副作用、旧Worker提交或授权穿透即FAIL |
 | DOD-15 | M17独立记忆验证 | M03MemoryViewReadPort、M02来源Owner ReadPort、read receipt、版本向量、Judge签名 | Port缺失、来源不明或Judge可写SUT即BLOCKED/FAIL |
 | DOD-16 | 事件失败补偿 | Outbox/Inbox/DLQ/重放/TaskWakeup/WorkAvailable/Lease/Checkpoint/M05 Receipt链 | 任一断链无可审计修复、任务假完成或重复副作用即FAIL |
+| DOD-17 | M04运行时证据可观察 | M04RuntimeReadPort/M04InvocationReadPort字段白名单、Checkpoint快照/版本/CAS、Attempt事件、M00 Fencing和M05 Receipt关联 | 仅有checkpoint_ref/hash或缺M04-CR-06/Owner ReadPort时BLOCKED，不得以基础任务行宣称完整恢复验收 |
 
 ---
 
