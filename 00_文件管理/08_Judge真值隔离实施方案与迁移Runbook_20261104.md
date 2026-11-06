@@ -2,16 +2,16 @@
 
 - 仓库：`olala95/allgongnengyixue`
 - 记录日期：2026-11-04
-- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / CONTROLLER_INPUT_CLASSIFIED / REPO_VISIBILITY_PRIVATE_AS_OF_2026-11-06 / CURRENT_28_BRANCH_TIPS_CLEAN / 6_OF_25_PR_REFS_DIRTY / PRIVATE_FINGERPRINTS_REDACTED_FROM_PR17_TREE / LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN / STAGE_A2_REQUIRED / REMOTE_PUSH_NOT_RUN / ACL_NOT_VERIFIED`
+- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / CONTROLLER_INPUT_CLASSIFIED / REPO_VISIBILITY_PRIVATE_AS_OF_2026-11-06 / CURRENT_29_BRANCH_TIPS_CLEAN / 6_OF_27_PR_REFS_DIRTY / KNOWN_PRIVATE_FINGERPRINTS_ZERO_IN_4_PR17_FILES / LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN / STAGE_A2_REQUIRED / REMOTE_PUSH_NOT_RUN / ACL_NOT_VERIFIED`
 - 当前仓库元数据截至2026-11-06显示为Private；此前记录曾为Public，具体可见性切换时间尚未取得审计证据。历史公开期间的暴露与缓存仍须按P0处理。
 - 目标：让业务 Agent、Codex 和普通测试执行进程无法读取 Independent Judge 的隐藏真值；只有受控 Judge Runner 可以读取。
 - 本文是实施规格和迁移操作手册，不是权限已经配置或隔离已经通过的证明。
 
 - **2026-11-05集成补记：** PR #14的11个安全治理文件已快进集成到PR #17候选分支；PR #14已关闭并显示merged=true，但仅合入PR #17分支，**PR #17仍未进入main**。PR #14的历史从63个提交整理为59个，删除了5个临时修订提交并用1个汇总提交替代；最终Git Tree SHA保持不变。
-- PR #14集成提交`09a9f2cc6128b666921dd9cbddba153e15f53c82`仍是PR #17当前历史的祖先；PR #17仍以main为base、保持Draft，当前变更文件数118；HEAD与提交数应以GitHub PR元数据为准，不在本Runbook冻结动态值。
-- 2026-11-05历史扫描曾记录PR #17集成树的11个PR #14安全审计文件未命中已知私有指纹，而当时main树有4个审计文件命中。2026-11-06本轮未取得私有指纹令牌对main的重新比对结果；不得将旧结果冒充当前结果。所有历史Blob仍须由Stage A2核验。
-- PR #14合入PR #17后，GitHub不再提供`refs/pull/14/merge`；截至2026-11-06最新复核，当前refs枚举为25个PR refs，其中6个dirty、19个clean。PR #14的`refs/pull/14/head`仍指向已脱敏的集成提交。
-- 2026-11-06 PR #17的CI已改为所有PR变更均触发，并加入当前树敏感载荷扫描、归档分块扫描及M16生产门禁与PR base函数体一致性检查。最近运行仍未分配Runner（`runner_id=0`、`steps=[]`），没有执行步骤或日志；这不是代码PASS。即使Runner恢复，当前未获CR批准的M16合成分支仍应被门禁拒绝。
+- PR #14集成提交`09a9f2cc6128b666921dd9cbddba153e15f53c82`仍是PR #17当前历史的祖先；PR #17仍以main为base、保持Draft，当前HEAD为`79f7066e909d7bd7b8676ba87ac5b518e80af068`、变更文件数134、提交数172；动态值以后续GitHub PR元数据为准。
+- 2026-11-06使用Judge私有manifest中的5个已知指纹，对main与PR #17当前HEAD的同4份工程审计/来源清单文件进行只读比对：main为4/4文件命中、共9处；PR #17当前HEAD为0/4文件命中。此结果只覆盖这4份当前文件，不代表全树或Git历史已清洁；所有历史Blob仍须由Stage A2核验。具体指纹值不写入本Runbook。
+- PR #14合入PR #17后，GitHub不再提供`refs/pull/14/merge`；截至2026-11-06最新复核，当前refs枚举为27个PR refs，其中6个dirty、21个clean。PR #14的`refs/pull/14/head`仍指向已脱敏的集成提交。
+- 2026-11-06 PR #17的CI已改为所有PR变更均触发，并加入当前树敏感载荷扫描、归档分块扫描及M16生产门禁与PR base函数体一致性检查。最新Run #227（`42178408189`，HEAD=`4bb5a0b49b7517d8bb9a34282496971467ff4cc0`）的两个Job `127762112902`与`127762113083`均为Failure、`runner_id=0`、`runner_name=""`、`steps=[]`，日志下载返回`404 BlobNotFound`，没有执行任何工作流步骤；这不是代码断言失败，也不是代码PASS。即使Runner恢复，当前未获CR批准的M16合成分支仍应被门禁拒绝。
 
 ## 1. 结论：原先只识别 ZIP 不够，必须同时隔离 DOCX
 
@@ -48,7 +48,7 @@ DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期
 | DOCX审阅文本缓存 | **路径、文件名、大小仅保存在Judge私有manifest** | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 不披露 | 含完整提取正文 |
 | DOCX重新提取文本缓存 | **路径、文件名、大小仅保存在Judge私有manifest** | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 不披露 | 含完整提取正文及来源指纹 |
 
-这些派生副本曾出现在多个旧分支的当前树中。2026-11-06最新只读扫描显示28/28个分支tip当前树均不含已知7类受限路径，但25个GitHub PR refs中仍有6个ref可读取受限路径。历史改写必须同时处理7条受限来源路径、17个归档分块，以及曾在公开审计元数据中出现的私有指纹。具体路径和指纹不得写入工程仓库，只能从Judge私有manifest在受限本地环境中读取。不得把这些副本继续留在审阅缓存或RAG输入中。
+这些派生副本曾出现在多个旧分支的当前树中。2026-11-06最新只读扫描显示29/29个分支tip当前树均不含已知7类受限路径，但27个GitHub PR refs中仍有6个ref可读取受限路径。历史改写必须同时处理7条受限来源路径、17个归档分块，以及曾在公开审计元数据中出现的私有指纹。具体路径和指纹不得写入工程仓库，只能从Judge私有manifest在受限本地环境中读取。不得把这些副本继续留在审阅缓存或RAG输入中。
 
 ## 2. 目标存储布局
 
@@ -148,8 +148,8 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 
 - 私有Judge仓库已建立，原始ZIP、DOCX、独立Oracle和私有manifest已迁移并完成源完整性核验。
 - ACL仍未独立验证；必须配置Codex/业务Agent真实身份DENY与Judge Runner只读ALLOW，并保存独立身份请求回执。
-- 2026-11-06最新一次实时refs扫描：28个分支、0个标签、25个GitHub PR refs。执行前必须重新冻结写入并重新抓取所有refs；此数量只是本次扫描快照，不是未来执行时的固定值。
-- 当前28/28分支tip树级扫描未发现已知7类受限路径；但25个PR refs中6个仍能读取受限路径。树级清洁不能证明全历史清洁。
+- 2026-11-06最新一次实时refs扫描：29个分支、0个标签、27个GitHub PR refs。执行前必须重新冻结写入并重新抓取所有refs；此数量只是本次扫描快照，不是未来执行时的固定值。
+- 当前29/29分支tip树级扫描未发现已知7类受限路径；但27个PR refs中6个仍能读取受限路径。树级清洁不能证明全历史清洁。
 - 旧Stage A镜像基于14个分支、0个标签、13个PR refs的旧快照；预演期间PR #9相关refs发生漂移，之后仓库又新增/更新分支和PR refs。旧Stage A镜像已过期，禁止直接推送。
 - 通知所有本地开发者：历史改写后必须废弃旧clone、Codex工作区缓存和CI缓存并重新克隆；不能只执行普通git pull。
 - 开放PR关闭/重建策略必须由Owner明确决定。未经Owner确认，不自动关闭、合并或重建PR。
@@ -191,11 +191,11 @@ git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads
 
 | 对象 | 当前结果 |
 |---|---|
-| 分支tip最新文件树 | 28/28未发现已知7类受限路径 |
+| 分支tip最新文件树 | 29/29未发现已知7类受限路径 |
 | Git标签 | 0 |
-| GitHub PR refs | 25个 |
+| GitHub PR refs | 27个 |
 | 仍显示受限路径的PR refs | 6个 |
-| 干净PR refs | 19个 |
+| 干净PR refs | 21个 |
 
 6个残留ref及受限路径数：
 
@@ -208,14 +208,14 @@ git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads
 | refs/pull/8/head | 7/7 |
 | refs/pull/10/head | 2/7 |
 
-其余19个PR refs的最新tree未发现上述7类受限路径。tree扫描只验证当前tip树，不代表历史对象已清除。
+其余21个PR refs的最新tree未发现上述7类受限路径。新增/更新的PR #17、#21及PR #27相关refs已补扫，当前tip树未发现已知7类受限路径。tree扫描只验证当前tip树，不代表历史对象已清除。
 
 ### 6.6 Stage A/A2复核摘要
 
 - Stage A本地预演：git-filter-repo 2.47.0处理967个提交、27个refs SHA变化；7条直接受限路径零命中。
 - Stage A残留：17个归档分块仍可达（第03卷8个、第05卷9个），因此Stage A为PARTIAL。
 - 归档保全前置评估：657个成员中7个受限、650个非受限；650个非受限成员在Stage A main历史中有同路径SHA256副本（417个历史版本、233个main tip版本）。Stage A2必须在新快照重新核验。
-- Stage A原快照为14个分支、0个标签、13个PR refs；2026-11-06最新refs快照已为28个分支、0个标签、25个PR refs。旧镜像已过期，禁止直接推送。
+- Stage A原快照为14个分支、0个标签、13个PR refs；2026-11-06最新refs快照已为29个分支、0个标签、27个PR refs。旧镜像已过期，禁止直接推送。
 - 详细证据见《Judge历史清理阶段A与A2复核记录 V1.0》。
 
 ## 7. 独立权限与运行验收矩阵
@@ -245,17 +245,17 @@ GitHub仓库隔离只解决静态存储权限，不等于M17要求的四角色�
 | 拆分工具单元测试 | PASS | 9项本地合成测试通过 |
 | 新Judge私有仓库创建 | PASS | Private仓库已建立；当前迁移连接可读写 |
 | 私有资产上传/迁移 | PASS（私有域完整性） | 原ZIP、原DOCX、独立Oracle、私有manifest和README已上传；私有域内SHA256/CRC/结构核验通过，公开材料不含私有指纹 |
-| Scenario Controller输入分离 | PASS（当前树） | PR #13已合并；2026-11-06的28/28分支tip树级扫描未发现已知7类受限路径 |
+| Scenario Controller输入分离 | PASS（当前树） | PR #13已合并；2026-11-06的29/29分支tip树级扫描未发现已知7类受限路径 |
 | 本地历史改写预演 | PARTIAL / HOLD | Stage A处理967个提交/27个refs；7条直接路径零命中，但17个归档分块仍可达 |
 | Stage A2本地历史改写 | NOT_RUN / REQUIRED | 需要当前refs新快照；同时过滤7条受限路径和17个分块；复核650个非受限成员 |
 | 远端分支/标签历史推送 | NOT_RUN / OWNER_APPROVAL_REQUIRED | 旧Stage A镜像过期；未经Owner批准禁止force-push |
-| GitHub PR refs清理 | NOT_RUN / BLOCKED | 25个PR refs中6个仍显示受限路径；需Stage A2/Stage B后复扫并联系Support |
+| GitHub PR refs清理 | NOT_RUN / BLOCKED | 27个PR refs中6个仍显示受限路径；需Stage A2/Stage B后复扫并联系Support |
 | Codex/Agent反向读取DENY | NOT_RUN | 必须使用真实受限身份验证 |
 | Judge Runner只读ALLOW | NOT_RUN | 尚无独立Judge Runner身份和访问审计回执 |
 | M17四角色物理隔离 | NOT_RUN | 仓库拆分不能替代运行时隔离 |
 | 独立PG16 Judge | NOT_RUN | 未执行真实独立数据库观察和签名结果验收 |
 
-**P0保持OPEN / HOLD。** 截至2026-11-06最新快照，28/28分支tip树级检查未发现已知受限路径，但25个PR refs中仍有6个可读取受限路径。Stage A本地预演仅部分完成，17个归档分块仍可达；Stage A2、远端历史改写、GitHub Support清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收均未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。
+**P0保持OPEN / HOLD。** 截至2026-11-06最新快照，29/29分支tip树级检查未发现已知受限路径，但27个PR refs中仍有6个可读取受限路径。Stage A本地预演仅部分完成，17个归档分块仍可达；Stage A2、远端历史改写、GitHub Support清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收均未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。
 
 
 ## 9. Stage A2执行加固补充（2026-11-06）
@@ -647,7 +647,25 @@ def read_blob_ids(path):
         raise RuntimeError("no exact private content blobs were identified")
     return ids
 
-def scan_all_objects(repo, rules, blob_ids_out=None):
+def purge_blob_ids(repo, path_file):
+    result = set()
+    for path in Path(path_file).read_text(encoding="utf-8-sig").splitlines():
+        if not path.strip() or path.lstrip().startswith("#"):
+            continue
+        spec = ":(literal)" + path.strip()
+        commits = git(repo, "log", "--all", "--full-history", "--format=%H", "--", spec)
+        for commit in commits.decode("ascii").splitlines():
+            listing = git(repo, "ls-tree", "-r", "-z", commit, "--", spec)
+            for record in listing.split(b"\0"):
+                if record:
+                    meta, _ = record.split(b"\t", 1)
+                    _, kind, oid = meta.split(b" ", 2)
+                    if kind == b"blob":
+                        result.add(oid.decode("ascii"))
+    return result
+
+def scan_all_objects(repo, rules, blob_ids_out=None, known_blob_ids=()):
+    known_blob_ids = set(known_blob_ids)
     p = subprocess.Popen(
         ["git", "-C", str(repo), "cat-file", "--batch-all-objects", "--batch"],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE
@@ -695,7 +713,8 @@ def scan_all_objects(repo, rules, blob_ids_out=None):
         counts[obj_type] = counts.get(obj_type, 0) + 1
         content_hash_hit = False
         if digest is not None:
-            if oid in sha1_fingerprints or digest.hexdigest() in sha256_fingerprints:
+            if (oid in known_blob_ids or oid in sha1_fingerprints or
+                    digest.hexdigest() in sha256_fingerprints):
                 matched_blob_ids.add(oid)
                 content_hash_hit = True
         if text_hit:
@@ -738,7 +757,7 @@ def tree_map(repo, ref):
             continue
         meta, path = record.split(b"\t", 1)
         mode, obj_type, oid = meta.split(b" ", 2)
-        result[path] = (obj_type, oid.decode("ascii").lower())
+        result[path] = (mode, obj_type, oid.decode("ascii").lower())
     return result
 
 def blob(repo, oid):
@@ -761,7 +780,7 @@ def compare_trees(before, after, rules, purge_file, blob_ids_file):
         old_paths, new_paths = set(old_tree), set(new_tree)
         for path in old_paths - new_paths:
             removed += 1
-            old_type, old_oid = old_tree[path]
+            _, old_type, old_oid = old_tree[path]
             if path in purge:
                 continue
             if old_type == b"blob" and old_oid in private_blob_ids:
@@ -770,11 +789,11 @@ def compare_trees(before, after, rules, purge_file, blob_ids_file):
             unexpected += 1
         unexpected += len(new_paths - old_paths)
         for path in old_paths & new_paths:
-            old_type, old_oid = old_tree[path]
-            new_type, new_oid = new_tree[path]
-            if (old_type, old_oid) == (new_type, new_oid):
+            old_mode, old_type, old_oid = old_tree[path]
+            new_mode, new_type, new_oid = new_tree[path]
+            if (old_mode, old_type, old_oid) == (new_mode, new_type, new_oid):
                 continue
-            if old_type != b"blob" or new_type != b"blob":
+            if old_mode != new_mode or old_type != b"blob" or new_type != b"blob":
                 unexpected += 1
                 continue
             if old_oid not in old_cache:
@@ -844,6 +863,8 @@ def main():
     s.add_argument("--repo", required=True)
     s.add_argument("--rules", required=True)
     s.add_argument("--blob-ids-out")
+    s.add_argument("--paths")
+    s.add_argument("--known-blob-ids")
     c = sub.add_parser("compare")
     c.add_argument("--before", required=True)
     c.add_argument("--after", required=True)
@@ -856,7 +877,10 @@ def main():
     a = ap.parse_args()
     try:
         if a.mode == "scan":
-            result = scan_all_objects(a.repo, read_rules(a.rules), a.blob_ids_out)
+            known = read_blob_ids(a.known_blob_ids) if a.known_blob_ids else set()
+            if a.paths:
+                known.update(purge_blob_ids(a.repo, a.paths))
+            result = scan_all_objects(a.repo, read_rules(a.rules), a.blob_ids_out, known)
         elif a.mode == "compare":
             result = compare_trees(
                 a.before, a.after, read_rules(a.rules), a.paths, a.blob_ids
@@ -877,7 +901,7 @@ if __name__ == "__main__":
 [System.IO.File]::WriteAllText($Verifier, $verifierSource, (New-Object System.Text.UTF8Encoding($false)))
 
 # Pre-scan the original backup. A zero-hit result means fingerprint coverage must be reconciled.
-$preScan = & python $Verifier scan --repo $Backup --rules $RulesFile --blob-ids-out $BlobIdsFile
+$preScan = & python $Verifier scan --repo $Backup --rules $RulesFile --paths $PathFile --blob-ids-out $BlobIdsFile
 Assert-GitExit 'pre-rewrite full-object fingerprint and exact-blob scan'
 $preScan | Out-File (Join-Path $Evidence 'object-scan-before.json') -Encoding UTF8
 $preResult = $preScan | ConvertFrom-Json
@@ -886,6 +910,10 @@ if ($preResult.matched_private_blobs -lt 17) { throw 'STOP: fewer than 17 exact 
 $matchedBlobIds = @(Get-Content -LiteralPath $BlobIdsFile -Encoding ASCII)
 $missingChunkBlobIds = @($chunkBlobIds | Where-Object { $matchedBlobIds -notcontains $_ })
 if ($missingChunkBlobIds.Count -ne 0) { throw 'STOP: one or more of the 17 expected archive chunk Blobs are absent from the current mirror object scan.' }
+# Check the independent preservation baseline before rewriting, too.
+& python $Verifier preserve --repo $Backup --csv $PreserveCsv |
+    Out-File (Join-Path $Evidence 'members-preservation-before.json') -Encoding UTF8
+Assert-GitExit '650-member baseline before rewrite'
 
 # E. One local rewrite: remove 24 paths and replace private fingerprints in blobs and commit/tag messages.
 $filterArgs = @(
@@ -902,7 +930,7 @@ if ($filterExit -ne 0) { throw 'STOP: git-filter-repo failed. Keep both mirrors;
 
 # Scan all objects immediately after filter-repo, before explicit reflog expiry/GC.
 # This captures any old/unreachable objects still present at this point.
-$preGcScan = & python $Verifier scan --repo $Mirror --rules $RulesFile
+$preGcScan = & python $Verifier scan --repo $Mirror --rules $RulesFile --known-blob-ids $BlobIdsFile
 Assert-GitExit 'post-filter pre-GC full-object fingerprint scan'
 $preGcScan | Out-File (Join-Path $Evidence 'object-scan-before-gc.json') -Encoding UTF8
 
@@ -957,7 +985,7 @@ if ($fsckText -match '(?i)\b(unreachable|dangling)\b') {
     throw 'STOP: unreachable or dangling Git objects remain after pruning.'
 }
 
-$postScan = & python $Verifier scan --repo $Mirror --rules $RulesFile
+$postScan = & python $Verifier scan --repo $Mirror --rules $RulesFile --known-blob-ids $BlobIdsFile
 Assert-GitExit 'post-rewrite full-object fingerprint scan'
 $postScan | Out-File (Join-Path $Evidence 'object-scan-after.json') -Encoding UTF8
 $postResult = $postScan | ConvertFrom-Json
@@ -1011,9 +1039,11 @@ Write-Host 'Do not upload private rules, purge paths, preservation CSV, raw LFS 
 
 上面PowerShell会在Work目录生成一个仅本地使用的Python标准库验证器。它执行三项检查：
 
-1. 使用git cat-file --batch-all-objects --batch逐对象读取对象数据库中的blob、commit、tree、tag内容；扫描所有私有路径/指纹文本，并对每个Blob计算SHA-256、同时核对Git Blob SHA。17个分块的Git Blob SHA-1与SHA-256必须逐一命中原始镜像对象库，并被加入strip-blobs-with-ids输入。按匹配结果生成仅本地使用的私有Blob ID清单，供git-filter-repo的--strip-blobs-with-ids精确剔除重复内容。该范围不局限于git rev-list --objects --all可达对象；输出只含对象总数、命中数和匹配Blob数量，不输出指纹值、路径或对象ID。
-2. 对每个原始/改写ref tip执行git ls-tree -r -z比较。允许的差异只有24条指定路径删除、经内容SHA-256/Git Blob SHA确认的私有重复Blob别名删除，以及旧Blob中的私有路径/指纹文本被精确替换。新增文件、非预期内容变化、ref名变化均失败。
-3. 对650条保全清单逐项查找历史提交中的同路径blob，并核对字节数与SHA-256；任一成员缺失或不一致即失败。
+1. 使用git cat-file --batch-all-objects --batch逐对象读取对象数据库中的blob、commit、tree、tag内容；扫描所有私有路径/指纹文本，并对每个Blob计算SHA-256、同时核对Git Blob SHA及24条受限路径的所有历史Blob。按匹配结果生成仅本地使用的私有Blob ID清单，供git-filter-repo的--strip-blobs-with-ids精确剔除重复内容；同时保留17个分块指纹基线逐项命中与缺失即停止的门禁；路径历史Blob识别不能代替该私有基线。改写后继续用原始私有Blob清单复扫，不能从清理后的路径重建基线。该范围不局限于git rev-list --objects --all可达对象；输出只含对象总数、命中数和匹配Blob数量，不输出指纹值、路径或对象ID。
+2. 对每个原始/改写ref tip执行git ls-tree -r -z比较，连同文件模式核验。允许的差异只有24条指定路径删除、经确认的私有重复Blob别名删除，以及旧Blob中的私有路径/指纹文本被精确替换。新增文件、模式变化、非预期内容变化、ref名变化均失败。
+3. 在改写前后均对650条独立保全清单逐项查找历史提交中的同路径blob，并核对字节数与SHA-256；任一成员缺失或不一致即失败。若受限Blob别名剔除影响保全成员，后验检查必须阻断。
+
+2026-11-06合成验证：在临时Git仓库中用git-filter-repo 2.47.0实际执行候选改写，12项检查通过，覆盖24路径删除、压缩二进制SHA-256匹配、仅对象ID匹配、无独立指纹的路径Blob别名剔除、不可达对象扫描、3个refs保留、650成员前后保全及模式/摘要变化拒绝。只使用合成数据；这不是目标仓库Stage A2验收。PowerShell 7.4外层流程仍未实际执行；云端真实执行还需要登录、私有manifest、覆盖确认和可核验冻结快照。
 
 ### 9.4 Stage A2通过标准与停止条件
 
@@ -1022,7 +1052,7 @@ Write-Host 'Do not upload private rules, purge paths, preservation CSV, raw LFS 
 - 改写前refs快照与冻结窗口内GitHub API和git ls-remote完全对应；仓库必须为Private，标签为0，所有PR refs均已抓取。
 - 7条受限来源/派生路径和17个归档分块路径在所有refs历史中均无记录；17个分块的Git Blob SHA-1与SHA-256均在原始镜像逐项命中、在改写后全对象库中逐项零命中；24条路径文本在改写后全部Git对象（含commit/tag/tree/blob）中零命中。
 - 650个非受限成员全部同路径、同字节数、同SHA-256。
-- 所有refs tip Tree比较无非预期变化；仅允许24条受限路径删除、精确私有Blob别名删除和私有路径/指纹文本替换。
+- 所有refs tip Tree比较无非预期变化；仅允许24条受限路径删除、精确私有Blob别名删除和私有路径/指纹文本替换；文件模式必须保持一致。
 - git fsck --full --no-reflogs --unreachable无unreachable/dangling对象。
 - git cat-file --batch-all-objects --batch全对象扫描的私有路径/指纹文本命中数为0，且按SHA-256/Git Blob SHA识别的精确私有内容Blob命中数为0。
 - Git LFS全历史清单、各ref的git lfs fsck --objects --pointers和orphaned_lfs_objects均已检查；若存在LFS orphan，保留本地清单并列为GitHub Support处理项，不得自行推断服务器端已删除。
@@ -1042,3 +1072,4 @@ Stage A2通过只代表本地候选历史已满足验证条件，不授权远端
 - [Git LFS fsck文档](https://github.com/git-lfs/git-lfs/blob/main/docs/man/git-lfs-fsck.adoc)
 
 **本补充不改变当前状态：Stage A2仍为NOT_RUN，Stage B仍为OWNER_APPROVAL_REQUIRED，Issue #11继续OPEN / P0 HOLD。上述脚本尚未在Owner本地隔离环境执行，不得标记为验收PASS。**
+
