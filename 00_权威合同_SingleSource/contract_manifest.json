@@ -1,10 +1,11 @@
 {
   "baseline_release_ref": "ARCH-20261102-V1.4-CANDIDATE",
-  "contract_version": "1.4.0-candidate.2",
+  "contract_version": "1.4.0-candidate.3",
   "status": "PROPOSED_NOT_APPROVED",
   "sources": {
     "CR-FACT01-032": "OPEN_NOT_APPROVED",
-    "CR-M01-033": "OPEN_NOT_APPROVED"
+    "CR-M01-033": "OPEN_NOT_APPROVED",
+    "R03-CR-01": "PARTIAL_OWNER_APPROVED_DEV_ONLY"
   },
   "models": [
     "AccountRef",
@@ -108,18 +109,18 @@
   "files": [
     {
       "path": "core_contracts.schema.json",
-      "bytes": 273042,
-      "sha256": "0002e28f20841b1baedeca8466a56741cb749514699422b71add752369bb971a"
+      "bytes": 273432,
+      "sha256": "b069577e81d9cd5403d6f98bd41a1bd6391521148b91ca0fd3e794dd75b81c7c"
     },
     {
       "path": "core_contracts.sql",
-      "bytes": 166998,
-      "sha256": "d62475198552c29daa520e2918d99f190b1104d13dc814794df5b33253e40523"
+      "bytes": 167195,
+      "sha256": "85da23b1825a52e8e9a54c02ee726c7f60a11b7e37aa5aed35813433a36dfb0d"
     },
     {
       "path": "core_schemas.py",
-      "bytes": 89464,
-      "sha256": "61df99f0280655c14437546bb41e52e48e6d9ff3b42e7c3769077ec821c75d91"
+      "bytes": 89628,
+      "sha256": "a651162d0c1130226bd13659f27dac826b9f23941d7cfe22652c9a905718dbc3"
     },
     {
       "path": "deep_patch_extensions.fragment.sql",
@@ -128,8 +129,8 @@
     },
     {
       "path": "deep_patch_field_crosswalk.json",
-      "bytes": 2291,
-      "sha256": "bb6e8dd6a22875d9c0e1105475e9bc32b9671a0c4333d4684851c79197ffab0b"
+      "bytes": 2343,
+      "sha256": "f32fb052a97238584e0525cbd533f303708edcad481eb88a0d419d345687f8e7"
     },
     {
       "path": "deep_patch_models.py",
