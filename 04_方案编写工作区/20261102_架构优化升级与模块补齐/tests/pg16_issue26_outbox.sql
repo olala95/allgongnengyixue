@@ -35,7 +35,8 @@ BEGIN
   FOREACH def IN ARRAY ARRAY[
     'CGM_GLUCOSE_RAW','CGM_TIR_24H','lab_ref_low','lab_ref_high',
     'functional_opt_low','functional_opt_high','structured_payload_json',
-    'TIER_2B_USER_CONFIRMED_REPORT','observation_granularity','assay_method_code'
+    'TIER_2B_USER_CONFIRMED_REPORT','observation_granularity','assay_method_code',
+    'lab_ref_low <= lab_ref_high','functional_opt_low <= functional_opt_high'
   ] LOOP
     IF NOT EXISTS (
       SELECT 1 FROM pg_constraint
