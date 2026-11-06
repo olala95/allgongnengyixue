@@ -51,6 +51,7 @@ BEGIN
  fail_assertions:=jsonb_build_array(jsonb_build_object('assertion_code','DEPENDENCIES','status','FAIL','blocking_path','/plan/dependency','policy_release_ref','SYN_POLICY'));
  IF NOT fm_v14.m17_tech_assertions_valid(fail_assertions,'FAIL') THEN RAISE EXCEPTION 'M17-004 valid blocking FAIL rejected'; END IF;
  IF fm_v14.m17_tech_assertions_valid(jsonb_build_array(jsonb_build_object('assertion_code','DEPENDENCIES','status','FAIL','policy_release_ref','SYN_POLICY')),'FAIL') THEN RAISE EXCEPTION 'M17-005 FAIL without blocking_path accepted'; END IF;
+ IF fm_v14.m17_tech_assertions_valid(jsonb_build_array(jsonb_build_object('assertion_code','DEPENDENCIES','status','FAIL','blocking_path','/a','policy_release_ref','SYN_POLICY'),jsonb_build_object('assertion_code','AUTHORIZATION','status','FAIL','policy_release_ref','SYN_POLICY')),'FAIL') THEN RAISE EXCEPTION 'M17-013 unblocked secondary FAIL accepted'; END IF;
  IF fm_v14.m17_tech_assertions_valid(pass_assertions||jsonb_build_array(pass_assertions->0),'PASS') THEN RAISE EXCEPTION 'M17-006 duplicate assertion_code accepted'; END IF;
  IF fm_v14.m17_tech_assertions_valid(jsonb_build_array(jsonb_build_object('assertion_code','BAD CODE','status','PASS','policy_release_ref','SYN_POLICY')),'FAIL') THEN RAISE EXCEPTION 'M17-012 malformed assertion code accepted'; END IF;
  IF fm_v14.m17_text_array_unique_nonempty(ARRAY['NUTRITION','NUTRITION']) THEN RAISE EXCEPTION 'M17-007 duplicate domain accepted'; END IF;
