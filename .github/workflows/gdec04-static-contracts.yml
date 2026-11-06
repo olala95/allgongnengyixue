@@ -9,6 +9,7 @@ on:
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/02_M02健康事实双时态与假设分表_DDL.sql"
       - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_contract_regression.sql"
       - ".github/workflows/gdec04-static-contracts.yml"
+      - ".github/runner/**"
   push:
     branches:
       - "audit/20261104-global-architecture-v1-rebased"

@@ -1,0 +1,255 @@
+{
+  "schema_version": "1.0",
+  "status": "PASS_FIRST_REAL_SELF_HOSTED_ACCEPTANCE",
+  "repository": "olala95/allgongnengyixue",
+  "pull_request": 34,
+  "tested_commit": "5af03a68bc4ad5091dfa5a7c0fd8a778a057e6dc",
+  "runner_id": 21,
+  "runner_name": "fm-ci-fm-ci-ubuntu2404",
+  "required_ci_checks_passed": 6,
+  "runner_smoke_passed": true,
+  "python_tests": {
+    "contracts": 627,
+    "gdec_contracts": 25,
+    "synthetic_reference_cases": 40,
+    "total": 692
+  },
+  "runs": [
+    {
+      "run": 42237837003,
+      "jobs": [
+        {
+          "id": 127960031906,
+          "name": "static-layout-manifest-security",
+          "status": "completed",
+          "conclusion": "success",
+          "runner_id": 21,
+          "runner_name": "fm-ci-fm-ci-ubuntu2404",
+          "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42237837003/job/127960031906",
+          "started_at": "2026-11-06T15:25:35Z",
+          "completed_at": "2026-11-06T15:26:10Z",
+          "failed_steps": []
+        },
+        {
+          "id": 127960032216,
+          "name": "m16-production-gate-invariant",
+          "status": "completed",
+          "conclusion": "success",
+          "runner_id": 21,
+          "runner_name": "fm-ci-fm-ci-ubuntu2404",
+          "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42237837003/job/127960032216",
+          "started_at": "2026-11-06T15:28:22Z",
+          "completed_at": "2026-11-06T15:28:44Z",
+          "failed_steps": []
+        },
+        {
+          "id": 127960032345,
+          "name": "Dedicated Linux Runner connectivity and prerequisites",
+          "status": "completed",
+          "conclusion": "success",
+          "runner_id": 21,
+          "runner_name": "fm-ci-fm-ci-ubuntu2404",
+          "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42237837003/job/127960032345",
+          "started_at": "2026-11-06T15:26:14Z",
+          "completed_at": "2026-11-06T15:26:32Z",
+          "failed_steps": []
+        },
+        {
+          "id": 127978086034,
+          "name": "Synthetic PG16 acceptance on the dedicated Runner",
+          "status": "completed",
+          "conclusion": "skipped",
+          "runner_id": null,
+          "runner_name": null,
+          "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42237837003/job/127978086034",
+          "started_at": "2026-11-06T15:26:32Z",
+          "completed_at": "2026-11-06T15:26:32Z",
+          "failed_steps": []
+        }
+      ]
+    },
+    {
+      "run": 42237837024,
+      "jobs": [
+        {
+          "id": 127960031969,
+          "name": "Run the independent 40-case synthetic reference-model suite",
+          "status": "completed",
+          "conclusion": "success",
+          "runner_id": 21,
+          "runner_name": "fm-ci-fm-ci-ubuntu2404",
+          "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42237837024/job/127960031969",
+          "started_at": "2026-11-06T15:26:36Z",
+          "completed_at": "2026-11-06T15:27:03Z",
+          "failed_steps": []
+        },
+        {
+          "id": 127960032233,
+          "name": "Run disposable PostgreSQL 16 SingleSource and GDEC-04 regression",
+          "status": "completed",
+          "conclusion": "success",
+          "runner_id": 21,
+          "runner_name": "fm-ci-fm-ci-ubuntu2404",
+          "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42237837024/job/127960032233",
+          "started_at": "2026-11-06T15:27:39Z",
+          "completed_at": "2026-11-06T15:28:18Z",
+          "failed_steps": []
+        },
+        {
+          "id": 127960032239,
+          "name": "Validate GDEC-04 schemas, fixtures, matrix and ownership guards",
+          "status": "completed",
+          "conclusion": "success",
+          "runner_id": 21,
+          "runner_name": "fm-ci-fm-ci-ubuntu2404",
+          "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42237837024/job/127960032239",
+          "started_at": "2026-11-06T15:27:07Z",
+          "completed_at": "2026-11-06T15:27:35Z",
+          "failed_steps": []
+        }
+      ]
+    },
+    {
+      "run": 42237836964,
+      "jobs": [
+        {
+          "id": 127960031950,
+          "name": "PG16 DDL, permissions, transaction, idempotency and concurrency",
+          "status": "completed",
+          "conclusion": "success",
+          "runner_id": 21,
+          "runner_name": "fm-ci-fm-ci-ubuntu2404",
+          "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42237836964/job/127960031950",
+          "started_at": "2026-11-06T15:24:18Z",
+          "completed_at": "2026-11-06T15:25:13Z",
+          "failed_steps": []
+        }
+      ]
+    }
+  ],
+  "ordinary_ci_token_metadata_scope": {
+    "main_repository_metadata": 200,
+    "judge_repository_metadata": 404,
+    "ordinary_ci_token_scope": "PASS_METADATA_ONLY",
+    "oracle_payload_requested": false
+  },
+  "artifacts": [
+    {
+      "id": 13517047467,
+      "name": "gdec04-pg16-evidence",
+      "size_in_bytes": 3116,
+      "url": "https://api.github.com/repos/olala95/allgongnengyixue/actions/artifacts/13517047467",
+      "archive_download_url": "https://api.github.com/repos/olala95/allgongnengyixue/actions/artifacts/13517047467/zip",
+      "expired": false,
+      "created_at": "2026-11-06T15:28:05Z",
+      "expires_at": "2026-11-20T15:28:03Z",
+      "updated_at": "2026-11-06T15:28:05Z",
+      "digest": "sha256:f81536c99efd5f293d777d5db8c1ab38774027b32bc81b510af6b864b8045762",
+      "workflow_run": {
+        "id": 42237837024,
+        "repository_id": 1443012716,
+        "head_repository_id": 1443012716,
+        "head_branch": "codex/local-main-readiness-20261106",
+        "head_sha": "5af03a68bc4ad5091dfa5a7c0fd8a778a057e6dc"
+      }
+    },
+    {
+      "id": 13516252021,
+      "name": "gdec04-synthetic-reference-evidence",
+      "size_in_bytes": 1665,
+      "url": "https://api.github.com/repos/olala95/allgongnengyixue/actions/artifacts/13516252021",
+      "archive_download_url": "https://api.github.com/repos/olala95/allgongnengyixue/actions/artifacts/13516252021/zip",
+      "expired": false,
+      "created_at": "2026-11-06T15:26:53Z",
+      "expires_at": "2026-11-20T15:26:51Z",
+      "updated_at": "2026-11-06T15:26:53Z",
+      "digest": "sha256:c1590da91d92e83c242f259006af9ce87aa8217d6b88b3eb8056c71d57c1a448",
+      "workflow_run": {
+        "id": 42237837024,
+        "repository_id": 1443012716,
+        "head_repository_id": 1443012716,
+        "head_branch": "codex/local-main-readiness-20261106",
+        "head_sha": "5af03a68bc4ad5091dfa5a7c0fd8a778a057e6dc"
+      }
+    },
+    {
+      "id": 13515957555,
+      "name": "gdec04-static-contract-evidence",
+      "size_in_bytes": 1283,
+      "url": "https://api.github.com/repos/olala95/allgongnengyixue/actions/artifacts/13515957555",
+      "archive_download_url": "https://api.github.com/repos/olala95/allgongnengyixue/actions/artifacts/13515957555/zip",
+      "expired": false,
+      "created_at": "2026-11-06T15:27:26Z",
+      "expires_at": "2026-11-20T15:27:23Z",
+      "updated_at": "2026-11-06T15:27:26Z",
+      "digest": "sha256:73a83200c5387bb7f07c0e74a20f8bad7d219d0a4b1bc0148547550dbd5e0684",
+      "workflow_run": {
+        "id": 42237837024,
+        "repository_id": 1443012716,
+        "head_repository_id": 1443012716,
+        "head_branch": "codex/local-main-readiness-20261106",
+        "head_sha": "5af03a68bc4ad5091dfa5a7c0fd8a778a057e6dc"
+      }
+    },
+    {
+      "id": 13516821721,
+      "name": "issue-26-pg16-evidence-42237836964-1",
+      "size_in_bytes": 3640,
+      "url": "https://api.github.com/repos/olala95/allgongnengyixue/actions/artifacts/13516821721",
+      "archive_download_url": "https://api.github.com/repos/olala95/allgongnengyixue/actions/artifacts/13516821721/zip",
+      "expired": false,
+      "created_at": "2026-11-06T15:25:02Z",
+      "expires_at": "2026-11-20T15:25:00Z",
+      "updated_at": "2026-11-06T15:25:02Z",
+      "digest": "sha256:15a98b360f8f23504a45079474b4b72ac9ce5814e9c2881b938b0f49f19bba3b",
+      "workflow_run": {
+        "id": 42237836964,
+        "repository_id": 1443012716,
+        "head_repository_id": 1443012716,
+        "head_branch": "codex/local-main-readiness-20261106",
+        "head_sha": "5af03a68bc4ad5091dfa5a7c0fd8a778a057e6dc"
+      }
+    }
+  ],
+  "not_claimed": [
+    "full_Git_history_cleanup",
+    "Codex_connector_Judge_DENY",
+    "Independent_Judge_READ_ONLY_ALLOW",
+    "private_Oracle_or_real_product_acceptance",
+    "M16_full_CR_approval",
+    "main_merge_or_production_release"
+  ],
+  "guest_audit": {
+    "hostname": "fm-ci-ubuntu2404",
+    "user": "fm-ci",
+    "bootstrap_ready": true,
+    "python_version": "Python 3.12.3",
+    "postgres_client": "psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+    "docker_server": "29.1.3",
+    "host_shared_mount_types": [],
+    "owner_cli_login_file_present": false,
+    "owner_token_environment_present": false,
+    "job_hook_root_owned": true,
+    "job_hook_group_or_world_writable": false,
+    "runner_registered": true,
+    "runner_name": "fm-ci-fm-ci-ubuntu2404",
+    "runner_repository": "https://github.com/olala95/allgongnengyixue",
+    "service": "active",
+    "watch_service": "active",
+    "private_oracle_payload_requested": false
+  },
+  "vm_persistence": {
+    "automatic_stop": "ShutDown",
+    "private_credential_values_read": false,
+    "virtual_disk_acl_restricted": true,
+    "automatic_start": "StartIfRunning",
+    "allowed_principals": [
+      "CurrentWindowsUser",
+      "SYSTEM",
+      "Administrators",
+      "ThisVM"
+    ],
+    "automatic_start_delay_seconds": 30,
+    "status": "PASS"
+  }
+}

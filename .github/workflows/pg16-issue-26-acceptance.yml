@@ -14,6 +14,7 @@ on:
       - '04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_issue26_concurrency.sh'
       - '04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_m07_m09_m11_m17_regression.sql'
       - '.github/workflows/pg16-issue-26-acceptance.yml'
+      - '.github/runner/**'
   workflow_dispatch:
     inputs:
       runner_target:

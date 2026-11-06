@@ -65,7 +65,7 @@ if [[ "$mode" == start ]]; then
   [[ -f "$runner_dir/.runner" && -x "$runner_dir/run.sh" ]] || stop 'Runner has not been configured.'
   python3 - "$runner_dir/.runner" "$repo" <<'PY'
 import json, sys
-config = json.load(open(sys.argv[1], encoding='utf-8'))
+config = json.load(open(sys.argv[1], encoding='utf-8-sig'))
 expected = 'https://github.com/' + sys.argv[2]
 if str(config.get('gitHubUrl', '')).rstrip('/') != expected:
     raise SystemExit('STOP: configured Runner belongs to a different repository.')
