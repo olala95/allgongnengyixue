@@ -118,8 +118,8 @@
     },
     {
       "path": "core_schemas.py",
-      "bytes": 98157,
-      "sha256": "5763230ccc4de64613e38d6b8429a8f40d48507e63d860b6b0491ec61d372478"
+      "bytes": 90872,
+      "sha256": "4b5bc97eecdde1aedb0eb3a1729bd53043cb13e0d9c3fffe1510c8dce0c0611f"
     },
     {
       "path": "deep_patch_extensions.fragment.sql",
