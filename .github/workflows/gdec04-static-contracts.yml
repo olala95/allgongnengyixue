@@ -26,11 +26,39 @@ jobs:
           python -m unittest discover \
             -s "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests" \
             -p "test_gdec04_contracts.py" -v
+      - name: Install candidate Python model dependency
+        run: python -m pip install "pydantic>=2.7,<3"
+      - name: Run Python model and JSON Schema parity tests
+        run: |
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests" \
+            -p "test_gdec04_candidate_models.py" -v
       - name: Run 40-case synthetic reference suite
         run: |
           python -m unittest discover \
             -s "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests" \
             -p "test_gdec04_40_synthetic.py" -v
+      - name: Produce FACT01-05 physical mapping audit
+        run: |
+          mkdir -p gdec04-audit-evidence
+          python "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/audit_gdec04_field_crosswalk.py" \
+            --output gdec04-audit-evidence/fact01-05-physical-mapping-audit.json
+          git rev-parse HEAD > gdec04-audit-evidence/commit-sha.txt
+          sha256sum \
+            "00_权威合同_SingleSource/core_contracts.sql" \
+            "00_权威合同_SingleSource/core_schemas.py" \
+            "00_权威合同_SingleSource/contract_manifest.json" \
+            "00_权威合同_SingleSource/ownership_registry.json" \
+            "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests/fact01_05_field_crosswalk.csv" \
+            > gdec04-audit-evidence/source-sha256.txt
+      - name: Upload field mapping audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdec04-field-mapping-audit
+          path: gdec04-audit-evidence/
+          if-no-files-found: warn
+          retention-days: 14
   pg16-candidate-regression:
     name: Run root SingleSource candidate on disposable PostgreSQL 16
     runs-on: ubuntu-latest
