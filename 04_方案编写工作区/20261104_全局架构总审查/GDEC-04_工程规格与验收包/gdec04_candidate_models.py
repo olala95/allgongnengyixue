@@ -1,6 +1,6 @@
 """GDEC-04 candidate Pydantic models; not authoritative until Owner/CR approval."""
 from __future__ import annotations
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, ClassVar, Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, model_validator
 
 NonEmpty=Annotated[StrictStr,Field(min_length=1)]
@@ -12,8 +12,17 @@ NumberOrString=StrictInt|StrictFloat|StrictStr|None
 
 class CandidateContract(BaseModel):
     model_config=ConfigDict(extra="forbid",frozen=True,strict=True,validate_default=True)
+    NON_NULLABLE_OPTIONAL: ClassVar[frozenset[str]] = frozenset()
+
+    @model_validator(mode="after")
+    def reject_explicit_null_for_optional_non_nullable(self):
+        for name in self.NON_NULLABLE_OPTIONAL:
+            if name in self.model_fields_set and getattr(self, name) is None:
+                raise ValueError(f"{name} is optional but cannot be null when supplied")
+        return self
 
 class ReportArtifact(CandidateContract):
+    NON_NULLABLE_OPTIONAL: ClassVar[frozenset[str]] = frozenset({'received_by_actor_ref','report_date_precision','sample_date_precision'})
     artifact_ref:Ref8
     artifact_version_ref:Ref8
     tenant_ref:NonEmpty
@@ -38,6 +47,7 @@ class ReportArtifact(CandidateContract):
     retention_policy_ref:StrictStr|None=None
 
 class ExtractedField(CandidateContract):
+    NON_NULLABLE_OPTIONAL: ClassVar[frozenset[str]] = frozenset({'source_time_precision','created_at'})
     extracted_field_ref:NonEmpty
     artifact_version_ref:NonEmpty
     parse_run_ref:NonEmpty
@@ -62,6 +72,7 @@ class ExtractedField(CandidateContract):
     created_at:AwareDatetime|None=None
 
 class DailyRecord(CandidateContract):
+    NON_NULLABLE_OPTIONAL: ClassVar[frozenset[str]] = frozenset({'quality_state','missing_reason'})
     record_ref:NonEmpty
     record_version:PositiveInt
     tenant_ref:NonEmpty
@@ -88,6 +99,7 @@ class DailyRecord(CandidateContract):
     supersedes_record_version_ref:StrictStr|None=None
 
 class HealthFactWriteProposal(CandidateContract):
+    NON_NULLABLE_OPTIONAL: ClassVar[frozenset[str]] = frozenset({'source_check_state','data_quality_state','trace_id'})
     proposal_ref:NonEmpty
     proposal_version:PositiveInt
     tenant_ref:NonEmpty
@@ -123,15 +135,16 @@ class HealthFactWriteProposal(CandidateContract):
     specimen_ref:StrictStr|None=None
     assay_method_ref:StrictStr|None=None
     physiological_context_ref:StrictStr|None=None
-    source_check_state:NonEmpty
+    source_check_state:NonEmpty|None=None
     extraction_state:StrictStr|None=None
-    data_quality_state:NonEmpty
+    data_quality_state:NonEmpty|None=None
     user_confirmation_ref:StrictStr|None=None
     professional_review_ref:StrictStr|None=None
     trace_id:NonEmpty|None=None
     correlation_id:StrictStr|None=None
 
 class DecisionReceipt(CandidateContract):
+    NON_NULLABLE_OPTIONAL: ClassVar[frozenset[str]] = frozenset({'accepted_fact_version_ref','verification_task_ref','conflict_ticket_ref','audit_ref','event_ref'})
     decision_ref:NonEmpty
     proposal_ref:NonEmpty
     proposal_version:PositiveInt
@@ -157,6 +170,7 @@ class DecisionReceipt(CandidateContract):
         return self
 
 class ReconciliationReceipt(CandidateContract):
+    NON_NULLABLE_OPTIONAL: ClassVar[frozenset[str]] = frozenset({'original_receipt_ref','fact_version_ref','event_ref'})
     reconciliation_ref:NonEmpty
     operation_ref:NonEmpty
     idempotency_key_hash:Hash64

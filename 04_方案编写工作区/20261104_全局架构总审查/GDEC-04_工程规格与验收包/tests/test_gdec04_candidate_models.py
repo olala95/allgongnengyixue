@@ -39,6 +39,25 @@ class GDEC04CandidateModelTests(unittest.TestCase):
  def test_unknown_fields_are_rejected(self):
   fixture=dict(FIXTURES["daily_records"][0]); fixture["unowned_extra_field"]="not-allowed"
   with self.assertRaises(ValidationError): DailyRecord.model_validate_json(json.dumps(fixture))
+ def test_optional_but_nonnullable_schema_fields_reject_explicit_null(self):
+  cases=[
+   (DailyRecord,dict(FIXTURES["daily_records"][0]),"quality_state"),
+   (DecisionReceipt,dict(FIXTURES["decision_receipts"][0]),"audit_ref"),
+  ]
+  report=dict(FIXTURES["report_artifacts"][0]); report["received_by_actor_ref"]=None
+  extracted=dict(FIXTURES["extracted_fields"][0]); extracted["source_time_precision"]=None
+  proposal=dict(FIXTURES["proposals"][0]); proposal["source_check_state"]=None
+  reconciliation=dict(FIXTURES["reconciliation_receipts"][0]); reconciliation["original_receipt_ref"]=None
+  from gdec04_candidate_models import ReportArtifact, ExtractedField, HealthFactWriteProposal, ReconciliationReceipt
+  invalid=[
+   (ReportArtifact,report),(ExtractedField,extracted),(HealthFactWriteProposal,proposal),
+   (ReconciliationReceipt,reconciliation),
+  ]
+  for model,payload in invalid:
+   with self.assertRaises(ValidationError): model.model_validate_json(json.dumps(payload))
+  for model,payload,field in cases:
+   payload[field]=None
+   with self.assertRaises(ValidationError): model.model_validate_json(json.dumps(payload))
  def test_unknown_batch_state_is_explicitly_supported(self):
   batch=dict(FIXTURES["proposal_batches"][0]); batch["processing_state"]="UNKNOWN"
   ProposalBatch.model_validate_json(json.dumps(batch))
