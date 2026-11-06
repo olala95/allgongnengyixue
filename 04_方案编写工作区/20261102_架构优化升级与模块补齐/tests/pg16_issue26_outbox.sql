@@ -24,7 +24,7 @@ BEGIN
 
   SELECT count(*) INTO n FROM pg_constraint
   WHERE conrelid='fm_v14.m00_outbox'::regclass AND contype='c';
-  IF n <> 3 THEN RAISE EXCEPTION 'I26: expected 3 native Outbox CHECK constraints, got %',n; END IF;
+  IF n <> 8 THEN RAISE EXCEPTION 'I26: expected 8 Outbox CHECK constraints (5 column-level + 3 payload-level), got %',n; END IF;
 
   IF EXISTS (
     SELECT 1 FROM pg_constraint
@@ -112,24 +112,31 @@ FOR EACH ROW EXECUTE FUNCTION fm_v14.i26_fail_audit();
 SELECT set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000026',true),
        set_config('fm_v14.actor_ref','synthetic-i26-actor',true),
        set_config('fm_v14.trace_id','synthetic-i26-trace',true);
-SET LOCAL ROLE fm_v14_m00;
-
-DO $$
+SET LOCAL ROLE fm_v14_m02;
+DO $
 DECLARE
   e uuid;
-  before_identity bigint;
-  before_outbox bigint;
-  before_audit bigint;
-  failed boolean := false;
 BEGIN
   e := fm_v14.emit_local_event(
     fm_v14.ctx_tenant(),'00000000-0000-4000-8000-000000000099',1,
     'I26_TEST','issue26','m00.issue26.valid','ISSUE26_TEST'
   );
+  PERFORM set_config('fm_v14.i26_event_id',e::text,true);
+END $;
+RESET ROLE;
+
+DO $
+DECLARE
+  e uuid := current_setting('fm_v14.i26_event_id')::uuid;
+  before_identity bigint;
+  before_outbox bigint;
+  before_audit bigint;
+  failed boolean := false;
+BEGIN
   IF (SELECT count(*) FROM fm_v14.m00_event_identity WHERE event_id=e)<>1
      OR (SELECT count(*) FROM fm_v14.m00_outbox WHERE event_id=e)<>1
      OR (SELECT count(*) FROM fm_v14.m00_audit_log WHERE object_ref='00000000-0000-4000-8000-000000000099')<1
-  THEN RAISE EXCEPTION 'I26 positive event/Outbox/Audit atomic append failed'; END IF;
+  THEN RAISE EXCEPTION 'I26 positive M02 event/Outbox/Audit atomic append failed'; END IF;
 
   INSERT INTO fm_v14.m00_inbox(tenant_id,consumer,event_id,payload_hash,receipt_ref)
   VALUES(fm_v14.ctx_tenant(),'i26-consumer',e,repeat('b',64),'i26-receipt-1')
