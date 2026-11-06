@@ -10,8 +10,8 @@
 
 - Repository：`olala95/allgongnengyixue`
 - Baseline branch：`cleanup/20261105-singlesource-physical-consolidation`
-- Baseline commit：`a0905c2b7697bb771099db7554ef366e2349a032`
-- PR #21：`engineering/20261105-m02-m04-m16-m17-contracts` 已同步cleanup base `a0905c2b7697bb771099db7554ef366e2349a032`；本次字段复核分支保持Draft。cleanup相对先前审计祖先新增的提交更新了CI workflow、全量文件索引和Judge隔离Runbook；相关SingleSource Blob SHA已逐项固定在下表。
+- Baseline commit：`7e8ff1533faa7f6996f73ea6af54cd9aae7cfae2`
+- PR #21：`engineering/20261105-m02-m04-m16-m17-contracts` 已同步cleanup base `7e8ff1533faa7f6996f73ea6af54cd9aae7cfae2`；本次字段复核分支保持Draft。cleanup相对先前审计祖先新增的提交更新了CI workflow、全量文件索引和Judge隔离Runbook；相关SingleSource Blob SHA已逐项固定在下表。
 - 本文所有 Before 字段、DDL、函数和权限均以该 cleanup tip 的 `00_权威合同_SingleSource/` 为准。不得把 P1/R03 旧分支的 SQL、字段映射或测试文件覆盖到此基线。
 
 ### 0.2 本次读取的权威候选文件
@@ -812,7 +812,7 @@ Schema 验收必须包括：
 
 ```json
 {
-  "baseline_commit": "a0905c2b7697bb771099db7554ef366e2349a032",
+  "baseline_commit": "7e8ff1533faa7f6996f73ea6af54cd9aae7cfae2",
   "baseline_files": {
     "core_schemas.py": "476dbdf8fbb4c967eb50750eeb5a0d6594300052",
     "core_contracts.sql": "9780e05fb799fe2633c1335a1864c13984c9d669",
@@ -958,7 +958,7 @@ Schema 验收必须包括：
 
 ## 11. 字段类型、SQL 有效约束与跨模块遗漏的第二轮核对
 
-本节补充原有字段名映射中尚未完整表达的 SQL 类型、NULL/default/generated/CHECK/UNIQUE/FK 语义，以及会影响真实执行的差异。基线固定为 cleanup tip a0905c2b7697bb771099db7554ef366e2349a032；所有 After 仍为候选，不改变权威源。
+本节补充原有字段名映射中尚未完整表达的 SQL 类型、NULL/default/generated/CHECK/UNIQUE/FK 语义，以及会影响真实执行的差异。基线固定为 cleanup tip 7e8ff1533faa7f6996f73ea6af54cd9aae7cfae2；所有 After 仍为候选，不改变权威源。
 
 ### 11.1 Python/Schema 实际导出链
 
@@ -1188,12 +1188,12 @@ MedRAGChecker 思想必须落实到 claim-level 的原子主张、证据片段�
 | M16 | max_depth/rows/frontier/expansions 的 N-1/N/N+1；空图、单节点、环路、密集同层；statement_timeout 前/触发/后 | synthetic 只允许受限图 BFS；RAG、Embedding、canonical chunks、legacy projection 不得读 synthetic；普通用户/错误角色/跨 tenant DENY | SQL/Python 黄金 Hash；打乱节点/边插入顺序；Release seal/revoke；active/queryable 拆分前后回归 |
 | M17 | credential valid_from/valid_until 临界点；decision valid_until；空 roles/domain/action；重复 assertion_code；SHA 63/64/65 位 | Judge SUT READ ONLY；Eval 仅 append；Business Agent/Codex/CI DENY Oracle；M17 Professional Review 不得写 M02/M04/M16 | 旧 ReviewWorkItem/Decision、tech_status 固定 PASS、credential revoke 历史、M11 activation gate 与旧授权 epoch |
 
-### 11.10 当前 CI 的阻断定位
+### 11.10 当前 CI 的阻断定位（同步前后状态）
 
-- PR #21 已同步 cleanup base a0905c2b7697bb771099db7554ef366e2349a032；当前 head 43056d8999cb940473c8c6955de03911f4f72b17。
-- 当前 workflow run #132（commit 43056d8）两个 Job 均 FAILURE：static-layout-manifest-security、m16-production-gate-invariant。
-- m16-production-gate-invariant 的第一步要求 candidate 的 m16_release_active 与 PR base 完全相同；第二步又要求 m16_release_active 不包含 synthetic_dev_sandbox_only / synthetic_test_fixture / synthetic_path_query / pg_has_role。
-- cleanup 当前基线本身包含 synthetic 分支，且 Issue #20 明确 CR_NOT_APPROVED。故这两个断言在当前基线下逻辑冲突：保留 base 原样就会保留 synthetic 分支，移除 synthetic 分支又会违反“与 base 完全一致”。不得通过未经批准修改 SQL 来迎合第二个断言。
-- 正确处理是由 CI/Issue Owner 修正 workflow：CR 未批准期间只检查 m16_release_active 与 base 不变；只有 Issue #20 获批并实施 active/queryable 拆分后，才启用 production-only 断言。
-- static-layout-manifest-security 的 Job log 当前 GitHub API 返回 404，具体失败断言尚不能声称已定位。已确认交叉核对 Markdown 已进入索引，四份模块规格字节数也已更新；当前索引仅剩 `.github/workflows/singlesource-layout-check.yml` 字节数与最新base不一致（索引16,136，实际17,505），修正后必须重跑并复核其余断言。
-- 以上 CI 问题不授权改动 cleanup 权威 SQL；也不代表 PG16 SQL 验收已执行。
+- 旧PR head 8ffc8a4 的 workflow run #136 曾因两个Job失败；GitHub Job日志下载接口返回404，不能把未读取的日志描述为已定位。
+- 该失败发生在PR分支尚未继承cleanup最新CI workflow及其索引之前。cleanup tip `7e8ff1533faa7f6996f73ea6af54cd9aae7cfae2` 已更新全量索引和 M16 gate workflow；本次同步后必须重新运行，旧run不能代表当前head。
+- 最新cleanup workflow的M16 gate已按Issue #20审批状态分阶段：没有Owner批准标记时，只要求 `m16_release_active` 与PR base完全一致，并禁止提前引入 `m16_release_queryable`；只有Issue #20存在由仓库Owner `olala95` 发布的明确决议标记、并同时绑定 `core_contracts.sql` 与 `m16_recursive_path_contract.sql` 的Blob SHA及“仅合成图路径查询、不启用生产”的范围，才启用production-only active + synthetic-only queryable断言。
+- 这避免了旧workflow同时要求“active与base完全一致”又要求“active必须production-only”的逻辑冲突。CR未批准时不修改权威SQL；CR批准后也必须由SQL/ReadPort实现和PG16验收满足后续断言。
+- PR分支全量文件索引必须以cleanup最新索引为底稿，再合入四份候选模块规格的实际字节数和本交叉核对件；不得覆盖cleanup最新workflow/Runbook行。
+- 当前PR #21仍未执行PG16数据库验收。静态检查通过也不能代替M02/M04/M16/M17正向、负向、并发、权限测试。
+

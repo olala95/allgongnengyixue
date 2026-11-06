@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 jobs:
   static-layout-manifest-security:
@@ -38,9 +39,7 @@ jobs:
           assert not any(p.is_dir() and p.name == "00_统一代码契约_SingleSource"
                          for p in root.rglob("*")), "nested SingleSource directory exists"
 
-          # One active authoritative location. Immutable metadata_before snapshots are audit evidence,
-          # not competing active contract sources.
-          historical_snapshot = (workspace / "pack00_执行回执_20261102" / "metadata_before").resolve()
+          # One authoritative physical location for the core machine contracts.
           for name in (
               "contract_manifest.json",
               "core_contracts.sql",
@@ -48,12 +47,9 @@ jobs:
               "core_contracts.schema.json",
               "ownership_registry.json",
           ):
-              matches = sorted(
-                  p.resolve() for p in root.rglob(name)
-                  if p.is_file() and historical_snapshot not in p.resolve().parents
-              )
+              matches = sorted(p.resolve() for p in root.rglob(name) if p.is_file())
               expected = (ss / name).resolve()
-              assert matches == [expected], f"duplicate or misplaced active authoritative file: {name}"
+              assert matches == [expected], f"duplicate or misplaced authoritative file: {name}"
 
           # Manifest path, byte-count and SHA-256 integrity.
           manifest_path = ss / "contract_manifest.json"
@@ -255,24 +251,47 @@ jobs:
     steps:
       - name: Checkout candidate
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Checkout exact PR base snapshot
-        if: github.event_name == 'pull_request'
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: .pr-base
-          fetch-depth: 1
-      - name: Ensure m16_release_active is unchanged from PR base
+      - name: Fetch PR base commit only (no history)
         if: github.event_name == 'pull_request'
         env:
-          BASE_SQL_PATH: .pr-base/00_权威合同_SingleSource/core_contracts.sql
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+      - name: Read explicit Owner decision for Issue 20
+        id: cr20
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY_NAME: ${{ github.repository }}
+          CR_APPROVER_LOGIN: olala95
+        shell: bash
+        run: |
+          set -euo pipefail
+          comments="$(gh api --paginate "repos/${REPOSITORY_NAME}/issues/20/comments" --jq '.[] | select(.user.login == env.CR_APPROVER_LOGIN) | .body')"
+          marker="CR_DECISION: R03-CR-07=APPROVE_SYNTHETIC_DEV_ONLY"
+          core_sql_blob="CR_BASELINE_CORE_SQL_BLOB: 9780e05fb799fe2633c1335a1864c13984c9d669"
+          bfs_sql_blob="CR_BASELINE_M16_BFS_BLOB: 24632aa2173701be3b61edb22212a73a9c0a2919"
+          scope="CR_SCOPE: synthetic graph-path query only; no production enablement"
+          if printf '%s\n' "$comments" | grep -F "$marker" >/dev/null \
+             && printf '%s\n' "$comments" | grep -F "$core_sql_blob" >/dev/null \
+             && printf '%s\n' "$comments" | grep -F "$bfs_sql_blob" >/dev/null \
+             && printf '%s\n' "$comments" | grep -F "$scope" >/dev/null; then
+            echo "approved=true" >> "$GITHUB_OUTPUT"
+            echo "CR20_OWNER_DECISION_APPROVED_SYNTHETIC_DEV_ONLY"
+          else
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Issue #20 has no explicit Owner approval marker; preserve current active gate unchanged and defer production-only split assertion."
+          fi
+      - name: Ensure m16_release_active is unchanged from PR base before CR approval
+        if: github.event_name == 'pull_request' && steps.cr20.outputs.approved != 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
           python - <<'PY'
           import os
           import re
+          import subprocess
           from pathlib import Path
 
           def active_body(sql):
@@ -284,14 +303,77 @@ jobs:
               assert len(matches) == 1, f"expected exactly one m16_release_active definition, found {len(matches)}"
               return re.sub(r"\s+", " ", matches[0]).strip()
 
-          base_path = Path(os.environ["BASE_SQL_PATH"])
-          assert base_path.is_file(), f"PR base SQL snapshot missing: {base_path}"
-          base_sql = base_path.read_text(encoding="utf-8")
+          base_paths = (
+              "00_权威合同_SingleSource/core_contracts.sql",
+              "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql",
+          )
+          available = [
+              path for path in base_paths
+              if subprocess.run(
+                  ["git", "cat-file", "-e", f"{os.environ['BASE_SHA']}:{path}"],
+                  stdout=subprocess.DEVNULL,
+                  stderr=subprocess.DEVNULL,
+              ).returncode == 0
+          ]
+          assert len(available) == 1, (
+              f"expected exactly one SingleSource SQL path in PR base; found {available}"
+          )
+          base_sql = subprocess.check_output(
+              ["git", "show", f"{os.environ['BASE_SHA']}:{available[0]}"],
+              text=True,
+              encoding="utf-8",
+          )
           candidate_sql = Path("00_权威合同_SingleSource/core_contracts.sql").read_text(encoding="utf-8")
           assert active_body(candidate_sql) == active_body(base_sql), (
-              "BLOCKED: m16_release_active differs from PR base. Issue #20 is CR_NOT_APPROVED; "
-              "keep the production gate unchanged until an approved separate query gate exists."
+              "BLOCKED: m16_release_active differs from PR base before explicit CR #20 Owner approval."
+          )
+          assert not re.search(r"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.m16_release_queryable\s*\(", candidate_sql, re.I), (
+              "BLOCKED: m16_release_queryable introduced before CR #20 approval."
           )
           print("M16_ACTIVE_UNCHANGED_FROM_BASE_PASS")
           PY
-      # Issue #20 remains CR_NOT_APPROVED; production-only is a post-CR invariant, not a current baseline assertion.
+      - name: Enforce production-only active and synthetic-only queryable after CR approval
+        if: github.event_name == 'pull_request' && steps.cr20.outputs.approved == 'true'
+        shell: bash
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          root = Path("00_权威合同_SingleSource")
+          core_sql = (root / "core_contracts.sql").read_text(encoding="utf-8")
+          path_sql = (root / "m16_recursive_path_contract.sql").read_text(encoding="utf-8")
+          retrieval_sql = (root / "m16_retrieval_extensions.sql").read_text(encoding="utf-8")
+
+          def body(sql, name):
+              matches = re.findall(
+                  rf"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.{re.escape(name)}\s*\([^)]*\)[\s\S]*?AS \$\$([\s\S]*?)\$\$;",
+                  sql,
+                  flags=re.IGNORECASE,
+              )
+              assert len(matches) == 1, f"expected exactly one {name} definition, found {len(matches)}"
+              return matches[0].lower()
+
+          active = body(core_sql, "m16_release_active")
+          required_active = ("environment_scope='production'", "approval_status='approved'", "k.enabled",
+                             "m16_release_seals", "m16_release_revocations")
+          for token in required_active:
+              assert token in active, f"production active predicate missing: {token}"
+          forbidden_active = ("synthetic_dev_sandbox_only", "synthetic_test_fixture",
+                              "synthetic_path_query", "pg_has_role")
+          for token in forbidden_active:
+              assert token not in active, f"synthetic predicate leaked into production active: {token}"
+
+          queryable = body(core_sql, "m16_release_queryable")
+          required_queryable = ("synthetic_dev_sandbox_only", "synthetic_test_fixture",
+                                "synthetic_path_query", "pg_has_role",
+                                "m16_release_seals", "m16_release_revocations")
+          for token in required_queryable:
+              assert token in queryable, f"synthetic queryable predicate missing: {token}"
+
+          bfs = body(path_sql, "m16_bounded_bfs")
+          assert "m16_release_queryable" in bfs, "bounded BFS must use queryable gate"
+          assert "m16_release_active" not in bfs, "bounded BFS must not bypass queryable gate"
+          assert "m16_release_active" in retrieval_sql.lower(), "RAG/Embedding retrieval must remain production-active gated"
+          print("M16_RELEASE_SPLIT_PASS")
+          PY
