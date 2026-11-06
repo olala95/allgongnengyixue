@@ -143,6 +143,16 @@ jobs:
               if "WITHHELD" in visibility:
                   assert row.get("sha256") is None, "withheld Judge-derived SHA256 is populated"
                   assert row.get("git_blob_sha") is None, "withheld Judge-derived Git Blob SHA is populated"
+                  assert str(row.get("path") or "").startswith("JUDGE_PRIVATE_SOURCE_"), \
+                      "withheld Judge source path mapping is still exposed"
+                  assert row.get("migrated_to_path") in (None, "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"), \
+                      "withheld Judge target path is still exposed"
+                  assert row.get("migrated_to_repository") in (None, "JUDGE_PRIVATE_REPOSITORY"), \
+                      "private Judge repository mapping is still exposed"
+                  assert all(str(v).startswith("WITHHELD_REF_") for v in row.get("pr_refs_with_exact_path") or []), \
+                      "private source-to-PR-ref mapping is still exposed"
+                  assert all(str(m.get("member_id") or "").startswith("PRIVATE_MEMBER_") for m in row.get("members") or []), \
+                      "private archive member mapping is still exposed"
 
           judge = result.get("judge_isolation") or {}
           assert judge.get("oracle_sha256") == "WITHHELD_FROM_ENGINEERING_REPOSITORY", \
@@ -153,6 +163,12 @@ jobs:
               "public validation result exposes hidden-truth DOCX fingerprint"
           for item in judge.get("derived_private_copies") or []:
               assert item.get("git_blob_sha") is None, "public validation result exposes private derived Blob fingerprint"
+              assert str(item.get("path") or "").startswith("JUDGE_PRIVATE_DERIVED_COPY_"), \
+                  "public validation result exposes a private derived-copy path"
+          assert all(re.fullmatch(r"JUDGE_PRIVATE_PURGE_PATH_\d{2}", str(x)) for x in judge.get("history_purge_paths") or []), \
+              "public validation result exposes private purge-path mapping"
+          assert all(re.fullmatch(r"PUBLIC_METADATA_FILE_\d{2}", str(x)) for x in judge.get("public_metadata_files_with_prior_private_fingerprints") or []), \
+              "public validation result exposes private-fingerprint history mapping"
 
           controller_path = root / "04_方案编写工作区" / "20261102_架构优化升级与模块补齐" / \
               "m17_eval_交付支持" / "controller_input" / "agent_visible.json"
@@ -216,6 +232,55 @@ jobs:
               f"stale={sorted(indexed_paths - actual_files)}"
           )
           index_count = len(indexed_paths)
+
+          # Public engineering text must not contain exact private source filenames or source-path mappings.
+          private_source_name_pattern = re.compile(
+              r"oracle_[A-Za-z0-9._-]+\.json(?:\.txt)?|"
+              r"archive_agent_visible\.json(?:\.txt)?|"
+              r"健康管理Agent_10[^/\\\r\n\"']*\.(?:zip|docx|source\.txt|docx\.txt)",
+              flags=re.IGNORECASE,
+          )
+          text_suffixes = {".md", ".json", ".py", ".sql", ".txt", ".yml", ".yaml", ".csv", ".ndjson"}
+          private_mapping_leaks = []
+          for file in root.rglob("*"):
+              if not file.is_file() or ".git" in file.parts or file.suffix.lower() not in text_suffixes:
+                  continue
+              try:
+                  raw = file.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              if private_source_name_pattern.search(raw):
+                  private_mapping_leaks.append(str(file.relative_to(root)))
+          assert not private_mapping_leaks, (
+              f"private Judge source filename/path mapping remains in engineering text: {private_mapping_leaks}"
+          )
+
+          # Raw integrity records may retain public file hashes, but every private-source row/key
+          # must be represented only by an opaque ID and WITHHELD marker.
+          audit_jsons = [
+              p for p in workspace.glob("*.json")
+              if ("原件保护" in p.name or "原件起始指纹" in p.name or "源文件指纹" in p.name)
+          ]
+          for audit_file in audit_jsons:
+              audit = json.loads(audit_file.read_text(encoding="utf-8"))
+              if isinstance(audit, dict):
+                  for key, value in audit.items():
+                      if str(key).startswith("JUDGE_PRIVATE_SOURCE_"):
+                          assert value == "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST", \
+                              f"private source fingerprint not withheld: {audit_file.name}"
+                  for collection_name in ("checks", "files"):
+                      for row in audit.get(collection_name) or []:
+                          if str(row.get("path") or "").startswith("JUDGE_PRIVATE_SOURCE_"):
+                              for hash_key in ("sha256", "before_sha256", "after_sha256", "git_blob_sha"):
+                                  assert row.get(hash_key) is None, \
+                                      f"private source hash remains in {audit_file.name}"
+          splitter_source = (
+              workspace / "m17_eval_交付支持" / "split_judge_dataset.py"
+          ).read_text(encoding="utf-8")
+          assert not re.search(r"(?m)^EXPECTED_SOURCE_(?:DOCX_)?SHA256\s*=", splitter_source), \
+              "private source SHA256 constant must not be stored in the engineering script"
+          assert not re.search(r"\b[a-f0-9]{64}\b", splitter_source), \
+              "hardcoded 64-hex fingerprint remains in Judge splitter script"
 
           # Local links in the maintained entry points and delivery notes.
           docs = [

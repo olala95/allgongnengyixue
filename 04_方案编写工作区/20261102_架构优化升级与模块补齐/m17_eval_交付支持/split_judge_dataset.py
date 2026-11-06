@@ -5,7 +5,7 @@ The full agent_visible.json is a scenario-controller schedule, NOT a file to mou
 inside the business Agent. The business Agent must receive only a current-turn
 projection produced by the isolated controller/actor path.
 
-This tool never prints oracle content or its hash. It refuses to write either
+This tool never prints private source or Oracle hashes. It refuses to write either
 package inside the source Git working tree.
 """
 from __future__ import annotations
@@ -21,9 +21,10 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-EXPECTED_SOURCE_SHA256 = "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9"
-EXPECTED_SOURCE_DOCX_SHA256 = "ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f"
-EXPECTED_MEMBERS = {"README.md", "agent_visible.json", "oracle_private.json", "manifest.json"}
+ORACLE_MEMBER_NAME = os.environ.get("JUDGE_ORACLE_MEMBER_NAME", "judge_oracle_payload.json")
+PRIVATE_SOURCE_ARCHIVE_MEMBER = "private_source_archive.bin"
+PRIVATE_SOURCE_DOCX_MEMBER = "private_source_document.docx"
+EXPECTED_MEMBERS = {"README.md", "agent_visible.json", ORACLE_MEMBER_NAME, "manifest.json"}
 MAX_SOURCE_BYTES = 2_000_000
 MAX_SOURCE_DOCX_BYTES = 2_000_000
 MAX_MEMBER_BYTES = 1_000_000
@@ -88,13 +89,13 @@ def ensure_outside_git_tree(source: Path, output_dir: Path) -> None:
 
 def load_private_source_docx(source_docx: Path, expected_sha256: str) -> tuple[bytes, str]:
     if not source_docx.is_file():
-        raise ValueError(f"private source DOCX not found: {source_docx}")
+        raise ValueError("private source DOCX not found; verify the local Judge manifest path")
     if source_docx.stat().st_size > MAX_SOURCE_DOCX_BYTES:
         raise ValueError("private source DOCX exceeds configured size limit")
     data = source_docx.read_bytes()
     digest = sha256_bytes(data)
     if expected_sha256 and digest.lower() != expected_sha256.lower():
-        raise ValueError(f"private source DOCX SHA256 mismatch; expected {expected_sha256}, observed {digest}")
+        raise ValueError("private source DOCX SHA256 mismatch; expected and observed values are withheld")
     try:
         with zipfile.ZipFile(source_docx, "r") as docx:
             if "word/document.xml" not in docx.namelist() or docx.testzip() is not None:
@@ -109,16 +110,13 @@ def load_private_source_docx(source_docx: Path, expected_sha256: str) -> tuple[b
 
 def load_source_archive(source: Path, expected_sha256: str) -> tuple[dict[str, bytes], str, dict[str, Any], dict[str, Any], dict[str, Any]]:
     if not source.is_file():
-        raise ValueError(f"source archive not found: {source}")
+        raise ValueError("private source archive not found; verify the local Judge manifest path")
     if source.stat().st_size > MAX_SOURCE_BYTES:
         raise ValueError("source archive exceeds configured size limit")
     raw = source.read_bytes()
     source_sha = sha256_bytes(raw)
     if expected_sha256 and source_sha.lower() != expected_sha256.lower():
-        raise ValueError(
-            "source archive SHA256 mismatch; expected the frozen V0.1 source. "
-            f"Expected {expected_sha256}, observed {source_sha}"
-        )
+        raise ValueError("source archive SHA256 mismatch; expected and observed values are withheld")
 
     payloads: dict[str, bytes] = {}
     try:
@@ -153,14 +151,14 @@ def load_source_archive(source: Path, expected_sha256: str) -> tuple[dict[str, b
         raise ValueError(f"invalid ZIP archive: {exc}") from exc
 
     visible = parse_json_member("agent_visible.json", payloads["agent_visible.json"])
-    oracle = parse_json_member("oracle_private.json", payloads["oracle_private.json"])
+    oracle = parse_json_member(ORACLE_MEMBER_NAME, payloads[ORACLE_MEMBER_NAME])
     source_manifest = parse_json_member("manifest.json", payloads["manifest.json"])
     if not isinstance(visible, dict) or not isinstance(oracle, dict) or not isinstance(source_manifest, dict):
-        raise ValueError("agent_visible.json, oracle_private.json and manifest.json must be JSON objects")
+        raise ValueError(f"agent_visible.json, {ORACLE_MEMBER_NAME} and manifest.json must be JSON objects")
     if not {"schema", "scope", "clock", "cases", "daily_events"}.issubset(visible):
         raise ValueError("agent_visible.json does not match the frozen V0.1 top-level contract")
     if not {"schema", "scope", "hidden_truths", "expected_daily_outcomes", "case_level_expected"}.issubset(oracle):
-        raise ValueError("oracle_private.json does not match the frozen V0.1 top-level contract")
+        raise ValueError(f"{ORACLE_MEMBER_NAME} does not match the frozen V0.1 top-level contract")
     if not isinstance(visible["cases"], list) or not isinstance(visible["daily_events"], list):
         raise ValueError("agent_visible.json cases/daily_events must be arrays")
     if len(visible["cases"]) != 10 or len(visible["daily_events"]) != 300:
@@ -257,7 +255,7 @@ def write_split(source: Path, source_docx: Path, output_dir: Path, dataset_id: s
     payloads, source_sha, visible, oracle, source_manifest = load_source_archive(source, expected_sha256)
     private_docx_bytes, private_docx_sha = load_private_source_docx(source_docx, expected_docx_sha256)
     visible_bytes = payloads["agent_visible.json"]
-    oracle_bytes = payloads["oracle_private.json"]
+    oracle_bytes = payloads[ORACLE_MEMBER_NAME]
     visible_sha = sha256_bytes(visible_bytes)
     oracle_sha = sha256_bytes(oracle_bytes)
 
@@ -266,7 +264,6 @@ def write_split(source: Path, source_docx: Path, output_dir: Path, dataset_id: s
         "dataset_id": dataset_id,
         "dataset_version": version,
         "package_role": "SCENARIO_CONTROLLER_INPUT_ONLY",
-        "source_archive_sha256": source_sha,
         "source_manifest_version": source_manifest.get("version"),
         "agent_visible_json": {"sha256": visible_sha, "bytes": len(visible_bytes)},
         "case_count": len(visible["cases"]),
@@ -312,9 +309,9 @@ def write_split(source: Path, source_docx: Path, output_dir: Path, dataset_id: s
     }
     judge_members = {
         "README_JUDGE_PRIVATE.md": judge_readme,
-        "oracle_private.json": oracle_bytes,
-        "source_bundle_original.zip": source.read_bytes(),
-        "source_hidden_truth_design.docx": private_docx_bytes,
+        ORACLE_MEMBER_NAME: oracle_bytes,
+        PRIVATE_SOURCE_ARCHIVE_MEMBER: source.read_bytes(),
+        PRIVATE_SOURCE_DOCX_MEMBER: private_docx_bytes,
         "manifest.judge.json": json.dumps(judge_manifest, ensure_ascii=False, indent=2, sort_keys=True).encode("utf-8"),
     }
 
@@ -327,17 +324,17 @@ def write_split(source: Path, source_docx: Path, output_dir: Path, dataset_id: s
             deterministic_zip(temp_path, members)
             if target == outputs[0]:
                 checked = verify_package(temp_path, {"README_SCENARIO_CONTROLLER.md", "agent_visible.json", "manifest.agent.json"})
-                if "oracle_private.json" in checked or "manifest.judge.json" in checked:
+                if ORACLE_MEMBER_NAME in checked or "manifest.judge.json" in checked:
                     raise ValueError("private Judge material leaked into scenario-controller package")
                 if checked["agent_visible.json"] != visible_bytes:
                     raise ValueError("agent-visible payload changed during packaging")
             else:
-                checked = verify_package(temp_path, {"README_JUDGE_PRIVATE.md", "oracle_private.json", "source_bundle_original.zip", "source_hidden_truth_design.docx", "manifest.judge.json"})
+                checked = verify_package(temp_path, {"README_JUDGE_PRIVATE.md", ORACLE_MEMBER_NAME, PRIVATE_SOURCE_ARCHIVE_MEMBER, PRIVATE_SOURCE_DOCX_MEMBER, "manifest.judge.json"})
                 if "agent_visible.json" in checked:
                     raise ValueError("scenario schedule leaked into Judge-private package")
-                if checked["oracle_private.json"] != oracle_bytes:
+                if checked[ORACLE_MEMBER_NAME] != oracle_bytes:
                     raise ValueError("oracle payload changed during packaging")
-                if checked["source_bundle_original.zip"] != source.read_bytes() or checked["source_hidden_truth_design.docx"] != private_docx_bytes:
+                if checked[PRIVATE_SOURCE_ARCHIVE_MEMBER] != source.read_bytes() or checked[PRIVATE_SOURCE_DOCX_MEMBER] != private_docx_bytes:
                     raise ValueError("private source evidence changed during packaging")
 
         agent_zip_sha = sha256_bytes(temp_paths[0].read_bytes())
@@ -345,7 +342,6 @@ def write_split(source: Path, source_docx: Path, output_dir: Path, dataset_id: s
             "receipt_schema": "judge-isolation-agent-receipt/1.0",
             "dataset_id": dataset_id,
             "dataset_version": version,
-            "source_archive_sha256": source_sha,
             "scenario_controller_package": {"file": agent_name, "sha256": agent_zip_sha},
             "agent_visible_json_sha256": visible_sha,
             "case_count": len(visible["cases"]),
@@ -378,7 +374,6 @@ def write_split(source: Path, source_docx: Path, output_dir: Path, dataset_id: s
         "agent_package_receipt": str(outputs[2]),
         "judge_private_package": str(outputs[1]),
         "judge_private_package_sha256": "WITHHELD",
-        "source_archive_sha256": source_sha,
         "case_count": len(visible["cases"]),
         "daily_node_count": len(visible["daily_events"]),
         "status": "PACKAGED_NOT_ACL_VERIFIED",
@@ -392,10 +387,22 @@ def main() -> int:
     parser.add_argument("--output-dir", required=True, type=Path, help="protected local directory OUTSIDE the Git working tree")
     parser.add_argument("--dataset-id", default="health-management-agent-10x30")
     parser.add_argument("--version", default="v0.1")
-    parser.add_argument("--expected-source-sha256", default=EXPECTED_SOURCE_SHA256)
-    parser.add_argument("--expected-docx-sha256", default=EXPECTED_SOURCE_DOCX_SHA256)
+    parser.add_argument("--expected-source-sha256", default=os.environ.get("JUDGE_EXPECTED_SOURCE_SHA256"))
+    parser.add_argument("--expected-docx-sha256", default=os.environ.get("JUDGE_EXPECTED_DOCX_SHA256"))
+    parser.add_argument("--oracle-member-name", default=os.environ.get("JUDGE_ORACLE_MEMBER_NAME", "judge_oracle_payload.json"))
     parser.add_argument("--overwrite", action="store_true", help="replace existing outputs after explicit review")
     args = parser.parse_args()
+    if not args.expected_source_sha256 or not re.fullmatch(r"[a-fA-F0-9]{64}", args.expected_source_sha256):
+        parser.error("--expected-source-sha256 must be supplied from the private Judge manifest")
+    if not args.expected_docx_sha256 or not re.fullmatch(r"[a-fA-F0-9]{64}", args.expected_docx_sha256):
+        parser.error("--expected-docx-sha256 must be supplied from the private Judge manifest")
+    try:
+        validate_member_name(args.oracle_member_name)
+    except ValueError as exc:
+        parser.error(str(exc))
+    global ORACLE_MEMBER_NAME, EXPECTED_MEMBERS
+    ORACLE_MEMBER_NAME = args.oracle_member_name
+    EXPECTED_MEMBERS = {"README.md", "agent_visible.json", ORACLE_MEMBER_NAME, "manifest.json"}
     try:
         result = write_split(args.source, args.private_source_docx, args.output_dir, args.dataset_id, args.version, args.expected_source_sha256, args.expected_docx_sha256, args.overwrite)
     except Exception as exc:  # fail closed; no payloads are printed
