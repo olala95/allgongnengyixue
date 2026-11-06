@@ -10,9 +10,9 @@
 
 - Repository：`olala95/allgongnengyixue`
 - Baseline branch：`cleanup/20261105-singlesource-physical-consolidation`
-- Baseline commit：`646d4174933021773aee4647f338c8e8db226278`
-- PR #21：`engineering/20261105-m02-m04-m16-m17-contracts`，base SHA 与上述 cleanup commit 一致，当前仍为 Draft。
-- 本文所有 Before 字段、DDL、函数和权限均以该 cleanup commit 的 `00_权威合同_SingleSource/` 为准。不得把 P1/R03 旧分支的 SQL、字段映射或测试文件覆盖到此基线。
+- Baseline commit：`a66046015a51e23e0ff23f03d40d1b841da4b3ac`
+- PR #21：`engineering/20261105-m02-m04-m16-m17-contracts`，已同步到上述 cleanup tip（merge commit `6fc78fc81f61b9bf4f1cde19a4f50b351deddb62`，第二父提交为 cleanup tip），当前仍为 Draft。
+- 本文所有 Before 字段、DDL、函数和权限均以该 cleanup tip 的 `00_权威合同_SingleSource/` 为准。不得把 P1/R03 旧分支的 SQL、字段映射或测试文件覆盖到此基线。
 
 ### 0.2 本次读取的权威候选文件
 
@@ -22,9 +22,10 @@
 | `core_contracts.sql` | `9780e05fb799fe2633c1335a1864c13984c9d669` | 169,220 |
 | `core_contracts.schema.json` | `ceb14224431c40e665dd8c03223696c9833626ac` | 273,042 |
 | `ownership_registry.json` | `fa192869c6358d1cf28e81db3a54b6f4dbd9c4e7` | 38,595 |
-| `contract_manifest.json` | `7d3e198a7a9f0d5ad01e84807a8eca149a5dddbd` | 8,767 |
+| `contract_manifest.json` | `35bc3c5645f771d68e813037d102cc3c54d28f32` | 8,835 |
 | `m16_recursive_path_contract.sql` | `24632aa2173701be3b61edb22212a73a9c0a2919` | 10,251 |
 | `m16_m03_reference.py` | `2d9f877c1a274f3ef06fb86addb40de68c6e63f4` | 16,056 |
+| `m16_retrieval_extensions.sql` | `c59d47607984ffd8b39435d7324e841fb69d31da` | 4,607 |
 
 ### 0.3 审批及执行状态
 
@@ -809,7 +810,17 @@ Schema 验收必须包括：
 
 ```json
 {
-  "baseline_commit": "646d4174933021773aee4647f338c8e8db226278",
+  "baseline_commit": "a66046015a51e23e0ff23f03d40d1b841da4b3ac",
+  "baseline_files": {
+    "core_schemas.py": "476dbdf8fbb4c967eb50750eeb5a0d6594300052",
+    "core_contracts.sql": "9780e05fb799fe2633c1335a1864c13984c9d669",
+    "core_contracts.schema.json": "ceb14224431c40e665dd8c03223696c9833626ac",
+    "ownership_registry.json": "fa192869c6358d1cf28e81db3a54b6f4dbd9c4e7",
+    "contract_manifest.json": "35bc3c5645f771d68e813037d102cc3c54d28f32",
+    "m16_recursive_path_contract.sql": "24632aa2173701be3b61edb22212a73a9c0a2919",
+    "m16_m03_reference.py": "2d9f877c1a274f3ef06fb86addb40de68c6e63f4",
+    "m16_retrieval_extensions.sql": "c59d47607984ffd8b39435d7324e841fb69d31da"
+  },
   "sources": {
     "R03-CR-01": "OPEN_NOT_APPROVED",
     "R03-CR-04": "OPEN_NOT_APPROVED",
