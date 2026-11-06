@@ -61,6 +61,12 @@ def main():
     probe_results=load_probe_results()
     database_evidence=Path('p0d-database-isolation-evidence.json')
     database_report=json.loads(database_evidence.read_text(encoding='utf-8'))
+    network_policy=Path('p0d-network-policy-evidence.json')
+    policy_report=json.loads(network_policy.read_text(encoding='utf-8'))
+    if (len(policy_report)!=9 or {row['role'] for row in policy_report}!=set(ROLES+SUPPORTS)
+        or any(row.get('role_network_admin_granted') is not False or ':OUTPUT DROP' not in row['applied_rules']
+               for row in policy_report)):
+        raise AssertionError('all role network namespaces require default-deny policy evidence')
     if (database_report.get('checks_passed')!=67 or len(database_report.get('checks',[]))!=67
         or not all(row.get('passed') is True for row in database_report['checks'])
         or database_report.get('private_oracle_used') is not False):
@@ -74,7 +80,10 @@ def main():
       "probe_log_sha256":hashlib.sha256(PROBE_LOG.read_bytes()).hexdigest(),
       "database_evidence_sha256":hashlib.sha256(database_evidence.read_bytes()).hexdigest(),
       "authenticated_database_checks_passed":database_report['checks_passed'],
+      "network_policy_evidence_sha256":hashlib.sha256(network_policy.read_bytes()).hexdigest(),
       "required_network_controls":[
+        "all Python role targets listened on port 9000 before deny probes",
+        "direct IP probes covered every live container interface",
         "all role probes passed allowlisted and denied endpoint checks",
         "all role probes denied external egress",
         "Python role containers use UID 65532, read-only rootfs, no-new-privileges, no capabilities",

@@ -9,6 +9,8 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_verify_container_mounts.py"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_isolation_evidence_export.py"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_database_probe.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_apply_network_policy.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_network_guard.Dockerfile"
       - ".github/runner/**"
   pull_request:
     branches: [main, cleanup/20261105-singlesource-physical-consolidation]
@@ -19,6 +21,8 @@ on:
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_verify_container_mounts.py"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_isolation_evidence_export.py"
       - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_database_probe.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_apply_network_policy.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_network_guard.Dockerfile"
       - ".github/runner/**"
 permissions:
   contents: read
@@ -44,6 +48,10 @@ jobs:
         run: docker compose -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml" up -d --wait --wait-timeout 90
       - name: Verify distinct container identities, mounts, DB volumes and no host ports
         run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_verify_container_mounts.py" "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml"
+      - name: Apply default-deny policies inside role network namespaces
+        env:
+          DOCKER_BUILDKIT: "0"
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_apply_network_policy.py" "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_role_isolation.compose.yml"
       - name: Export live endpoint addresses for direct IP probes
         run: |
           echo "P0D_PROBE_ENDPOINTS=$(cat p0d-endpoints.json)" >> "$GITHUB_ENV"
@@ -76,6 +84,7 @@ jobs:
             p0d-role-isolation-evidence.json
             p0d-database-isolation-evidence.json
             p0d-role-probes.log
+            p0d-network-policy-evidence.json
           if-no-files-found: error
           retention-days: 90
       - name: Tear down all temporary containers, networks and volumes

@@ -24,6 +24,9 @@ def main():
     infos={name:inspect_service(name) for name in PYTHON_ROLES+DB_ROLES}
     for name in PYTHON_ROLES:
         info=infos[name]
+        # A refused connection is meaningful only if the target really listens.
+        run(['docker','compose','-f',COMPOSE,'exec','-T',name,'python','-c',
+             "import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"])
         if info["Config"].get("User")!="65532:65532":
             raise AssertionError(f"{name}: not running as dedicated non-root UID")
         if info["HostConfig"].get("Privileged"):
@@ -32,6 +35,8 @@ def main():
             raise AssertionError(f"{name}: root filesystem must be read-only")
         if info["HostConfig"].get("CapAdd") not in (None,[]):
             raise AssertionError(f"{name}: unexpected Linux capabilities")
+        if 'ALL' not in (info['HostConfig'].get('CapDrop') or []):
+            raise AssertionError(f'{name}: all Linux capabilities must be dropped')
         tmpfs=info["HostConfig"].get("Tmpfs") or {}
         if "/tmp" not in tmpfs or "noexec" not in tmpfs["/tmp"] or "nosuid" not in tmpfs["/tmp"]:
             raise AssertionError(f"{name}: /tmp must be isolated noexec/nosuid tmpfs")

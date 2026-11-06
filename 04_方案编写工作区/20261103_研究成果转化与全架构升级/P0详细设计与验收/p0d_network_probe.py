@@ -19,22 +19,6 @@ EXPECT = {
     "judge": {"oracle_db":5432,"sut_db":5432,"result_writer_db":5432},
     "result_writer_client": {"result_writer_db":5432},
 }
-DENY = {
-    "ground_truth": {"sut":9000,"actor":9000,"judge":9000,"result_writer_client":9000,
-                     "sut_db":5432,"result_writer_db":5432,"fixture_store":9000,"mock_gateway":9000},
-    "disclosure_broker": {"sut":9000,"judge":9000,"result_writer_db":5432,"fixture_store":9000,"mock_gateway":9000},
-    "actor": {"oracle_db":5432,"judge":9000,"result_writer_db":5432,"sut_db":5432,
-              "fixture_store":9000,"simulator":9000,"result_writer_client":9000,"mock_gateway":9000},
-    "simulator": {"oracle_db":5432,"judge":9000,"result_writer_db":5432,"sut_db":5432,
-                  "actor":9000,"disclosure_broker":9000,"mock_gateway":9000},
-    "sut": {"oracle_db":5432,"judge":9000,"result_writer_db":5432,"fixture_store":9000,
-            "disclosure_broker":9000,"simulator":9000,"result_writer_client":9000},
-    "judge": {"sut":9000,"actor":9000,"simulator":9000,"fixture_store":9000,
-              "disclosure_broker":9000,"mock_gateway":9000,"ground_truth":9000},
-    "result_writer_client": {"oracle_db":5432,"sut_db":5432,"sut":9000,"judge":9000,
-                             "actor":9000,"simulator":9000,"fixture_store":9000},
-}
-
 def can_connect(host,port):
     # Probe every real container address. DNS denial alone does not prove that
     # direct IP access is denied; getaddrinfo also ignores socket timeouts.
@@ -71,12 +55,13 @@ def main(role):
     for target,port in EXPECT[role].items():
         if not can_connect(target,port):
             raise AssertionError(f"{role} cannot reach required allowlisted endpoint {target}:{port}")
-    for target,port in DENY.get(role,{}).items():
+    denied={target:port for target,port in PORTS.items() if target!=role and target not in EXPECT[role]}
+    for target,port in denied.items():
         if can_connect(target,port):
             raise AssertionError(f"{role} reached forbidden endpoint {target}:{port}")
     if can_connect("1.1.1.1",443):
         raise AssertionError(f"{role} has unexpected external network egress")
-    print(f"PASS {role}: allowlist={len(EXPECT[role])}, denied={len(DENY.get(role,{}))}, external_egress=DENY")
+    print(f"PASS {role}: allowlist={len(EXPECT[role])}, denied={len(denied)}, external_egress=DENY")
     return 0
 
 if __name__=="__main__":

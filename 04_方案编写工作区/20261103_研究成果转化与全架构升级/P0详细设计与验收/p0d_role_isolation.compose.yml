@@ -9,7 +9,12 @@ services:
     volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
     environment:
       ORACLE_WRITE_DSN: "postgresql://oracle_writer:synthetic-only@oracle_db:5432/oracle_synthetic"
-    command: ["python","-c","import time; time.sleep(3600)"]
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
     networks: [oracle_groundtruth]
 
   oracle_db:
@@ -68,7 +73,12 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
-    command: ["python","-c","import time; time.sleep(3600)"]
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
     networks: [simulator_fixture,simulator_sut]
 
   fixture_store:
@@ -132,7 +142,12 @@ services:
       SUT_READONLY_DSN: "postgresql://judge_ro:synthetic-readonly@sut_db:5432/sut_synthetic"
       ORACLE_READONLY_DSN: "postgresql://judge_ro:synthetic-readonly@oracle_db:5432/oracle_synthetic"
       RESULT_WRITER_DSN: "postgresql://result_writer:synthetic-insert-only@result_writer_db:5432/eval_results"
-    command: ["python","-c","import time; time.sleep(3600)"]
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
     networks: [judge_sut_database,judge_oracle,judge_result_writer]
 
   result_writer_client:
@@ -145,7 +160,12 @@ services:
     volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
     environment:
       RESULT_WRITER_DSN: "postgresql://result_writer:synthetic-insert-only@result_writer_db:5432/eval_results"
-    command: ["python","-c","import time; time.sleep(3600)"]
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
     networks: [judge_result_writer]
 
   result_writer_db:
