@@ -427,25 +427,6 @@ CREATE TABLE m00_outbox (
  delivery_state text NOT NULL DEFAULT 'PENDING' CHECK(delivery_state IN ('PENDING','IN_FLIGHT','DELIVERED','RETRY_WAIT','DEAD_LETTER')),
  PRIMARY KEY(tenant_id,occurred_at,event_id),
  FOREIGN KEY(tenant_id,event_id,occurred_at) REFERENCES m00_event_identity(tenant_id,event_id,occurred_at),
- CHECK(metric_code NOT IN ('CGM_GLUCOSE_RAW','HEART_RATE_RAW','HRV_RAW') AND ingestion_method<>'HIGH_FREQUENCY_RAW'),
- CHECK(observation_granularity='DISCRETE' OR (fact_type='DERIVED_VALUE' AND aggregation_receipt_ref IS NOT NULL)),
- CHECK(metric_code NOT IN ('CGM_TIR_24H','POSTPRANDIAL_AUC','HRV_NOCTURNAL_RMSSD','CRITICAL_TELEMETRY_EVENT') OR observation_granularity<>'DISCRETE'),
- CHECK(lab_ref_low IS NULL OR lab_ref_low::text NOT IN ('NaN','Infinity','-Infinity')),
- CHECK(lab_ref_high IS NULL OR lab_ref_high::text NOT IN ('NaN','Infinity','-Infinity')),
- CHECK(functional_opt_low IS NULL OR functional_opt_low::text NOT IN ('NaN','Infinity','-Infinity')),
- CHECK(functional_opt_high IS NULL OR functional_opt_high::text NOT IN ('NaN','Infinity','-Infinity')),
- CHECK(lab_ref_low IS NULL OR lab_ref_high IS NULL OR lab_ref_low<=lab_ref_high),
- CHECK(functional_opt_low IS NULL OR functional_opt_high IS NULL OR functional_opt_low<=functional_opt_high),
- CHECK(coalesce(lab_ref_low,lab_ref_high,functional_opt_low,functional_opt_high) IS NULL OR (normalized_unit IS NOT NULL AND assay_method_code IS NOT NULL)),
- CHECK(jsonb_typeof(structured_payload_json)='object' AND NOT(structured_payload_json ?| ARRAY['hypothesis','ai_inference','reasoning_trace'])),
- CHECK(source_tier<>'TIER_2B_USER_CONFIRMED_REPORT' OR coalesce((tier2b_confirmation IS NOT NULL AND
-   jsonb_typeof(tier2b_confirmation)='object' AND
-   coalesce(length(tier2b_confirmation->>'user_confirmation_receipt_ref'),0)>0 AND
-   coalesce(tier2b_confirmation->>'confirmed_at','') ~ '[0-9]T.*(Z|[+-][0-9]{2}:[0-9]{2})$' AND
-   coalesce(tier2b_confirmation->>'source_sha256','') ~ '^[0-9a-f]{64}$' AND
-   ((source_check_state='USER_CONFIRMED_HISTORY_PERIOD' AND fact_type='CONDITION_HISTORY' AND effective_time_precision IN ('YEAR','MONTH') AND tier2b_confirmation->>'evidence_kind'='CHRONIC_HISTORY_PERIOD') OR
-    (source_check_state='USER_CONFIRMED_REPORT_REGION' AND tier2b_confirmation->>'evidence_kind'='REPORT_REGION' AND
-     coalesce(length(tier2b_confirmation->>'ocr_check_receipt_ref'),0)>0 AND coalesce(length(tier2b_confirmation->>'vlm_check_receipt_ref'),0)>0 AND coalesce(length(tier2b_confirmation->>'source_region_ref'),0)>0))),false)),
  CHECK(jsonb_typeof(payload)='object' ),
  CHECK((payload - ARRAY['object_ref','aggregate_version','cancellation_epoch','reason_code'])='{}'::jsonb),
  CHECK(NOT jsonb_path_exists(payload,'$.* ? (@.type() == "object" || @.type() == "array")'))
