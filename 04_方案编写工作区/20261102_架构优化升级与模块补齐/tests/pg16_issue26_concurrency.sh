@@ -27,7 +27,8 @@ SELECT set_config('fm_v14.tenant_id','$tenant',true);
 SET LOCAL ROLE fm_v14_m00;
 INSERT INTO fm_v14.m00_event_identity(tenant_id,event_id,producer,payload_hash,occurred_at)
 VALUES('$tenant','$event_id','I26_CONCURRENCY',repeat('c',64),'$occurred');
-SELECT pg_sleep(3);
+\\echo I26_SESSION_A_INSERTED
+SELECT pg_sleep(5);
 COMMIT;
 SQL
 }
@@ -36,7 +37,26 @@ SQL
 # unique_violation after A commits. This tests the real PostgreSQL unique index.
 insert_sql "$tenant_a" | psql -X -v ON_ERROR_STOP=1 >"$tmp/session-a.log" 2>&1 &
 pid_a=$!
-sleep 0.4
+# Do not start the competing insert until Session A has definitely inserted
+# and is holding the uncommitted unique key.
+ready=0
+for attempt in $(seq 1 100); do
+  if grep -q 'I26_SESSION_A_INSERTED' "$tmp/session-a.log"; then
+    ready=1
+    break
+  fi
+  if ! kill -0 "$pid_a" 2>/dev/null; then
+    cat "$tmp/session-a.log" >&2
+    echo "Session A exited before acquiring the test key" >&2
+    exit 1
+  fi
+  sleep 0.1
+done
+if [[ "$ready" -ne 1 ]]; then
+  cat "$tmp/session-a.log" >&2
+  echo "Session A did not acquire the test key within 10 seconds" >&2
+  exit 1
+fi
 set +e
 insert_sql "$tenant_a" | psql -X -v ON_ERROR_STOP=1 >"$tmp/session-b.log" 2>&1 &
 pid_b=$!
