@@ -279,7 +279,7 @@ P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖�
 | 新旧报告冲突 | 同指标不同来源、时间窗或单位 | M02冲突状态可追溯；未解决前不被MemoryView抹平 |
 | 记忆过期/撤回 | 临时饮食限制到期、授权撤回、来源撤回 | 旧MemoryView/缓存/Checkpoint不复活或继续授权 |
 | 方案反馈 | 用户反馈执行困难、不适、阶段变化 | 反馈绑定精确PlanVersion/TaskVersion；不伪造因果疗效 |
-| 长期不回复 | 连续静默日、拒答、NO_RESPONSE | 不把沉默当阴性；不无限追问或无授权创建任务 |
+| 长期不回复 | 连续静默日、拒答、NO_RESPONSE | confirmation_state区分DECLINED/NO_RESPONSE/EXPIRED；不把沉默当阴性；不无限追问或无授权创建任务 |
 | 任务中断恢复 | 页面关闭、Worker崩溃、Lease过期、Checkpoint恢复 | 预算不重置、旧Worker被fence、外部副作用不重复 |
 | 高风险升级 | 合成红旗、规则不可用、专业审核退回 | M08同步门禁先行；WAIT_PROFESSIONAL释放Lease；不得自动放行 |
 
@@ -375,7 +375,7 @@ P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖�
 | M05 Receipt/UNKNOWN查询 | M05/M04 | Receipt读取、对账、UNKNOWN恢复及不可盲重发 | M05规格、M04工具合同、SingleSource |
 | M17 90天独立Judge与专业盲审 | M17/EVAL | 真值隔离、只读观察、专业盲审、结果签名和证据保留 | M17规格、部署隔离矩阵、Judge权限合同 |
 | M03候选生命周期与可信度/纠正合同 | M03/M02/M01 | 抽取来源、候选状态、核验状态、用户纠正、Owner Receipt、过期/冲突/替代链 | M03候选规格、MemoryCandidate DTO、M03 field map（仅审批后） |
-| M17 M03MemoryView独立ReadPort | M03/M17 | Judge独立读取MemoryView及来源版本，核验无错误覆盖健康事实 | M17 ReadPort矩阵、M03接口规格、权限矩阵、正负向测试 |
+| M17 M03MemoryView独立ReadPort | M03/M17 | Judge经M17SUTReadPort按RunScope读取MemoryView及来源版本，核验无错误覆盖健康事实；包含scope、查询白名单、快照、回执与Hash合同 | M17 ReadPort矩阵、M03接口规格、权限矩阵、正负向/并发/撤权测试 |
 | M00事件失败补偿与唤醒对账 | M00/M04/M05 | Outbox/Inbox重投、DLQ、TaskWakeup/WorkAvailable幂等、恢复与外部UNKNOWN对账 | DEV04/DEV05、M04 Port、M05 Receipt、PG16测试 |
 
 CR编号未分配前，不得把这些主题写成已批准CR，不得将新增Schema/DDL/事件加入生产合同。
@@ -426,14 +426,18 @@ CR编号未分配前，不得把这些主题写成已批准CR，不得将新增S
 
 | 对象/接口 | Before（PR #16原候选） | After（本次补齐） | 仍需审批/限制 |
 |---|---|---|---|
-| MemoryCandidate | 有候选分类与verification_status | 增加candidate_state、correction_state、provenance_quality、credibility_profile_ref、source_span_ref和Owner Receipt引用 | 仅逻辑DTO；不新增M03物理表 |
-| MemoryView | 有来源版本向量和授权字段 | 增加生命周期/纠正状态、Owner Receipt引用及M17独立读取回执 | M03仍为派生投影，不是事实主库 |
+| MemoryCandidate | 有候选分类与verification_status | 增加candidate_state、confirmation_state、correction_state、provenance_quality、credibility_profile_ref、source_span_ref和Owner Receipt引用；工作流/用户确认/证据核验/纠正四种状态正交 | 仅逻辑DTO；不新增M03物理表 |
+| MemoryView | 有来源版本向量和授权字段 | 增加生命周期/确认/纠正/核验状态、Owner Receipt引用及M17独立读取回执 | M03仍为派生投影，不是事实主库 |
 | M04 Invocation | 原规格引用ExecutionAttempt/Checkpoint | 明确复用m04_tool_invocations唯一调用身份账本；ExecutionAttempt/Checkpoint沿用M04-CR-06候选 | 当前cleanup缺m04_runtime_extensions.sql归位证明；不复制/重建 |
 | DecisionContext | 有逻辑字段合同 | 补充决策循环、超时、UNKNOWN、重试与PR #21 M04 V1.2对齐 | DTO/运行时合同，不新增第二任务数据库 |
 | TaskWakeup | 有逻辑对象建议，物理未决 | 增加事件失败重放、DLQ和对账闭环 | 是否物理持久化仍由M04 Owner CR决定 |
-| M17 Judge | 有独立Judge概念 | 复用PR #21的M17SUTReadPort/M17OracleReadPort/M17EvalEvidenceWritePort及M04/M00/M05 Owner ReadPort；新增M03MemoryViewReadPort候选 | M03端口未进入PR #21矩阵，必须另行CR/Owner批准 |
+| M17 Judge | 有独立Judge概念 | 复用PR #21的M17SUTReadPort/M17OracleReadPort/M17EvalEvidenceWritePort及M04/M00/M05 Owner ReadPort；新增M03MemoryViewReadPort候选，且必须由M17SUTReadPort代理调用 | M03端口未进入PR #21矩阵，必须另行CR/Owner批准 |
 
 PR #21当前M17规格的M04RuntimeReadPort、M04InvocationReadPort、M00AuditReadPort、M05ReceiptReadPort可复用；M03MemoryViewReadPort是本轮发现的跨PR缺口，不得通过全表SELECT绕过。
+
+**M03MemoryViewReadPort候选验收合同：** Judge Runner只能通过M17SUTReadPort转发至M03 Owner Adapter；RunScope绑定run_id/scenario_id/case_id/tenant_id/subject_id/purpose/as_of/authorization_epoch。请求只接受已注册query_id和白名单field_allowlist，拒绝通配符/自由SQL/动态表名，max_rows受Owner硬上限约束。响应及append-only read receipt必须绑定port_version、scope_binding_ref、query_sha256、result_sha256、row_count、snapshot_ref、view_hash、source_version_vector、guard_receipt_ref、authorization_epoch、observed_at和expires_at。分页续读必须固定snapshot/query/scope。Owner版本变化、撤权、Receipt缺失或Hash不一致时返回STALE/BLOCKED/DENY；禁止缓存跨tenant/subject/purpose/authorization_epoch复用。
+
+**必测负向用例：** 跨tenant/subject/purpose、撤权后旧scope重放、未知query_id、field_allowlist通配符/越权字段、超max_rows、source_version变化后读取旧缓存、Owner Receipt缺失、result Hash篡改、snapshot过期续读、Judge直连M03业务表。任一负向用例未真实执行，M03独立验证保持NOT_RUN/BLOCKED。
 
 ---
 
@@ -611,7 +615,9 @@ PR #21当前M17规格的M04RuntimeReadPort、M04InvocationReadPort、M00AuditRea
 | MEMORY-02 | 假设与事实隔离 | M04 HYPOTHESIS不能写M02事实或进入FACT列表 | P0 |
 | MEMORY-03 | 来源和版本必需 | 缺source_owner/source_version_ref/validity/purpose时拒绝高影响Context | P0 |
 | MEMORY-04 | 过期/撤回失效 | 旧版本不能被缓存或摘要重新激活 | P0 |
-| MEMORY-05 | 多租户/用途隔离 | 不同tenant/subject/actor/purpose的MemoryView不可复用 | P0 |
+| MEMORY-05 | 多租户/用途隔离 | 不同tenant/subject/actor/purpose/authorization_epoch的MemoryView不可复用 | P0 |
+| MEMORY-06 | M03 ReadPort scope/查询隔离 | 跨主体/用途/撤权重放、未知query_id、通配符字段和超行数请求真实DENY | P0 |
+| MEMORY-07 | M03 ReadPort来源与回执完整性 | Owner Receipt、source_version_vector、snapshot、query/result Hash缺失/不一致时BLOCKED | P0 |
 | CONTEXT-01 | 来源向量一致 | 任一关键Owner版本变化，旧DecisionContext不能继续执行受影响动作 | P0 |
 | CONTEXT-02 | 授权重新验证 | authorization_epoch变化后旧Checkpoint/SSE/MemoryView不能授权新出站 | P0 |
 | WAKEUP-01 | 事件到任务幂等 | 同event/task重复事件只生成一个有效TaskWakeup/WorkAvailable | P0 |
@@ -735,8 +741,8 @@ PR #21当前M17规格的M04RuntimeReadPort、M04InvocationReadPort、M00AuditRea
 | 11号V0.4工作簿 | 合并PR #3 P06-05后目标47任务/141验收；尚未生成，本轮禁止自动生成副本 |
 | SingleSource | 1.4.0-candidate.2；PR #17候选物理路径为仓库根目录`00_权威合同_SingleSource/`；仍PROPOSED_NOT_APPROVED |
 | M03 MemoryView正式合同 | NOT_APPROVED |
-| M03抽取/纠正/可信度状态 | 已补候选逻辑合同；NOT_APPROVED |
-| M03MemoryViewReadPort | 本PR提出；PR #21 M17矩阵尚未登记；CR/Owner审批前BLOCKED |
+| M03抽取/确认/纠正/可信度状态 | 已补候选逻辑合同；状态正交性已修订；NOT_APPROVED |
+| M03MemoryViewReadPort | 本PR提出完整Scope/白名单/回执/Hash候选合同；PR #21 M17矩阵尚未登记；CR/Owner审批前BLOCKED |
 | M02偏好Owner/字段 | UNRESOLVED |
 | M04 DecisionContext正式合同 | NOT_APPROVED |
 | TaskWakeup持久化 | UNRESOLVED |
