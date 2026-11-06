@@ -249,9 +249,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout candidate and base history
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-        uses: actions/checkout@v4
       - name: Ensure m16_release_active is unchanged from PR base
         if: github.event_name == 'pull_request'
         env:
