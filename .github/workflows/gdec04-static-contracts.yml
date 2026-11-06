@@ -31,9 +31,20 @@ jobs:
           python-version: "3.12"
       - name: Run standard-library contract tests
         run: |
+          mkdir -p gdec04-static-evidence
+          git rev-parse HEAD | tee gdec04-static-evidence/commit-sha.txt
+          set -o pipefail
           python -m unittest discover \
             -s "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests" \
-            -p "test_gdec04_contracts.py" -v
+            -p "test_gdec04_contracts.py" -v 2>&1 | tee gdec04-static-evidence/contract-tests.log
+      - name: Upload static contract test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdec04-static-contract-evidence
+          path: gdec04-static-evidence/
+          if-no-files-found: warn
+          retention-days: 14
 
   synthetic-reference-model:
     name: Run the independent 40-case synthetic reference-model suite
@@ -48,9 +59,20 @@ jobs:
           python-version: "3.12"
       - name: Run 40 synthetic reference-model cases
         run: |
+          mkdir -p gdec04-synthetic-evidence
+          git rev-parse HEAD | tee gdec04-synthetic-evidence/commit-sha.txt
+          set -o pipefail
           python -m unittest discover \
             -s "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests" \
-            -p "test_gdec04_40_synthetic.py" -v
+            -p "test_gdec04_40_synthetic.py" -v 2>&1 | tee gdec04-synthetic-evidence/synthetic-tests.log
+      - name: Upload synthetic reference-model evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdec04-synthetic-reference-evidence
+          path: gdec04-synthetic-evidence/
+          if-no-files-found: warn
+          retention-days: 14
 
   pg16-candidate-regression:
     name: Run disposable PostgreSQL 16 SingleSource and GDEC-04 regression
