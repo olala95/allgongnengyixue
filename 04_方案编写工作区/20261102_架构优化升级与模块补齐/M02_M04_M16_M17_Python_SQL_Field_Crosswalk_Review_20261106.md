@@ -1535,3 +1535,96 @@ PR #16（当前HEAD `ada43c77ff2cef7c5222c844f9066c49a5dc3a5d`）已提出M03/M0
 5. Issue #11 Stage A2与远端历史处理独立保持P0 HOLD；不因本节决议而执行force-push、PR refs改写或Oracle ACL变更。
 
 **当前总状态：** 四项CR已取得临时模块Owner范围内决议；跨Owner批准、目标Blob SHA、PG16/真实ACL证据仍未完成。PR #21保持DRAFT；SingleSource尚未修改；不允许合并main。
+
+
+### 14.10 四项CR逐文件Patch Plan（基于cleanup唯一Before，2026-11-06）
+
+本节是获批模块范围的实施计划，不是SingleSource变更本身。目标Blob SHA只能在具体补丁生成并复核后登记；当前全部目标SHA为NOT_GENERATED。不得从PR #21候选文档反向覆盖cleanup。
+
+#### 14.10.1 唯一Before基线与生成规则
+
+| SingleSource文件 | cleanup commit | Before Blob SHA | 变更归属 |
+|---|---|---|---|
+| `core_contracts.sql` | `47433af0c0d7610f1176c55b8cd6d9ec4d6df024` | `9780e05fb799fe2633c1335a1864c13984c9d669` | #18/#19/#20/#25 |
+| `core_schemas.py` | 同上 | `476dbdf8fbb4c967eb50750eeb5a0d6594300052` | #18/#19/#25 |
+| `core_contracts.schema.json` | 同上 | `ceb14224431c40e665dd8c03223696c9833626ac` | Python源生成结果 |
+| `ownership_registry.json` | 同上 | `fa192869c6358d1cf28e81db3a54b6f4dbd9c4e7` | #18/#19对象Owner映射；不擅自增加read_ports键 |
+| `contract_manifest.json` | 同上 | `35bc3c5645f771d68e813037d102cc3c54d28f32` | 四项CR状态、模型、文件Hash/bytes |
+| `m16_recursive_path_contract.sql` | 同上 | `24632aa2173701be3b61edb22212a73a9c0a2919` | #19/#20 |
+| `m16_m03_reference.py` | 同上 | `2d9f877c1a274f3ef06fb86addb40de68c6e63f4` | #19 SQL/Python BFS参考 |
+| `m16_retrieval_extensions.sql` | 同上 | `c59d47607984ffd8b39435d7324e841fb69d31da` | #20只做active不变量核对；除非Patch Plan证明必要，不改动 |
+
+生成规则：
+- `core_schemas.py`是模型源；`core_contracts.schema.json`由同目录`generate_contracts.py`生成，不手工独立维护。
+- 该生成器同时重建`core_contracts.sql`中的GENERATED PEV GUARD区块。运行前后必须检查该区块及SQL差异，不得覆盖CR手工SQL补丁；生成器运行一次并固定输出SHA。
+- `deep_patch_extensions.fragment.sql`是构建输入，不是第二份可执行DDL；唯一可执行SQL正文仍为`core_contracts.sql`。不重复运行历史`apply_deep_patches.py`。
+- 现有合成测试入口优先更新：`tests/test_core_contracts.py`、`tests/test_m16_m03_contracts.py`、`tests/test_m07_m09_m11_m17_contracts.py`、`tests/pg16_contract_regression.sql`、`tests/pg16_m16_m03_regression.sql`、`tests/pg16_m07_m09_m11_m17_regression.sql`。不另造重复测试包。
+
+#### 14.10.2 R03-CR-01 / Issue #18：M02 ObservationGroup + M04 HIGH + M17读取
+
+| 文件 | Before对象/字段 | After补丁对象/字段 | 必须同步 |
+|---|---|---|---|
+| `core_contracts.sql` | `m02_health_facts.source_context_ref`为text；无source_context_kind；无ObservationGroup表 | source_context_kind DEFAULT UNKNOWN +受控枚举CHECK；新增`m02_observation_groups`与`m02_observation_group_members`；HMAC 32-byte BYTEA、rule SHA/key version、grouping_basis、verified actor/time；rule_version advisory lock与唯一约束；成员复合FK、每个fact/rule最多一个组、append-only、RLS | M02唯一写；M04/M17最小列只读；HMAC/密钥/原始来源身份不得对M04/M17授权 |
+| `core_contracts.sql` | `m04_pathway_hypothesis_assessments.independent_observation_groups > 0`且HIGH只检查数量/严重度 | 计数改为派生值且允许0；新增`m04_pathway_assessment_observation_groups`，复合FK绑定M02已验证组；HIGH要求VERIFIED、distinct group数≥2、SIGNIFICANT及规则版本/Hash一致 | 不接受LLM/调用方权威整数；M17独立重算关联集合 |
+| `core_schemas.py` | FactVersion无source_context_kind；M04Proposal允许调用方提交ge=1整数 | FactVersion增加Literal source_context_kind；Draft不接收group count；Final输出包含只读派生count、verification_state、rule_version/rule_sha与group refs；ObservationGroup/Member作为MODULE_INTERNAL模型，不放入不必要的公共事实Union | Python validator与SQL黄金向量一致；旧source_context_ref不自动升级 |
+| `core_contracts.schema.json` | 缺source_context_kind/内部组映射 | 由Python源重新生成；公开Draft/Final输入输出边界清晰 | 不手工改Schema |
+| `ownership_registry.json` | 无ObservationGroup/Member及M04关联对象 | 登记两个M02对象和一个M04关联对象；Owner/Writer分别M02、M02、M04；不新增未定义read_ports键 | 对象可见性MODULE_INTERNAL；不转移M02事实Owner |
+| `deep_patch_field_crosswalk.json` | 无source_context_kind映射 | 增加FactVersion字段映射及来源语义 | 保留现有PanelGroup映射，不把PanelGroup迁移成ObservationGroup |
+| `contract_manifest.json` | 无R03-CR-01已决议状态/新增模型 | 登记CR状态、内部模型、生产门禁、文件SHA/bytes | 不写虚构Owner/批准时间 |
+
+M02 HMAC编码只由受控M02服务/KMS产生；DB不持密钥。历史事实全部UNKNOWN/UNVERIFIED，不自动生成group/HMAC/member。密钥轮换显式re-key，禁止静默双组。DB/Security仍须批准KMS、角色/RLS、列级权限和advisory-lock并发实现。
+
+#### 14.10.3 R03-CR-04 / Issue #19：M04执行引用 + M16 BFS/双Release
+
+| 文件 | Before对象/字段 | After补丁对象/字段 | 必须同步 |
+|---|---|---|---|
+| `core_contracts.sql` | M04 assessment只有knowledge_release_ref与graph_path_edge_refs UUID[]；路径没有Release/调用Receipt复合绑定 | 新增graph_release_ref、path_query_invocation_id及规范化`m04_pathway_assessment_edges`关系；关系行绑定tenant/subject/hypothesis/version/graph_release/path_index/edge_position/edge_id，复合FK指向M16图边和M04 assessment | M16仍拥有图边；M04拥有assessment关系；历史裸UUID数组保留为LEGACY_UNVERIFIED，不猜测回填Release |
+| `core_schemas.py` | M16PathQuery仅有release_ref；M16RetrievalReceipt只回显release_ref；M04Proposal将graph_path_edge_refs作为输入 | M16PathQuery明确graph_release_ref；RetrievalReceipt显式回显knowledge_release_ref与graph_release_ref，旧release_ref只作只读兼容别名；新增MODULE_INTERNAL M16PathQueryResult DTO；M04 Final引用path_query_invocation_id及graph_release_ref，不把裸UUID数组作为权威路径 | 不把M16PathQueryResult加入第二Receipt模型；M05通用Receipt Archive保持唯一 |
+| `m16_recursive_path_contract.sql` | global pending queue frontier；expansions按出队计数；无稳定path_index/request/path/result Hash | per-depth frontier；discovered-state预算（root计入）；max_rows只计depth>0；邻居及输出路径稳定排序；上限+1截断哨兵；TRUNCATED不返回可用于HIGH的部分路径；返回预算回显、path_index与Hash字段 | SQLSTATE 57014→TIMEOUT并回滚；NOT_FOUND只表示有界范围内未找到 |
+| `m16_m03_reference.py` | Python global pending queue；排序按node_codes/edge_ids；Python已有部分query/path/result SHA，SQL未对齐 | 与SQL统一per-depth/discovered-state/排序/预算/状态/字段；生成相同黄金向量 | Python不得继续独立采用json.dumps并声称等同PostgreSQL jsonb::text/JCS |
+| `core_contracts.schema.json` | 缺双Release/PathResult DTO变更 | 从Python模型生成 | 只作为派生Schema |
+| `ownership_registry.json` | 无M04 assessment-edge对象 | 登记M04写入的关系对象；M16PathQueryResult标DTO-only，不登记物理表 | 不增加第二图数据库/Receipt Archive |
+| `contract_manifest.json` | 无新模型/算法版本登记 | 登记M16 BFS算法版本、PathQueryResult DTO、双Release及M04关系对象 | 更新真实Hash/bytes |
+
+**Hash字节规范仍为实现前阻断：** 必须先选定有版本号的明确编码，给出Python与PostgreSQL相同输入/输出的逐字节黄金向量（Unicode、UUID、空数组、排序、预算截断）。在PG16证明同字节前，不实现或宣称request/path/result Hash闭环通过。M05 P0-B未批准前，不创建路径结果Archive、不擅自确定result_ref存储与保留策略。Checkpoint正文/Attempt事件、deadline/timeout持久化仍属于DEC-M04-05/06、M04-CR-06、M00 DEV05，不夹带进本CR。
+
+#### 14.10.4 R03-CR-07 / Issue #20：production active 与 synthetic queryable
+
+| 文件 | Before对象/调用点 | After补丁对象/调用点 | 必须保持 |
+|---|---|---|---|
+| `core_contracts.sql` | `m16_release_active`同时接受PRODUCTION与受限SYNTHETIC；BFS、node/edge/chunk RLS、RAG/legacy projection复用 | active收敛为production-only；新增SECURITY INVOKER、固定search_path的`m16_release_queryable`；仅BFS与graph node/edge SELECT RLS改用queryable | chunks/RAG/legacy projections/Embedding INSERT guard/Embedding SELECT policy继续使用active |
+| `m16_recursive_path_contract.sql` | m16_bounded_bfs调用active | 只把路径查询门禁改为queryable；不夹带CR-04 BFS算法补丁 | BFS签名/算法按CR-04单独变更 |
+| `m16_retrieval_extensions.sql` | Embedding guard/SELECT policy调用active | 默认不改；作为静态不变量与PG16负向测试对象 | synthetic不得写入/读取Embedding，不得进入RAG/chunks |
+| `core_schemas.py` | 无可信synthetic事务凭据模型 | 仅当M00/DB/Security批准Port合同后才增加受控SyntheticQueryContext DTO；GUC绝不成为LLM可写字段/认证凭据 | 不用模型字段替代真实DB身份 |
+| `ownership_registry.json` | 仅对象Owner结构 | 不添加未经版本化的function/read_ports键 | 如需函数Owner机器登记，另行批准Schema版本 |
+| `contract_manifest.json` | 无queryable版本/调用点清单 | 登记active/queryable版本、静态不变量、合成测试版本 | production_enabled仍false |
+
+Queryable synthetic分支必须联合检查synthetic DB名称、受限M04/M16角色、tenant、fixture类型、enabled=false、seal、revocation、有效期。GUC值不能证明SET LOCAL来源；可信事务上下文、连接池RESET/DISCARD和session残留负向测试须M00/DB/Security批准。不得把synthetic放行到RAG、canonical chunks、Embedding或legacy projection。
+
+#### 14.10.5 M17-CR-01 / Issue #25：字段、资质、状态机与独立验证消费合同
+
+| 文件 | Before对象/字段 | After补丁对象/字段 | 必须同步 |
+|---|---|---|---|
+| `core_contracts.sql` | TechReceipt SHA为TEXT无hex CHECK；domain_coverage无非空/枚举CHECK；assertions仅JSONB array检查 | SHA 64位小写hex CHECK；domain_coverage非空/唯一/受控枚举；新增IMMUTABLE JSONB assertions validator并校验mandatory/唯一/PASS-FAIL/blocking_path/NOT_APPLICABLE | 与Python黄金向量一致；历史非法值REVIEW_REQUIRED |
+| `core_contracts.sql` | credential action_scope_codes无非空CHECK；Decision Guard未校验credential actor/有效期/revocation/role/domain/action/jurisdiction完整范围 | 补齐非空/唯一约束；Decision Guard锁定credential行并校验actor、有效期、撤回、roles/domain/actions/jurisdiction/COI及required role覆盖 | 撤权与Decision INSERT采用一致锁顺序；M11激活仍做第二次复核 |
+| `core_contracts.sql` | work_item_guard未强制ASSIGNED/IN_REVIEW/WAITING_FOR_INFO/PAUSED同时具备actor+credential | SQL Guard与Python状态前置条件一致；缺一即拒绝 | 历史异常状态先扫描，不补造credential |
+| `core_schemas.py` | ReviewWorkItem/ProfessionalReviewDecision缺Literal['PASS']；credential/revocation对象缺完整typed mapping | 增加tech_status Literal；credential_attestations、credential_revocations、decision_revocations MODULE_INTERNAL typed models；补domain/action唯一与非空、资质生命周期/COI校验 | 不把内部资质模型暴露成可由业务Agent自由创建的公共合同 |
+| `core_schemas.py` / `deep_patch_reference.py` | SQL已有m17_required_review_roles，缺同输入Python纯函数黄金向量 | 增加Python纯函数reference，SQL/Python输出逐项一致 | 函数只做路由，不替代资质验证或签核 |
+| `core_contracts.schema.json` | 缺Literal/约束更新 | 由Python源生成 | 不手工维护 |
+| `ownership_registry.json` | M17业务对象已有Owner登记 | 复核typed model与对象归属；本轮不加read_ports/write_ports键 | Judge/Eval物理隔离不由Registry声明代替 |
+| `contract_manifest.json` | credential/revocation内部模型未完整登记 | 登记MODULE_INTERNAL模型与M17-CR-01状态 | 不虚构Judge Runner/ACL已实现 |
+
+M17只批准消费端合同；M01 Guard、M03 MemoryView、M04 Runtime/Checkpoint/Attempt、M05 Receipt、M16 HistoricalRelease、M11 Activation Port必须由各自源Owner提供。Judge SUT READ ONLY、Eval APPEND ONLY真实身份与Oracle隔离仍受DB/Security和Issue #11阻断。
+
+#### 14.10.6 迁移顺序、回滚和执行门禁
+
+1. 先扫描历史数据：source_context_kind未知、重复/冲突来源、旧HIGH计数、旧M04裸路径数组、M16旧PathResult/Hash、M17非法SHA/空domain/旧assertions、缺失/过期credential及异常WorkItem状态。扫描只读，不修复、不升级历史状态。
+2. 按CR分别生成目标SQL/Python/Schema/Registry/Manifest补丁；每个CR独立提交，禁止把#18/#19/#20/#25合成无边界大补丁。
+3. 每个CR先完成Python正负向单元测试与Schema生成；随后PG16完整DDL编译；再执行SQL约束、RLS、并发、撤权、回滚和跨层黄金向量。
+4. 任一外部Owner决议缺失时，只能完成不触碰其责任域的静态准备；不得改写跨Owner表、角色、函数、Port或事务边界。
+5. 回滚以cleanup Blob SHA为精确恢复点；新增append-only事实/回执不删除、不重写；新路径失败时关闭新HIGH/新queryable，保留旧历史只读且标记LEGACY_UNVERIFIED。
+6. 目标Blob SHA、migration SHA、测试日志Hash、PG16版本/数据库名/角色/SQLSTATE、并发结果及回滚证据必须在执行后回填；不得预填PASS。
+
+**当前运行环境核验：** 当前执行容器无`psql`、`postgres`、`pg_ctl`、Docker或Podman二进制/服务；PR最新GitHub Actions Job亦未分配Runner（runner_id=0/null、steps为空、日志404）。因此本轮不能声称PG16真实验收或CI通过。PG16状态继续NOT_RUN，直至提供可运行的独立PG16实例或恢复真实Runner。
+
+**本节最终状态：** 四项CR范围内技术决议已记录；精确Patch Plan已列出；跨Owner签核仍PENDING；SingleSource目标Blob未生成；没有执行权威源修改或数据库迁移。
