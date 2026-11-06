@@ -1202,16 +1202,15 @@ MedRAGChecker思想必须落实到任务级原子主张、证据片段定位、�
 
 ### 11.11 PR #21 当前 head 的 CI 证据
 
-- 当前 PR #21 head：e02ba792b5b194df8b05ac1f6d3faa77f69055fa；cleanup base：bce329b7ef559f17219f4098edf49650916e2b0c；compare ahead 55 / behind 0；PR 仍 Draft。
-- PR #21 变更文件为 6 个：全量文件索引、M02/M04/M16/M17 四份候选规格、本文交叉核对件。PR 分支 workflow 与 cleanup base workflow Blob 相同，PR #21 没有修改 workflow；SingleSource SQL/Python/Schema/Ownership/Manifest 均未修改。
-- 当前 head 对应 workflow run #159，两个 Job 均 FAILURE：static-layout-manifest-security、m16-production-gate-invariant。Job logs 通过 GitHub API 返回 404，不能声称已读取具体 runner traceback。
-- static-layout 的失败原因已由 workflow 源码和 Git tree 独立确认：唯一权威源扫描对 contract_manifest.json 使用 root.rglob(name)，实际找到两个文件：根目录 00_权威合同_SingleSource/contract_manifest.json，以及 pack00_执行回执_20261102/metadata_before/contract_manifest.json。后者是历史审计快照，不是活跃权威源。当前 workflow 未排除 metadata_before，故唯一源断言会误报。应在 cleanup base 的 CI workflow 单独修复扫描范围；不能删除历史快照，也不能在 PR #21 中把历史文件当作第二套活跃合同。
-- m16-production-gate-invariant Job 当前仍失败，但日志不可读取。独立核对确认 candidate/base 的 core_contracts.sql Blob 都是 9780e05fb799fe2633c1335a1864c13984c9d669，m16_release_active 定义数量均为 1，规范化函数体一致。因此当前失败不能归因于 PR #21 修改了 SQL；可能涉及 base SHA fetch、Issue #20 Owner marker 读取或 runner 步骤，必须取得实际日志后才能定因。
-- 当前 workflow 已有 issues: read 和 Issue #20 分阶段 CR marker；Issue #20 仍 CR_NOT_APPROVED。不得为了通过 CI 修改 m16_release_active 或伪造 Owner marker。
-- 文件索引路径集合和字节数已独立比对：491 个仓库文件全部被索引，无缺失/陈旧/大小不匹配；SingleSource Manifest 25 个文件与实际文件集合/字节数一致。该静态核对不能替代 workflow 全量 Python 单测和实际 SQL 验收。
-- 合并准入仍 BLOCKED。需先在 cleanup base 单独修正 CI false-positive / runner base-check 问题，再重跑当前 PR head 的全部 CI；随后取得 CR/Owner 决议和真实合成 PG16 证据。
-
-
+- 当前 PR #21 head：ad4b97f38cb399428298d53de223cf7fbff20026；cleanup base：bce329b7ef559f17219f4098edf49650916e2b0c；compare ahead 65 / behind 0；PR 仍 Draft。
+- 当前 head 对应 workflow run #180，两个 Job 均 FAILURE：static-layout-manifest-security、m16-production-gate-invariant。Job logs 通过 GitHub API 返回 404，无法读取 runner traceback；不能把未定位的失败写成已修复。
+- 早期 workflow 的唯一源扫描确实会把 metadata_before/contract_manifest.json 误判为第二份权威源；但最新 cleanup workflow 已加入 metadata_before 历史快照排除。该旧问题已在 base 修正，不能再作为 run #180 的已确认失败原因。
+- 已独立复核并通过的静态输入：Manifest 25/25 文件路径与实际SingleSource文件集合一致；25个文件的字节数和SHA-256逐一一致；全量文件索引491个路径无缺失/陈旧/字节数不匹配；受限Judge文件名扫描无命中；public controller input SHA-256与manifest一致；WITHHELD source_inventory行的sha256为null且git_blob_sha未提供，按Python dict.get语义均为None。
+- PR head与cleanup base的26个00_权威合同_SingleSource文件Blob逐一一致；本PR没有修改权威SQL/Python/Schema/Ownership/Manifest。
+- 因上述输入检查通过，static-layout-manifest-security剩余失败点尚未定位；待取得日志后重点检查Python AST、local-link、pip install和unittest步骤。不得仅凭历史test_results.txt声称本次CI单测通过。
+- m16-production-gate-invariant仍失败且日志不可读取。已确认candidate/base的core_contracts.sql Blob均为9780e05fb799fe2633c1335a1864c13984c9d669，m16_release_active定义数量均为1，规范化函数体一致。当前workflow仍使用git fetch指定BASE_SHA；该步骤可能是失败点，但没有日志前只能列为待验证假设。
+- 当前cleanup workflow已将Issue #20 pending阶段定义为active函数必须与PR base保持一致；Issue #20仍CR_NOT_APPROVED。不得为通过CI修改m16_release_active或伪造Owner marker。
+- 合并准入仍BLOCKED。需先取得两个Job实际失败日志，修复cleanup base上的CI问题并重新运行；随后取得CR/Owner决议和真实合成PG16证据。
 ### 11.12 cleanup 基线再次刷新（2026-11-06）
 
 - 最新 cleanup 分支头为 bce329b7ef559f17219f4098edf49650916e2b0c。本轮相对上一基线的提交仅涉及 workflow 与全量文件索引；core_contracts.sql、core_schemas.py、deep_patch_models.py、core_contracts.schema.json、ownership_registry.json、M16 BFS SQL/reference 的 Blob 未变化。
