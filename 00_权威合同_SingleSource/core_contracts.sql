@@ -33,13 +33,13 @@ GRANT USAGE ON SCHEMA fm_v14 TO fm_v14_m01,fm_v14_m02,fm_v14_m04,fm_v14_m00,fm_v
 SET LOCAL search_path = fm_v14, pg_catalog;
 
 CREATE FUNCTION fm_v14.ctx_tenant() RETURNS uuid LANGUAGE sql STABLE
-SET search_path=pg_catalog AS $$ SELECT nullif(current_setting('fm_v14.tenant_id',true),'')::uuid $$;
+SET search_path=pg_catalog AS $m17$ SELECT nullif(current_setting('fm_v14.tenant_id',true),'')::uuid $$;
 CREATE FUNCTION fm_v14.ctx_subject() RETURNS uuid LANGUAGE sql STABLE
-SET search_path=pg_catalog AS $$ SELECT nullif(current_setting('fm_v14.subject_person_id',true),'')::uuid $$;
+SET search_path=pg_catalog AS $m17$ SELECT nullif(current_setting('fm_v14.subject_person_id',true),'')::uuid $$;
 CREATE FUNCTION fm_v14.ctx_actor() RETURNS text LANGUAGE sql STABLE
-SET search_path=pg_catalog AS $$ SELECT nullif(current_setting('fm_v14.actor_ref',true),'') $$;
+SET search_path=pg_catalog AS $m17$ SELECT nullif(current_setting('fm_v14.actor_ref',true),'') $$;
 CREATE FUNCTION fm_v14.ctx_purpose() RETURNS text LANGUAGE sql STABLE
-SET search_path=pg_catalog AS $$ SELECT nullif(current_setting('fm_v14.purpose',true),'') $$;
+SET search_path=pg_catalog AS $m17$ SELECT nullif(current_setting('fm_v14.purpose',true),'') $$;
 -- GUCs MUST be set transaction-locally by verified middleware after AUTH01/02/03.
 -- They are not cryptographic credentials and are unsafe if arbitrary SQL is exposed.
 
@@ -85,7 +85,7 @@ CREATE TABLE m01_cancellation_signals (
 );
 
 CREATE FUNCTION fm_v14.has_scope(t uuid,s uuid,required_scope text) RETURNS boolean
-LANGUAGE sql STABLE SET search_path=pg_catalog,fm_v14 AS $$
+LANGUAGE sql STABLE SET search_path=pg_catalog,fm_v14 AS $m17$
  SELECT t=fm_v14.ctx_tenant() AND s=fm_v14.ctx_subject() AND EXISTS (
    SELECT 1 FROM fm_v14.m01_consents c
    JOIN fm_v14.m01_authorization_barriers b USING(tenant_id,subject_person_id)
@@ -100,7 +100,7 @@ LANGUAGE sql STABLE SET search_path=pg_catalog,fm_v14 AS $$
      AND statement_timestamp()>=c.valid_from AND statement_timestamp()<c.valid_until
      AND statement_timestamp()<c.eligibility_valid_until
  )
-$$;
+$m17$;
 
 CREATE TABLE m02_freshness_policies (
  tenant_id uuid NOT NULL, policy_id uuid NOT NULL, metric_code text NOT NULL,
@@ -239,10 +239,10 @@ CREATE TABLE m02_fact_conflict_decisions (
  PRIMARY KEY(tenant_id,decision_id),
  FOREIGN KEY(tenant_id,conflict_ticket_id,subject_person_id) REFERENCES m02_fact_conflict_tickets(tenant_id,conflict_ticket_id,subject_person_id)
 );
-CREATE FUNCTION fm_v14.append_only() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION fm_v14.append_only() RETURNS trigger LANGUAGE plpgsql AS $m17$
 BEGIN RAISE EXCEPTION 'Append-only candidate authority table: %',TG_TABLE_NAME; END $$;
 CREATE FUNCTION fm_v14.fact_before_insert() RETURNS trigger LANGUAGE plpgsql
-SET search_path=pg_catalog,fm_v14 AS $$
+SET search_path=pg_catalog,fm_v14 AS $m17$
 DECLARE v bigint; p fm_v14.m02_freshness_policies%ROWTYPE; basis_time timestamptz;
 BEGIN
  IF NEW.metric_code IN ('CGM_GLUCOSE_RAW','HEART_RATE_RAW','HRV_RAW') OR NEW.ingestion_method='HIGH_FREQUENCY_RAW' THEN
@@ -279,7 +279,7 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE FUNCTION fm_v14.fact_after_insert() RETURNS trigger LANGUAGE plpgsql
-SET search_path=pg_catalog,fm_v14 AS $$
+SET search_path=pg_catalog,fm_v14 AS $m17$
 BEGIN
  INSERT INTO fm_v14.m02_fact_lifecycle_events(tenant_id,subject_person_id,fact_version_id,state,reason_ref)
  SELECT NEW.tenant_id,NEW.subject_person_id,fact_version_id,'SUPERSEDED',NEW.fact_version_id::text
@@ -469,7 +469,7 @@ CREATE TABLE m00_audit_log_default PARTITION OF m00_audit_log DEFAULT;
 
 CREATE FUNCTION fm_v14.emit_local_event(t uuid,obj uuid,v bigint,producer_code text,
  aggregate_code text,event_code text,reason text) RETURNS uuid LANGUAGE plpgsql
-SET search_path=pg_catalog,fm_v14 AS $$
+SET search_path=pg_catalog,fm_v14 AS $m17$
 DECLARE e uuid:=gen_random_uuid(); tm timestamptz:=clock_timestamp(); p jsonb;
  tr text:=nullif(current_setting('fm_v14.trace_id',true),'');
 BEGIN
@@ -488,7 +488,7 @@ BEGIN
  RETURN e;
 END $$;
 CREATE FUNCTION fm_v14.fact_emit_event() RETURNS trigger LANGUAGE plpgsql
-SET search_path=pg_catalog,fm_v14 AS $$
+SET search_path=pg_catalog,fm_v14 AS $m17$
 BEGIN
  PERFORM fm_v14.emit_local_event(NEW.tenant_id,NEW.fact_id,NEW.version_no,
    'M02','health_fact','m02.health_fact.accepted','HFG_ACCEPTED');
@@ -496,7 +496,7 @@ BEGIN
 END $$;
 CREATE TRIGGER facts_outbox AFTER INSERT ON m02_health_facts FOR EACH ROW EXECUTE FUNCTION fm_v14.fact_emit_event();
 CREATE FUNCTION fm_v14.revoke_consent(t uuid,cid uuid,expected bigint) RETURNS bigint
-LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
+LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $m17$
 DECLARE c fm_v14.m01_consents%ROWTYPE; epoch bigint;
 BEGIN
  IF t IS DISTINCT FROM fm_v14.ctx_tenant() THEN RAISE EXCEPTION 'Tenant mismatch'; END IF;
@@ -522,7 +522,7 @@ BEGIN
 END $$;
 
 CREATE FUNCTION fm_v14.require_hypothesis_evidence() RETURNS trigger LANGUAGE plpgsql
-SET search_path=pg_catalog,fm_v14 AS $$
+SET search_path=pg_catalog,fm_v14 AS $m17$
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM fm_v14.m04_hypothesis_evidence e
    WHERE e.tenant_id=NEW.tenant_id AND e.hypothesis_id=NEW.hypothesis_id
@@ -821,7 +821,7 @@ CREATE TABLE fm_v14.m08_m02_freshness_bindings (
  -- M02 TTL storage is a projection of M08 authority; no independent publication.
 );
 CREATE FUNCTION fm_v14.m08_no_sealed_insert() RETURNS trigger LANGUAGE plpgsql
- SET search_path=pg_catalog,fm_v14 AS $$ BEGIN
+ SET search_path=pg_catalog,fm_v14 AS $m17$ BEGIN
  -- Same release lock is used by seal writers; row visibility requires READ COMMITTED.
  PERFORM 1 FROM fm_v14.m08_rule_releases WHERE tenant_id=NEW.tenant_id AND release_ref=NEW.release_ref FOR UPDATE;
  IF EXISTS(SELECT 1 FROM fm_v14.m08_release_seals WHERE tenant_id=NEW.tenant_id AND release_ref=NEW.release_ref) THEN
@@ -829,7 +829,7 @@ CREATE FUNCTION fm_v14.m08_no_sealed_insert() RETURNS trigger LANGUAGE plpgsql
  RETURN NEW;
 END $$;
 CREATE FUNCTION fm_v14.m08_seal_guard() RETURNS trigger LANGUAGE plpgsql
- SET search_path=pg_catalog,fm_v14 AS $$ BEGIN
+ SET search_path=pg_catalog,fm_v14 AS $m17$ BEGIN
  PERFORM 1 FROM fm_v14.m08_rule_releases WHERE tenant_id=NEW.tenant_id AND release_ref=NEW.release_ref FOR UPDATE;
  IF NOT EXISTS(SELECT 1 FROM fm_v14.m08_rule_registry WHERE tenant_id=NEW.tenant_id AND release_ref=NEW.release_ref) THEN
   RAISE EXCEPTION 'EMPTY_M08_RELEASE'; END IF;
@@ -1098,7 +1098,7 @@ CREATE TABLE fm_v14.m16_curation_decisions (
 );
 ALTER TABLE fm_v14.m16_kb_canonical_chunks ADD FOREIGN KEY(tenant_id,curation_decision_ref)
  REFERENCES fm_v14.m16_curation_decisions(tenant_id,decision_ref);
-CREATE FUNCTION fm_v14.m16_curation_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
+CREATE FUNCTION fm_v14.m16_curation_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $m17$
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM fm_v14.m16_curation_decisions d WHERE d.tenant_id=NEW.tenant_id
   AND d.decision_ref=NEW.curation_decision_ref AND d.decision='APPROVED_FOR_NEW_RELEASE'
@@ -1130,7 +1130,7 @@ CREATE TABLE fm_v14.m04_pathway_hypothesis_assessments (
  CHECK(confidence_band<>'HIGH' OR (independent_observation_groups>=2 AND abnormality_severity='SIGNIFICANT')),
  CHECK(intervention_target<>'SUPPLEMENT_CANDIDATE' OR confidence_band<>'HIGH' OR grade_level IN ('HIGH','MODERATE'))
 );
-CREATE FUNCTION fm_v14.m16_lock_release() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
+CREATE FUNCTION fm_v14.m16_lock_release() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $m17$
 BEGIN
  PERFORM pg_advisory_xact_lock(hashtextextended(NEW.tenant_id::text||':'||NEW.release_ref,0));
  IF TG_TABLE_NAME<>'m16_release_seals' AND EXISTS(SELECT 1 FROM fm_v14.m16_release_seals WHERE tenant_id=NEW.tenant_id AND release_ref=NEW.release_ref) THEN
@@ -1138,7 +1138,7 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE OR REPLACE FUNCTION fm_v14.m16_release_active(t uuid,r text) RETURNS boolean LANGUAGE sql STABLE
- SET search_path=pg_catalog,fm_v14 AS $$
+ SET search_path=pg_catalog,fm_v14 AS $m17$
  SELECT EXISTS(SELECT 1 FROM fm_v14.m16_knowledge_releases k
   JOIN fm_v14.m16_release_seals s USING(tenant_id,release_ref)
   WHERE k.tenant_id=t AND k.release_ref=r
@@ -1155,7 +1155,7 @@ CREATE OR REPLACE FUNCTION fm_v14.m16_release_active(t uuid,r text) RETURNS bool
    )
    AND NOT EXISTS(SELECT 1 FROM fm_v14.m16_release_revocations v
                   WHERE v.tenant_id=t AND v.release_ref=r))
-$$;
+$m17$;
 -- Application RAG reads only this security-invoker view and a current release gate.
 CREATE VIEW fm_v14.m16_rag_eligible_chunks WITH(security_invoker=true) AS
  SELECT c.* FROM fm_v14.m16_kb_canonical_chunks c WHERE fm_v14.m16_release_active(c.tenant_id,c.release_ref);
@@ -1850,7 +1850,7 @@ CREATE POLICY owner_insert ON fm_v14.m17_decision_revocations FOR INSERT TO fm_v
 GRANT SELECT,INSERT ON fm_v14.m17_decision_revocations TO fm_v14_m17;
 GRANT SELECT ON fm_v14.m17_decision_revocations TO fm_v14_m04,fm_v14_m11,fm_v14_m17;
 
-CREATE FUNCTION fm_v14.m11_eight_domains_required() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
+CREATE FUNCTION fm_v14.m11_eight_domains_required() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $m17$
 BEGIN
  IF (SELECT count(*) FROM fm_v14.m11_plan_domain_sections WHERE tenant_id=NEW.tenant_id AND plan_version_ref=NEW.plan_version_ref)<>8
  OR NOT EXISTS(SELECT 1 FROM fm_v14.m11_plan_domain_sections WHERE tenant_id=NEW.tenant_id AND plan_version_ref=NEW.plan_version_ref AND applicability='IN_SCOPE') THEN
@@ -1860,7 +1860,7 @@ BEGIN
 END $$;
 CREATE CONSTRAINT TRIGGER m11_domains_complete AFTER INSERT ON fm_v14.m11_plan_versions
  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION fm_v14.m11_eight_domains_required();
-CREATE FUNCTION fm_v14.m11_plan_state_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
+CREATE FUNCTION fm_v14.m11_plan_state_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $m17$
 DECLARE edges jsonb:='{"DRAFT":["CANCELLED","TECH_VERIFYING"],"TECH_VERIFYING":["CANCELLED","SAFETY_HOLD","TECH_FAILED","WAIT_PROFESSIONAL"],"WAIT_PROFESSIONAL":["CANCELLED","CLINICAL_REFERRAL","REJECTED","RETURNED","REVISION_REQUIRED","SAFETY_HOLD","WAIT_USER_CONFIRMATION"],"WAIT_USER_CONFIRMATION":["ACTIVE","CANCELLED","SAFETY_HOLD","SUPERSEDED"],"ACTIVE":["CANCELLED","COMPLETED","SAFETY_HOLD","SUPERSEDED"],"SAFETY_HOLD":["CANCELLED","CLINICAL_REFERRAL","SUPERSEDED","TECH_VERIFYING"],"TECH_FAILED":[],"REVISION_REQUIRED":[],"RETURNED":[],"REJECTED":[],"CLINICAL_REFERRAL":[],"SUPERSEDED":[],"COMPLETED":[],"CANCELLED":[]}'::jsonb;
 BEGIN
  IF TG_OP='INSERT' THEN IF NEW.state<>'DRAFT' OR NEW.state_version<>1 THEN RAISE EXCEPTION 'M11_INITIAL_DRAFT_ONLY'; END IF; RETURN NEW; END IF;
@@ -1873,7 +1873,7 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE TRIGGER m11_state_guard BEFORE INSERT OR UPDATE ON fm_v14.m11_plan_states FOR EACH ROW EXECUTE FUNCTION fm_v14.m11_plan_state_guard();
-CREATE FUNCTION fm_v14.m17_work_item_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
+CREATE FUNCTION fm_v14.m17_work_item_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $m17$
 DECLARE edges jsonb:='{"QUEUED":["ASSIGNED","CANCELLED"],"ASSIGNED":["CANCELLED","IN_REVIEW","QUEUED"],"IN_REVIEW":["CANCELLED","CLOSED","PAUSED","WAITING_FOR_INFO"],"WAITING_FOR_INFO":["CANCELLED","IN_REVIEW"],"PAUSED":["CANCELLED","IN_REVIEW"],"CLOSED":[],"CANCELLED":[]}'::jsonb;
 BEGIN
  IF TG_OP='INSERT' THEN IF NEW.state<>'QUEUED' OR NEW.work_item_version<>1 THEN RAISE EXCEPTION 'M17_INITIAL_QUEUE_ONLY'; END IF; RETURN NEW; END IF;
@@ -1883,7 +1883,7 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE TRIGGER m17_queue_guard BEFORE INSERT OR UPDATE ON fm_v14.m17_review_work_items FOR EACH ROW EXECUTE FUNCTION fm_v14.m17_work_item_guard();
-CREATE FUNCTION fm_v14.m17_decision_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
+CREATE FUNCTION fm_v14.m17_decision_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $m17$
 DECLARE w fm_v14.m17_review_work_items%ROWTYPE;t fm_v14.m17_tech_verification_receipts%ROWTYPE;n bigint;
 BEGIN
  SELECT * INTO w FROM fm_v14.m17_review_work_items WHERE tenant_id=NEW.tenant_id AND work_item_ref=NEW.work_item_ref FOR UPDATE;
@@ -1897,7 +1897,7 @@ BEGIN
  RETURN NEW;
 END $$;
 CREATE TRIGGER m17_professional_guard BEFORE INSERT ON fm_v14.m17_professional_review_decisions FOR EACH ROW EXECUTE FUNCTION fm_v14.m17_decision_guard();
-CREATE FUNCTION fm_v14.m11_activation_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
+CREATE FUNCTION fm_v14.m11_activation_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $m17$
 DECLARE p fm_v14.m11_plan_versions%ROWTYPE;t fm_v14.m17_tech_verification_receipts%ROWTYPE;u fm_v14.m11_user_confirmations%ROWTYPE;
  s fm_v14.m11_plan_states%ROWTYPE;ep bigint;valid_decisions integer;roles text[];domains text[];required text[];needed text[];a1 uuid[];a2 uuid[];
 BEGIN
@@ -2027,7 +2027,7 @@ GRANT SELECT ON fm_v14.m02_panel_groups TO fm_v14_m04,fm_v14_m07,fm_v14_m17;
 GRANT SELECT ON fm_v14.m02_candidate_eligible_facts,fm_v14.m02_grade0_candidate_facts
  TO fm_v14_m02,fm_v14_m03,fm_v14_m04,fm_v14_m07,fm_v14_m08,fm_v14_m09,fm_v14_m11,fm_v14_m17,fm_v14_reader;
 
-CREATE FUNCTION fm_v14.grade0_action_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $$
+CREATE FUNCTION fm_v14.grade0_action_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,fm_v14 AS $m17$
 BEGIN
  IF EXISTS(SELECT 1 FROM fm_v14.m11_plan_versions p WHERE p.tenant_id=NEW.tenant_id AND p.plan_version_ref=NEW.plan_version_ref
     AND p.delivery_grade='DELIVERY_GRADE_0_FOUNDATIONAL') AND
@@ -2043,7 +2043,7 @@ REVOKE ALL ON FUNCTION fm_v14.grade0_action_guard() FROM PUBLIC;
 -- Pure routing helper. Flags must be resolved from the exact current M08 receipt.
 -- This result queues reviews; it never signs a plan or clears a safety HOLD.
 CREATE FUNCTION fm_v14.m17_required_review_roles(primary_role text,special_population boolean,dssi boolean,high_risk_supplement boolean)
- RETURNS text[] LANGUAGE plpgsql IMMUTABLE SET search_path=pg_catalog AS $$
+ RETURNS text[] LANGUAGE plpgsql IMMUTABLE SET search_path=pg_catalog AS $m17$
 DECLARE roles text[];
 BEGIN
  IF primary_role IS NULL OR primary_role NOT IN ('NUTRITIONIST','HEALTH_MANAGER') OR special_population IS NULL OR dssi IS NULL OR high_risk_supplement IS NULL THEN
@@ -2071,7 +2071,7 @@ COMMENT ON TABLE fm_v14.m02_timeseries_telemetry IS 'M02 batch raw telemetry; no
 
 -- BEGIN GENERATED PEV GUARD from core_schemas.PEV_EDGES
 CREATE FUNCTION fm_v14.task_update_guard() RETURNS trigger LANGUAGE plpgsql
-SET search_path=pg_catalog,fm_v14 AS $$
+SET search_path=pg_catalog,fm_v14 AS $m17$
 DECLARE edges jsonb:='{"RECEIVED":["CANCELLED","DENIED","GUARDED","SAFETY_HOLD"],"GUARDED":["CANCELLED","ROUTED","WAIT_RULE"],"ROUTED":["CANCELLED","EXECUTING","PLANNING","WAIT_USER"],"PLANNING":["CANCELLED","EXECUTING","HITL","WAIT_RULE","WAIT_USER"],"EXECUTING":["CANCELLED","HITL","VERIFYING","WAIT_EXTERNAL"],"VERIFYING":["CANCELLED","HITL","REPAIRING","SUCCEEDED","WAIT_CONFIRMATION","WAIT_PROFESSIONAL"],"REPAIRING":["CANCELLED","EXECUTING","HITL"],"WAIT_USER":["CANCELLED","GUARDED","HITL"],"WAIT_EXTERNAL":["CANCELLED","GUARDED","HITL"],"WAIT_RULE":["CANCELLED","GUARDED","HITL"],"WAIT_PROFESSIONAL":["CANCELLED","GUARDED","HITL"],"WAIT_CONFIRMATION":["CANCELLED","GUARDED"],"SAFETY_HOLD":["CANCELLED","HITL"],"HITL":["CANCELLED","GUARDED"],"DENIED":[],"CANCELLED":[],"SUCCEEDED":[]}'::jsonb;
 BEGIN
  IF NEW.tenant_id<>OLD.tenant_id OR NEW.subject_person_id<>OLD.subject_person_id OR NEW.task_id<>OLD.task_id THEN
