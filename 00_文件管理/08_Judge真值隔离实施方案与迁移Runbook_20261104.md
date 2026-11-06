@@ -637,7 +637,10 @@ def compare_trees(before, after, rules, purge_file):
             old_data, new_data = old_cache[old_oid], new_cache[new_oid]
             old_hit = any(n in old_data for n in rules)
             new_hit = any(n in new_data for n in rules)
-            if old_hit and not new_hit and MARKER in new_data:
+            expected_data = old_data
+            for needle in rules:
+                expected_data = expected_data.replace(needle, MARKER)
+            if old_hit and not new_hit and expected_data == new_data:
                 redacted += 1
             else:
                 unexpected += 1
@@ -733,6 +736,12 @@ $filterOutput = & git -C $Mirror filter-repo @filterArgs 2>&1
 $filterExit = $LASTEXITCODE
 Write-PrivateLines (Join-Path $Evidence 'git-filter-repo-stage-a2.log') @($filterOutput)
 if ($filterExit -ne 0) { throw 'STOP: git-filter-repo failed. Keep both mirrors; do not push.' }
+
+# Scan all objects immediately after filter-repo, before explicit reflog expiry/GC.
+# This captures any old/unreachable objects still present at this point.
+$preGcScan = & python $Verifier scan --repo $Mirror --rules $RulesFile
+Assert-GitExit 'post-filter pre-GC full-object fingerprint scan'
+$preGcScan | Out-File (Join-Path $Evidence 'object-scan-before-gc.json') -Encoding UTF8
 
 # Prune reflogs and unreachable objects only in the disposable filtered mirror.
 & git -C $Mirror reflog expire --expire=now --all
