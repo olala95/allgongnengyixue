@@ -1,4 +1,4 @@
-name: Issue #26 synthetic PostgreSQL 16 acceptance
+name: "Issue #26 synthetic PostgreSQL 16 acceptance"
 
 on:
   pull_request:
