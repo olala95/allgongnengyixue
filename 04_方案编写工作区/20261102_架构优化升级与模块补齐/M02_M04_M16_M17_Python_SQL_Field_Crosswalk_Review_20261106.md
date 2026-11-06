@@ -1202,15 +1202,14 @@ MedRAGChecker思想必须落实到任务级原子主张、证据片段定位、�
 
 ### 11.11 PR #21 当前 head 的 CI 证据
 
-- 当前 PR #21 head：ad4b97f38cb399428298d53de223cf7fbff20026；cleanup base：47433af0c0d7610f1176c55b8cd6d9ec4d6df024；compare ahead 65 / behind 0；PR 仍 Draft。
-- 当前 head 对应 workflow run #180，两个 Job 均 FAILURE：static-layout-manifest-security、m16-production-gate-invariant。Job logs 通过 GitHub API 返回 404，无法读取 runner traceback；不能把未定位的失败写成已修复。
-- 早期 workflow 的唯一源扫描确实会把 metadata_before/contract_manifest.json 误判为第二份权威源；但最新 cleanup workflow 已加入 metadata_before 历史快照排除。该旧问题已在 base 修正，不能再作为 run #180 的已确认失败原因。
-- 已独立复核并通过的静态输入：Manifest 25/25 文件路径与实际SingleSource文件集合一致；25个文件的字节数和SHA-256逐一一致；全量文件索引491个路径无缺失/陈旧/字节数不匹配；受限Judge文件名扫描无命中；public controller input SHA-256与manifest一致；WITHHELD source_inventory行的sha256为null且git_blob_sha未提供，按Python dict.get语义均为None。
+- 当前 PR #21 head：b7ac424365ac0b306c4d9b73e69a68d0c55c236f；cleanup base：47433af0c0d7610f1176c55b8cd6d9ec4d6df024；compare ahead 68 / behind 0；PR 仍 Draft。
+- 当前 head 对应 workflow run #183。首次执行与一次 rerun均显示两个Job FAILURE：static-layout-manifest-security、m16-production-gate-invariant。GitHub Jobs API显示两个Job均runner_id=0、runner_name为空、steps=[]，开始后约3秒结束；没有分配Runner、没有执行任何步骤。Job log endpoint返回404。因此这不是已执行测试的失败结果，不能归因于代码断言。
+- 早期workflow的唯一源扫描曾把metadata_before/contract_manifest.json误判为第二份权威源；最新cleanup workflow已加入metadata_before历史快照排除。该旧问题已在base修正。
+- 已独立复核并通过的静态输入：Manifest 25/25文件路径与实际SingleSource文件集合一致；25个文件的字节数和SHA-256逐一一致；全量文件索引491个路径无缺失/陈旧/字节数不匹配；受限Judge文件名扫描无命中；public controller input SHA-256与manifest一致；WITHHELD source_inventory行的sha256为null且git_blob_sha未提供，按Python dict.get语义均为None。
 - PR head与cleanup base的26个00_权威合同_SingleSource文件Blob逐一一致；本PR没有修改权威SQL/Python/Schema/Ownership/Manifest。
-- 因上述输入检查通过，static-layout-manifest-security剩余失败点尚未定位；待取得日志后重点检查Python AST、local-link、pip install和unittest步骤。不得仅凭历史test_results.txt声称本次CI单测通过。
-- m16-production-gate-invariant仍失败且日志不可读取。已确认candidate/base的core_contracts.sql Blob均为9780e05fb799fe2633c1335a1864c13984c9d669，m16_release_active定义数量均为1，规范化函数体一致。当前workflow仍使用git fetch指定BASE_SHA；该步骤可能是失败点，但没有日志前只能列为待验证假设。
-- 当前cleanup workflow已将Issue #20 pending阶段定义为active函数必须与PR base保持一致；Issue #20仍CR_NOT_APPROVED。不得为通过CI修改m16_release_active或伪造Owner marker。
-- 合并准入仍BLOCKED。需先取得两个Job实际失败日志，修复cleanup base上的CI问题并重新运行；随后取得CR/Owner决议和真实合成PG16证据。
+- 8个workflow维护入口文档的本地链接独立复核无断链；10份原件保护/起始指纹JSON的JUDGE_PRIVATE_SOURCE键和files/checks行未发现非空私有哈希；split_judge_dataset.py无硬编码私有SHA常量或64位指纹。
+- 因GitHub Runner未启动，static-layout-manifest-security中的AST、JSON、SQL结构、local-link、pip install和unittest步骤均未执行；m16-production-gate-invariant的base SQL比较也未执行。不得声称CI PASS，也不得把历史test_results.txt当作本次CI结果。
+- 合并准入仍BLOCKED。需先恢复/确认该私有仓库GitHub Actions Runner分配与执行能力，获得真正带步骤的CI结果；随后取得CR/Owner决议和真实合成PG16证据。
 ### 11.12 cleanup 基线再次刷新（2026-11-06）
 
 - 最新 cleanup 分支头为 47433af0c0d7610f1176c55b8cd6d9ec4d6df024。本轮相对上一基线的提交仅涉及 workflow 与全量文件索引；core_contracts.sql、core_schemas.py、deep_patch_models.py、core_contracts.schema.json、ownership_registry.json、M16 BFS SQL/reference 的 Blob 未变化。
