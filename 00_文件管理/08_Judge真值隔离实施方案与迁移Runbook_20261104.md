@@ -290,6 +290,7 @@ if ($PSVersionTable.PSVersion -lt [version]'7.4.0') {
 }
 
 $RepoUrl = 'https://github.com/olala95/allgongnengyixue.git'
+$RepoFullName = 'olala95/allgongnengyixue'
 $JudgeRoot = Join-Path $env:USERPROFILE 'Judge-Isolation'
 $JudgeManifest = Join-Path $JudgeRoot 'allgongnengyixue-judge-private\datasets\health-management-agent-10x30\v0.1\manifest.judge.json'
 $PathFile = Join-Path $JudgeRoot 'history-purge-paths.private.txt'
@@ -301,6 +302,7 @@ $Backup = Join-Path $Work 'allgongnengyixue-original-backup.git'
 $Mirror = Join-Path $Work 'allgongnengyixue-filtered.git'
 $Evidence = Join-Path $Work 'stage-a2-evidence'
 $RulesFile = Join-Path $JudgeRoot 'replacement-rules.private.txt'
+$BlobIdsFile = Join-Path $Evidence 'matched-private-blob-ids.private.txt'
 $Verifier = Join-Path $Work 'stage_a2_verify.py'
 
 function Assert-GitExit {
@@ -317,6 +319,34 @@ function Get-RemoteRefMap {
         if ($i -lt 1) { throw 'STOP: malformed remote ref row.' }
         $map[$row.Substring($i + 1)] = $row.Substring(0, $i)
     }
+    return $map
+}
+
+function Get-GitHubApiRefMap {
+    $repoInfoText = (& gh api "repos/$RepoFullName" | Out-String)
+    Assert-GitExit 'GitHub repository metadata'
+    $repoInfo = $repoInfoText | ConvertFrom-Json
+    if (-not $repoInfo.private) { throw 'STOP: repository is not Private; do not continue.' }
+
+    $branchText = (& gh api "repos/$RepoFullName/branches?per_page=100" | Out-String)
+    Assert-GitExit 'GitHub API branch enumeration'
+    $branches = @($branchText | ConvertFrom-Json)
+    if ($branches.Count -ge 100) { throw 'STOP: branch API page may be truncated; paginate before Stage A2.' }
+
+    $pullText = (& gh api "repos/$RepoFullName/git/matching-refs/pull/" | Out-String)
+    Assert-GitExit 'GitHub API PR-ref enumeration'
+    $pullRefs = @($pullText | ConvertFrom-Json)
+    if ($pullRefs.Count -ge 100) { throw 'STOP: PR-ref API page may be truncated; paginate before Stage A2.' }
+
+    $tagText = (& gh api "repos/$RepoFullName/git/matching-refs/tags/" | Out-String)
+    Assert-GitExit 'GitHub API tag-ref enumeration'
+    $tagRefs = @($tagText | ConvertFrom-Json)
+    if ($tagRefs.Count -ge 100) { throw 'STOP: tag-ref API page may be truncated; paginate before Stage A2.' }
+
+    $map = @{}
+    foreach ($item in $branches) { $map["refs/heads/$($item.name)"] = [string]$item.commit.sha }
+    foreach ($item in $pullRefs) { $map[[string]$item.ref] = [string]$item.object.sha }
+    foreach ($item in $tagRefs) { $map[[string]$item.ref] = [string]$item.object.sha }
     return $map
 }
 
@@ -358,12 +388,24 @@ if (Test-Path -LiteralPath $Work) { throw 'STOP: Stage A2 work directory already
 
 # git filter-repo --version normally prints a script SHA, not a semantic version.
 # Use pip's installed-package metadata for a verifiable minimum version gate.
-$filterVersionText = (& python -c "from importlib.metadata import version; print(version('git-filter-repo'))" | Out-String).Trim()
-Assert-GitExit 'git-filter-repo package version lookup'
-$versionMatch = [regex]::Match($filterVersionText, '^(\d+\.\d+\.\d+)
+& git --version *> $null
+Assert-GitExit 'Git availability'
+& git lfs version *> $null
 Assert-GitExit 'Git LFS availability'
+& gh auth status --hostname github.com *> $null
+Assert-GitExit 'GitHub CLI authentication'
 & python --version *> $null
 Assert-GitExit 'Python availability'
+
+# git filter-repo --version normally prints a script SHA, not a semantic version.
+# Use pip's installed-package metadata for a verifiable minimum version gate.
+$filterVersionText = (& python -c "from importlib.metadata import version; print(version('git-filter-repo'))" | Out-String).Trim()
+Assert-GitExit 'git-filter-repo package version lookup'
+$versionMatch = [regex]::Match($filterVersionText, '^(\d+\.\d+\.\d+)(?:[.+-].*)?$')
+if (-not $versionMatch.Success) { throw 'STOP: cannot parse installed git-filter-repo package version.' }
+if ([version]$versionMatch.Groups[1].Value -lt [version]'2.47.0') { throw 'STOP: git-filter-repo 2.47.0 or newer is required.' }
+& git filter-repo -h *> $null
+Assert-GitExit 'git-filter-repo command availability'
 
 $purgePaths = @(
     Get-Content -LiteralPath $PathFile -Encoding UTF8 |
@@ -396,10 +438,23 @@ foreach ($m in $members) {
 # Extract exact SHA-1/Git-Blob and SHA-256 values from the private manifest.
 # Merge additional values found in the Stage A1/derived-copy audit.
 $manifestRaw = Get-Content -LiteralPath $JudgeManifest -Raw -Encoding UTF8
-$fingerprints = @(
-    [regex]::Matches($manifestRaw, '(?i)(?<![0-9a-f])(?:[0-9a-f]{40}|[0-9a-f]{64})(?![0-9a-f])') |
-    ForEach-Object { $_.Value.ToLowerInvariant() }
+$manifestObject = $manifestRaw | ConvertFrom-Json
+$manifestFingerprints = @(
+    [string]$manifestObject.source_archive.sha256,
+    [string]$manifestObject.source_archive.git_blob_sha,
+    [string]$manifestObject.source_hidden_truth_docx.sha256,
+    [string]$manifestObject.source_hidden_truth_docx.git_blob_sha,
+    [string]$manifestObject.oracle_private_json.sha256
 )
+if (@($manifestFingerprints | Where-Object { $_ -ne '' }).Count -ne 5) {
+    throw 'STOP: expected five explicit Judge-private source fingerprints; reconcile the private manifest schema.'
+}
+$fingerprints = @($manifestFingerprints | ForEach-Object { $_.ToLowerInvariant() })
+foreach ($fp in $fingerprints) {
+    if ($fp -notmatch '^(?:[0-9a-f]{40}|[0-9a-f]{64})$') {
+        throw 'STOP: malformed fingerprint in Judge-private manifest.'
+    }
+}
 $extraFingerprints = @(
     Get-Content -LiteralPath $ExtraFingerprintFile -Encoding UTF8 |
     ForEach-Object { $_.Trim().ToLowerInvariant() } |
@@ -413,7 +468,10 @@ foreach ($fp in $extraFingerprints) {
 $fingerprints = @($fingerprints + $extraFingerprints | Sort-Object -Unique)
 if ($fingerprints.Count -lt 5) { throw 'STOP: fewer than five private fingerprints found; reconcile the private manifest.' }
 
-$rules = @($fingerprints | ForEach-Object { "$($_)==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"; "$($_.ToUpperInvariant())==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST" } | Sort-Object -Unique)
+$rules = @(
+    foreach ($fp in $fingerprints) { "regex:(?i)$fp==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST" }
+    foreach ($privatePath in $purgePaths) { "literal:$privatePath==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST" }
+) | Sort-Object -Unique
 Write-PrivateLines -FilePath $RulesFile -Lines $rules
 
 $freeze = Read-Host 'Confirm all remote writes/merges are frozen. Type REFS_FROZEN'
@@ -425,6 +483,8 @@ New-Item -ItemType Directory -Force $Work, $Evidence | Out-Null
 
 # B. Freeze-consistent mirror creation. Any ref drift invalidates both mirrors.
 $remoteBefore = Get-RemoteRefMap
+$apiBefore = Get-GitHubApiRefMap
+Assert-RefMapEqual $apiBefore $remoteBefore 'GitHub-API-vs-git-ls-remote'
 $tagRefs = @($remoteBefore.Keys | Where-Object { $_.StartsWith('refs/tags/') })
 $unknownRefs = @($remoteBefore.Keys | Where-Object {
     -not $_.StartsWith('refs/heads/') -and -not $_.StartsWith('refs/pull/')
@@ -445,6 +505,10 @@ $remoteAfterClone = Get-RemoteRefMap
 Assert-RefMapEqual $remoteBefore $remoteAfterClone 'remote-after-clone'
 Assert-RefMapEqual $remoteBefore (Get-LocalRefMap $Backup) 'backup-mirror'
 Assert-RefMapEqual $remoteBefore (Get-LocalRefMap $Mirror) 'working-mirror'
+Assert-RefMapEqual $remoteBefore (Get-GitHubApiRefMap) 'GitHub-API-after-clone'
+$objectFormat = (& git -C $Backup rev-parse --show-object-format | Out-String).Trim()
+Assert-GitExit 'Git object format check'
+if ($objectFormat -ne 'sha1') { throw 'STOP: this Stage A2 strip-blob-ID procedure requires a SHA-1 Git object database.' }
 
 # Disable accidental push in both local mirrors. Stage A2 never pushes.
 & git -C $Backup remote set-url --push origin 'NO_PUSH_STAGE_A2'
@@ -488,29 +552,88 @@ def git(repo, *args):
     return p.stdout
 
 def read_rules(path):
-    values = []
+    rules = []
     for raw in Path(path).read_text(encoding="utf-8-sig").splitlines():
         line = raw.strip()
         if not line:
             continue
         if "==>" not in line:
-            raise RuntimeError("invalid replacement rules")
-        value = line.split("==>", 1)[0].encode("ascii")
-        if not re.fullmatch(rb"(?:[0-9a-f]{40}|[0-9a-f]{64})", value, re.I):
-            raise RuntimeError("invalid fingerprint rule")
-        values.append(value)
-    values = list(dict.fromkeys(values))
-    if len(values) < 5:
-        raise RuntimeError("insufficient fingerprints")
-    return values
+            raise RuntimeError("invalid replacement rule")
+        expression = line.split("==>", 1)[0]
+        if expression.startswith("regex:(?i)"):
+            value = expression[len("regex:(?i)"):]
+            if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", value, re.I):
+                raise RuntimeError("invalid private fingerprint rule")
+            rules.append(("regex_i", value.lower().encode("ascii")))
+        elif expression.startswith("literal:"):
+            value = expression[len("literal:"):]
+            if not value:
+                raise RuntimeError("empty private path rule")
+            rules.append(("literal", value.encode("utf-8")))
+        else:
+            raise RuntimeError("replacement rule must be regex:(?i) or literal:")
+    unique = []
+    seen = set()
+    for kind, value in rules:
+        key = (kind, value)
+        if key not in seen:
+            unique.append((kind, value))
+            seen.add(key)
+    fingerprints = {value for kind, value in unique if kind == "regex_i"}
+    if len(fingerprints) < 5:
+        raise RuntimeError("insufficient private fingerprints")
+    if not any(kind == "literal" for kind, _ in unique):
+        raise RuntimeError("private path rules are missing")
+    return unique
 
-def scan_all_objects(repo, needles):
+def contains_private_text(data, rules):
+    lowered = data.lower()
+    for kind, needle in rules:
+        if kind == "regex_i":
+            if needle in lowered:
+                return True
+        elif needle in data:
+            return True
+    return False
+
+def replace_private_text(data, rules):
+    result = data
+    for kind, needle in rules:
+        if kind == "regex_i":
+            result = re.sub(re.escape(needle), MARKER, result, flags=re.I)
+        else:
+            result = result.replace(needle, MARKER)
+    return result
+
+def read_blob_ids(path):
+    ids = set()
+    for raw in Path(path).read_text(encoding="ascii").splitlines():
+        value = raw.strip().lower()
+        if not value:
+            continue
+        if not re.fullmatch(r"[0-9a-f]{40}", value):
+            raise RuntimeError("invalid matched private blob ID")
+        ids.add(value)
+    if not ids:
+        raise RuntimeError("no exact private content blobs were identified")
+    return ids
+
+def scan_all_objects(repo, rules, blob_ids_out=None):
     p = subprocess.Popen(
         ["git", "-C", str(repo), "cat-file", "--batch-all-objects", "--batch"],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
-    counts, hit_objects = {}, 0
-    max_len = max(map(len, needles))
+    counts, hit_objects, text_hit_objects = {}, 0, 0
+    matched_blob_ids = set()
+    sha1_fingerprints = {
+        value.decode("ascii") for kind, value in rules
+        if kind == "regex_i" and len(value) == 40
+    }
+    sha256_fingerprints = {
+        value.decode("ascii") for kind, value in rules
+        if kind == "regex_i" and len(value) == 64
+    }
+    max_len = max(len(value) for _, value in rules)
     while True:
         header = p.stdout.readline()
         if not header:
@@ -519,34 +642,56 @@ def scan_all_objects(repo, needles):
         if len(parts) != 3:
             p.kill()
             raise RuntimeError("invalid cat-file batch header")
+        oid = parts[0].decode("ascii").lower()
         obj_type = parts[1].decode("ascii")
         remaining = int(parts[2])
-        tail = b""
-        hit = False
+        tail, text_hit = b"", False
+        digest = hashlib.sha256() if obj_type == "blob" else None
         while remaining:
             chunk = p.stdout.read(min(1024 * 1024, remaining))
             if not chunk:
                 p.kill()
                 raise RuntimeError("truncated cat-file object")
-            combined = tail + chunk
-            lowered = combined.lower()
-            if not hit and any(n.lower() in lowered for n in needles):
-                hit = True
-            tail = combined[-(max_len - 1):] if max_len > 1 else b""
+            if digest is not None:
+                digest.update(chunk)
+            if not text_hit:
+                combined = tail + chunk
+                if contains_private_text(combined, rules):
+                    text_hit = True
+                tail = combined[-(max_len - 1):] if max_len > 1 else b""
             remaining -= len(chunk)
         if p.stdout.read(1) != b"\n":
             p.kill()
             raise RuntimeError("invalid cat-file object terminator")
         counts[obj_type] = counts.get(obj_type, 0) + 1
-        if hit:
+        content_hash_hit = False
+        if digest is not None:
+            if oid in sha1_fingerprints or digest.hexdigest() in sha256_fingerprints:
+                matched_blob_ids.add(oid)
+                content_hash_hit = True
+        if text_hit:
+            text_hit_objects += 1
+        if text_hit or content_hash_hit:
             hit_objects += 1
     p.stderr.read()
     rc = p.wait()
     if rc:
         raise RuntimeError("cat-file scan failed")
-    return {"objects": sum(counts.values()), "blobs": counts.get("blob", 0),
-            "commits": counts.get("commit", 0), "trees": counts.get("tree", 0),
-            "tags": counts.get("tag", 0), "hit_objects": hit_objects}
+    if blob_ids_out:
+        Path(blob_ids_out).write_text(
+            "".join(value + "\n" for value in sorted(matched_blob_ids)),
+            encoding="ascii"
+        )
+    return {
+        "objects": sum(counts.values()),
+        "blobs": counts.get("blob", 0),
+        "commits": counts.get("commit", 0),
+        "trees": counts.get("tree", 0),
+        "tags": counts.get("tag", 0),
+        "hit_objects": hit_objects,
+        "text_hit_objects": text_hit_objects,
+        "matched_private_blobs": len(matched_blob_ids)
+    }
 
 def ref_map(repo):
     raw = git(repo, "for-each-ref", "--format=%(refname) %(objectname)")
@@ -564,30 +709,36 @@ def tree_map(repo, ref):
             continue
         meta, path = record.split(b"\t", 1)
         mode, obj_type, oid = meta.split(b" ", 2)
-        result[path] = (obj_type, oid.decode("ascii"))
+        result[path] = (obj_type, oid.decode("ascii").lower())
     return result
 
 def blob(repo, oid):
     return git(repo, "cat-file", "blob", oid)
 
-def compare_trees(before, after, rules, purge_file):
+def compare_trees(before, after, rules, purge_file, blob_ids_file):
     purge = {
         x.strip().encode("utf-8")
         for x in Path(purge_file).read_text(encoding="utf-8-sig").splitlines()
         if x.strip() and not x.lstrip().startswith("#")
     }
+    private_blob_ids = read_blob_ids(blob_ids_file)
     old_refs, new_refs = ref_map(before), ref_map(after)
     if set(old_refs) != set(new_refs):
         raise RuntimeError("ref names changed")
-    removed = redacted = unexpected = 0
+    removed = redacted = removed_private_blob_alias_entries = unexpected = 0
     old_cache, new_cache = {}, {}
     for ref in sorted(old_refs):
         old_tree, new_tree = tree_map(before, ref), tree_map(after, ref)
         old_paths, new_paths = set(old_tree), set(new_tree)
         for path in old_paths - new_paths:
             removed += 1
-            if path not in purge:
-                unexpected += 1
+            old_type, old_oid = old_tree[path]
+            if path in purge:
+                continue
+            if old_type == b"blob" and old_oid in private_blob_ids:
+                removed_private_blob_alias_entries += 1
+                continue
+            unexpected += 1
         unexpected += len(new_paths - old_paths)
         for path in old_paths & new_paths:
             old_type, old_oid = old_tree[path]
@@ -602,18 +753,20 @@ def compare_trees(before, after, rules, purge_file):
             if new_oid not in new_cache:
                 new_cache[new_oid] = blob(after, new_oid)
             old_data, new_data = old_cache[old_oid], new_cache[new_oid]
-            old_lower, new_lower = old_data.lower(), new_data.lower()
-            old_hit = any(n.lower() in old_lower for n in rules)
-            new_hit = any(n.lower() in new_lower for n in rules)
-            expected_data = old_data
-            for needle in rules:
-                expected_data = expected_data.replace(needle, MARKER)
+            old_hit = contains_private_text(old_data, rules)
+            new_hit = contains_private_text(new_data, rules)
+            expected_data = replace_private_text(old_data, rules)
             if old_hit and not new_hit and expected_data == new_data:
                 redacted += 1
             else:
                 unexpected += 1
-    return {"refs_compared": len(old_refs), "removed_entries": removed,
-            "redacted_file_entries": redacted, "unexpected_tree_changes": unexpected}
+    return {
+        "refs_compared": len(old_refs),
+        "removed_entries": removed,
+        "removed_private_blob_alias_entries": removed_private_blob_alias_entries,
+        "redacted_file_entries": redacted,
+        "unexpected_tree_changes": unexpected
+    }
 
 def preserve_members(repo, csv_path):
     with Path(csv_path).open(encoding="utf-8-sig", newline="") as handle:
@@ -638,9 +791,9 @@ def preserve_members(repo, csv_path):
         for commit in commits.decode("ascii").splitlines():
             listing = git(repo, "ls-tree", "-r", "--full-tree", commit, "--", pathspec)
             for line in listing.splitlines():
-                m = re.match(rb"^\d+\s+blob\s+([0-9a-f]{40,64})\t", line)
-                if m:
-                    oids.add(m.group(1).decode("ascii"))
+                match = re.match(rb"^\d+\s+blob\s+([0-9a-f]{40,64})\t", line)
+                if match:
+                    oids.add(match.group(1).decode("ascii").lower())
         ok = False
         for oid in oids:
             if oid not in cache:
@@ -659,18 +812,26 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="mode", required=True)
     s = sub.add_parser("scan")
-    s.add_argument("--repo", required=True); s.add_argument("--rules", required=True)
+    s.add_argument("--repo", required=True)
+    s.add_argument("--rules", required=True)
+    s.add_argument("--blob-ids-out")
     c = sub.add_parser("compare")
-    c.add_argument("--before", required=True); c.add_argument("--after", required=True)
-    c.add_argument("--rules", required=True); c.add_argument("--paths", required=True)
+    c.add_argument("--before", required=True)
+    c.add_argument("--after", required=True)
+    c.add_argument("--rules", required=True)
+    c.add_argument("--paths", required=True)
+    c.add_argument("--blob-ids", required=True)
     v = sub.add_parser("preserve")
-    v.add_argument("--repo", required=True); v.add_argument("--csv", required=True)
+    v.add_argument("--repo", required=True)
+    v.add_argument("--csv", required=True)
     a = ap.parse_args()
     try:
         if a.mode == "scan":
-            result = scan_all_objects(a.repo, read_rules(a.rules))
+            result = scan_all_objects(a.repo, read_rules(a.rules), a.blob_ids_out)
         elif a.mode == "compare":
-            result = compare_trees(a.before, a.after, read_rules(a.rules), a.paths)
+            result = compare_trees(
+                a.before, a.after, read_rules(a.rules), a.paths, a.blob_ids
+            )
         else:
             result = preserve_members(a.repo, a.csv)
         print(json.dumps({"mode": a.mode, **result}, ensure_ascii=False))
@@ -687,16 +848,18 @@ if __name__ == "__main__":
 [System.IO.File]::WriteAllText($Verifier, $verifierSource, (New-Object System.Text.UTF8Encoding($false)))
 
 # Pre-scan the original backup. A zero-hit result means fingerprint coverage must be reconciled.
-$preScan = & python $Verifier scan --repo $Backup --rules $RulesFile
-Assert-GitExit 'pre-rewrite full-object fingerprint scan'
+$preScan = & python $Verifier scan --repo $Backup --rules $RulesFile --blob-ids-out $BlobIdsFile
+Assert-GitExit 'pre-rewrite full-object fingerprint and exact-blob scan'
 $preScan | Out-File (Join-Path $Evidence 'object-scan-before.json') -Encoding UTF8
 $preResult = $preScan | ConvertFrom-Json
-if ($preResult.hit_objects -lt 1) { throw 'STOP: pre-scan found no known fingerprint; reconcile fingerprint coverage before rewriting.' }
+if ($preResult.hit_objects -lt 1) { throw 'STOP: pre-scan found no known private path/fingerprint; reconcile coverage before rewriting.' }
+if ($preResult.matched_private_blobs -lt 1) { throw 'STOP: no exact private-content Blob was identified for removal; reconcile private fingerprints and source coverage.' }
 
 # E. One local rewrite: remove 24 paths and replace private fingerprints in blobs and commit/tag messages.
 $filterArgs = @(
     '--sensitive-data-removal', '--force', '--no-fetch',
     '--invert-paths', '--paths-from-file', $PathFile,
+    '--strip-blobs-with-ids', $BlobIdsFile,
     '--replace-text', $RulesFile,
     '--replace-message', $RulesFile
 )
@@ -744,7 +907,7 @@ foreach ($p in $purgePaths) {
 if ($remainingPaths -ne 0) { throw 'STOP: one or more restricted paths remain in ref history.' }
 
 # H. Compare every ref tip tree, scan every object, and verify all 650 safe members.
-$treeResultText = & python $Verifier compare --before $Backup --after $Mirror --rules $RulesFile --paths $PathFile
+$treeResultText = & python $Verifier compare --before $Backup --after $Mirror --rules $RulesFile --paths $PathFile --blob-ids $BlobIdsFile
 if ($LASTEXITCODE -ne 0) { throw 'STOP: ref-tip tree comparison failed.' }
 $treeResultText | Out-File (Join-Path $Evidence 'ref-tip-tree-comparison.json') -Encoding UTF8
 $treeResult = $treeResultText | ConvertFrom-Json
@@ -766,7 +929,7 @@ $postScan = & python $Verifier scan --repo $Mirror --rules $RulesFile
 Assert-GitExit 'post-rewrite full-object fingerprint scan'
 $postScan | Out-File (Join-Path $Evidence 'object-scan-after.json') -Encoding UTF8
 $postResult = $postScan | ConvertFrom-Json
-if ($postResult.hit_objects -ne 0) { throw 'STOP: private fingerprints remain in the complete Git object database.' }
+if ($postResult.hit_objects -ne 0 -or $postResult.matched_private_blobs -ne 0) { throw 'STOP: private paths, fingerprints, or exact-content blobs remain in the complete Git object database.' }
 
 # I. LFS after-check. Keep orphaned LFS IDs as local evidence; do not delete or upload them.
 $LfsAfter = & git -C $Mirror lfs ls-files --all --long 2>&1
@@ -789,6 +952,7 @@ $orphanCount = if (Test-Path -LiteralPath $orphanFile) {
 
 # Confirm the remote did not drift while the local rewrite was running.
 Assert-RefMapEqual $remoteBefore (Get-RemoteRefMap) 'remote-after-local-rewrite'
+Assert-RefMapEqual $remoteBefore (Get-GitHubApiRefMap) 'GitHub-API-after-local-rewrite'
 
 @"
 stage_a2_local_rewrite=COMPLETED
@@ -796,7 +960,9 @@ remote_push=NOT_RUN
 restricted_paths_expected=24
 restricted_paths_remaining=$remainingPaths
 private_fingerprint_count=$($fingerprints.Count)
-private_fingerprint_hits_after=$($postResult.hit_objects)
+private_fingerprint_and_path_hits_after=$($postResult.hit_objects)
+private_exact_blob_hits_after=$($postResult.matched_private_blobs)
+private_blob_alias_tree_entries_removed=$($treeResult.removed_private_blob_alias_entries)
 preservation_members_expected=650
 preservation_members_matched=$($preserveResult.matched)
 tree_comparison_unexpected=$($treeResult.unexpected_tree_changes)
@@ -813,20 +979,20 @@ Write-Host 'Do not upload private rules, purge paths, preservation CSV, raw LFS 
 
 上面PowerShell会在Work目录生成一个仅本地使用的Python标准库验证器。它执行三项检查：
 
-1. 使用git cat-file --batch-all-objects --batch逐对象读取对象数据库中的blob、commit、tree、tag内容，按字节流扫描全部私有指纹；该范围不局限于git rev-list --objects --all可达对象。扫描输出只含对象总数和命中对象数，不输出指纹值或对象ID。
-2. 对每个原始/改写ref tip执行git ls-tree -r -z比较。允许的差异只有24条指定路径删除，以及旧blob确实包含私有指纹、改写blob已替换且不再含指纹的文件。新增文件、非预期内容变化、ref名变化均失败。
+1. 使用git cat-file --batch-all-objects --batch逐对象读取对象数据库中的blob、commit、tree、tag内容；扫描所有私有路径/指纹文本，并对每个Blob计算SHA-256、同时核对Git Blob SHA。按匹配结果生成仅本地使用的私有Blob ID清单，供git-filter-repo的--strip-blobs-with-ids精确剔除重复内容。该范围不局限于git rev-list --objects --all可达对象；输出只含对象总数、命中数和匹配Blob数量，不输出指纹值、路径或对象ID。
+2. 对每个原始/改写ref tip执行git ls-tree -r -z比较。允许的差异只有24条指定路径删除、经内容SHA-256/Git Blob SHA确认的私有重复Blob别名删除，以及旧Blob中的私有路径/指纹文本被精确替换。新增文件、非预期内容变化、ref名变化均失败。
 3. 对650条保全清单逐项查找历史提交中的同路径blob，并核对字节数与SHA-256；任一成员缺失或不一致即失败。
 
 ### 9.4 Stage A2通过标准与停止条件
 
 只有以下条件全部满足，才可将Stage A2标记为本地PASS：
 
-- 改写前refs快照与冻结窗口内远端refs完全对应；标签为0，所有PR refs均已抓取。
-- 7条受限来源路径和17个归档分块路径在所有refs历史中均无记录。
+- 改写前refs快照与冻结窗口内GitHub API和git ls-remote完全对应；仓库必须为Private，标签为0，所有PR refs均已抓取。
+- 7条受限来源/派生路径和17个归档分块路径在所有refs历史中均无记录；24条路径文本在改写后全部Git对象（含commit/tag/tree/blob）中零命中。
 - 650个非受限成员全部同路径、同字节数、同SHA-256。
-- 所有refs tip Tree比较无非预期变化；仅允许24条受限路径删除和私有指纹替换。
+- 所有refs tip Tree比较无非预期变化；仅允许24条受限路径删除、精确私有Blob别名删除和私有路径/指纹文本替换。
 - git fsck --full --no-reflogs --unreachable无unreachable/dangling对象。
-- git cat-file --batch-all-objects --batch全对象扫描的私有指纹命中数为0。
+- git cat-file --batch-all-objects --batch全对象扫描的私有路径/指纹文本命中数为0，且按SHA-256/Git Blob SHA识别的精确私有内容Blob命中数为0。
 - Git LFS全历史清单、各ref的git lfs fsck --objects --pointers和orphaned_lfs_objects均已检查；若存在LFS orphan，保留本地清单并列为GitHub Support处理项，不得自行推断服务器端已删除。
 - changed-refs、ref-map、commit-map、first-changed-commits、原始/改写refs快照、树比较摘要、650成员摘要、对象扫描摘要和LFS证据均已保存在本地受限目录。
 
