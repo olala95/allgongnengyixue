@@ -1,5 +1,6 @@
 """Container-level P0-D network and identity isolation probes."""
 import os
+import json
 import socket
 import sys
 
@@ -35,11 +36,19 @@ DENY = {
 }
 
 def can_connect(host,port):
-    try:
-        with socket.create_connection((host,port),timeout=2):
-            return True
-    except OSError:
-        return False
+    # Probe every real container address. DNS denial alone does not prove that
+    # direct IP access is denied; getaddrinfo also ignores socket timeouts.
+    endpoints=json.loads(os.environ['P0D_PROBE_ENDPOINTS'])
+    addresses=['1.1.1.1'] if host=='1.1.1.1' else endpoints[host]
+    if not addresses:
+        raise AssertionError('missing live container addresses: '+host)
+    for address in addresses:
+        try:
+            with socket.create_connection((address,port),timeout=2):
+                return True
+        except OSError:
+            pass
+    return False
 
 def main(role):
     if role not in EXPECT:

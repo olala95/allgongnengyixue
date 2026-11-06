@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-11-07",
+  "execution": "DEDICATED_LINUX_VM_LOCAL_SYNTHETIC_CONTAINERS",
+  "status": "PASS",
+  "services": 12,
+  "role_probes": [
+    "PASS ground_truth: allowlist=1, denied=8, external_egress=DENY",
+    "PASS disclosure_broker: allowlist=2, denied=5, external_egress=DENY",
+    "PASS actor: allowlist=2, denied=8, external_egress=DENY",
+    "PASS simulator: allowlist=2, denied=7, external_egress=DENY",
+    "PASS sut: allowlist=3, denied=7, external_egress=DENY",
+    "PASS judge: allowlist=3, denied=7, external_egress=DENY",
+    "PASS result_writer_client: allowlist=1, denied=7, external_egress=DENY"
+  ],
+  "database_checks_passed": 67,
+  "source_sha256": {
+    "p0d_role_isolation.compose.yml": "d8c3ab3cc3ab84e574d0f3ab5d973a19e21d23b887c72c71e75c8a2e68a43fb3",
+    "p0d_network_probe.py": "01a35befb3212ba1cab0a419ad6f3ec76322ad3ad5580bb05d04325785c91977",
+    "p0d_verify_container_mounts.py": "12c846b2ba72c310e738360df0673c29c3b96071b683d0a862f7658c997c6ab0",
+    "p0d_database_probe.py": "21df7ee9ebe0dedac296e5779b56f4499c6ad9c08737f0552299f5e2e33816a6"
+  },
+  "original_network_report_sha256": "c11d4d6192be0891b4fbd847277d19189c69d7809034461ea1862a4f71e34f3a",
+  "database_evidence_sha256": "0b6323b6e59c862ce65a8ae325df84fa3fa312cac47973803283a1c2b97800a4",
+  "private_oracle_used": false,
+  "github_judge_identity_readonly_verified": false,
+  "history_cleanup_verified": false,
+  "final_remote_ci": "VERIFY_CURRENT_PR_CHECKS"
+}

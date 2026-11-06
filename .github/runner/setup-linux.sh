@@ -48,6 +48,7 @@ check_docker() {
   [[ "$endpoint" == unix://* ]] || stop 'Docker must use a local Unix socket; remote Docker endpoints are refused.'
   os_type="$(docker info --format '{{.OSType}}')" || stop 'Local Docker is not accessible to this user.'
   [[ "$os_type" == linux ]] || stop 'Docker must run Linux containers.'
+  docker compose version >/dev/null || stop 'Docker Compose plugin is required for physical role-isolation tests.'
   printf 'DOCKER_LOCAL_LINUX_OK\n'
 }
 

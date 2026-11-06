@@ -2,6 +2,7 @@
 import json
 import subprocess
 import sys
+from pathlib import Path
 
 COMPOSE=sys.argv[1]
 PYTHON_ROLES=[
@@ -77,6 +78,11 @@ def main():
     required={"SUT_READONLY_DSN","ORACLE_READONLY_DSN","RESULT_WRITER_DSN"}
     if not required.issubset(judge_env):
         raise AssertionError("Judge lacks the three distinct least-privilege connection identities")
+    endpoints={name:sorted({network['IPAddress'] for network in info['NetworkSettings']['Networks'].values()
+                           if network.get('IPAddress')}) for name,info in infos.items()}
+    if any(not addresses for addresses in endpoints.values()):
+        raise AssertionError('a live service has no probeable container IP')
+    Path('p0d-endpoints.json').write_text(json.dumps(endpoints)+'\n',encoding='utf-8')
     print("PASS: distinct role containers, non-root identities, read-only shared code only, isolated DB volumes, no host ports, no default bridge, no production credentials")
 
 if __name__=="__main__":

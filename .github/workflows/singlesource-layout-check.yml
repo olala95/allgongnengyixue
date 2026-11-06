@@ -49,6 +49,7 @@ jobs:
           pg_isready --version
           test "$(docker info --format '{{.OSType}}')" = linux
           docker version --format 'DockerClient={{.Client.Version}} DockerServer={{.Server.Version}}'
+          docker compose version
       - name: Execute a disposable PostgreSQL 16 binary in a container
         shell: bash
         run: |

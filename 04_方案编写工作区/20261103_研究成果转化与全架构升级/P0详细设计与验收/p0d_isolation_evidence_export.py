@@ -59,6 +59,12 @@ def inspect(service,probe_results):
 def main():
     services=ROLES+SUPPORTS+DATABASES
     probe_results=load_probe_results()
+    database_evidence=Path('p0d-database-isolation-evidence.json')
+    database_report=json.loads(database_evidence.read_text(encoding='utf-8'))
+    if (database_report.get('checks_passed')!=67 or len(database_report.get('checks',[]))!=67
+        or not all(row.get('passed') is True for row in database_report['checks'])
+        or database_report.get('private_oracle_used') is not False):
+        raise AssertionError('authenticated synthetic PostgreSQL role evidence incomplete')
     report={
       "report_kind":"SYNTHETIC_ONLY_P0D_PHYSICAL_ROLE_ISOLATION",
       "github_run_id":os.getenv("GITHUB_RUN_ID"),
@@ -66,6 +72,8 @@ def main():
       "scope":"Disposable CI containers, internal Docker networks and synthetic PostgreSQL volumes only",
       "roles_and_databases":[inspect(name,probe_results) for name in services],
       "probe_log_sha256":hashlib.sha256(PROBE_LOG.read_bytes()).hexdigest(),
+      "database_evidence_sha256":hashlib.sha256(database_evidence.read_bytes()).hexdigest(),
+      "authenticated_database_checks_passed":database_report['checks_passed'],
       "required_network_controls":[
         "all role probes passed allowlisted and denied endpoint checks",
         "all role probes denied external egress",
