@@ -1,0 +1,141 @@
+name: Issue 26 PostgreSQL 16 Outbox acceptance
+
+on:
+  push:
+    branches:
+      - fix/issue-26-minimal-outbox-checks
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: issue26-pg16-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pg16-issue26-outbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      PGSSLMODE: disable
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Prepare evidence and disposable PG16 database
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          server_version_num="$(psql -X -Atqc 'SHOW server_version_num' --dbname postgres)"
+          if [[ "$server_version_num" -lt 160000 || "$server_version_num" -ge 170000 ]]; then
+            echo "Expected PostgreSQL 16, got server_version_num=$server_version_num" >&2
+            exit 1
+          fi
+          database_name="$(printf 'fm_v14_synthetic_ci_%s_%s' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT")"
+          createdb "$database_name"
+          {
+            echo "PGDATABASE=$database_name"
+            echo "PGDATABASE_NAME=$database_name"
+          } >> "$GITHUB_ENV"
+          printf '%s\n' "$server_version_num" > evidence/postgres_server_version_num.txt
+          printf '%s\n' "$database_name" > evidence/disposable_database_name.txt
+          psql --version > evidence/psql_client_version.txt
+          pg_isready -h 127.0.0.1 -p 5432 -U postgres -d postgres > evidence/pg_isready.txt
+
+      - name: Apply complete canonical SingleSource DDL
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            printf "SET fm_v14.synthetic_ddl = 'on';\n"
+            cat "00_权威合同_SingleSource/core_contracts.sql"
+          } | psql -X -v ON_ERROR_STOP=1 --dbname "$PGDATABASE" 2>&1 | tee evidence/core_contracts_ddl.log
+
+      - name: Run existing M02 and M00 PG16 contract regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql -X -v ON_ERROR_STOP=1 --dbname "$PGDATABASE" \
+            --file "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_contract_regression.sql" \
+            2>&1 | tee evidence/pg16_contract_regression.log
+
+      - name: Run Issue 26 Outbox, roles, RLS, transaction and idempotency regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql -X -v ON_ERROR_STOP=1 --dbname "$PGDATABASE" \
+            --file "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_issue26_outbox.sql" \
+            2>&1 | tee evidence/pg16_issue26_outbox.log
+
+      - name: Run two-session M00 concurrency races
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_issue26_concurrency.sh" \
+            2>&1 | tee evidence/pg16_issue26_concurrency.log
+
+      - name: Record immutable run metadata
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+
+          def sha(path):
+              p = Path(path)
+              return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+
+          evidence = {
+              "workflow": "Issue 26 PostgreSQL 16 Outbox acceptance",
+              "run_id": os.getenv("GITHUB_RUN_ID"),
+              "run_attempt": os.getenv("GITHUB_RUN_ATTEMPT"),
+              "commit": os.getenv("GITHUB_SHA"),
+              "database": os.getenv("PGDATABASE_NAME"),
+              "scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+              "production_usable": False,
+              "core_contracts_sql_sha256": sha("00_权威合同_SingleSource/core_contracts.sql"),
+              "contract_manifest_sha256": sha("00_权威合同_SingleSource/contract_manifest.json"),
+              "outbox_regression_sha256": sha("04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_issue26_outbox.sql"),
+              "concurrency_test_sha256": sha("04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/pg16_issue26_concurrency.sh"),
+          }
+          Path("evidence/run_metadata.json").write_text(
+              json.dumps(evidence, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Upload PG16 execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue26-pg16-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
