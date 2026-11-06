@@ -10,8 +10,8 @@
 
 - Repository：`olala95/allgongnengyixue`
 - Baseline branch：`cleanup/20261105-singlesource-physical-consolidation`
-- Baseline commit：`a66046015a51e23e0ff23f03d40d1b841da4b3ac`
-- PR #21：`engineering/20261105-m02-m04-m16-m17-contracts`，已同步到上述 cleanup tip（merge commit `6fc78fc81f61b9bf4f1cde19a4f50b351deddb62`，第二父提交为 cleanup tip），当前仍为 Draft。
+- Baseline commit：`39180a93c89a5aad3f057075f5d45ea1002fc774`
+- PR #21：`engineering/20261105-m02-m04-m16-m17-contracts`，已包含cleanup主线同步提交；本次审计基线更新为当前tip `39180a93c89a5aad3f057075f5d45ea1002fc774`。cleanup在上次同步后新增的提交只改CI workflow，相关SingleSource文件Blob SHA未变化；同步提交待最后更新，PR仍为Draft。
 - 本文所有 Before 字段、DDL、函数和权限均以该 cleanup tip 的 `00_权威合同_SingleSource/` 为准。不得把 P1/R03 旧分支的 SQL、字段映射或测试文件覆盖到此基线。
 
 ### 0.2 本次读取的权威候选文件
@@ -552,7 +552,7 @@ SQL 已有 `m17_required_review_roles(primary_role,special_population,dssi,high_
 必须区分两个身份：
 
 1. **M17 Professional Review Service**：处理专业审核工作项与专业决定；仅读取 subject-scoped、最小列的业务审核资料。
-2. **Independent Judge Runner**：使用独立身份经 M17JudgeReadPort 只读读取 SUT 证据；其评测结果通过另一身份/连接写入独立 Eval Store 的 M17EvalAppendPort（APPEND_ONLY），不得对 SUT 数据库取得任何写权限；不得与 Business Agent、Codex、Scenario Controller、Virtual Patient Actor、Simulator、普通 CI 共用身份。
+2. **Independent Judge Runner**：使用独立身份经 M17JudgeReadPort 只读读取 SUT 证据；其评测结果通过另一身份/连接写入独立 Eval Store 的 M17EvalEvidenceWritePort（APPEND_ONLY），不得对 SUT 数据库取得任何写权限；不得与 Business Agent、Codex、Scenario Controller、Virtual Patient Actor、Simulator、普通 CI 共用身份。
 
 候选最小 ReadPort：
 
@@ -566,7 +566,7 @@ SQL 已有 `m17_required_review_roles(primary_role,special_population,dssi,high_
 | 身份 | 私有 Oracle | SUT 证据 | 业务写权限 | 明确禁止 |
 |---|---|---|---|---|
 | Repository Owner | 管理/保管 | 审计 | 仓库管理 | 不作为 Judge Runner |
-| Independent Judge Runner | READ ONLY | 经 M17JudgeReadPort READ ONLY | 仅通过独立 M17EvalAppendPort 写入隔离 Eval Store | 不得写 SUT/业务事实；不得复用 SUT 数据库身份写 Eval |
+| Independent Judge Runner | READ ONLY | 经 M17JudgeReadPort READ ONLY | 仅通过独立 M17EvalEvidenceWritePort 写入隔离 Eval Store | 不得写 SUT/业务事实；不得复用 SUT 数据库身份写 Eval |
 | M17 Professional Review Service | DENY | M17ReviewReadPort 最小读取 | 仅 M17 work item/decision | 不得读取 Oracle |
 | Business Agent / M04 | DENY | 仅自身获授权 Port | 不得写 M17 决定 | 不得读取 Oracle/Judge 真值 |
 | Codex / 开发工作区 | DENY | 仅公开合成/脱敏证据 | 不得写生产数据 | 不得读取 Oracle |
@@ -583,7 +583,7 @@ SQL 已有 `m17_required_review_roles(primary_role,special_population,dssi,high_
 | M17-P02 | 正向 | QUEUED→ASSIGNED→IN_REVIEW，当前 reviewer + 有效 credential | 状态转移和身份绑定通过 |
 | M17-P03 | 正向 | Reviewer 角色/领域/行动范围覆盖计划所需范围，COI clear，版本 Hash 一致 | ProfessionalReviewDecision 可通过业务审核门 |
 | M17-P04 | 正向 | M17ReviewReadPort 按 tenant/subject 返回最小审核字段 | 不暴露 HMAC/原始来源身份 |
-| M17-P05 | 正向 | 独立 Judge Runner 通过只读 M17JudgeReadPort 读取 SUT；另用 M17EvalAppendPort 追加结果 | Oracle 只读，SUT 不可写，Eval Store 与 SUT 物理/权限隔离 |
+| M17-P05 | 正向 | 独立 Judge Runner 通过只读 M17JudgeReadPort 读取 SUT；另用 M17EvalEvidenceWritePort 追加结果 | Oracle 只读，SUT 不可写，Eval Store 与 SUT 物理/权限隔离 |
 | M17-N01 | 负向 | PASS Receipt 缺 mandatory assertion / 存在 FAIL / assertion 重复 | SQL 拒绝 |
 | M17-N02 | 负向 | FAIL Receipt 没有 blocking_path | SQL/Python 拒绝 |
 | M17-N03 | 负向 | ReviewWorkItem 进入 ASSIGNED/IN_REVIEW 但缺 actor 或 credential | SQL 拒绝 |
@@ -766,7 +766,7 @@ Schema 验收必须包括：
     {"port_id":"M16HistoricalReleaseReviewPort","module_owner":"M16","caller_role":"fm_v14_m17","mode":"READ_ONLY","scope":["tenant_id","graph_release_ref","purpose"],"approval_status":"NOT_APPROVED"}
   ],
   "write_ports": [
-    {"port_id":"M17EvalAppendPort","module_owner":"M17","caller_role":"dedicated_m17_eval_append","target":"isolated_eval_store_only","mode":"APPEND_ONLY","may_write_sut":false,"approval_status":"NOT_APPROVED"}
+    {"port_id":"M17EvalEvidenceWritePort","module_owner":"M17","caller_role":"dedicated_m17_eval_append","target":"isolated_eval_store_only","mode":"APPEND_ONLY","may_write_sut":false,"approval_status":"NOT_APPROVED"}
   ]
 }
 ```
@@ -810,7 +810,7 @@ Schema 验收必须包括：
 
 ```json
 {
-  "baseline_commit": "a66046015a51e23e0ff23f03d40d1b841da4b3ac",
+  "baseline_commit": "39180a93c89a5aad3f057075f5d45ea1002fc774",
   "baseline_files": {
     "core_schemas.py": "476dbdf8fbb4c967eb50750eeb5a0d6594300052",
     "core_contracts.sql": "9780e05fb799fe2633c1335a1864c13984c9d669",
