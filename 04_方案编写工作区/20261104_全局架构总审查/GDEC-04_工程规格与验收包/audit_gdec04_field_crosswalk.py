@@ -55,16 +55,18 @@ def parse_tables(sql):
   tables[m.group(1)]=cols
  return tables
 def expected_type(x):
- x=x.lower()
- if "uuid" in x:return "uuid"
- if "timestamp" in x or "timestamptz" in x:return "timestamp"
- if x=="date":return "date"
- if "json" in x or x in {"object","array","dict"}:return "json"
- if "decimal" in x or "numeric" in x or x in {"number","float"}:return "numeric"
- if x in {"integer","int","bigint","smallint"}:return "integer"
- if x in {"boolean","bool"}:return "boolean"
- if x in {"string","text","code","enum","hex64","opaque_ref","opaquevalue","actorref"}:return "text"
- return "unknown"
+ def atom(value):
+  value=value.strip().lower()
+  if "uuid" in value:return "uuid"
+  if "timestamp" in value or "timestamptz" in value:return "timestamp"
+  if value=="date":return "date"
+  if "json" in value or value in {"object","array","dict"}:return "json"
+  if "decimal" in value or "numeric" in value or value in {"number","float"}:return "numeric"
+  if value in {"integer","int","bigint","smallint"}:return "integer"
+  if value in {"boolean","bool"}:return "boolean"
+  if value in {"string","text","code","enum","hex64","opaque_ref","opaquevalue","actorref"}:return "text"
+  return "unknown"
+ return {normalized for normalized in (atom(part) for part in re.split(r"\\s*(?:/|\\||,)\\s*",x)) if normalized!="unknown"}
 def actual_type(x):
  x=x.lower()
  if x=="uuid":return "uuid"
@@ -101,7 +103,7 @@ def main():
     else: state,actual="TABLE_MISSING",None
     refs.append({"table":table,"column":column,"state":state,"baseline_type":bt,"candidate_type":ct}); states.append(state)
     exp,act=expected_type(row["type"]),actual_type(actual) if actual else "unknown"
-    if actual and exp!="unknown" and act!="unknown" and exp!=act:
+    if actual and exp and act!="unknown" and act not in exp:
      mismatches.append({"field":row["subdomain"]+"/"+row["object"]+"."+row["field"],"expected":row["type"],"actual":actual,"table":table,"column":column})
    if not pairs: category="UNPARSED_MAPPING"
    elif "TABLE_MISSING" in states or "COLUMN_MISSING" in states: category="MISSING_PHYSICAL_REFERENCE"
