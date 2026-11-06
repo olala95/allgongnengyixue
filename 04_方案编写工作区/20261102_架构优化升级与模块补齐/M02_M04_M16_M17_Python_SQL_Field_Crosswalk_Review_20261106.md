@@ -1223,3 +1223,38 @@ MedRAGChecker思想必须落实到任务级原子主张、证据片段定位、�
 - PR #21 同步这些基础文件；M17候选规格采用最新base正文并保留本PR新增的14.10 SQL Guard/资质校验候选章节，避免覆盖cleanup对原件保护与隐私治理的更新。
 - source_inventory中的私有来源统一使用JUDGE_PRIVATE_SOURCE编号，公开sha256/git_blob_sha保持null；不得恢复真实来源路径、私有哈希或敏感映射。
 - 本轮仍不改SingleSource权威文件；合并后必须重新核对最新base的所有权威Blob和Manifest。
+
+
+## 12. Owner 决策建议单（本轮继续推进；未构成正式批准）
+
+本节把技术审计发现收敛为可由项目负责人逐项确认的决策。审阅人可以批准建议、要求修改或暂缓。**本文件作者不能替代模块 Owner/CR 签核；所有权威源修改仍须等待正式批准。**
+
+### 12.1 建议决议摘要
+
+| 决策编号 | 关联项 | 建议选择 | 理由与边界 | 当前状态 |
+|---|---|---|---|---|
+| DEC-18-01 | Issue #18 / M02 | 采用规范化 ObservationGroup + Member；source_context_ref 仅作来源追溯，不直接充当组主键 | cleanup 中 source_context_ref 是 OpaqueValue；无法证明稳定身份、唯一性、规则版本及可重放分组。禁止复制事实正文；HMAC 仅限 M02 内部 | OWNER_DECISION_REQUIRED |
+| DEC-18-02 | Issue #18 / M04 | M04 只保存已验证 group refs；independent_observation_groups 改为派生值；缺组允许 MECHANISM_ONLY/LOW，禁止 HIGH | 防止 LLM 自报组数；M17 独立重算 distinct group 数 | OWNER_DECISION_REQUIRED |
+| DEC-19-01 | Issue #19 / M16 | 采用 cleanup 现有 PL/pgSQL FIFO BFS，不替换为递归 CTE；CR-04 的 per-depth frontier 与 discovered-state 预算作为两端同步 After | 避免第二套寻路实现；SQL/Python 必须共享排序和预算语义 | OWNER_DECISION_REQUIRED |
+| DEC-19-02 | Issue #19 / M05/M16/M04 | M16PathQueryResult 作为领域 DTO；通用执行回执复用 M05 Receipt Archive；M04 账本通过 receipt_ref 追溯，不新增 M16 Receipt 表 | 保持 M05 单一回执权威；路径结果工件的不可变存储 Owner 未定前禁止 HIGH/持久化最终评估 | OWNER_DECISION_REQUIRED |
+| DEC-20-01 | Issue #20 / M16/M00/DB | active 收敛 production-only；queryable 仅供 BFS 与图节点/边受控 RLS；RAG/Embedding/legacy projection 继续 active | 当前 active 含 synthetic 分支且跨用途复用；必须消除合成开关扩散 | OWNER_DECISION_REQUIRED |
+| DEC-20-02 | Issue #20 / DB/Security | 合成开关必须 transaction-local，连接池 session GUC 泄漏负向测试为必测项 | GUC 不是认证凭据；数据库名、受限角色、tenant/RLS、Release 属性共同构成隔离 | OWNER_DECISION_REQUIRED |
+| DEC-11-01 | Issue #11 / M17/Security | Stage A2、历史清理、真实身份 ACL 与四角色隔离维持独立 P0 HOLD，不因本轮字段审计通过而关闭 | 当前树/私有资产迁移不等于历史对象和 ACL 真实验收 | P0_HOLD |
+
+### 12.2 决议生效前的硬性条件
+
+1. Issue #18：确认 HMAC 密钥归属、轮换策略、内部列访问、来源规范化算法及规则版本锁；不得把 HMAC、原始来源身份或私有金标写入公共 Schema/Manifest/日志。
+2. Issue #19：明确 path_query_result 工件的唯一存储 Owner、不可变性、保留期、授权读取与哈希规则；在决议前只允许临时结果，不允许产生可用于 HIGH 的持久化路径评估。
+3. Issue #20：明确 synthetic queryable 的实际授权角色和 RLS 策略对象清单；验证合成 switch 不能放开 chunks、RAG、Embedding、legacy projection。
+4. Issue #11：真实身份权限测试与 Stage A2 远端历史清理仍须按独立批准窗口执行，不在本轮擅自 force-push 或处理 GitHub 管理的 PR refs。
+5. 四项均须登记正式 CR 编号、批准人/角色、批准时间、批准的文件与 Blob SHA、回滚策略。没有这些证据，不能把状态改为 APPROVED。
+
+### 12.3 推荐实施顺序
+
+A. 先批准 DEC-18-01/02 和 DEC-19-01/02/DEC-20-01/02 的合同方向。
+B. 按批准决议生成精确 SingleSource patch plan（文件、对象、字段、约束、函数、RLS、Schema、Registry、Manifest）。
+C. 对 patch plan 做静态一致性检查与第二人/独立审阅；本项目当前缺少完整专业团队时，必须明确记录“项目负责人批准”和“独立技术验证未完成”，不得伪装成双人审批。
+D. 在一次性合成 PG16 数据库实施迁移并执行正向、负向、并发、RLS、回滚测试；测试不得连接生产数据库。
+E. 只有权威源变更、CI、PG16 证据和 M17 独立 Judge 全部满足准入门槛后，才重新评估 PR #21 Draft 状态。
+
+**本决策建议单当前状态：PROPOSED / NOT_APPROVED / NO_AUTHORITATIVE_CHANGE.**
