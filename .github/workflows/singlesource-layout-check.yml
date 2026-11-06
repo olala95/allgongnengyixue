@@ -2,14 +2,6 @@ name: SingleSource layout, manifest and safety checks
 
 on:
   pull_request:
-    paths:
-      - '00_权威合同_SingleSource/**'
-      - '04_方案编写工作区/**'
-      - '03_模块方案/M02_健康事实与HFG/**'
-      - '03_模块方案/M16_循证知识库与功能医学通路/**'
-      - '00_文件管理/03_全量文件索引.md'
-      - '00_文件管理/08_Judge真值隔离实施方案与迁移Runbook_20261104.md'
-      - '.github/workflows/singlesource-layout-check.yml'
   workflow_dispatch:
 
 permissions:
@@ -163,17 +155,28 @@ jobs:
           assert (judge.get("controller_input") or {}).get("sha256") == public_hash, \
               "public controller hash differs across public manifests"
 
-          forbidden_basenames = {
-              "oracle_private.json",
-              "archive_oracle_private.json.txt",
-              "健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
-              "健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
-              "健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt",
-              "健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
-          }
-          found_forbidden = [str(p.relative_to(root)) for p in root.rglob("*")
-                             if p.is_file() and p.name in forbidden_basenames]
-          assert not found_forbidden, f"restricted Judge payload remains in public engineering tree: {found_forbidden}"
+          def is_restricted_judge_payload_name(name):
+              lower = name.lower()
+              return (
+                  (lower.startswith("oracle_") and lower.endswith(".json"))
+                  or lower.startswith("archive_oracle_")
+                  or lower.startswith("archive_agent_visible.")
+                  or ("虚拟测试资料包" in name and lower.endswith(".zip"))
+                  or ("虚拟用户" in name and "推演" in name and lower.endswith((".docx", ".source.txt", ".docx.txt")))
+              )
+
+          found_forbidden = [
+              str(p.relative_to(root))
+              for p in root.rglob("*")
+              if p.is_file() and is_restricted_judge_payload_name(p.name)
+          ]
+          found_archive_chunks = [
+              str(p.relative_to(root))
+              for p in root.rglob("codex-import-*.bin")
+              if p.is_file() and re.fullmatch(r"codex-import-(03|05)-\\d{3}\\.bin", p.name)
+          ]
+          assert not found_forbidden, f"restricted Judge payload remains in engineering tree: {found_forbidden}"
+          assert not found_archive_chunks, f"restricted import archive chunks remain in engineering tree: {found_archive_chunks}"
 
           # The full file index must cover every tracked file except itself,
           # and every recorded byte size must match the checked-out file.
@@ -247,6 +250,46 @@ jobs:
     steps:
       - name: Checkout candidate
         uses: actions/checkout@v4
+      - name: Fetch PR base commit only (no history)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+      - name: Ensure m16_release_active is unchanged from PR base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SQL_PATH: '04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql'
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          def active_body(sql):
+              matches = re.findall(
+                  r"CREATE(?: OR REPLACE)? FUNCTION\\s+fm_v14\\.m16_release_active\\s*\\([^)]*\\)[\\s\\S]*?AS \\$\\$([\\s\\S]*?)\\$\\$;",
+                  sql,
+                  flags=re.IGNORECASE,
+              )
+              assert len(matches) == 1, f"expected exactly one m16_release_active definition, found {len(matches)}"
+              return re.sub(r"\\s+", " ", matches[0]).strip()
+
+          base_sql = subprocess.check_output(
+              ["git", "show", f"{os.environ['BASE_SHA']}:{os.environ['BASE_SQL_PATH']}"],
+              text=True,
+              encoding="utf-8",
+          )
+          candidate_sql = Path("00_权威合同_SingleSource/core_contracts.sql").read_text(encoding="utf-8")
+          assert active_body(candidate_sql) == active_body(base_sql), (
+              "BLOCKED: m16_release_active differs from PR base. Issue #20 is CR_NOT_APPROVED; "
+              "keep the production gate unchanged until an approved separate query gate exists."
+          )
+          print("M16_ACTIVE_UNCHANGED_FROM_BASE_PASS")
+          PY
       - name: Keep m16_release_active production-only until Issue 20 CR approval
         shell: bash
         run: |
