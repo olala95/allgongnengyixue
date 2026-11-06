@@ -1319,3 +1319,115 @@ E. 只有权威源变更、CI、PG16 证据和 M17 独立 Judge 全部满足准�
 三份审批包完成后，再逐项取得正式CR批准。Issue #11继续单独保持P0 HOLD，不混入三个功能CR，也不允许其安全门禁被功能开发绕过。
 
 **本节最终状态：方向已确认；正式CR未批准；SingleSource未授权修改；PG16真实验收未执行。**
+
+
+## 14. 三项 CR 独立审批单元（同一审阅文件内）
+
+本节将第2—11节的字段、类型、约束、Owner、测试和迁移发现收敛为三个可独立签核的单元。避免复制三份重复规格；每个 CR 仍须单独批准，不能以一次总体同意覆盖所有实现细节。
+
+### 14.1 R03-CR-01 / Issue #18：M02 来源分组与 M04 HIGH 门禁
+
+**建议决议：** M02 唯一写入 ObservationGroup/Member；M04 只引用已验证组；M17 独立重算，不信任调用方整数。
+
+| 范围 | cleanup Before | After 候选 | 待决议 |
+|---|---|---|---|
+| FactVersion 来源 | source_context_ref 是 text/OpaqueValue；无 source_context_kind | 增加 source_context_kind，旧行默认 UNKNOWN | REPORT_FIELD 不单独证明标本/采集事件身份 |
+| ObservationGroup | 无规范化 group/member 关系 | M02 内部表保存 HMAC、规则版本、验证人和 fact 成员映射 | HMAC-SHA-256 长度前缀编码、KMS Owner、key rotation/re-key、唯一键、RLS |
+| FreshnessPolicy | SQL 有 tenant_id/policy_version；Python/Schema 缺失 | 新增 MODULE_INTERNAL FreshnessPolicyRecord，或明确 Port 注入租户并另设 Record DTO | 计算 DTO 不等于完整 DB row；历史 PROPOSED 不自动升级 |
+| PanelGroup | m02_panel_groups 表达检测面板/曲线 | 保留现有语义，不复用为 ObservationGroup | 区分报告、标本、采集事件、设备会话 |
+| M04 HIGH | independent_observation_groups 为调用方整数，SQL 只检查数量和严重度 | 通过已验证 group refs 关联，计数派生；UNVERIFIED 禁止 HIGH | 复合 FK、延迟一致性约束、M17 独立重算 ReadPort |
+| Judge | 无完整 Judge ReadPort | 只读最小 group/member 投影 | 不读取 HMAC、密钥或原始来源身份 |
+
+迁移原则：
+1. 历史 source_context_kind 全部 UNKNOWN；不得因 source_context_ref 非空自动推断。
+2. 不为历史事实自动生成 ObservationGroup；不得从报告 ID、panel_group_ref、OCR 重复件或 fact_version 数量推断独立来源。
+3. 只有可验证来源身份才建立 group/member；无法证明时保持 UNVERIFIED，不计入 HIGH。
+4. HMAC 轮换必须有受控 re-key/alias；不得双写制造两个独立组，不得把 HMAC 写入公共 Schema、日志或 Judge Oracle。
+5. FreshnessPolicy 历史审批状态原样保留。
+
+必须测试：
+- 正向：同一标本多指标/多 assay/重复检测归一组；两个可验证 specimen/collection event 形成两组；同一事实多版本不增加组数。
+- 负向：仅有报告 ID、panel_group_ref、重复 OCR、UNKNOWN 来源不得增加组数；未验证组不得进入 HIGH。
+- 并发：相同来源并发分组、同一 rule_version 不同 SHA、重复成员插入、HMAC key rotation 并发。
+- 权限：M02 受控写；M04/M17 最小列只读；普通角色不得读取 HMAC/KMS key/原始来源身份。
+- 回归：FactVersion CAS、HFG 决策、FreshnessPolicy 租户/版本/审批状态不回退。
+
+签核：项目负责人方向 CONFIRMED；M02/M04 Owner、M17/Security/DB 审查 PENDING；正式 CR NOT_APPROVED；SingleSource 修改 NOT_AUTHORIZED；PG16 NOT_RUN。
+
+### 14.2 R03-CR-04 / Issue #19：M04 执行合同、M16 Evidence Intelligence、双 Release 与 Receipt
+
+**建议决议：** 保留 M00/M04/M05/M16 分工及 PostgreSQL + Hybrid RAG/GraphRAG；补齐真实执行合同，不另建第二套 Agent、事实库、Receipt Archive、EvidenceClaim 数据库或独立图数据库。
+
+| 范围 | cleanup Before | After 候选 | 待决议 |
+|---|---|---|---|
+| M04Task / M04ToolInvocation | SQL 表已存在；Python/Schema 缺 typed model | 增加 MODULE_INTERNAL 模型逐字段映射 SQL | task_version/runtime_state CAS、状态机、UNKNOWN 对账 |
+| idempotency_key | NOT NULL 但无 UNIQUE | 由 M04/M00/M05 决定作用域后加唯一约束或等价幂等注册 | tenant+task+turn+key 仅候选；同 key 不同 args/tool/version 冲突语义待定 |
+| RuntimeBudget | 有次数预算；无 deadline/per-tool timeout/elapsed | 增加 wall-clock deadline、timeout、elapsed、取消传播和停止条件 | 次数预算不等于墙钟预算 |
+| Checkpoint | m04_tasks 仅 checkpoint_ref/hash；M00 无 checkpoint 表 | 明确唯一存储 Owner、不可变版本、恢复回执与权限 | 不新增第二套 Event/Outbox/Receipt |
+| 双 Release | Request 有 knowledge/graph 双 Release；Receipt/Path DTO 绑定不完整 | 双 Release 显式绑定；旧 release_ref 仅作等于 knowledge_release_ref 的过渡别名 | tenant、seal、有效期、撤回、manifest 兼容 |
+| BFS/PathResult | SQL/Python 当前均按 global pending queue 计 frontier；expansions 按出队状态计且含 root | per-depth frontier、discovered-state 预算、稳定 path_index、request/path/result Hash；SQL/Python 同步 | 黄金向量、截断、排序、Hash 规范 |
+| Receipt | M04 调用账本；M05 是通用 Receipt Archive Owner | M16PathQueryResult 为领域 DTO；M05 保存通用 Receipt；M04 通过 receipt_ref 追溯 | 路径结果工件唯一 Owner/result_ref、不可变性、留存和恢复 |
+| Evidence Intelligence | edge_evidence 缺 claim stance；无完整原子主张验证/反向检索闭环 | ClaimSpec、ClaimEvidenceAssessment、ClaimValidationResult 为任务级 DTO；复用 Retrieval Port/M05 Receipt | 不新建 EvidenceClaim 表；反向检索超时/截断不能当作“无反证” |
+| Knowledge Dependency | 依赖分散于 source/chunk/edge/release/M00/M04 引用 | 从现有关系派生；必要时扩展现有 manifest/关系对象 | 撤稿、撤回、版本变更的失效传播 |
+| Legacy M16 tables | SQL 已 revoke 旧表 M16/M04 读写；Registry 仍标 OWNED_CANDIDATE | Owner 批准后标 LEGACY_FROZEN/NO_RUNTIME_READ/NO_AUTHORITATIVE_WRITE | 不删历史表、不恢复权限、不建立第二套活跃图谱 |
+
+必须测试：
+- 正向：M04Task 创建/恢复/CAS；Receipt 绑定；合法双 Release；SQL/Python BFS 黄金向量一致；SUPPORTED 主张具备 source/chunk/excerpt locator。
+- 负向：同幂等 key 不同参数冲突；UNKNOWN 不盲目重放；deadline 到期取消；Checkpoint hash 不符拒绝恢复；双 Release 不匹配拒绝；TRUNCATED/TIMEOUT/WAIT_RELEASE 不得用于 HIGH；未做反向召回不得声称无反证。
+- 并发：同 key 并发调用、task_version CAS、authorization_epoch 撤权与工具启动竞争、Receipt 重复/UNKNOWN 对账、Release 撤回与查询竞争。
+- BFS：root 计入 discovered-state；per-depth frontier；max_expansions+1 哨兵；同 depth 稳定排序；跨 Release edge 拒绝；request/path/result SHA 黄金向量。
+- 回滚：兼容旧 DTO；保留历史调用；迁移失败可回滚；不得重放外部副作用。
+
+签核：项目负责人方向 CONFIRMED；M04/M16/M05/M00 Owner、DB/Security PENDING；P0-B M05 Receipt 决议依赖 PENDING；正式 CR NOT_APPROVED；SingleSource 修改 NOT_AUTHORIZED；PG16 NOT_RUN。
+
+### 14.3 R03-CR-07 / Issue #20：生产 Release 与 synthetic queryable 隔离
+
+**建议决议：** active 生产专用；queryable 仅开放受控图路径和必要节点/边 RLS；RAG/Embedding/legacy projection 继续使用 production-only active。
+
+| 范围 | cleanup Before | After 候选 | 待决议 |
+|---|---|---|---|
+| m16_release_active | 同一函数含 production + synthetic 分支，并被多类对象复用 | 收敛为 production-only | 完整调用点清单与生产回归 |
+| m16_release_queryable | 无独立门禁 | 新增受控图查询门禁；生产分支调用 active，synthetic 分支独立核验 | SECURITY INVOKER、固定 search_path、REVOKE PUBLIC、仅授予 M04/M16 |
+| BFS/RLS | BFS 与图节点/边 RLS 复用 active | BFS 与必要 graph node/edge RLS 使用 queryable | 不扩大到其他表/视图 |
+| RAG/Embedding/Projection | 当前使用 active | 继续使用 production-only active | synthetic 不得放行 canonical chunks、RAG、Embedding、legacy projection |
+| GUC | 函数只检查 fm_v14.synthetic_path_query 值，不能证明 transaction-local | Harness 使用 SET LOCAL/set_config(..., true)，事务结束自动恢复 | session 残留、连接池复用负向测试 |
+| Synthetic Release | 合成 DB、受限角色、tenant、fixture、enabled=false、seal/revocation/validity 等条件 | 全部保留并由 queryable 独立核验 | 不得伪装 PRODUCTION/APPROVED/enabled |
+
+必须测试：
+- 正向：一次性 fm_v14_synthetic_* PG16 数据库中，受限 M04/M16 角色、正确 tenant、transaction-local switch、有效 sealed fixture，执行现有 PL/pgSQL BFS 得到预期 node_ids/edge_ids。
+- 负向：非合成 DB、错误角色、tenant 不匹配、无 seal、已撤回、过期、未生效、enabled=true、approval_status=APPROVED、switch 未开启均拒绝。
+- 隔离：synthetic 不得出现在 canonical chunks、RAG、Embedding、legacy projection；只开放获批 BFS 和 graph node/edge RLS。
+- 并发/连接池：事务提交/回滚后，同连接下一事务、池中另一请求、session-level GUC 残留均不得放行。
+- 回滚：迁移中断可恢复；生产 Release 和生产数据不变；事务结束 switch 恢复默认。
+
+签核：项目负责人方向 CONFIRMED；M16/M00/DB/M04/M17/Security PENDING；正式 CR NOT_APPROVED；SingleSource 修改 NOT_AUTHORIZED；PG16 NOT_RUN。
+
+### 14.4 Issue #11：独立安全阻断，不属于三个功能 CR
+
+Issue #11 继续 P0 HOLD，关闭条件独立于 R03-CR-01/04/07：
+1. Stage A2 使用最新远端快照完成全 refs、可达对象、受限归档分块和私有指纹历史扫描；公开日志不暴露私有指纹。
+2. 650 个非受限归档成员保全、changed-refs、First Changed Commit(s)、LFS 和回滚证据齐全。
+3. GitHub 管理的 PR refs 走受支持流程；未获明确授权不 force-push、不改写远端历史。
+4. Judge Runner 对私有 Oracle 真实 READ ONLY ALLOW；Codex、业务 Agent、普通 CI 真实 DENY。
+5. Scenario Controller、Virtual Patient Actor、Simulator、Independent Judge 四角色真实隔离；Judge Eval Store 只追加，SUT 只读。
+6. 私有真值/哈希/Blob 指纹不得进入公开主仓库、普通 CI、Prompt、RAG、日志或本审阅件。
+
+Issue #11：P0_HOLD / NOT_RUN / NO_REMOTE_WRITE_AUTHORIZATION。
+
+### 14.5 总签核登记（每项 CR 独立填写）
+
+| 签核字段 | R03-CR-01 | R03-CR-04 | R03-CR-07 |
+|---|---|---|---|
+| 正式 CR 编号 | 待登记 | 待登记 | 待登记 |
+| 项目负责人批准人/时间 | 待签 | 待签 | 待签 |
+| 模块 Owner 角色/账号 | 待登记 | 待登记 | 待登记 |
+| Owner 决议 | PENDING | PENDING | PENDING |
+| DB/Security 审查 | PENDING | PENDING | PENDING |
+| 批准的基线 commit/Blob SHA | 待冻结 | 待冻结 | 待冻结 |
+| 批准的目标文件/Blob SHA | 待生成 | 待生成 | 待生成 |
+| 回滚方案/批准人 | 待登记 | 待登记 | 待登记 |
+| 正向/负向/并发/权限测试 | NOT_RUN | NOT_RUN | NOT_RUN |
+| 独立合成 PG16 | NOT_RUN | NOT_RUN | NOT_RUN |
+| 最终状态 | NOT_APPROVED | NOT_APPROVED | NOT_APPROVED |
+
+**本节状态：** 三项 CR 技术决议包已形成；项目负责人仅确认方向；Owner/DB/Security 正式批准、权威源变更和 PG16 真实验收均未完成。
