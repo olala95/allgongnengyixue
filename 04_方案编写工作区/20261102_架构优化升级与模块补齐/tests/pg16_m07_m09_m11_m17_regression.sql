@@ -34,7 +34,7 @@ DO $$ BEGIN
 END $$;
 
 DO $
-DECLARE pass_assertions jsonb; fail_assertions jsonb;
+DECLARE pass_assertions jsonb; fail_assertions jsonb; missing_assertions jsonb;
 BEGIN
  pass_assertions:=jsonb_build_array(
   jsonb_build_object('assertion_code','VERIFIER_IDENTITY','status','PASS','policy_release_ref','SYN_POLICY'),
@@ -46,7 +46,8 @@ BEGIN
   jsonb_build_object('assertion_code','DOMAIN_ACTION_SCOPE','status','PASS','policy_release_ref','SYN_POLICY'));
  IF NOT fm_v14.m17_tech_assertions_valid(pass_assertions,'PASS') THEN RAISE EXCEPTION 'M17-001 valid PASS assertion set rejected'; END IF;
  IF fm_v14.m17_tech_assertions_valid(pass_assertions||jsonb_build_array(jsonb_build_object('assertion_code','EXTRA','status','FAIL','blocking_path','/plan/step','policy_release_ref','SYN_POLICY')),'PASS') THEN RAISE EXCEPTION 'M17-002 PASS hid a FAIL assertion'; END IF;
- IF fm_v14.m17_tech_assertions_valid(pass_assertions-'DOMAIN_ACTION_SCOPE','PASS') THEN RAISE EXCEPTION 'M17-003 missing mandatory assertion accepted'; END IF;
+ SELECT jsonb_agg(value) INTO missing_assertions FROM jsonb_array_elements(pass_assertions) WHERE value->>'assertion_code'<>'DOMAIN_ACTION_SCOPE';
+ IF fm_v14.m17_tech_assertions_valid(missing_assertions,'PASS') THEN RAISE EXCEPTION 'M17-003 missing mandatory assertion accepted'; END IF;
  fail_assertions:=jsonb_build_array(jsonb_build_object('assertion_code','DEPENDENCIES','status','FAIL','blocking_path','/plan/dependency','policy_release_ref','SYN_POLICY'));
  IF NOT fm_v14.m17_tech_assertions_valid(fail_assertions,'FAIL') THEN RAISE EXCEPTION 'M17-004 valid blocking FAIL rejected'; END IF;
  IF fm_v14.m17_tech_assertions_valid(jsonb_build_array(jsonb_build_object('assertion_code','DEPENDENCIES','status','FAIL','policy_release_ref','SYN_POLICY')),'FAIL') THEN RAISE EXCEPTION 'M17-005 FAIL without blocking_path accepted'; END IF;
