@@ -1308,7 +1308,7 @@ E. 只有权威源变更、CI、PG16 证据和 M17 独立 Judge 全部满足准�
 
 ### 13.5 下一交付物
 
-下一步先生成三份CR独立审批包（R03-CR-01、R03-CR-04、R03-CR-07），每份只包含该CR自身的：
+R03-CR-01、R03-CR-04、R03-CR-07已分别在对应Issue评论形成独立Owner决议包；本文件统一维护字段交叉核对与总签核登记。M17专业审核资质/技术回执差异另列M17-CR-01候选单元，需在Issue #5完成独立决议。下一步只补齐各单元签核与精确Patch Plan，不复制新的规格文件。
 - cleanup基线与逐字段Before/After；
 - 精确修改文件、对象、字段、函数、约束及权限清单；
 - Schema/Ownership Registry/Manifest增量；
@@ -1453,17 +1453,17 @@ Issue #11：P0_HOLD / NOT_RUN / NO_REMOTE_WRITE_AUTHORIZATION。
 
 | 签核字段 | R03-CR-01 | R03-CR-04 | R03-CR-07 | M17-CR-01 |
 |---|---|---|---|
-| 正式 CR 编号 | 待登记 | 待登记 | 待登记 | PENDING |
-| 项目负责人批准人/时间 | 待签 | 待签 | 待签 | PENDING |
-| 模块 Owner 角色/账号 | 待登记 | 待登记 | 待登记 | PENDING |
+| 正式 CR 编号 | 待登记 | 待登记 | 待登记 | 待登记 |
+| 项目负责人批准人/时间 | 待签 | 待签 | 待签 | 待签 |
+| 模块 Owner 角色/账号 | 待登记 | 待登记 | 待登记 | 待登记 |
 | Owner 决议 | PENDING | PENDING | PENDING | PENDING |
 | DB/Security 审查 | PENDING | PENDING | PENDING | PENDING |
-| 批准的基线 commit/Blob SHA | 待冻结 | 待冻结 | 待冻结 | PENDING |
-| 批准的目标文件/Blob SHA | 待生成 | 待生成 | 待生成 | PENDING |
-| 回滚方案/批准人 | 待登记 | 待登记 | 待登记 | PENDING |
-| 正向/负向/并发/权限测试 | NOT_RUN | NOT_RUN | NOT_RUN | PENDING |
-| 独立合成 PG16 | NOT_RUN | NOT_RUN | NOT_RUN | PENDING |
-| 最终状态 | NOT_APPROVED | NOT_APPROVED | NOT_APPROVED | PENDING |
+| 批准的基线 commit/Blob SHA | 待冻结 | 待冻结 | 待冻结 | 待冻结 |
+| 批准的目标文件/Blob SHA | 待生成 | 待生成 | 待生成 | 待生成 |
+| 回滚方案/批准人 | 待登记 | 待登记 | 待登记 | 待登记 |
+| 正向/负向/并发/权限测试 | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| 独立合成 PG16 | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| 最终状态 | NOT_APPROVED | NOT_APPROVED | NOT_APPROVED | NOT_APPROVED |
 
 **本节状态：** 三项R03 CR与一项M17专业审核技术CR的决议包已形成；项目负责人仅确认方向；Owner/DB/Security 正式批准、权威源变更和 PG16 真实验收均未完成。
 
