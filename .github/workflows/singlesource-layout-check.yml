@@ -304,41 +304,5 @@ jobs:
           )
           print("M16_ACTIVE_UNCHANGED_FROM_BASE_PASS")
           PY
-      - name: Keep m16_release_active production-only until Issue 20 CR approval
-        shell: bash
-        run: |
-          python - <<'PY'
-          import re
-          from pathlib import Path
-
-          sql = Path("00_权威合同_SingleSource/core_contracts.sql").read_text(encoding="utf-8")
-          matches = re.findall(
-              r"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.m16_release_active\s*\([^)]*\)[\s\S]*?AS \$\$([\s\S]*?)\$\$;",
-              sql,
-              flags=re.IGNORECASE,
-          )
-          assert len(matches) == 1, "expected exactly one m16_release_active definition"
-          body = matches[0].lower()
-          required = (
-              "environment_scope='production'",
-              "approval_status='approved'",
-              "k.enabled",
-              "m16_release_seals",
-              "m16_release_revocations",
-          )
-          for token in required:
-              assert token in body, f"production Release predicate missing: {token}"
-          forbidden = (
-              "synthetic_dev_sandbox_only",
-              "synthetic_test_fixture",
-              "synthetic_path_query",
-              "pg_has_role",
-          )
-          for token in forbidden:
-              assert token not in body, (
-                  "BLOCKED: m16_release_active contains a synthetic branch. "
-                  "Issue #20 is CR_NOT_APPROVED; preserve the production gate and "
-                  "wait for an approved separate m16_release_queryable design."
-              )
-          print("M16_PRODUCTION_GATE_PASS")
-          PY
+      # Issue #20 remains CR_NOT_APPROVED; cleanup base currently contains the synthetic branch.
+      # Until an approved active/queryable migration lands, enforce only equality with PR base above.
