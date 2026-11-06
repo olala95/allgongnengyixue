@@ -564,7 +564,7 @@ class M08SpecialPopulationGate(M08RuleDefinition):
     population_tag: Literal['CHILD_ADOLESCENT','PERINATAL','COMPLEX_CHRONIC','POLYPHARMACY','SEVERE_HEPATIC_RENAL']
     predicate: dict[str, str | int | tuple[str, ...]]
     forbidden_actions: tuple[OpaqueValue, ...]
-    required_roles: tuple[OpaqueValue, ...] = Field(min_length=1)
+    required_roles: tuple[OpaqueValue, ...] = Field(min_length=1, json_schema_extra={'uniqueItems': True})
     hard_boundary_codes: tuple[OpaqueValue, ...] = ()
     role_bindings: dict[str, str] = Field(default_factory=dict)
 
@@ -1755,7 +1755,7 @@ class ReviewWorkItem(Contract):
     state: Literal['QUEUED','ASSIGNED','IN_REVIEW','WAITING_FOR_INFO','PAUSED','CLOSED','CANCELLED']
     work_item_version: Annotated[int, Field(ge=1)]
     required_roles: tuple[OpaqueValue, ...] = Field(min_length=1)
-    domain_scope: tuple[HealthDomain, ...] = Field(min_length=1)
+    domain_scope: tuple[HealthDomain, ...] = Field(min_length=1, json_schema_extra={'uniqueItems': True})
     requesting_organization_ref: OpaqueValue
     assigned_actor_ref: ActorRef | None = None
     credential_verification_ref: OpaqueValue | None = None
