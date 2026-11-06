@@ -273,8 +273,8 @@ jobs:
           bfs_sql_blob="CR_BASELINE_M16_BFS_BLOB: 24632aa2173701be3b61edb22212a73a9c0a2919"
           scope="CR_SCOPE: synthetic graph-path query only; no production enablement"
           if printf '%s\n' "$comments" | grep -F "$marker" >/dev/null \
-             && printf '%s\n' "$comments" | grep -F "$core_sql_blob" >/dev/null \\
-             && printf '%s\n' "$comments" | grep -F "$bfs_sql_blob" >/dev/null \\
+             && printf '%s\n' "$comments" | grep -F "$core_sql_blob" >/dev/null \
+             && printf '%s\n' "$comments" | grep -F "$bfs_sql_blob" >/dev/null \
              && printf '%s\n' "$comments" | grep -F "$scope" >/dev/null; then
             echo "approved=true" >> "$GITHUB_OUTPUT"
             echo "CR20_OWNER_DECISION_APPROVED_SYNTHETIC_DEV_ONLY"
