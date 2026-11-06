@@ -1426,15 +1426,17 @@ CREATE TABLE fm_v14.m17_credential_revocations (
  PRIMARY KEY(tenant_id,credential_ref),FOREIGN KEY(tenant_id,credential_ref) REFERENCES fm_v14.m17_credential_attestations
 );
 CREATE FUNCTION fm_v14.m17_text_array_unique_nonempty(p_values text[]) RETURNS boolean
-LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE SET search_path=pg_catalog AS $
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE SET search_path=pg_catalog AS $m17$
  SELECT cardinality(p_values)>0 AND cardinality(p_values)=(SELECT count(DISTINCT v) FROM unnest(p_values) AS x(v))
-$;
+$m17$;
 CREATE FUNCTION fm_v14.m17_tech_assertions_valid(p_assertions jsonb,p_status text) RETURNS boolean
-LANGUAGE plpgsql IMMUTABLE SET search_path=pg_catalog AS $
+LANGUAGE plpgsql IMMUTABLE SET search_path=pg_catalog AS $m17$
 DECLARE a jsonb; code text; st text; has_fail boolean:=false; has_blocking_fail boolean:=false;
  mandatory text[]:=ARRAY['VERIFIER_IDENTITY','OWNER_BOUNDARIES','AUTHORIZATION','DEPENDENCIES','M08_SAFETY','DOMAIN_COVERAGE','DOMAIN_ACTION_SCOPE'];
 BEGIN
- IF p_assertions IS NULL OR jsonb_typeof(p_assertions)<>'array' OR jsonb_array_length(p_assertions)=0 OR p_status NOT IN ('PASS','FAIL') THEN RETURN false; END IF;
+ IF p_assertions IS NULL OR p_status IS NULL OR p_status NOT IN ('PASS','FAIL') THEN RETURN false; END IF;
+ IF jsonb_typeof(p_assertions)<>'array' THEN RETURN false; END IF;
+ IF jsonb_array_length(p_assertions)=0 THEN RETURN false; END IF;
  FOR a IN SELECT value FROM jsonb_array_elements(p_assertions) LOOP
   IF jsonb_typeof(a)<>'object' THEN RETURN false; END IF;
   IF NOT (a ?& ARRAY['assertion_code','status','policy_release_ref'])
