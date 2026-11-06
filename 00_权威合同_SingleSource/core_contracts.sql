@@ -1431,7 +1431,7 @@ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE SET search_path=pg_catalog AS $m17$
 $m17$;
 CREATE FUNCTION fm_v14.m17_tech_assertions_valid(p_assertions jsonb,p_status text) RETURNS boolean
 LANGUAGE plpgsql IMMUTABLE SET search_path=pg_catalog AS $m17$
-DECLARE a jsonb; st text; has_fail boolean:=false; has_blocking_fail boolean:=false;
+DECLARE a jsonb; st text; has_fail boolean:=false; has_blocking_fail boolean:=false; has_unblocked_fail boolean:=false;
  mandatory text[]:=ARRAY['VERIFIER_IDENTITY','OWNER_BOUNDARIES','AUTHORIZATION','DEPENDENCIES','M08_SAFETY','DOMAIN_COVERAGE','DOMAIN_ACTION_SCOPE'];
 BEGIN
  IF p_assertions IS NULL OR p_status IS NULL OR p_status NOT IN ('PASS','FAIL') THEN RETURN false; END IF;
@@ -1449,11 +1449,11 @@ BEGIN
   IF a ? 'reason_code' AND jsonb_typeof(a->'reason_code') NOT IN ('string','null') THEN RETURN false; END IF;
   IF jsonb_typeof(a->'reason_code')='string' AND (a->>'reason_code') !~ '^[^[:space:]]{1,128}$' THEN RETURN false; END IF;
   st:=a->>'status';
-  IF st='FAIL' THEN has_fail:=true; IF nullif(a->>'blocking_path','') IS NOT NULL THEN has_blocking_fail:=true; END IF; END IF;
+  IF st='FAIL' THEN has_fail:=true; IF nullif(a->>'blocking_path','') IS NOT NULL THEN has_blocking_fail:=true; ELSE has_unblocked_fail:=true; END IF; END IF;
   IF p_status='PASS' AND st='FAIL' THEN RETURN false; END IF;
  END LOOP;
  IF (SELECT count(*) FROM jsonb_array_elements(p_assertions))<>(SELECT count(DISTINCT value->>'assertion_code') FROM jsonb_array_elements(p_assertions)) THEN RETURN false; END IF;
- IF p_status='FAIL' THEN RETURN has_fail AND has_blocking_fail; END IF;
+ IF p_status='FAIL' THEN RETURN has_fail AND has_blocking_fail AND NOT has_unblocked_fail; END IF;
  RETURN NOT has_fail AND NOT EXISTS (
   SELECT 1 FROM unnest(mandatory) m(code)
   WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements(p_assertions) x(value)
