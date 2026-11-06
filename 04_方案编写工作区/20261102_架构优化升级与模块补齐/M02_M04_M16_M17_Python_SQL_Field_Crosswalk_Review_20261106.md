@@ -218,7 +218,7 @@ SQL-only 字段必须明确分类，不能误加进 FactVersion 输入：
 | `m08_rule_eval_receipt_ref` | assessment.m08_rule_eval_receipt_ref | 一致 | 不变，绑定精确 M08 Receipt |
 | `evidence_tier` | assessment.evidence_tier | 一致 | 不变 |
 | `grade_level` | assessment.grade_level | 一致 | 不变 |
-| `independent_observation_groups` | assessment.independent_observation_groups | Python 必填 ge=1；SQL CHECK >0；两端都信任外部计数 | 改为服务端派生计数，允许 0；不作为 LLM/普通调用方输入 |
+| `independent_observation_groups` | assessment.independent_observation_groups | Python `Field(ge=1)`；SQL `CHECK(>0)`；当前两端均拒绝0且都信任外部计数 | 移除调用方写入；由M02 group/member关系派生；若保留输出字段则Python/SQL均允许0，HIGH仍要求VERIFIED且distinct组数≥2 |
 | `abnormality_severity` | assessment.abnormality_severity | 一致 | 不变 |
 | `confidence_band` | assessment.confidence_band | 一致；HIGH 只检查计数和 SIGNIFICANT | HIGH 还必须要求 VERIFIED 分组状态、distinct M02 group 数 ≥2、完整证据与反证、M16 双 Release/完整路径、M08 门禁 |
 | `intervention_target` | assessment.intervention_target | 一致 | 不变；仍不构成行动授权 |
@@ -365,11 +365,11 @@ cleanup SQL 当前返回：
 - paths（depth、node_ids、node_codes、edge_ids）
 - scope
 
-当前 Python `graph_paths` 额外返回：
+当前 Python `graph_paths` 额外返回（Before）：
 
-- query_sha256
-- result_sha256
-- 每条 path 的 path_sha256
+- `query_sha256`（当前 Python 名称；After 统一更名为 `request_sha256`）
+- `result_sha256`
+- 每条 path 的 `path_sha256`（当前 Python 已有；SQL 当前没有）
 
 After 新增统一的 `M16PathQueryResult`：
 
@@ -385,9 +385,9 @@ After 新增统一的 `M16PathQueryResult`：
 
 Hash 合同：
 
-1. request_sha256 覆盖认证 tenant、graph_release_ref、manifest_sha256、start_node_code、pathway_code、direction、排序去重后的 allowed_relations、所有预算、statement_timeout_ms、include_action_constraints。
-2. path_sha256 覆盖 graph_release_ref、manifest_sha256、pathway/direction、depth、规范化 node_ids、edge_ids；node_codes 仅可作显示字段，不作为权威路径身份。
-3. result_sha256 覆盖 request_sha256、status、稳定排序 paths 的 path_sha256、truncation_reason_code、discovered_states、max_frontier_seen、algorithm_version、sql_contract_sha256、clinical_completeness_claim=false；executed_at 不进入 Hash。
+1. Python Before 使用 `query_sha256`；After 统一更名为 `request_sha256`，不保留双写别名。它覆盖认证 tenant、graph_release_ref、manifest_sha256、start_node_code、pathway_code、direction、排序去重后的 allowed_relations、所有预算、statement_timeout_ms、include_action_constraints。
+2. Python Before 的 `path_sha256` 以 node_codes + edge_ids 计算；After 改为覆盖 graph_release_ref、manifest_sha256、pathway/direction、depth、规范化 node_ids、edge_ids；node_codes 仅可作显示字段，不作为权威路径身份。
+3. Python Before 的 `result_sha256` 使用 `query_sha256`、status、complete、truncation_reason、expansions、frontier_peak、path_sha256；After 统一覆盖 `request_sha256`、status、稳定排序 paths 的 path_sha256、truncation_reason_code、discovered_states、max_frontier_seen、algorithm_version、sql_contract_sha256、clinical_completeness_claim=false；executed_at 不进入 Hash。
 4. SQL 与 Python 必须对相同合成输入生成逐字节一致的 Hash；UUID 使用规范小写文本，JSON 使用 UTF-8、排序键、紧凑分隔符、禁止浮点/NaN。
 5. WAIT_RELEASE、TIMEOUT、REJECTED 等阻断分支也必须返回固定字段形状，不允许一端缺 Hash、一端返回部分路径。
 
@@ -412,7 +412,7 @@ cleanup `m16_recursive_path_contract.sql` 已有：
 - 当前两端邻居排序都以 canonical_code/edge_id 为基础；CR-04 的 After 目标为 frontier 按 (edge_ids,node_ids) 排序、每个父状态候选边按 (edge_id,next_node_id) 排序，需两端同步调整。
 - 当前两端最终路径排序都以 depth + node_codes/edge_ids 为基础；CR-04 的 After 目标按 BFS depth，再按 edge_ids、node_ids 排序，需两端同步调整。
 - `max_rows` 两端均只统计 depth>0 的结果路径，不包含 root；保持不变。
-- SQL 当前缺少 request_sha256、result_sha256、path_sha256 和稳定 path_index；必须补齐并与 Python 黄金向量逐项一致。
+- SQL 当前缺少 request/query SHA、result_sha256、path_sha256 和稳定 path_index；Python 当前只有 `query_sha256`，没有 path_index，且路径 Hash 使用 node_codes+edge_ids。After 两端统一为 request_sha256、path_index、基于 node_ids+edge_ids 的 path_sha256 和 result_sha256，并与黄金向量逐项一致。
 
 因此，**当前 cleanup 的 SQL 与 Python 在 global frontier 上是一致的；per-depth frontier 是 CR-04 提出的 After 目标，需两端一起变更。**
 
@@ -493,7 +493,7 @@ After：
 | verifier_actor_ref、planner_actor_ref | 同名列 | 一致，保留两者不能相同 |
 | implementation_release_ref | 同名列 | 一致 |
 | independent_validation_evidence_ref | 同名列 | 一致 |
-| domain_coverage | 同名 text[] | Python 当前没有 min_length；After 明确非空/枚举合法，SQL 增加 cardinality 与允许值约束 |
+| domain_coverage | 同名 text[] | Python tuple 当前无 min_length；SQL NOT NULL 但允许空数组；After 两端均要求非空、无重复且只含注册 HealthDomain |
 | m07_recalculation_receipt_ref | 同名列 | 一致 |
 | m08_rule_eval_receipt_ref | 同名列 | 一致 |
 | assertions | 同名 jsonb | 增加上述逐项 JSONB 校验 |
@@ -892,6 +892,29 @@ Schema 验收必须包括：
 - 不修改 `ownership_registry.json`、`contract_manifest.json`。
 - 不实施数据库迁移、生产 Port 或真实用户接入。
 - 不把 PR Draft、评论、AI 生成的建议或静态检查当作 Owner 批准。
+
+### 10.4 推荐决议单（未签署、仅供Owner逐项决定）
+
+以下是基于cleanup真实基线的推荐决议，不构成批准，也不授权修改SingleSource。
+
+| 决议项 | 推荐结果 | 允许推进的范围 | 必须保持的阻断 |
+|---|---|---|---|
+| D01 / R03-CR-01 / Issue #18 | REVISE_THEN_APPROVE_SYNTHETIC_DEV_ONLY | 采用source_context_kind + M02 ObservationGroup/Member内部模型；HMAC仅M02受限列可见；M04计数由关系派生；0组/1组可保留MECHANISM_ONLY/LOW | HIGH仍需VERIFIED且至少2个可区分组；生产启用等待隐私/安全与临床审核 |
+| D02 / R03-CR-04 / Issue #19 | SPLIT_APPROVAL_AFTER_P0B | 可先批准双Release、M16 PathQueryResult DTO、规范化路径边和BFS算法目标 | P0B-10 result_ref目标Owner、P0B-12 Receipt Archive存储/加密/RLS/留存未决前，不批准最终结果持久化链；不得新建第二Receipt系统 |
+| D03 / R03-CR-07 / Issue #20 | REVISE_THEN_APPROVE_SYNTHETIC_DEV_ONLY | active收敛为production-only；queryable仅供BFS与图节点/边受控RLS；使用cleanup真实GUC `fm_v14.synthetic_path_query` | 事务级GUC泄漏测试、RAG/Embedding/legacy projection隔离、PG16正向SQL BFS未通过前不得关闭 |
+| D04 / M17 Issue #11 | HOLD | 可继续完善不含私有Oracle的ReviewPort合同和公开合成测试输入 | Stage A2、私有Judge真实ACL、四角色隔离及独立Judge运行证据未通过前，不启用正式JudgeReadPort |
+
+**D02的分阶段边界：** M16算法/DTO与M05通用Receipt存储是两个审批面。M04仅保存 `path_query_invocation_id`；链路为 M04 invocation → `receipt_ref` → M05 ToolExecutionReceipt → `result_ref` → 不可变 M16PathQueryResult 工件。P0B-10/12未决时只能冻结前段字段/算法合同，不能假定result_ref归M04、M05或M16任一方所有。
+
+### 10.5 当前人手有限时的审批组织
+
+1. 项目负责人可以作为CR Sponsor/Project Owner，对架构范围、优先级和“仅合成开发”授权作出明确决议；签核必须标注其真实身份、角色、范围、日期和对应commit。
+2. 没有真实指派的M02/M04/M16/M17/M00/M05模块Owner，登记为 `OWNER_PENDING`；不得由AI代签，也不得把同一人的一份项目级签字伪装成多个独立Owner签字。
+3. 可先由项目负责人批准“仅在一次性合成PG16环境开发/验证”的有限范围；该批准不等于生产批准，不解除临床、隐私、安全和数据权限门禁。
+4. M17 Professional Reviewer必须使用真实、可核验的专业资质和独立身份；Planner不得兼任Verifier，SUT不得兼任Independent Judge。缺少真实人员时，相关专业审核/独立Judge能力保持关闭。
+5. 自动化测试只能证明合同实现行为，不代替专业临床审核、隐私/安全审查或数据库Owner授权。没有合格审核人员时，生产健康决策与真实用户接入保持禁止。
+
+建议Owner采用以下机器可读决议值：`APPROVE_SYNTHETIC_DEV_ONLY`、`REVISE`、`REJECT`、`HOLD_DEPENDENCY`。每项决议必须附批准范围和阻断条件；不能只写“同意”。
 
 ### 10.3 批准后的唯一实施顺序
 
