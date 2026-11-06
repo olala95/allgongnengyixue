@@ -135,8 +135,8 @@
     },
     {
       "path": "core_contracts.sql",
-      "bytes": 171389,
-      "sha256": "74e163e6380443f05b7bcf78efc5de717a6fb30db2459d535e9f3767a8be45e0"
+      "bytes": 172279,
+      "sha256": "6b645807a79eed6fcd535b15fa6575de48d8331e6bfac3a7e2226d575850e2e2"
     },
     {
       "path": "core_schemas.py",
@@ -255,8 +255,8 @@
     },
     {
       "path": "m16_recursive_path_contract.sql",
-      "bytes": 10251,
-      "sha256": "3b37ead77949bcae4b141d9d759c6a00263dc0fdd936366a9b38655c62edcfbd"
+      "bytes": 10254,
+      "sha256": "34de7e8cf5fba9120aeaa8c739d2df7fc06a22c58e691995b9dac59260db38a0"
     },
     {
       "path": "m16_retrieval_extensions.sql",

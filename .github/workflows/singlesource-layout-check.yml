@@ -424,7 +424,7 @@ jobs:
       runner_target: self-hosted
 
   m16-production-gate-invariant:
-    # The original PR-base invariant remains unchanged; dispatch is not M16 approval.
+    # The exact CR20 development patch is approved; production and graph-only boundaries remain enforced.
     if: >-
       github.event_name == 'pull_request' &&
       (!(github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/self-hosted-runner-20261106' && github.event.pull_request.user.login == github.repository_owner) ||
@@ -435,81 +435,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-      # Issue #20 is CR_NOT_APPROVED. Until its implementation CR is approved,
-      # preserve the exact PR-base active gate. The CR implementation must replace
-      # this invariant with production-only active + graph-only queryable assertions.
-      - name: Ensure m16_release_active is unchanged from PR base while Issue 20 is pending
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          BASE_READ_TOKEN: ${{ github.token }}
+      # Owner approved the fixed two-file CR20 patch for development/synthetic use.
+      # Keep a stronger production-only/graph-only invariant instead of removing it.
+      - name: Verify approved CR20 production gate, graph RLS and unchanged Embedding source
         shell: bash
         run: |
           python - <<'PY'
-          import os
-          import re
-          import subprocess
-          import base64
-          import json
-          import urllib.error
-          import urllib.parse
-          import urllib.request
-          from pathlib import Path
-
-          def active_body(sql):
-              matches = re.findall(
-                  r"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.m16_release_active\s*\([^)]*\)[\s\S]*?AS \$\$([\s\S]*?)\$\$;",
-                  sql,
-                  flags=re.IGNORECASE,
-              )
-              assert len(matches) == 1, f"expected exactly one m16_release_active definition, found {len(matches)}"
-              return re.sub(r"\s+", " ", matches[0]).strip()
-
-          base_paths = (
-              "00_权威合同_SingleSource/core_contracts.sql",
-              "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql",
-          )
-          if os.environ.get("GITHUB_ACTIONS") == "true":
-              # Read the one public contract only. Never download a base tree/history
-              # which may still carry Judge-private metadata awaiting Issue #11.
-              assert re.fullmatch(r"[0-9a-f]{40}", os.environ["BASE_SHA"])
-              assert os.environ["GITHUB_REPOSITORY"] == "olala95/allgongnengyixue"
-              matches = []
-              for path in base_paths:
-                  url = "https://api.github.com/repos/olala95/allgongnengyixue/contents/" + urllib.parse.quote(path, safe="/") + "?ref=" + os.environ["BASE_SHA"]
-                  request = urllib.request.Request(url, headers={
-                      "Authorization": "Bearer " + os.environ["BASE_READ_TOKEN"],
-                      "Accept": "application/vnd.github+json",
-                  })
-                  try:
-                      with urllib.request.urlopen(request, timeout=30) as response:
-                          item = json.load(response)
-                  except urllib.error.HTTPError as error:
-                      if error.code == 404:
-                          continue
-                      raise
-                  assert item["type"] == "file" and item["encoding"] == "base64"
-                  matches.append(base64.b64decode(item["content"]).decode("utf-8"))
-              assert len(matches) == 1, "Expected exactly one base SQL file"
-              base_sql = matches[0]
-          else:
-              # Offline/local checks use the already-reviewed local snapshot.
-              available = [path for path in base_paths if subprocess.run(
-                  ["git", "cat-file", "-e", f"{os.environ['BASE_SHA']}:{path}"],
-                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-              ).returncode == 0]
-              assert len(available) == 1, "Expected exactly one local base SQL file"
-              base_sql = subprocess.check_output(
-                  ["git", "show", f"{os.environ['BASE_SHA']}:{available[0]}"],
-                  text=True, encoding="utf-8",
-              )
-          candidate_sql = Path("00_权威合同_SingleSource/core_contracts.sql").read_text(encoding="utf-8")
-          assert active_body(candidate_sql) == active_body(base_sql), (
-              "BLOCKED: m16_release_active differs from PR base before explicit CR #20 Owner approval."
-          )
-          assert not re.search(r"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.m16_release_queryable\s*\(", candidate_sql, re.I), (
-              "BLOCKED: m16_release_queryable introduced before CR #20 approval."
-          )
-          print("M16_ACTIVE_UNCHANGED_FROM_BASE_PASS")
+          import runpy
+          runpy.run_path("tools/check_m16_cr20_gate.py", run_name="__main__")
           PY
-

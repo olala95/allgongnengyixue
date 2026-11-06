@@ -13,8 +13,8 @@
   },
   "editable_source": {
     "path": "03_模块方案/M16_循证知识库与功能医学通路/05_M16受控循证知识库与六大功能医学通路图谱工程规格_V1.0候选版.md",
-    "revision": "M16-SOURCE-1.1-dev-candidate",
-    "sha256": "8e2dcd3961e6a550a107f9a440b2524a07426dfdac68aa4de37b11686cf6ccfc"
+    "revision": "M16-SOURCE-1.2-dev-cr20-approved",
+    "sha256": "ff05d701db61e923c5546088ecd96c5fea94313193c7c120c03d3f2659a6fb00"
   },
   "sections": [
     {
@@ -79,7 +79,7 @@
     },
     {
       "section": 16,
-      "status": "PARTIAL_OWNER_APPROVED_NOT_IMPLEMENTED"
+      "status": "PARTIAL_OWNER_APPROVED_CR20_APPLIED"
     }
   ],
   "historical_documents": [
@@ -103,9 +103,17 @@
     },
     {
       "issue": 20,
-      "status": "PARTIAL_OWNER_APPROVED_FULL_CR_PENDING"
+      "status": "OWNER_APPROVED_APPLIED_DEVELOPMENT_SYNTHETIC_ONLY"
     }
   ],
   "benchmark_approval": "PENDING",
-  "independent_judge": "NOT_RUN"
+  "independent_judge": "NOT_RUN",
+  "separate_cr_decisions": [
+    {
+      "id": "M16-CR20-20261107-DEV",
+      "path": "03_模块方案/M16_循证知识库与功能医学通路/m16_cr20_decision.json",
+      "scope": "DEVELOPMENT_SYNTHETIC_ONLY",
+      "does_not_approve_cr19": true
+    }
+  ]
 }

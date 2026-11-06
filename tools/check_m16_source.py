@@ -31,7 +31,7 @@ def check():
     for number, section in enumerate(policy['sections'], 1):
         expected = ('EXISTING_CANDIDATE_NOT_RELEASED' if number <= 14 else
                     'PROPOSED_NOT_APPROVED' if number == 15 else
-                    'PARTIAL_OWNER_APPROVED_NOT_IMPLEMENTED')
+                    'PARTIAL_OWNER_APPROVED_CR20_APPLIED')
         assert section == {'section': number, 'status': expected}, 'Content approvals require a separate reviewed decision'
     for document in policy['historical_documents']:
         path = (ROOT / document['path']).resolve()

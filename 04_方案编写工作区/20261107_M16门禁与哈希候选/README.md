@@ -1,6 +1,6 @@
 # M16 CR19 / CR20 合成实现候选
 
-本目录是供工程决议审阅的独立实现与验收包，不是第二份权威 SingleSource，不是生产迁移，也不签发专业审批。原权威合同保持不变；CR20 的精确两文件补丁已单独生成，等待项目负责人对具体设计作出决议。
+本目录是供工程决议审阅的独立实现与验收包，不是第二份权威 SingleSource，不是生产迁移，也不签发专业审批。2026-11-07 Owner 已批准 CR20 的固定两文件补丁，仅用于开发/合成；它已进入权威 SQL，并由测试直接执行，不再在 Harness 中覆盖门禁。CR19 仍为独立提案，不进入权威 BFS，也不启用生产或结果存储。
 
 ## 已实现和实际验证
 
@@ -26,7 +26,7 @@
 
 ## 执行范围与限制
 
-在新的`fm_v14_synthetic_m16cr20_*` PG16数据库中设置`M16_CR20_DATABASE_URL`，直接执行对应`test_cr19_pg16_candidate.py`或`test_cr20_pg16_candidate.py`。两组必须使用各自全新PG实例，因为基线会创建集群角色和schema。工作流已按matrix隔离实例并保存原始证据。
+在新的`fm_v14_synthetic_m16cr20_*` PG16数据库中设置`M16_CR20_DATABASE_URL`，直接执行对应`test_cr19_pg16_candidate.py`或`test_cr20_pg16_candidate.py`。CR20 直接执行权威 SQL；CR19 仅在该合成实例加载独立 v2 算法提案。两组必须使用各自全新PG实例，因为基线会创建集群角色和schema。工作流已按matrix隔离实例并保存原始证据。
 
 Embedding只验证原guard函数及相同SELECT策略在隔离探针表中的行为，没有安装或冒充pgvector/pg_search/中文分词扩展验收。生产Release审批没有被合成数据伪造。本Port不是已经注册的真实M00/M16生产Owner Port。
 

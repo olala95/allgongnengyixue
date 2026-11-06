@@ -1124,21 +1124,31 @@ CREATE OR REPLACE FUNCTION fm_v14.m16_release_active(t uuid,r text) RETURNS bool
  SET search_path=pg_catalog,fm_v14 AS $$
  SELECT EXISTS(SELECT 1 FROM fm_v14.m16_knowledge_releases k
   JOIN fm_v14.m16_release_seals s USING(tenant_id,release_ref)
-  WHERE k.tenant_id=t AND k.release_ref=r
-   AND k.valid_from<=statement_timestamp() AND statement_timestamp()<k.valid_until
-   AND (
-     (k.environment_scope='PRODUCTION' AND k.approval_status='APPROVED' AND k.enabled)
-     OR
-     (k.environment_scope='SYNTHETIC_DEV_SANDBOX_ONLY'
-      AND k.approval_status='SYNTHETIC_TEST_FIXTURE' AND NOT k.enabled
-      AND current_database() ~ '^fm_v14_synthetic_[a-z0-9_]+$'
-      AND current_setting('fm_v14.synthetic_path_query',true)='on'
-      AND (pg_has_role(current_user,'fm_v14_m04','member')
-           OR pg_has_role(current_user,'fm_v14_m16','member')))
-   )
-   AND NOT EXISTS(SELECT 1 FROM fm_v14.m16_release_revocations v
-                  WHERE v.tenant_id=t AND v.release_ref=r))
+  WHERE k.tenant_id=t AND k.release_ref=r AND k.environment_scope='PRODUCTION'
+   AND k.approval_status='APPROVED' AND k.enabled AND k.valid_from<=statement_timestamp() AND statement_timestamp()<k.valid_until
+   AND NOT EXISTS(SELECT 1 FROM fm_v14.m16_release_revocations v WHERE v.tenant_id=t AND v.release_ref=r))
 $$;
+
+CREATE OR REPLACE FUNCTION fm_v14.m16_release_queryable(t uuid,r text) RETURNS boolean
+LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog,fm_v14 AS $$
+ SELECT t=fm_v14.ctx_tenant() AND fm_v14.ctx_actor() IS NOT NULL
+ AND (pg_has_role(current_user,'fm_v14_m04','member') OR pg_has_role(current_user,'fm_v14_m16','member'))
+ AND (fm_v14.m16_release_active(t,r) OR (
+  current_database() ~ '^fm_v14_synthetic_[a-z0-9_]+$'
+  AND current_setting('fm_v14.synthetic_path_query',true)='on'
+  AND pg_current_xact_id_if_assigned() IS NOT NULL
+  AND current_setting('fm_v14.synthetic_transaction',true)=pg_current_xact_id_if_assigned()::text
+  AND EXISTS(SELECT 1 FROM fm_v14.m16_knowledge_releases k
+   JOIN fm_v14.m16_release_seals s USING(tenant_id,release_ref)
+   WHERE k.tenant_id=t AND k.release_ref=r
+    AND k.environment_scope='SYNTHETIC_DEV_SANDBOX_ONLY'
+    AND k.approval_status='SYNTHETIC_TEST_FIXTURE' AND NOT k.enabled
+    AND k.valid_from<=statement_timestamp() AND statement_timestamp()<k.valid_until
+    AND NOT EXISTS(SELECT 1 FROM fm_v14.m16_release_revocations v WHERE v.tenant_id=t AND v.release_ref=r))
+ ));
+$$;
+REVOKE ALL ON FUNCTION fm_v14.m16_release_queryable(uuid,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fm_v14.m16_release_queryable(uuid,text) TO fm_v14_m04,fm_v14_m16;
 -- Application RAG reads only this security-invoker view and a current release gate.
 CREATE VIEW fm_v14.m16_rag_eligible_chunks WITH(security_invoker=true) AS
  SELECT c.* FROM fm_v14.m16_kb_canonical_chunks c WHERE fm_v14.m16_release_active(c.tenant_id,c.release_ref);
@@ -1195,8 +1205,8 @@ DO $$ DECLARE t text; BEGIN
  END LOOP;
 END $$;
 -- Runtime retrieval cannot read unpublished knowledge even through base table grants.
-CREATE POLICY m16_nodes_published ON fm_v14.m16_kg_nodes AS RESTRICTIVE FOR SELECT TO fm_v14_m04,fm_v14_m16 USING(fm_v14.m16_release_active(tenant_id,release_ref));
-CREATE POLICY m16_edges_published ON fm_v14.m16_kg_edges AS RESTRICTIVE FOR SELECT TO fm_v14_m04,fm_v14_m16 USING(fm_v14.m16_release_active(tenant_id,release_ref));
+CREATE POLICY m16_nodes_published ON fm_v14.m16_kg_nodes AS RESTRICTIVE FOR SELECT TO fm_v14_m04,fm_v14_m16 USING(fm_v14.m16_release_queryable(tenant_id,release_ref));
+CREATE POLICY m16_edges_published ON fm_v14.m16_kg_edges AS RESTRICTIVE FOR SELECT TO fm_v14_m04,fm_v14_m16 USING(fm_v14.m16_release_queryable(tenant_id,release_ref));
 CREATE POLICY m16_chunks_published ON fm_v14.m16_kb_canonical_chunks AS RESTRICTIVE FOR SELECT TO fm_v14_m04,fm_v14_m16 USING(fm_v14.m16_release_active(tenant_id,release_ref));
 GRANT SELECT ON fm_v14.m16_rag_eligible_chunks,fm_v14.m16_kg_nodes_legacy_projection,fm_v14.m16_kg_edges_legacy_projection TO fm_v14_m04,fm_v14_m16;
 GRANT USAGE ON SEQUENCE fm_v14.m16_kb_canonical_chunks_search_id_seq TO fm_v14_m16_publisher;

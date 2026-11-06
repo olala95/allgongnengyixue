@@ -450,9 +450,10 @@
   ],
   "core_contract_review": {
     "distinct_sql_variants": 9,
-    "current_named_objects": 122,
+    "current_named_objects": 123,
     "missing_named_objects_from_any_reviewed_variant": 0,
-    "limitation": "Object-name coverage is not semantic equivalence, Owner approval or a full historical scan"
+    "limitation": "Object-name coverage is not semantic equivalence, Owner approval or a full historical scan",
+    "reviewed_baseline_named_objects": 122
   },
   "public_imported_files": 50,
   "private_assets": {
@@ -468,5 +469,6 @@
     "merge_when_ready": true,
     "history_force_push_blanket_authorized": false
   },
-  "main_merge_gate": "HOLD_HISTORY_AND_INDEPENDENT_IDENTITY_AND_EXPLICIT_CR_DECISIONS"
+  "main_merge_gate": "HOLD_HISTORY_AND_INDEPENDENT_IDENTITY_AND_EXPLICIT_CR_DECISIONS",
+  "cr20_decision": "M16-CR20-20261107-DEV_APPROVED_AND_APPLIED"
 }

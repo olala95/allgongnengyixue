@@ -1,4 +1,4 @@
-"""Real PG16 tests for a CR20 review patch; never a production migration."""
+"""Real PG16 tests of the approved canonical development CR20 SQL."""
 import json
 import os
 from pathlib import Path
@@ -29,11 +29,12 @@ def connect(user='m16cr20_app',database=DATABASE):
 def prepare():
     ADMIN.execute("SET fm_v14.synthetic_ddl='on'")
     ADMIN.execute((ROOT/'00_权威合同_SingleSource/core_contracts.sql').read_text('utf-8'))
-    ADMIN.execute((HERE/'cr20_gate_candidate.sql').read_text('utf-8'))
+    # Exercise the canonical source directly; do not patch it in the harness.
     bfs=(ROOT/'00_权威合同_SingleSource/m16_recursive_path_contract.sql').read_text('utf-8')
-    needle='fm_v14.m16_release_active(p_tenant_id,p_release_ref)'
+    needle='fm_v14.m16_release_queryable(p_tenant_id,p_release_ref)'
     assert bfs.count(needle)==1
-    ADMIN.execute(bfs.replace(needle,'fm_v14.m16_release_queryable(p_tenant_id,p_release_ref)'))
+    assert 'fm_v14.m16_release_active(p_tenant_id,p_release_ref)' not in bfs
+    ADMIN.execute(bfs)
     for login,role in [('m16cr20_app','fm_v14_m04'),('m16cr20_reader','fm_v14_reader'),('m16cr20_publisher','fm_v14_m16_publisher')]:
         ADMIN.execute(f"CREATE ROLE {login} LOGIN INHERIT NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB PASSWORD 'synthetic-only'")
         ADMIN.execute(f'GRANT {role} TO {login}')
@@ -169,7 +170,7 @@ class CR20Tests(unittest.TestCase):
                 publisher.execute("INSERT INTO fm_v14.synthetic_cr20_embedding_probe VALUES(%s,'VALID')",(T1,))
             self.assertIn('WAIT_RELEASE',str(caught.exception))
     def test_19_exact_production_body_and_readonly_attributes(self):
-        patch=(HERE/'cr20_gate_candidate.sql').read_text('utf-8')
+        patch=(ROOT/'00_权威合同_SingleSource/core_contracts.sql').read_text('utf-8')
         body=re.search(r'FUNCTION fm_v14\.m16_release_active[\s\S]*?AS \$\$([\s\S]*?)\$\$;',patch).group(1)
         self.assertNotIn('SYNTHETIC',body)
         self.assertNotIn('synthetic_path_query',body)
@@ -181,10 +182,10 @@ if __name__=='__main__':
     prepare()
     suite=unittest.defaultTestLoader.loadTestsFromTestCase(CR20Tests)
     result=unittest.TextTestRunner(verbosity=2).run(suite)
-    report={'scope':'CR20_SYNTHETIC_REVIEW_PATCH_ONLY','tests':result.testsRun,
-            'passed':result.wasSuccessful(),'authoritative_source_modified':False,
+    report={'scope':'CR20_APPROVED_CANONICAL_DEVELOPMENT_SYNTHETIC_ONLY','tests':result.testsRun,
+            'passed':result.wasSuccessful(),'canonical_sql_executed_without_harness_patch':True,
             'private_oracle_used':False,'embedding_test_scope':'actual guard and SELECT policy on isolated probe; vector/search extensions not tested',
-            'production_authorized':False,'formal_cr_approved':False}
+            'production_authorized':False,'cr20_development_approved':True,'production_cr_approved':False}
     Path(os.environ.get('M16_CR20_EVIDENCE','m16-cr20-candidate-evidence.json')).write_text(json.dumps(report,indent=2)+'\n','utf-8')
     ADMIN.close()
     raise SystemExit(not result.wasSuccessful())
