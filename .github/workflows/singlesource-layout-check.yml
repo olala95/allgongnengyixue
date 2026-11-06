@@ -260,7 +260,6 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          BASE_SQL_PATH: '04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql'
         shell: bash
         run: |
           python - <<'PY'
@@ -278,8 +277,23 @@ jobs:
               assert len(matches) == 1, f"expected exactly one m16_release_active definition, found {len(matches)}"
               return re.sub(r"\s+", " ", matches[0]).strip()
 
+          base_paths = (
+              "00_权威合同_SingleSource/core_contracts.sql",
+              "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql",
+          )
+          available = [
+              path for path in base_paths
+              if subprocess.run(
+                  ["git", "cat-file", "-e", f"{os.environ['BASE_SHA']}:{path}"],
+                  stdout=subprocess.DEVNULL,
+                  stderr=subprocess.DEVNULL,
+              ).returncode == 0
+          ]
+          assert len(available) == 1, (
+              f"expected exactly one SingleSource SQL path in PR base; found {available}"
+          )
           base_sql = subprocess.check_output(
-              ["git", "show", f"{os.environ['BASE_SHA']}:{os.environ['BASE_SQL_PATH']}"],
+              ["git", "show", f"{os.environ['BASE_SHA']}:{available[0]}"],
               text=True,
               encoding="utf-8",
           )
