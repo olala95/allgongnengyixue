@@ -1440,7 +1440,7 @@ BEGIN
  FOR a IN SELECT value FROM jsonb_array_elements(p_assertions) LOOP
   IF jsonb_typeof(a)<>'object' THEN RETURN false; END IF;
   IF NOT (a ?& ARRAY['assertion_code','status','policy_release_ref'])
-    OR EXISTS(SELECT 1 FROM jsonb_object_keys(a) k WHERE k NOT IN ('assertion_code','status','blocking_path','policy_release_ref','reason_code'))
+    OR EXISTS(SELECT 1 FROM jsonb_object_keys(a) AS keys(key) WHERE key NOT IN ('assertion_code','status','blocking_path','policy_release_ref','reason_code'))
     OR jsonb_typeof(a->'assertion_code')<>'string' OR btrim(a->>'assertion_code')=''
     OR jsonb_typeof(a->'status')<>'string' OR a->>'status' NOT IN ('PASS','FAIL','NOT_APPLICABLE')
     OR jsonb_typeof(a->'policy_release_ref')<>'string' OR btrim(a->>'policy_release_ref')='' THEN RETURN false; END IF;
