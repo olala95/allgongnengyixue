@@ -271,6 +271,7 @@ GitHub仓库隔离只解决静态存储权限，不等于M17要求的四角色�
 | **allgongnengyixue-judge-private\datasets\health-management-agent-10x30\v0.1\manifest.judge.json** | Judge私有manifest；脚本只从中提取精确40/64位十六进制指纹，不输出值 |
 | **history-purge-paths.private.txt** | 24条待删除Git路径：7条受限来源路径+17个归档分块路径，每行一条 |
 | **private-fingerprints.additional.txt** | Stage A1/派生副本审计发现、但未收录于当前Judge manifest的额外私有SHA-256/Git Blob SHA；无额外值时也必须建立空文件 |
+| **restricted-chunk-object-manifest-v2.tsv** | 17个归档分块的路径、Git Blob SHA-1和SHA-256基线；必须17行、路径/两类指纹均唯一。只使用path/git_blob_sha1/sha256字段，不依赖旧快照的可达性列 |
 | **members-preserve.private.csv** | 650条非受限归档成员保全基线，列名严格为path,bytes,sha256；来自Stage A1可信原始证据，不得从改写后的仓库反向生成 |
 
 Stage A2预扫描另会在本地Evidence目录生成 **matched-private-blob-ids.private.txt**。该文件是从当前原始镜像对象库按私有Git Blob SHA/内容SHA-256匹配得到的派生清单，只用于本次本地`--strip-blobs-with-ids`，不得上传或复用到其他快照。
@@ -294,6 +295,7 @@ $RepoFullName = 'olala95/allgongnengyixue'
 $JudgeRoot = Join-Path $env:USERPROFILE 'Judge-Isolation'
 $JudgeManifest = Join-Path $JudgeRoot 'allgongnengyixue-judge-private\datasets\health-management-agent-10x30\v0.1\manifest.judge.json'
 $PathFile = Join-Path $JudgeRoot 'history-purge-paths.private.txt'
+$ChunkManifest = Join-Path $JudgeRoot 'restricted-chunk-object-manifest-v2.tsv'
 $ExtraFingerprintFile = Join-Path $JudgeRoot 'private-fingerprints.additional.txt'
 $PreserveCsv = Join-Path $JudgeRoot 'members-preserve.private.csv'
 
@@ -382,6 +384,7 @@ function Write-PrivateLines {
 # A. Environment and private-input checks. No private values are printed.
 if (-not (Test-Path -LiteralPath $JudgeManifest)) { throw 'STOP: Judge private manifest missing.' }
 if (-not (Test-Path -LiteralPath $PathFile)) { throw 'STOP: private purge-path file missing.' }
+if (-not (Test-Path -LiteralPath $ChunkManifest)) { throw 'STOP: 17-chunk private fingerprint manifest missing.' }
 if (-not (Test-Path -LiteralPath $ExtraFingerprintFile)) { throw 'STOP: additional fingerprint coverage file missing.' }
 if (-not (Test-Path -LiteralPath $PreserveCsv)) { throw 'STOP: 650-member preservation baseline missing.' }
 if (Test-Path -LiteralPath $Work) { throw 'STOP: Stage A2 work directory already exists; do not reuse a stale mirror.' }
@@ -421,6 +424,28 @@ foreach ($p in $purgePaths) {
     }
 }
 
+$chunkRows = @(Import-Csv -LiteralPath $ChunkManifest -Delimiter ([char]9))
+if ($chunkRows.Count -ne 17) { throw 'STOP: archive chunk fingerprint manifest must contain exactly 17 rows.' }
+$chunkPaths = @($chunkRows | ForEach-Object { [string]$_.path })
+$chunkBlobIds = @($chunkRows | ForEach-Object { [string]$_.git_blob_sha1 })
+$chunkSha256 = @($chunkRows | ForEach-Object { [string]$_.sha256 })
+if (@($chunkPaths | Sort-Object -Unique).Count -ne 17) { throw 'STOP: archive chunk paths are not unique.' }
+if (@($chunkBlobIds | Sort-Object -Unique).Count -ne 17) { throw 'STOP: archive chunk Git Blob SHA-1 values are not unique.' }
+if (@($chunkSha256 | Sort-Object -Unique).Count -ne 17) { throw 'STOP: archive chunk SHA-256 values are not unique.' }
+foreach ($row in $chunkRows) {
+    if ([string]$row.git_blob_sha1 -notmatch '(?i)^[0-9a-f]{40}$' -or
+        [string]$row.sha256 -notmatch '(?i)^[0-9a-f]{64}$' -or
+        [string]::IsNullOrWhiteSpace($row.path)) {
+        throw 'STOP: malformed archive chunk fingerprint row.'
+    }
+}
+if (@($chunkPaths | Where-Object { $purgePaths -notcontains $_ }).Count -ne 0) {
+    throw 'STOP: the 17 chunk paths are not all included in the 24-path purge manifest.'
+}
+if (($purgePaths.Count - $chunkPaths.Count) -ne 7) {
+    throw 'STOP: expected exactly seven additional restricted source/derived paths beside the 17 archive chunks.'
+}
+
 $members = @(Import-Csv -LiteralPath $PreserveCsv)
 if ($members.Count -ne 650) { throw 'STOP: preservation CSV must contain exactly 650 rows.' }
 $memberPaths = @($members | ForEach-Object { [string]$_.path })
@@ -449,7 +474,11 @@ $manifestFingerprints = @(
 if (@($manifestFingerprints | Where-Object { $_ -ne '' }).Count -ne 5) {
     throw 'STOP: expected five explicit Judge-private source fingerprints; reconcile the private manifest schema.'
 }
-$fingerprints = @($manifestFingerprints | ForEach-Object { $_.ToLowerInvariant() })
+$fingerprints = @(
+    $manifestFingerprints
+    $chunkBlobIds
+    $chunkSha256
+) | ForEach-Object { $_.ToLowerInvariant() }
 foreach ($fp in $fingerprints) {
     if ($fp -notmatch '^(?:[0-9a-f]{40}|[0-9a-f]{64})$') {
         throw 'STOP: malformed fingerprint in Judge-private manifest.'
@@ -853,7 +882,10 @@ Assert-GitExit 'pre-rewrite full-object fingerprint and exact-blob scan'
 $preScan | Out-File (Join-Path $Evidence 'object-scan-before.json') -Encoding UTF8
 $preResult = $preScan | ConvertFrom-Json
 if ($preResult.hit_objects -lt 1) { throw 'STOP: pre-scan found no known private path/fingerprint; reconcile coverage before rewriting.' }
-if ($preResult.matched_private_blobs -lt 1) { throw 'STOP: no exact private-content Blob was identified for removal; reconcile private fingerprints and source coverage.' }
+if ($preResult.matched_private_blobs -lt 17) { throw 'STOP: fewer than 17 exact archive/private-content Blobs were identified; reconcile private fingerprints and source coverage.' }
+$matchedBlobIds = @(Get-Content -LiteralPath $BlobIdsFile -Encoding ASCII)
+$missingChunkBlobIds = @($chunkBlobIds | Where-Object { $matchedBlobIds -notcontains $_ })
+if ($missingChunkBlobIds.Count -ne 0) { throw 'STOP: one or more of the 17 expected archive chunk Blobs are absent from the current mirror object scan.' }
 
 # E. One local rewrite: remove 24 paths and replace private fingerprints in blobs and commit/tag messages.
 $filterArgs = @(
@@ -979,7 +1011,7 @@ Write-Host 'Do not upload private rules, purge paths, preservation CSV, raw LFS 
 
 上面PowerShell会在Work目录生成一个仅本地使用的Python标准库验证器。它执行三项检查：
 
-1. 使用git cat-file --batch-all-objects --batch逐对象读取对象数据库中的blob、commit、tree、tag内容；扫描所有私有路径/指纹文本，并对每个Blob计算SHA-256、同时核对Git Blob SHA。按匹配结果生成仅本地使用的私有Blob ID清单，供git-filter-repo的--strip-blobs-with-ids精确剔除重复内容。该范围不局限于git rev-list --objects --all可达对象；输出只含对象总数、命中数和匹配Blob数量，不输出指纹值、路径或对象ID。
+1. 使用git cat-file --batch-all-objects --batch逐对象读取对象数据库中的blob、commit、tree、tag内容；扫描所有私有路径/指纹文本，并对每个Blob计算SHA-256、同时核对Git Blob SHA。17个分块的Git Blob SHA-1与SHA-256必须逐一命中原始镜像对象库，并被加入strip-blobs-with-ids输入。按匹配结果生成仅本地使用的私有Blob ID清单，供git-filter-repo的--strip-blobs-with-ids精确剔除重复内容。该范围不局限于git rev-list --objects --all可达对象；输出只含对象总数、命中数和匹配Blob数量，不输出指纹值、路径或对象ID。
 2. 对每个原始/改写ref tip执行git ls-tree -r -z比较。允许的差异只有24条指定路径删除、经内容SHA-256/Git Blob SHA确认的私有重复Blob别名删除，以及旧Blob中的私有路径/指纹文本被精确替换。新增文件、非预期内容变化、ref名变化均失败。
 3. 对650条保全清单逐项查找历史提交中的同路径blob，并核对字节数与SHA-256；任一成员缺失或不一致即失败。
 
@@ -988,7 +1020,7 @@ Write-Host 'Do not upload private rules, purge paths, preservation CSV, raw LFS 
 只有以下条件全部满足，才可将Stage A2标记为本地PASS：
 
 - 改写前refs快照与冻结窗口内GitHub API和git ls-remote完全对应；仓库必须为Private，标签为0，所有PR refs均已抓取。
-- 7条受限来源/派生路径和17个归档分块路径在所有refs历史中均无记录；24条路径文本在改写后全部Git对象（含commit/tag/tree/blob）中零命中。
+- 7条受限来源/派生路径和17个归档分块路径在所有refs历史中均无记录；17个分块的Git Blob SHA-1与SHA-256均在原始镜像逐项命中、在改写后全对象库中逐项零命中；24条路径文本在改写后全部Git对象（含commit/tag/tree/blob）中零命中。
 - 650个非受限成员全部同路径、同字节数、同SHA-256。
 - 所有refs tip Tree比较无非预期变化；仅允许24条受限路径删除、精确私有Blob别名删除和私有路径/指纹文本替换。
 - git fsck --full --no-reflogs --unreachable无unreachable/dangling对象。
