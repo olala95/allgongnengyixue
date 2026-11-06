@@ -88,7 +88,7 @@ BEGIN
 END $$;
 
 -- Positive M02 preservation probe: the original health-fact CHECKs must still reject invalid values.
-DO $
+DO $$
 DECLARE
   v_tenant uuid := '00000000-0000-4000-8000-000000000081';
   v_subject uuid := '00000000-0000-4000-8000-000000000082';
@@ -141,7 +141,7 @@ BEGIN
   IF NOT v_rejected THEN
     RAISE EXCEPTION 'PG-V16-I26-027 M02 CHECK rejection was not observed';
   END IF;
-END $;
+END $$;
 
 -- Positive insert: valid identity + Outbox event with scalar-only allowlisted payload.
 SET LOCAL ROLE fm_v14_m00;
