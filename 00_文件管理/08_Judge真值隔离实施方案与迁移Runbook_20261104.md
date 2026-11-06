@@ -2,7 +2,7 @@
 
 - 仓库：`olala95/allgongnengyixue`
 - 记录日期：2026-11-04
-- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / CONTROLLER_INPUT_CLASSIFIED / REPO_VISIBILITY_PRIVATE_AS_OF_2026-11-06 / CURRENT_23_BRANCH_TIPS_CLEAN / 6_OF_19_PR_REFS_DIRTY / PRIVATE_FINGERPRINTS_REDACTED_FROM_PR17_TREE / LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN / STAGE_A2_REQUIRED / REMOTE_PUSH_NOT_RUN / ACL_NOT_VERIFIED`
+- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / CONTROLLER_INPUT_CLASSIFIED / REPO_VISIBILITY_PRIVATE_AS_OF_2026-11-06 / CURRENT_24_BRANCH_TIPS_CLEAN / 6_OF_19_PR_REFS_DIRTY / PRIVATE_FINGERPRINTS_REDACTED_FROM_PR17_TREE / LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN / STAGE_A2_REQUIRED / REMOTE_PUSH_NOT_RUN / ACL_NOT_VERIFIED`
 - 当前仓库元数据截至2026-11-06显示为Private；此前记录曾为Public，具体可见性切换时间尚未取得审计证据。历史公开期间的暴露与缓存仍须按P0处理。
 - 目标：让业务 Agent、Codex 和普通测试执行进程无法读取 Independent Judge 的隐藏真值；只有受控 Judge Runner 可以读取。
 - 本文是实施规格和迁移操作手册，不是权限已经配置或隔离已经通过的证明。
@@ -48,7 +48,7 @@ DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期
 | DOCX审阅文本缓存 | **路径、文件名、大小仅保存在Judge私有manifest** | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 不披露 | 含完整提取正文 |
 | DOCX重新提取文本缓存 | **路径、文件名、大小仅保存在Judge私有manifest** | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 不披露 | 含完整提取正文及来源指纹 |
 
-这些派生副本曾出现在多个旧分支的当前树中。2026-11-06只读扫描显示23/23个分支tip当前树均不含已知7类受限路径，但19个GitHub PR refs中仍有6个ref可读取受限路径。历史改写必须同时处理7条受限来源路径、17个归档分块，以及曾在公开审计元数据中出现的私有指纹。具体路径和指纹不得写入工程仓库，只能从Judge私有manifest在受限本地环境中读取。不得把这些副本继续留在审阅缓存或RAG输入中。
+这些派生副本曾出现在多个旧分支的当前树中。2026-11-06只读扫描显示24/24个分支tip当前树均不含已知7类受限路径，但19个GitHub PR refs中仍有6个ref可读取受限路径。历史改写必须同时处理7条受限来源路径、17个归档分块，以及曾在公开审计元数据中出现的私有指纹。具体路径和指纹不得写入工程仓库，只能从Judge私有manifest在受限本地环境中读取。不得把这些副本继续留在审阅缓存或RAG输入中。
 
 ## 2. 目标存储布局
 
@@ -148,8 +148,8 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 
 - 私有Judge仓库已建立，原始ZIP、DOCX、独立Oracle和私有manifest已迁移并完成源完整性核验。
 - ACL仍未独立验证；必须配置Codex/业务Agent真实身份DENY与Judge Runner只读ALLOW，并保存独立身份请求回执。
-- 2026-11-06最近一次实时refs扫描：23个分支、0个标签、19个GitHub PR refs。执行前必须重新冻结写入并重新抓取所有refs；此数量只是本次扫描快照，不是未来执行时的固定值。
-- 当前23/23分支tip树级扫描未发现已知7类受限路径；但19个PR refs中6个仍能读取受限路径。树级清洁不能证明全历史清洁。
+- 2026-11-06最近一次实时refs扫描：24个分支、0个标签、19个GitHub PR refs。执行前必须重新冻结写入并重新抓取所有refs；此数量只是本次扫描快照，不是未来执行时的固定值。
+- 当前24/24分支tip树级扫描未发现已知7类受限路径；但19个PR refs中6个仍能读取受限路径。树级清洁不能证明全历史清洁。
 - 旧Stage A镜像基于14个分支、0个标签、13个PR refs的旧快照；预演期间PR #9相关refs发生漂移，之后仓库又新增/更新分支和PR refs。旧Stage A镜像已过期，禁止直接推送。
 - 通知所有本地开发者：历史改写后必须废弃旧clone、Codex工作区缓存和CI缓存并重新克隆；不能只执行普通git pull。
 - 开放PR关闭/重建策略必须由Owner明确决定。未经Owner确认，不自动关闭、合并或重建PR。
@@ -229,7 +229,7 @@ git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads
 
 | 对象 | 当前结果 |
 |---|---|
-| 分支tip最新文件树 | 23/23未发现已知7类受限路径 |
+| 分支tip最新文件树 | 24/24未发现已知7类受限路径 |
 | Git标签 | 0 |
 | GitHub PR refs | 19个 |
 | 仍显示受限路径的PR refs | 6个 |
@@ -253,7 +253,7 @@ git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads
 - Stage A本地预演：git-filter-repo 2.47.0处理967个提交、27个refs SHA变化；7条直接受限路径零命中。
 - Stage A残留：17个归档分块仍可达（第03卷8个、第05卷9个），因此Stage A为PARTIAL。
 - 归档保全前置评估：657个成员中7个受限、650个非受限；650个非受限成员在Stage A main历史中有同路径SHA256副本（417个历史版本、233个main tip版本）。Stage A2必须在新快照重新核验。
-- Stage A原快照为14个分支、0个标签、13个PR refs；2026-11-06最新refs快照已为23个分支、0个标签、19个PR refs。旧镜像已过期，禁止直接推送。
+- Stage A原快照为14个分支、0个标签、13个PR refs；2026-11-06最新refs快照已为24个分支、0个标签、19个PR refs。旧镜像已过期，禁止直接推送。
 - 详细证据见《Judge历史清理阶段A与A2复核记录 V1.0》。
 
 ## 7. 独立权限与运行验收矩阵
@@ -283,7 +283,7 @@ GitHub仓库隔离只解决静态存储权限，不等于M17要求的四角色�
 | 拆分工具单元测试 | PASS | 9项本地合成测试通过 |
 | 新Judge私有仓库创建 | PASS | Private仓库已建立；当前迁移连接可读写 |
 | 私有资产上传/迁移 | PASS（私有域完整性） | 原ZIP、原DOCX、独立Oracle、私有manifest和README已上传；私有域内SHA256/CRC/结构核验通过，公开材料不含私有指纹 |
-| Scenario Controller输入分离 | PASS（当前树） | PR #13已合并；2026-11-06的23/23分支tip树级扫描未发现已知7类受限路径 |
+| Scenario Controller输入分离 | PASS（当前树） | PR #13已合并；2026-11-06的24/24分支tip树级扫描未发现已知7类受限路径 |
 | 本地历史改写预演 | PARTIAL / HOLD | Stage A处理967个提交/27个refs；7条直接路径零命中，但17个归档分块仍可达 |
 | Stage A2本地历史改写 | NOT_RUN / REQUIRED | 需要当前refs新快照；同时过滤7条受限路径和17个分块；复核650个非受限成员 |
 | 远端分支/标签历史推送 | NOT_RUN / OWNER_APPROVAL_REQUIRED | 旧Stage A镜像过期；未经Owner批准禁止force-push |
@@ -293,4 +293,4 @@ GitHub仓库隔离只解决静态存储权限，不等于M17要求的四角色�
 | M17四角色物理隔离 | NOT_RUN | 仓库拆分不能替代运行时隔离 |
 | 独立PG16 Judge | NOT_RUN | 未执行真实独立数据库观察和签名结果验收 |
 
-**P0保持OPEN / HOLD。** 截至2026-11-06，23/23分支tip树级检查未发现已知受限路径，但19个PR refs中仍有6个可读取受限路径。Stage A本地预演仅部分完成，17个归档分块仍可达；Stage A2、远端历史改写、GitHub Support清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收均未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。
+**P0保持OPEN / HOLD。** 截至2026-11-06，24/24分支tip树级检查未发现已知受限路径，但19个PR refs中仍有6个可读取受限路径。Stage A本地预演仅部分完成，17个归档分块仍可达；Stage A2、远端历史改写、GitHub Support清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收均未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。

@@ -16,7 +16,7 @@
 - Original mixed ZIP, original DOCX, extracted Oracle and private manifest were migrated to the separate private Judge repository `olala95/allgongnengyixue-judge-private`.
 - Source integrity was verified **inside the private Judge domain**. Exact source SHA-256 values, Git Blob fingerprints and source-to-copy mappings are retained only in the private `manifest.judge.json`; this engineering-repository template intentionally does not reproduce them.
 - The engineering repository retains a separate synthetic Scenario Controller input: 10 cases / 300 daily nodes, without Oracle or expected outcomes. It is not a secret held-out benchmark; runtime access must remain Controller-only.
-- Latest read-only scan on 2026-11-06: 23/23 branch-tip trees do not contain the seven known restricted path classes; zero Git tags.
+- Latest read-only scan on 2026-11-06: 24/24 branch-tip trees do not contain the seven known restricted path classes; zero Git tags.
 - This is not proof that old Git objects have been purged.
 
 ## 3. GitHub PR refs observed in the latest read-only scan (2026-11-06)
@@ -37,7 +37,7 @@
 
 ## 4. Restricted path inventory
 
-Seven restricted paths are in scope, including the original mixed ZIP, the hidden-truth DOCX, and five extracted/derived cache files. The exact path list is intentionally omitted from this public template and must be supplied separately to GitHub Support from the restricted local evidence bundle if requested.
+Seven restricted paths are in scope, including the original mixed ZIP, the hidden-truth DOCX, and five extracted/derived cache files. The exact path list is intentionally omitted from this template and must be supplied separately to GitHub Support from the restricted local evidence bundle if requested.
 
 ## 5. Fill in only after local history rewrite
 
