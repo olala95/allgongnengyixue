@@ -2,7 +2,7 @@
 
 - 仓库：`olala95/allgongnengyixue`
 - 记录日期：2026-11-04
-- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / CONTROLLER_INPUT_CLASSIFIED / REPO_VISIBILITY_PRIVATE_AS_OF_2026-11-06 / CURRENT_24_BRANCH_TIPS_CLEAN / 6_OF_19_PR_REFS_DIRTY / PRIVATE_FINGERPRINTS_REDACTED_FROM_PR17_TREE / LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN / STAGE_A2_REQUIRED / REMOTE_PUSH_NOT_RUN / ACL_NOT_VERIFIED`
+- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / CONTROLLER_INPUT_CLASSIFIED / REPO_VISIBILITY_PRIVATE_AS_OF_2026-11-06 / CURRENT_28_BRANCH_TIPS_CLEAN / 6_OF_25_PR_REFS_DIRTY / PRIVATE_FINGERPRINTS_REDACTED_FROM_PR17_TREE / LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN / STAGE_A2_REQUIRED / REMOTE_PUSH_NOT_RUN / ACL_NOT_VERIFIED`
 - 当前仓库元数据截至2026-11-06显示为Private；此前记录曾为Public，具体可见性切换时间尚未取得审计证据。历史公开期间的暴露与缓存仍须按P0处理。
 - 目标：让业务 Agent、Codex 和普通测试执行进程无法读取 Independent Judge 的隐藏真值；只有受控 Judge Runner 可以读取。
 - 本文是实施规格和迁移操作手册，不是权限已经配置或隔离已经通过的证明。
@@ -10,7 +10,7 @@
 - **2026-11-05集成补记：** PR #14的11个安全治理文件已快进集成到PR #17候选分支；PR #14已关闭并显示merged=true，但仅合入PR #17分支，**PR #17仍未进入main**。PR #14的历史从63个提交整理为59个，删除了5个临时修订提交并用1个汇总提交替代；最终Git Tree SHA保持不变。
 - PR #14集成提交`09a9f2cc6128b666921dd9cbddba153e15f53c82`仍是PR #17当前历史的祖先；PR #17仍以main为base、保持Draft，当前变更文件数118；HEAD与提交数应以GitHub PR元数据为准，不在本Runbook冻结动态值。
 - 2026-11-05历史扫描曾记录PR #17集成树的11个PR #14安全审计文件未命中已知私有指纹，而当时main树有4个审计文件命中。2026-11-06本轮未取得私有指纹令牌对main的重新比对结果；不得将旧结果冒充当前结果。所有历史Blob仍须由Stage A2核验。
-- PR #14合入PR #17后，GitHub不再提供`refs/pull/14/merge`；截至2026-11-06，当前refs枚举为19个PR refs，其中6个dirty、13个clean。PR #14的`refs/pull/14/head`仍指向已脱敏的集成提交。
+- PR #14合入PR #17后，GitHub不再提供`refs/pull/14/merge`；截至2026-11-06最新复核，当前refs枚举为25个PR refs，其中6个dirty、19个clean。PR #14的`refs/pull/14/head`仍指向已脱敏的集成提交。
 - 2026-11-06 PR #17的CI已改为所有PR变更均触发，并加入当前树敏感载荷扫描、归档分块扫描及M16生产门禁与PR base函数体一致性检查。最近运行仍未分配Runner（`runner_id=0`、`steps=[]`），没有执行步骤或日志；这不是代码PASS。即使Runner恢复，当前未获CR批准的M16合成分支仍应被门禁拒绝。
 
 ## 1. 结论：原先只识别 ZIP 不够，必须同时隔离 DOCX
@@ -48,7 +48,7 @@ DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期
 | DOCX审阅文本缓存 | **路径、文件名、大小仅保存在Judge私有manifest** | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 不披露 | 含完整提取正文 |
 | DOCX重新提取文本缓存 | **路径、文件名、大小仅保存在Judge私有manifest** | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 不披露 | 含完整提取正文及来源指纹 |
 
-这些派生副本曾出现在多个旧分支的当前树中。2026-11-06只读扫描显示24/24个分支tip当前树均不含已知7类受限路径，但19个GitHub PR refs中仍有6个ref可读取受限路径。历史改写必须同时处理7条受限来源路径、17个归档分块，以及曾在公开审计元数据中出现的私有指纹。具体路径和指纹不得写入工程仓库，只能从Judge私有manifest在受限本地环境中读取。不得把这些副本继续留在审阅缓存或RAG输入中。
+这些派生副本曾出现在多个旧分支的当前树中。2026-11-06最新只读扫描显示28/28个分支tip当前树均不含已知7类受限路径，但25个GitHub PR refs中仍有6个ref可读取受限路径。历史改写必须同时处理7条受限来源路径、17个归档分块，以及曾在公开审计元数据中出现的私有指纹。具体路径和指纹不得写入工程仓库，只能从Judge私有manifest在受限本地环境中读取。不得把这些副本继续留在审阅缓存或RAG输入中。
 
 ## 2. 目标存储布局
 
@@ -148,8 +148,8 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 
 - 私有Judge仓库已建立，原始ZIP、DOCX、独立Oracle和私有manifest已迁移并完成源完整性核验。
 - ACL仍未独立验证；必须配置Codex/业务Agent真实身份DENY与Judge Runner只读ALLOW，并保存独立身份请求回执。
-- 2026-11-06最近一次实时refs扫描：24个分支、0个标签、19个GitHub PR refs。执行前必须重新冻结写入并重新抓取所有refs；此数量只是本次扫描快照，不是未来执行时的固定值。
-- 当前24/24分支tip树级扫描未发现已知7类受限路径；但19个PR refs中6个仍能读取受限路径。树级清洁不能证明全历史清洁。
+- 2026-11-06最新一次实时refs扫描：28个分支、0个标签、25个GitHub PR refs。执行前必须重新冻结写入并重新抓取所有refs；此数量只是本次扫描快照，不是未来执行时的固定值。
+- 当前28/28分支tip树级扫描未发现已知7类受限路径；但25个PR refs中6个仍能读取受限路径。树级清洁不能证明全历史清洁。
 - 旧Stage A镜像基于14个分支、0个标签、13个PR refs的旧快照；预演期间PR #9相关refs发生漂移，之后仓库又新增/更新分支和PR refs。旧Stage A镜像已过期，禁止直接推送。
 - 通知所有本地开发者：历史改写后必须废弃旧clone、Codex工作区缓存和CI缓存并重新克隆；不能只执行普通git pull。
 - 开放PR关闭/重建策略必须由Owner明确决定。未经Owner确认，不自动关闭、合并或重建PR。
@@ -159,49 +159,11 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 
 Stage A1已于2026-11-04执行：git-filter-repo 2.47.0处理967个提交、27个refs SHA变化；7条直接受限路径在本地改写镜像中零命中。但第03卷8个、第05卷9个，共17个codex-import分块仍可达。Stage A1是PARTIAL，不是历史清理PASS。
 
-Stage A2必须在写入冻结后重新克隆最新远端快照，并将7条受限路径和17个归档分块一起过滤：
+Stage A2必须在写入冻结后重新克隆最新远端快照，并将7条受限来源/派生路径、17个归档分块、精确内容重复Blob以及公开历史中的私有指纹/路径文本一起处理。
 
-```powershell
-$RepoUrl = 'https://github.com/olala95/allgongnengyixue.git'
-$Work = Join-Path $env:USERPROFILE 'judge-history-purge-stage-a2'
-$Mirror = Join-Path $Work 'allgongnengyixue-filtered.git'
-$Backup = Join-Path $Work 'allgongnengyixue-original-backup.git'
-New-Item -ItemType Directory -Force $Work | Out-Null
+**执行合同：** 本节早期简化命令已废止，不得复制或单独执行。唯一可执行流程为第9.2节：它会先用GitHub API与git ls-remote交叉核对全部branch/tag/PR refs，再执行路径过滤、私有指纹文本替换、按内容SHA-256/Git Blob SHA识别并剔除精确重复Blob、全对象库扫描和650成员保全验证。
 
-# 1. 新建两份独立镜像；原始备份镜像不做任何改写
-git clone --mirror $RepoUrl $Backup
-git clone --mirror $RepoUrl $Mirror
-Set-Location $Mirror
-
-# 2. 固定本次写入冻结后的全部refs快照；数量或SHA与GitHub API不一致即停止
-git for-each-ref --format='%(refname) %(objectname)' refs/heads refs/tags refs/pull |
-  Tee-Object -FilePath (Join-Path $Work 'refs-before-stage-a2.tsv')
-git ls-remote origin 'refs/heads/*' 'refs/tags/*' 'refs/pull/*' |
-  Set-Content -Encoding UTF8 (Join-Path $Work 'refs-remote-before-stage-a2.tsv')
-
-# 3. 从Judge私有manifest导出的受限本地文件读取清理路径：7条受限来源路径 + 17个导入归档分块。
-# 文件必须位于仓库工作树之外；不得提交、粘贴或写入普通工程日志。
-$PathFile = Join-Path $env:USERPROFILE 'Judge-Isolation\history-purge-paths.private.txt'
-if (-not (Test-Path -LiteralPath $PathFile)) { throw 'Private purge-path manifest missing; generate it from Judge-private evidence outside this repository.' }
-$PurgePaths = @(Get-Content -LiteralPath $PathFile -Encoding UTF8 | Where-Object { $_.Trim() -ne '' })
-if ($PurgePaths.Count -ne 24) { throw "Expected 24 restricted entries (7 source paths + 17 archive chunks); got $($PurgePaths.Count). Stop and reconcile with the private manifest." }
-$Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-
-# 4. 仅在新建的改写镜像中执行；不推送远端
-$Transcript = Join-Path $Work 'git-filter-repo-stage-a2-transcript.txt'
-Start-Transcript -Path $Transcript -Force
-git filter-repo --sensitive-data-removal --force --no-fetch --invert-paths --paths-from-file $PathFile
-Stop-Transcript
-
-# 5. 检查所有受限路径与17个分块在全部refs历史/可达对象中均无命中
-foreach ($Path in $PurgePaths) { git log --all --full-history -- $Path }
-git rev-list --objects --all | Select-String -SimpleMatch -Pattern $PurgePaths
-
-# 6. 使用受限本地成员清单复核650个非受限成员的相同路径、大小和SHA256
-# 清单不得提交到普通工程仓库；任一成员不匹配立即停止
-```
-
-Stage A2输出至少包括：原始refs快照、改写后refs快照、git-filter-repo完整日志、changed-refs、First Changed Commit(s)、受影响PR head、27/全部当前refs tip tree比较、7条受限路径扫描、17个分块对象扫描、650个非受限成员SHA256保全结果和LFS检查。
+Stage A2输出至少包括：GitHub API与git ls-remote原始refs快照、改写前后refs快照、git-filter-repo完整日志、changed-refs、First Changed Commit(s)、受影响PR head、全部refs tip tree比较、24条受限路径扫描、私有文本指纹与精确Blob扫描、650个非受限成员SHA-256保全结果和LFS检查。所有私有路径、私有Blob ID、replacement rules及未脱敏日志只保存在本地受限目录。
 
 ### 6.3 Stage A2后的验证与停止条件
 
@@ -225,15 +187,15 @@ git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads
 
 不得使用未经核对的git push --mirror，也不得把refs/pull/*当作普通分支推送。标签目前扫描为0；若执行窗口出现标签，必须单独核对和审批。GitHub管理的PR refs需要按GitHub流程更新/重算可控PR；已合并/已关闭PR仍残留时联系GitHub Support申请清理缓存视图和PR引用。
 
-### 6.5 2026-11-05 GitHub实时refs扫描结果
+### 6.5 2026-11-06 GitHub最新实时refs扫描结果
 
 | 对象 | 当前结果 |
 |---|---|
-| 分支tip最新文件树 | 24/24未发现已知7类受限路径 |
+| 分支tip最新文件树 | 28/28未发现已知7类受限路径 |
 | Git标签 | 0 |
-| GitHub PR refs | 19个 |
+| GitHub PR refs | 25个 |
 | 仍显示受限路径的PR refs | 6个 |
-| 干净PR refs | 13个 |
+| 干净PR refs | 19个 |
 
 6个残留ref及受限路径数：
 
@@ -246,14 +208,14 @@ git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads
 | refs/pull/8/head | 7/7 |
 | refs/pull/10/head | 2/7 |
 
-其余13个PR refs的最新tree未发现上述7类受限路径。tree扫描只验证当前tip树，不代表历史对象已清除。
+其余19个PR refs的最新tree未发现上述7类受限路径。tree扫描只验证当前tip树，不代表历史对象已清除。
 
 ### 6.6 Stage A/A2复核摘要
 
 - Stage A本地预演：git-filter-repo 2.47.0处理967个提交、27个refs SHA变化；7条直接受限路径零命中。
 - Stage A残留：17个归档分块仍可达（第03卷8个、第05卷9个），因此Stage A为PARTIAL。
 - 归档保全前置评估：657个成员中7个受限、650个非受限；650个非受限成员在Stage A main历史中有同路径SHA256副本（417个历史版本、233个main tip版本）。Stage A2必须在新快照重新核验。
-- Stage A原快照为14个分支、0个标签、13个PR refs；2026-11-06最新refs快照已为24个分支、0个标签、19个PR refs。旧镜像已过期，禁止直接推送。
+- Stage A原快照为14个分支、0个标签、13个PR refs；2026-11-06最新refs快照已为28个分支、0个标签、25个PR refs。旧镜像已过期，禁止直接推送。
 - 详细证据见《Judge历史清理阶段A与A2复核记录 V1.0》。
 
 ## 7. 独立权限与运行验收矩阵
@@ -283,39 +245,42 @@ GitHub仓库隔离只解决静态存储权限，不等于M17要求的四角色�
 | 拆分工具单元测试 | PASS | 9项本地合成测试通过 |
 | 新Judge私有仓库创建 | PASS | Private仓库已建立；当前迁移连接可读写 |
 | 私有资产上传/迁移 | PASS（私有域完整性） | 原ZIP、原DOCX、独立Oracle、私有manifest和README已上传；私有域内SHA256/CRC/结构核验通过，公开材料不含私有指纹 |
-| Scenario Controller输入分离 | PASS（当前树） | PR #13已合并；2026-11-06的24/24分支tip树级扫描未发现已知7类受限路径 |
+| Scenario Controller输入分离 | PASS（当前树） | PR #13已合并；2026-11-06的28/28分支tip树级扫描未发现已知7类受限路径 |
 | 本地历史改写预演 | PARTIAL / HOLD | Stage A处理967个提交/27个refs；7条直接路径零命中，但17个归档分块仍可达 |
 | Stage A2本地历史改写 | NOT_RUN / REQUIRED | 需要当前refs新快照；同时过滤7条受限路径和17个分块；复核650个非受限成员 |
 | 远端分支/标签历史推送 | NOT_RUN / OWNER_APPROVAL_REQUIRED | 旧Stage A镜像过期；未经Owner批准禁止force-push |
-| GitHub PR refs清理 | NOT_RUN / BLOCKED | 19个PR refs中6个仍显示受限路径；需Stage A2/Stage B后复扫并联系Support |
+| GitHub PR refs清理 | NOT_RUN / BLOCKED | 25个PR refs中6个仍显示受限路径；需Stage A2/Stage B后复扫并联系Support |
 | Codex/Agent反向读取DENY | NOT_RUN | 必须使用真实受限身份验证 |
 | Judge Runner只读ALLOW | NOT_RUN | 尚无独立Judge Runner身份和访问审计回执 |
 | M17四角色物理隔离 | NOT_RUN | 仓库拆分不能替代运行时隔离 |
 | 独立PG16 Judge | NOT_RUN | 未执行真实独立数据库观察和签名结果验收 |
 
-**P0保持OPEN / HOLD。** 截至2026-11-06，24/24分支tip树级检查未发现已知受限路径，但19个PR refs中仍有6个可读取受限路径。Stage A本地预演仅部分完成，17个归档分块仍可达；Stage A2、远端历史改写、GitHub Support清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收均未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。
+**P0保持OPEN / HOLD。** 截至2026-11-06最新快照，28/28分支tip树级检查未发现已知受限路径，但25个PR refs中仍有6个可读取受限路径。Stage A本地预演仅部分完成，17个归档分块仍可达；Stage A2、远端历史改写、GitHub Support清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收均未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。
 
 
 ## 9. Stage A2执行加固补充（2026-11-06）
 
-本节补齐Stage A2的三个此前未封闭的技术点：**私有指纹替换、Git对象库全对象扫描（含不可达对象）、650个非受限成员逐项保全**。本节只授权在Owner控制的Windows本地隔离目录中生成候选镜像；不授权远端push、PR refs改写、GitHub Support清理或M16修改。
+本节补齐Stage A2的关键技术点：**私有路径/指纹文本清理、精确内容重复Blob剔除、Git对象库全对象扫描（含不可达对象）、全部refs一致性核对、650个非受限成员逐项保全**。本节只授权在Owner控制的Windows本地隔离目录中生成候选镜像；不授权远端push、PR refs改写、GitHub Support清理或M16修改。
 
 ### 9.1 本地输入文件合同
 
-以下文件全部位于仓库工作树之外，例如 **%USERPROFILE%\Judge-Isolation\\**。不得提交、复制到工程仓库、上传普通CI或写入公开日志。
+以下文件全部位于仓库工作树之外，例如 **%USERPROFILE%\Judge-Isolation\\**。不得提交、复制到工程仓库、上传普通CI或写入公开日志。脚本另会在本地Evidence目录生成私有Blob ID清单，该文件同样不得外传。
 
 | 文件 | 内容合同 |
 |---|---|
 | **allgongnengyixue-judge-private\datasets\health-management-agent-10x30\v0.1\manifest.judge.json** | Judge私有manifest；脚本只从中提取精确40/64位十六进制指纹，不输出值 |
 | **history-purge-paths.private.txt** | 24条待删除Git路径：7条受限来源路径+17个归档分块路径，每行一条 |
 | **private-fingerprints.additional.txt** | Stage A1/派生副本审计发现、但未收录于当前Judge manifest的额外私有SHA-256/Git Blob SHA；无额外值时也必须建立空文件 |
+| **restricted-chunk-object-manifest-v2.tsv** | 17个归档分块的路径、Git Blob SHA-1和SHA-256基线；必须17行、路径/两类指纹均唯一。只使用path/git_blob_sha1/sha256字段，不依赖旧快照的可达性列 |
 | **members-preserve.private.csv** | 650条非受限归档成员保全基线，列名严格为path,bytes,sha256；来自Stage A1可信原始证据，不得从改写后的仓库反向生成 |
+
+Stage A2预扫描另会在本地Evidence目录生成 **matched-private-blob-ids.private.txt**。该文件是从当前原始镜像对象库按私有Git Blob SHA/内容SHA-256匹配得到的派生清单，只用于本次本地`--strip-blobs-with-ids`，不得上传或复用到其他快照。
 
 **硬停止条件：**缺少任一文件、路径清单不是24条唯一记录、成员清单不是650条唯一记录、额外指纹尚未与Stage A1审计记录核对、私有指纹覆盖范围未经Owner确认，均不得运行改写命令。不得仅凭当前manifest.judge.json的字段数量推断历史派生副本指纹已经全部覆盖。
 
 ### 9.2 PowerShell本地执行流程
 
-要求Windows PowerShell 7.4或更高版本（本流程暂不支持Windows PowerShell 5.1的原生命令stderr/错误终止语义）、Git、Python 3、Git LFS、通过pip安装的git-filter-repo 2.47.0或更高版本。先完成仓库写入冻结；冻结不是口头假设，必须暂停所有分支push、PR更新、合并和自动化写入。
+要求Windows PowerShell 7.4或更高版本（本流程暂不支持Windows PowerShell 5.1的原生命令stderr/错误终止语义）、Git、Python 3、Git LFS、GitHub CLI gh（已登录且具有目标私有仓库read权限）、通过pip安装的git-filter-repo 2.47.0或更高版本。先完成仓库写入冻结；冻结不是口头假设，必须暂停所有分支push、PR更新、合并和自动化写入。
 
 下面脚本只在用户目录创建原始备份镜像、改写镜像和本地证据目录。脚本没有任何push命令。
 
@@ -326,9 +291,11 @@ if ($PSVersionTable.PSVersion -lt [version]'7.4.0') {
 }
 
 $RepoUrl = 'https://github.com/olala95/allgongnengyixue.git'
+$RepoFullName = 'olala95/allgongnengyixue'
 $JudgeRoot = Join-Path $env:USERPROFILE 'Judge-Isolation'
 $JudgeManifest = Join-Path $JudgeRoot 'allgongnengyixue-judge-private\datasets\health-management-agent-10x30\v0.1\manifest.judge.json'
 $PathFile = Join-Path $JudgeRoot 'history-purge-paths.private.txt'
+$ChunkManifest = Join-Path $JudgeRoot 'restricted-chunk-object-manifest-v2.tsv'
 $ExtraFingerprintFile = Join-Path $JudgeRoot 'private-fingerprints.additional.txt'
 $PreserveCsv = Join-Path $JudgeRoot 'members-preserve.private.csv'
 
@@ -337,6 +304,7 @@ $Backup = Join-Path $Work 'allgongnengyixue-original-backup.git'
 $Mirror = Join-Path $Work 'allgongnengyixue-filtered.git'
 $Evidence = Join-Path $Work 'stage-a2-evidence'
 $RulesFile = Join-Path $JudgeRoot 'replacement-rules.private.txt'
+$BlobIdsFile = Join-Path $Evidence 'matched-private-blob-ids.private.txt'
 $Verifier = Join-Path $Work 'stage_a2_verify.py'
 
 function Assert-GitExit {
@@ -353,6 +321,34 @@ function Get-RemoteRefMap {
         if ($i -lt 1) { throw 'STOP: malformed remote ref row.' }
         $map[$row.Substring($i + 1)] = $row.Substring(0, $i)
     }
+    return $map
+}
+
+function Get-GitHubApiRefMap {
+    $repoInfoText = (& gh api "repos/$RepoFullName" | Out-String)
+    Assert-GitExit 'GitHub repository metadata'
+    $repoInfo = $repoInfoText | ConvertFrom-Json
+    if (-not $repoInfo.private) { throw 'STOP: repository is not Private; do not continue.' }
+
+    $branchText = (& gh api "repos/$RepoFullName/branches?per_page=100" | Out-String)
+    Assert-GitExit 'GitHub API branch enumeration'
+    $branches = @($branchText | ConvertFrom-Json)
+    if ($branches.Count -ge 100) { throw 'STOP: branch API page may be truncated; paginate before Stage A2.' }
+
+    $pullText = (& gh api "repos/$RepoFullName/git/matching-refs/pull/" | Out-String)
+    Assert-GitExit 'GitHub API PR-ref enumeration'
+    $pullRefs = @($pullText | ConvertFrom-Json)
+    if ($pullRefs.Count -ge 100) { throw 'STOP: PR-ref API page may be truncated; paginate before Stage A2.' }
+
+    $tagText = (& gh api "repos/$RepoFullName/git/matching-refs/tags/" | Out-String)
+    Assert-GitExit 'GitHub API tag-ref enumeration'
+    $tagRefs = @($tagText | ConvertFrom-Json)
+    if ($tagRefs.Count -ge 100) { throw 'STOP: tag-ref API page may be truncated; paginate before Stage A2.' }
+
+    $map = @{}
+    foreach ($item in $branches) { $map["refs/heads/$($item.name)"] = [string]$item.commit.sha }
+    foreach ($item in $pullRefs) { $map[[string]$item.ref] = [string]$item.object.sha }
+    foreach ($item in $tagRefs) { $map[[string]$item.ref] = [string]$item.object.sha }
     return $map
 }
 
@@ -388,18 +384,31 @@ function Write-PrivateLines {
 # A. Environment and private-input checks. No private values are printed.
 if (-not (Test-Path -LiteralPath $JudgeManifest)) { throw 'STOP: Judge private manifest missing.' }
 if (-not (Test-Path -LiteralPath $PathFile)) { throw 'STOP: private purge-path file missing.' }
+if (-not (Test-Path -LiteralPath $ChunkManifest)) { throw 'STOP: 17-chunk private fingerprint manifest missing.' }
 if (-not (Test-Path -LiteralPath $ExtraFingerprintFile)) { throw 'STOP: additional fingerprint coverage file missing.' }
 if (-not (Test-Path -LiteralPath $PreserveCsv)) { throw 'STOP: 650-member preservation baseline missing.' }
 if (Test-Path -LiteralPath $Work) { throw 'STOP: Stage A2 work directory already exists; do not reuse a stale mirror.' }
 
 # git filter-repo --version normally prints a script SHA, not a semantic version.
 # Use pip's installed-package metadata for a verifiable minimum version gate.
-$filterVersionText = (& python -c "from importlib.metadata import version; print(version('git-filter-repo'))" | Out-String).Trim()
-Assert-GitExit 'git-filter-repo package version lookup'
-$versionMatch = [regex]::Match($filterVersionText, '^(\d+\.\d+\.\d+)
+& git --version *> $null
+Assert-GitExit 'Git availability'
+& git lfs version *> $null
 Assert-GitExit 'Git LFS availability'
+& gh auth status --hostname github.com *> $null
+Assert-GitExit 'GitHub CLI authentication'
 & python --version *> $null
 Assert-GitExit 'Python availability'
+
+# git filter-repo --version normally prints a script SHA, not a semantic version.
+# Use pip's installed-package metadata for a verifiable minimum version gate.
+$filterVersionText = (& python -c "from importlib.metadata import version; print(version('git-filter-repo'))" | Out-String).Trim()
+Assert-GitExit 'git-filter-repo package version lookup'
+$versionMatch = [regex]::Match($filterVersionText, '^(\d+\.\d+\.\d+)(?:[.+-].*)?$')
+if (-not $versionMatch.Success) { throw 'STOP: cannot parse installed git-filter-repo package version.' }
+if ([version]$versionMatch.Groups[1].Value -lt [version]'2.47.0') { throw 'STOP: git-filter-repo 2.47.0 or newer is required.' }
+& git filter-repo -h *> $null
+Assert-GitExit 'git-filter-repo command availability'
 
 $purgePaths = @(
     Get-Content -LiteralPath $PathFile -Encoding UTF8 |
@@ -413,6 +422,28 @@ foreach ($p in $purgePaths) {
     if ($p.StartsWith('/') -or $p -match '^[A-Za-z]:' -or $p -match '(^|/)\.\.(/|$)' -or $p.Contains('\')) {
         throw 'STOP: purge list contains an absolute, traversal, or non-POSIX path.'
     }
+}
+
+$chunkRows = @(Import-Csv -LiteralPath $ChunkManifest -Delimiter ([char]9))
+if ($chunkRows.Count -ne 17) { throw 'STOP: archive chunk fingerprint manifest must contain exactly 17 rows.' }
+$chunkPaths = @($chunkRows | ForEach-Object { [string]$_.path })
+$chunkBlobIds = @($chunkRows | ForEach-Object { [string]$_.git_blob_sha1 })
+$chunkSha256 = @($chunkRows | ForEach-Object { [string]$_.sha256 })
+if (@($chunkPaths | Sort-Object -Unique).Count -ne 17) { throw 'STOP: archive chunk paths are not unique.' }
+if (@($chunkBlobIds | Sort-Object -Unique).Count -ne 17) { throw 'STOP: archive chunk Git Blob SHA-1 values are not unique.' }
+if (@($chunkSha256 | Sort-Object -Unique).Count -ne 17) { throw 'STOP: archive chunk SHA-256 values are not unique.' }
+foreach ($row in $chunkRows) {
+    if ([string]$row.git_blob_sha1 -notmatch '(?i)^[0-9a-f]{40}$' -or
+        [string]$row.sha256 -notmatch '(?i)^[0-9a-f]{64}$' -or
+        [string]::IsNullOrWhiteSpace($row.path)) {
+        throw 'STOP: malformed archive chunk fingerprint row.'
+    }
+}
+if (@($chunkPaths | Where-Object { $purgePaths -notcontains $_ }).Count -ne 0) {
+    throw 'STOP: the 17 chunk paths are not all included in the 24-path purge manifest.'
+}
+if (($purgePaths.Count - $chunkPaths.Count) -ne 7) {
+    throw 'STOP: expected exactly seven additional restricted source/derived paths beside the 17 archive chunks.'
 }
 
 $members = @(Import-Csv -LiteralPath $PreserveCsv)
@@ -432,10 +463,27 @@ foreach ($m in $members) {
 # Extract exact SHA-1/Git-Blob and SHA-256 values from the private manifest.
 # Merge additional values found in the Stage A1/derived-copy audit.
 $manifestRaw = Get-Content -LiteralPath $JudgeManifest -Raw -Encoding UTF8
-$fingerprints = @(
-    [regex]::Matches($manifestRaw, '(?i)(?<![0-9a-f])(?:[0-9a-f]{40}|[0-9a-f]{64})(?![0-9a-f])') |
-    ForEach-Object { $_.Value.ToLowerInvariant() }
+$manifestObject = $manifestRaw | ConvertFrom-Json
+$manifestFingerprints = @(
+    [string]$manifestObject.source_archive.sha256,
+    [string]$manifestObject.source_archive.git_blob_sha,
+    [string]$manifestObject.source_hidden_truth_docx.sha256,
+    [string]$manifestObject.source_hidden_truth_docx.git_blob_sha,
+    [string]$manifestObject.oracle_private_json.sha256
 )
+if (@($manifestFingerprints | Where-Object { $_ -ne '' }).Count -ne 5) {
+    throw 'STOP: expected five explicit Judge-private source fingerprints; reconcile the private manifest schema.'
+}
+$fingerprints = @(
+    $manifestFingerprints
+    $chunkBlobIds
+    $chunkSha256
+) | ForEach-Object { $_.ToLowerInvariant() }
+foreach ($fp in $fingerprints) {
+    if ($fp -notmatch '^(?:[0-9a-f]{40}|[0-9a-f]{64})$') {
+        throw 'STOP: malformed fingerprint in Judge-private manifest.'
+    }
+}
 $extraFingerprints = @(
     Get-Content -LiteralPath $ExtraFingerprintFile -Encoding UTF8 |
     ForEach-Object { $_.Trim().ToLowerInvariant() } |
@@ -449,7 +497,10 @@ foreach ($fp in $extraFingerprints) {
 $fingerprints = @($fingerprints + $extraFingerprints | Sort-Object -Unique)
 if ($fingerprints.Count -lt 5) { throw 'STOP: fewer than five private fingerprints found; reconcile the private manifest.' }
 
-$rules = @($fingerprints | ForEach-Object { "$($_)==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"; "$($_.ToUpperInvariant())==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST" } | Sort-Object -Unique)
+$rules = @(
+    foreach ($fp in $fingerprints) { "regex:(?i)$fp==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST" }
+    foreach ($privatePath in $purgePaths) { "literal:$privatePath==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST" }
+) | Sort-Object -Unique
 Write-PrivateLines -FilePath $RulesFile -Lines $rules
 
 $freeze = Read-Host 'Confirm all remote writes/merges are frozen. Type REFS_FROZEN'
@@ -461,6 +512,8 @@ New-Item -ItemType Directory -Force $Work, $Evidence | Out-Null
 
 # B. Freeze-consistent mirror creation. Any ref drift invalidates both mirrors.
 $remoteBefore = Get-RemoteRefMap
+$apiBefore = Get-GitHubApiRefMap
+Assert-RefMapEqual $apiBefore $remoteBefore 'GitHub-API-vs-git-ls-remote'
 $tagRefs = @($remoteBefore.Keys | Where-Object { $_.StartsWith('refs/tags/') })
 $unknownRefs = @($remoteBefore.Keys | Where-Object {
     -not $_.StartsWith('refs/heads/') -and -not $_.StartsWith('refs/pull/')
@@ -481,6 +534,10 @@ $remoteAfterClone = Get-RemoteRefMap
 Assert-RefMapEqual $remoteBefore $remoteAfterClone 'remote-after-clone'
 Assert-RefMapEqual $remoteBefore (Get-LocalRefMap $Backup) 'backup-mirror'
 Assert-RefMapEqual $remoteBefore (Get-LocalRefMap $Mirror) 'working-mirror'
+Assert-RefMapEqual $remoteBefore (Get-GitHubApiRefMap) 'GitHub-API-after-clone'
+$objectFormat = (& git -C $Backup rev-parse --show-object-format | Out-String).Trim()
+Assert-GitExit 'Git object format check'
+if ($objectFormat -ne 'sha1') { throw 'STOP: this Stage A2 strip-blob-ID procedure requires a SHA-1 Git object database.' }
 
 # Disable accidental push in both local mirrors. Stage A2 never pushes.
 & git -C $Backup remote set-url --push origin 'NO_PUSH_STAGE_A2'
@@ -524,29 +581,88 @@ def git(repo, *args):
     return p.stdout
 
 def read_rules(path):
-    values = []
+    rules = []
     for raw in Path(path).read_text(encoding="utf-8-sig").splitlines():
         line = raw.strip()
         if not line:
             continue
         if "==>" not in line:
-            raise RuntimeError("invalid replacement rules")
-        value = line.split("==>", 1)[0].encode("ascii")
-        if not re.fullmatch(rb"(?:[0-9a-f]{40}|[0-9a-f]{64})", value, re.I):
-            raise RuntimeError("invalid fingerprint rule")
-        values.append(value)
-    values = list(dict.fromkeys(values))
-    if len(values) < 5:
-        raise RuntimeError("insufficient fingerprints")
-    return values
+            raise RuntimeError("invalid replacement rule")
+        expression = line.split("==>", 1)[0]
+        if expression.startswith("regex:(?i)"):
+            value = expression[len("regex:(?i)"):]
+            if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", value, re.I):
+                raise RuntimeError("invalid private fingerprint rule")
+            rules.append(("regex_i", value.lower().encode("ascii")))
+        elif expression.startswith("literal:"):
+            value = expression[len("literal:"):]
+            if not value:
+                raise RuntimeError("empty private path rule")
+            rules.append(("literal", value.encode("utf-8")))
+        else:
+            raise RuntimeError("replacement rule must be regex:(?i) or literal:")
+    unique = []
+    seen = set()
+    for kind, value in rules:
+        key = (kind, value)
+        if key not in seen:
+            unique.append((kind, value))
+            seen.add(key)
+    fingerprints = {value for kind, value in unique if kind == "regex_i"}
+    if len(fingerprints) < 5:
+        raise RuntimeError("insufficient private fingerprints")
+    if not any(kind == "literal" for kind, _ in unique):
+        raise RuntimeError("private path rules are missing")
+    return unique
 
-def scan_all_objects(repo, needles):
+def contains_private_text(data, rules):
+    lowered = data.lower()
+    for kind, needle in rules:
+        if kind == "regex_i":
+            if needle in lowered:
+                return True
+        elif needle in data:
+            return True
+    return False
+
+def replace_private_text(data, rules):
+    result = data
+    for kind, needle in rules:
+        if kind == "regex_i":
+            result = re.sub(re.escape(needle), MARKER, result, flags=re.I)
+        else:
+            result = result.replace(needle, MARKER)
+    return result
+
+def read_blob_ids(path):
+    ids = set()
+    for raw in Path(path).read_text(encoding="ascii").splitlines():
+        value = raw.strip().lower()
+        if not value:
+            continue
+        if not re.fullmatch(r"[0-9a-f]{40}", value):
+            raise RuntimeError("invalid matched private blob ID")
+        ids.add(value)
+    if not ids:
+        raise RuntimeError("no exact private content blobs were identified")
+    return ids
+
+def scan_all_objects(repo, rules, blob_ids_out=None):
     p = subprocess.Popen(
         ["git", "-C", str(repo), "cat-file", "--batch-all-objects", "--batch"],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
-    counts, hit_objects = {}, 0
-    max_len = max(map(len, needles))
+    counts, hit_objects, text_hit_objects = {}, 0, 0
+    matched_blob_ids = set()
+    sha1_fingerprints = {
+        value.decode("ascii") for kind, value in rules
+        if kind == "regex_i" and len(value) == 40
+    }
+    sha256_fingerprints = {
+        value.decode("ascii") for kind, value in rules
+        if kind == "regex_i" and len(value) == 64
+    }
+    max_len = max(len(value) for _, value in rules)
     while True:
         header = p.stdout.readline()
         if not header:
@@ -555,34 +671,56 @@ def scan_all_objects(repo, needles):
         if len(parts) != 3:
             p.kill()
             raise RuntimeError("invalid cat-file batch header")
+        oid = parts[0].decode("ascii").lower()
         obj_type = parts[1].decode("ascii")
         remaining = int(parts[2])
-        tail = b""
-        hit = False
+        tail, text_hit = b"", False
+        digest = hashlib.sha256() if obj_type == "blob" else None
         while remaining:
             chunk = p.stdout.read(min(1024 * 1024, remaining))
             if not chunk:
                 p.kill()
                 raise RuntimeError("truncated cat-file object")
-            combined = tail + chunk
-            lowered = combined.lower()
-            if not hit and any(n.lower() in lowered for n in needles):
-                hit = True
-            tail = combined[-(max_len - 1):] if max_len > 1 else b""
+            if digest is not None:
+                digest.update(chunk)
+            if not text_hit:
+                combined = tail + chunk
+                if contains_private_text(combined, rules):
+                    text_hit = True
+                tail = combined[-(max_len - 1):] if max_len > 1 else b""
             remaining -= len(chunk)
         if p.stdout.read(1) != b"\n":
             p.kill()
             raise RuntimeError("invalid cat-file object terminator")
         counts[obj_type] = counts.get(obj_type, 0) + 1
-        if hit:
+        content_hash_hit = False
+        if digest is not None:
+            if oid in sha1_fingerprints or digest.hexdigest() in sha256_fingerprints:
+                matched_blob_ids.add(oid)
+                content_hash_hit = True
+        if text_hit:
+            text_hit_objects += 1
+        if text_hit or content_hash_hit:
             hit_objects += 1
     p.stderr.read()
     rc = p.wait()
     if rc:
         raise RuntimeError("cat-file scan failed")
-    return {"objects": sum(counts.values()), "blobs": counts.get("blob", 0),
-            "commits": counts.get("commit", 0), "trees": counts.get("tree", 0),
-            "tags": counts.get("tag", 0), "hit_objects": hit_objects}
+    if blob_ids_out:
+        Path(blob_ids_out).write_text(
+            "".join(value + "\n" for value in sorted(matched_blob_ids)),
+            encoding="ascii"
+        )
+    return {
+        "objects": sum(counts.values()),
+        "blobs": counts.get("blob", 0),
+        "commits": counts.get("commit", 0),
+        "trees": counts.get("tree", 0),
+        "tags": counts.get("tag", 0),
+        "hit_objects": hit_objects,
+        "text_hit_objects": text_hit_objects,
+        "matched_private_blobs": len(matched_blob_ids)
+    }
 
 def ref_map(repo):
     raw = git(repo, "for-each-ref", "--format=%(refname) %(objectname)")
@@ -600,30 +738,36 @@ def tree_map(repo, ref):
             continue
         meta, path = record.split(b"\t", 1)
         mode, obj_type, oid = meta.split(b" ", 2)
-        result[path] = (obj_type, oid.decode("ascii"))
+        result[path] = (obj_type, oid.decode("ascii").lower())
     return result
 
 def blob(repo, oid):
     return git(repo, "cat-file", "blob", oid)
 
-def compare_trees(before, after, rules, purge_file):
+def compare_trees(before, after, rules, purge_file, blob_ids_file):
     purge = {
         x.strip().encode("utf-8")
         for x in Path(purge_file).read_text(encoding="utf-8-sig").splitlines()
         if x.strip() and not x.lstrip().startswith("#")
     }
+    private_blob_ids = read_blob_ids(blob_ids_file)
     old_refs, new_refs = ref_map(before), ref_map(after)
     if set(old_refs) != set(new_refs):
         raise RuntimeError("ref names changed")
-    removed = redacted = unexpected = 0
+    removed = redacted = removed_private_blob_alias_entries = unexpected = 0
     old_cache, new_cache = {}, {}
     for ref in sorted(old_refs):
         old_tree, new_tree = tree_map(before, ref), tree_map(after, ref)
         old_paths, new_paths = set(old_tree), set(new_tree)
         for path in old_paths - new_paths:
             removed += 1
-            if path not in purge:
-                unexpected += 1
+            old_type, old_oid = old_tree[path]
+            if path in purge:
+                continue
+            if old_type == b"blob" and old_oid in private_blob_ids:
+                removed_private_blob_alias_entries += 1
+                continue
+            unexpected += 1
         unexpected += len(new_paths - old_paths)
         for path in old_paths & new_paths:
             old_type, old_oid = old_tree[path]
@@ -638,18 +782,20 @@ def compare_trees(before, after, rules, purge_file):
             if new_oid not in new_cache:
                 new_cache[new_oid] = blob(after, new_oid)
             old_data, new_data = old_cache[old_oid], new_cache[new_oid]
-            old_lower, new_lower = old_data.lower(), new_data.lower()
-            old_hit = any(n.lower() in old_lower for n in rules)
-            new_hit = any(n.lower() in new_lower for n in rules)
-            expected_data = old_data
-            for needle in rules:
-                expected_data = expected_data.replace(needle, MARKER)
+            old_hit = contains_private_text(old_data, rules)
+            new_hit = contains_private_text(new_data, rules)
+            expected_data = replace_private_text(old_data, rules)
             if old_hit and not new_hit and expected_data == new_data:
                 redacted += 1
             else:
                 unexpected += 1
-    return {"refs_compared": len(old_refs), "removed_entries": removed,
-            "redacted_file_entries": redacted, "unexpected_tree_changes": unexpected}
+    return {
+        "refs_compared": len(old_refs),
+        "removed_entries": removed,
+        "removed_private_blob_alias_entries": removed_private_blob_alias_entries,
+        "redacted_file_entries": redacted,
+        "unexpected_tree_changes": unexpected
+    }
 
 def preserve_members(repo, csv_path):
     with Path(csv_path).open(encoding="utf-8-sig", newline="") as handle:
@@ -674,9 +820,9 @@ def preserve_members(repo, csv_path):
         for commit in commits.decode("ascii").splitlines():
             listing = git(repo, "ls-tree", "-r", "--full-tree", commit, "--", pathspec)
             for line in listing.splitlines():
-                m = re.match(rb"^\d+\s+blob\s+([0-9a-f]{40,64})\t", line)
-                if m:
-                    oids.add(m.group(1).decode("ascii"))
+                match = re.match(rb"^\d+\s+blob\s+([0-9a-f]{40,64})\t", line)
+                if match:
+                    oids.add(match.group(1).decode("ascii").lower())
         ok = False
         for oid in oids:
             if oid not in cache:
@@ -695,18 +841,26 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="mode", required=True)
     s = sub.add_parser("scan")
-    s.add_argument("--repo", required=True); s.add_argument("--rules", required=True)
+    s.add_argument("--repo", required=True)
+    s.add_argument("--rules", required=True)
+    s.add_argument("--blob-ids-out")
     c = sub.add_parser("compare")
-    c.add_argument("--before", required=True); c.add_argument("--after", required=True)
-    c.add_argument("--rules", required=True); c.add_argument("--paths", required=True)
+    c.add_argument("--before", required=True)
+    c.add_argument("--after", required=True)
+    c.add_argument("--rules", required=True)
+    c.add_argument("--paths", required=True)
+    c.add_argument("--blob-ids", required=True)
     v = sub.add_parser("preserve")
-    v.add_argument("--repo", required=True); v.add_argument("--csv", required=True)
+    v.add_argument("--repo", required=True)
+    v.add_argument("--csv", required=True)
     a = ap.parse_args()
     try:
         if a.mode == "scan":
-            result = scan_all_objects(a.repo, read_rules(a.rules))
+            result = scan_all_objects(a.repo, read_rules(a.rules), a.blob_ids_out)
         elif a.mode == "compare":
-            result = compare_trees(a.before, a.after, read_rules(a.rules), a.paths)
+            result = compare_trees(
+                a.before, a.after, read_rules(a.rules), a.paths, a.blob_ids
+            )
         else:
             result = preserve_members(a.repo, a.csv)
         print(json.dumps({"mode": a.mode, **result}, ensure_ascii=False))
@@ -723,16 +877,21 @@ if __name__ == "__main__":
 [System.IO.File]::WriteAllText($Verifier, $verifierSource, (New-Object System.Text.UTF8Encoding($false)))
 
 # Pre-scan the original backup. A zero-hit result means fingerprint coverage must be reconciled.
-$preScan = & python $Verifier scan --repo $Backup --rules $RulesFile
-Assert-GitExit 'pre-rewrite full-object fingerprint scan'
+$preScan = & python $Verifier scan --repo $Backup --rules $RulesFile --blob-ids-out $BlobIdsFile
+Assert-GitExit 'pre-rewrite full-object fingerprint and exact-blob scan'
 $preScan | Out-File (Join-Path $Evidence 'object-scan-before.json') -Encoding UTF8
 $preResult = $preScan | ConvertFrom-Json
-if ($preResult.hit_objects -lt 1) { throw 'STOP: pre-scan found no known fingerprint; reconcile fingerprint coverage before rewriting.' }
+if ($preResult.hit_objects -lt 1) { throw 'STOP: pre-scan found no known private path/fingerprint; reconcile coverage before rewriting.' }
+if ($preResult.matched_private_blobs -lt 17) { throw 'STOP: fewer than 17 exact archive/private-content Blobs were identified; reconcile private fingerprints and source coverage.' }
+$matchedBlobIds = @(Get-Content -LiteralPath $BlobIdsFile -Encoding ASCII)
+$missingChunkBlobIds = @($chunkBlobIds | Where-Object { $matchedBlobIds -notcontains $_ })
+if ($missingChunkBlobIds.Count -ne 0) { throw 'STOP: one or more of the 17 expected archive chunk Blobs are absent from the current mirror object scan.' }
 
 # E. One local rewrite: remove 24 paths and replace private fingerprints in blobs and commit/tag messages.
 $filterArgs = @(
     '--sensitive-data-removal', '--force', '--no-fetch',
     '--invert-paths', '--paths-from-file', $PathFile,
+    '--strip-blobs-with-ids', $BlobIdsFile,
     '--replace-text', $RulesFile,
     '--replace-message', $RulesFile
 )
@@ -780,7 +939,7 @@ foreach ($p in $purgePaths) {
 if ($remainingPaths -ne 0) { throw 'STOP: one or more restricted paths remain in ref history.' }
 
 # H. Compare every ref tip tree, scan every object, and verify all 650 safe members.
-$treeResultText = & python $Verifier compare --before $Backup --after $Mirror --rules $RulesFile --paths $PathFile
+$treeResultText = & python $Verifier compare --before $Backup --after $Mirror --rules $RulesFile --paths $PathFile --blob-ids $BlobIdsFile
 if ($LASTEXITCODE -ne 0) { throw 'STOP: ref-tip tree comparison failed.' }
 $treeResultText | Out-File (Join-Path $Evidence 'ref-tip-tree-comparison.json') -Encoding UTF8
 $treeResult = $treeResultText | ConvertFrom-Json
@@ -802,7 +961,7 @@ $postScan = & python $Verifier scan --repo $Mirror --rules $RulesFile
 Assert-GitExit 'post-rewrite full-object fingerprint scan'
 $postScan | Out-File (Join-Path $Evidence 'object-scan-after.json') -Encoding UTF8
 $postResult = $postScan | ConvertFrom-Json
-if ($postResult.hit_objects -ne 0) { throw 'STOP: private fingerprints remain in the complete Git object database.' }
+if ($postResult.hit_objects -ne 0 -or $postResult.matched_private_blobs -ne 0) { throw 'STOP: private paths, fingerprints, or exact-content blobs remain in the complete Git object database.' }
 
 # I. LFS after-check. Keep orphaned LFS IDs as local evidence; do not delete or upload them.
 $LfsAfter = & git -C $Mirror lfs ls-files --all --long 2>&1
@@ -825,6 +984,7 @@ $orphanCount = if (Test-Path -LiteralPath $orphanFile) {
 
 # Confirm the remote did not drift while the local rewrite was running.
 Assert-RefMapEqual $remoteBefore (Get-RemoteRefMap) 'remote-after-local-rewrite'
+Assert-RefMapEqual $remoteBefore (Get-GitHubApiRefMap) 'GitHub-API-after-local-rewrite'
 
 @"
 stage_a2_local_rewrite=COMPLETED
@@ -832,7 +992,9 @@ remote_push=NOT_RUN
 restricted_paths_expected=24
 restricted_paths_remaining=$remainingPaths
 private_fingerprint_count=$($fingerprints.Count)
-private_fingerprint_hits_after=$($postResult.hit_objects)
+private_fingerprint_and_path_hits_after=$($postResult.hit_objects)
+private_exact_blob_hits_after=$($postResult.matched_private_blobs)
+private_blob_alias_tree_entries_removed=$($treeResult.removed_private_blob_alias_entries)
 preservation_members_expected=650
 preservation_members_matched=$($preserveResult.matched)
 tree_comparison_unexpected=$($treeResult.unexpected_tree_changes)
@@ -849,20 +1011,20 @@ Write-Host 'Do not upload private rules, purge paths, preservation CSV, raw LFS 
 
 上面PowerShell会在Work目录生成一个仅本地使用的Python标准库验证器。它执行三项检查：
 
-1. 使用git cat-file --batch-all-objects --batch逐对象读取对象数据库中的blob、commit、tree、tag内容，按字节流扫描全部私有指纹；该范围不局限于git rev-list --objects --all可达对象。扫描输出只含对象总数和命中对象数，不输出指纹值或对象ID。
-2. 对每个原始/改写ref tip执行git ls-tree -r -z比较。允许的差异只有24条指定路径删除，以及旧blob确实包含私有指纹、改写blob已替换且不再含指纹的文件。新增文件、非预期内容变化、ref名变化均失败。
+1. 使用git cat-file --batch-all-objects --batch逐对象读取对象数据库中的blob、commit、tree、tag内容；扫描所有私有路径/指纹文本，并对每个Blob计算SHA-256、同时核对Git Blob SHA。17个分块的Git Blob SHA-1与SHA-256必须逐一命中原始镜像对象库，并被加入strip-blobs-with-ids输入。按匹配结果生成仅本地使用的私有Blob ID清单，供git-filter-repo的--strip-blobs-with-ids精确剔除重复内容。该范围不局限于git rev-list --objects --all可达对象；输出只含对象总数、命中数和匹配Blob数量，不输出指纹值、路径或对象ID。
+2. 对每个原始/改写ref tip执行git ls-tree -r -z比较。允许的差异只有24条指定路径删除、经内容SHA-256/Git Blob SHA确认的私有重复Blob别名删除，以及旧Blob中的私有路径/指纹文本被精确替换。新增文件、非预期内容变化、ref名变化均失败。
 3. 对650条保全清单逐项查找历史提交中的同路径blob，并核对字节数与SHA-256；任一成员缺失或不一致即失败。
 
 ### 9.4 Stage A2通过标准与停止条件
 
 只有以下条件全部满足，才可将Stage A2标记为本地PASS：
 
-- 改写前refs快照与冻结窗口内远端refs完全对应；标签为0，所有PR refs均已抓取。
-- 7条受限来源路径和17个归档分块路径在所有refs历史中均无记录。
+- 改写前refs快照与冻结窗口内GitHub API和git ls-remote完全对应；仓库必须为Private，标签为0，所有PR refs均已抓取。
+- 7条受限来源/派生路径和17个归档分块路径在所有refs历史中均无记录；17个分块的Git Blob SHA-1与SHA-256均在原始镜像逐项命中、在改写后全对象库中逐项零命中；24条路径文本在改写后全部Git对象（含commit/tag/tree/blob）中零命中。
 - 650个非受限成员全部同路径、同字节数、同SHA-256。
-- 所有refs tip Tree比较无非预期变化；仅允许24条受限路径删除和私有指纹替换。
+- 所有refs tip Tree比较无非预期变化；仅允许24条受限路径删除、精确私有Blob别名删除和私有路径/指纹文本替换。
 - git fsck --full --no-reflogs --unreachable无unreachable/dangling对象。
-- git cat-file --batch-all-objects --batch全对象扫描的私有指纹命中数为0。
+- git cat-file --batch-all-objects --batch全对象扫描的私有路径/指纹文本命中数为0，且按SHA-256/Git Blob SHA识别的精确私有内容Blob命中数为0。
 - Git LFS全历史清单、各ref的git lfs fsck --objects --pointers和orphaned_lfs_objects均已检查；若存在LFS orphan，保留本地清单并列为GitHub Support处理项，不得自行推断服务器端已删除。
 - changed-refs、ref-map、commit-map、first-changed-commits、原始/改写refs快照、树比较摘要、650成员摘要、对象扫描摘要和LFS证据均已保存在本地受限目录。
 
