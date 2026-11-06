@@ -4493,7 +4493,7 @@
         "absolute_rate_ge": {
           "anyOf": [
             {
-              "exclusiveMinimum": 0,
+              "exclusiveMinimum": 0.0,
               "type": "number"
             },
             {
@@ -4677,7 +4677,7 @@
         "ul_value": {
           "anyOf": [
             {
-              "exclusiveMinimum": 0,
+              "exclusiveMinimum": 0.0,
               "type": "number"
             },
             {
@@ -10273,6 +10273,6 @@
     }
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:functional-medicine:contracts:1.4.0-candidate.3",
+  $id": "urn:functional-medicine:contracts:1.4.0-candidate.3",
   "title": "Functional medicine agent candidate core contracts"
-}
+}
