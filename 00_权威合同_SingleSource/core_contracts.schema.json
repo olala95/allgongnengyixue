@@ -4479,7 +4479,7 @@
         "absolute_rate_ge": {
           "anyOf": [
             {
-              "exclusiveMinimum": 0.0,
+              "exclusiveMinimum": 0,
               "type": "number"
             },
             {
@@ -4663,7 +4663,7 @@
         "ul_value": {
           "anyOf": [
             {
-              "exclusiveMinimum": 0.0,
+              "exclusiveMinimum": 0,
               "type": "number"
             },
             {
@@ -7789,7 +7789,8 @@
         "blocking_path": {
           "anyOf": [
             {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             },
             {
               "type": "null"
@@ -8495,6 +8496,12 @@
           ],
           "default": null,
           "title": "Credential Verification Ref"
+        },
+        "tech_status": {
+          "const": "PASS",
+          "default": "PASS",
+          "title": "Tech Status",
+          "type": "string"
         }
       },
       "required": [
@@ -8510,7 +8517,43 @@
         "requesting_organization_ref"
       ],
       "title": "ReviewWorkItem",
-      "type": "object"
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "ASSIGNED",
+                  "IN_REVIEW",
+                  "WAITING_FOR_INFO",
+                  "PAUSED"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "assigned_actor_ref",
+              "credential_verification_ref"
+            ],
+            "properties": {
+              "assigned_actor_ref": {
+                "$ref": "#/$defs/ActorRef"
+              },
+              "credential_verification_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^\\\\S+$"
+              }
+            }
+          }
+        }
+      ]
     },
     "RouterInput": {
       "additionalProperties": false,
@@ -9483,7 +9526,9 @@
             "type": "string"
           },
           "title": "Domain Coverage",
-          "type": "array"
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true
         },
         "m07_recalculation_receipt_ref": {
           "anyOf": [
