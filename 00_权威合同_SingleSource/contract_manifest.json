@@ -109,17 +109,17 @@
     {
       "path": "core_contracts.schema.json",
       "bytes": 273862,
-      "sha256": "ff147132425650b3541419954fa5971ab577b122580940ffe50363db6cf8b798"
+      "sha256": "28ecf96d700eaa10ed18da75377d3ac61702e97a78dc4d8357594cc2faba09bc"
     },
     {
       "path": "core_contracts.sql",
-      "bytes": 173102,
-      "sha256": "8b4b00046ba91dd85203e84f6ceafbd7be6b8c83e322974edaa4e7fe00318ef5"
+      "bytes": 0,
+      "sha256": "2d59ac3b8198b7bbcc1d905f3c815211d12afc3fb6ecaf749c6d685a8c132333"
     },
     {
       "path": "core_schemas.py",
       "bytes": 91789,
-      "sha256": "e26f283f67e228a531729dc860bab94f3b3392d9cbd60494130cbf20093a13fd"
+      "sha256": "024b71fce2148b31cbec8aa6b325af538e1e5431e472751dbe52ddf48f84c0d7"
     },
     {
       "path": "deep_patch_extensions.fragment.sql",
