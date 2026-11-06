@@ -16,7 +16,7 @@ cleanup() {
 trap cleanup EXIT
 stop() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
 
-[[ "$mode" == check || "$mode" == install || "$mode" == start ]] || stop 'Use check, install, or start.'
+[[ "$mode" == check || "$mode" == install || "$mode" == prepare || "$mode" == register || "$mode" == start ]] || stop 'Use check, install, prepare, register, or start.'
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || stop 'Use an x64 Linux guest or dedicated Linux test machine.'
 [[ "$EUID" -ne 0 ]] || stop 'Run as a dedicated non-root test user; do not use sudo bash.'
 [[ -r /etc/os-release ]] || stop 'Cannot identify Linux distribution.'
@@ -75,22 +75,44 @@ PY
   exec ./run.sh
 fi
 
-[[ ! -e "$runner_dir" ]] || stop 'Runner directory already exists. Review it; use start to reuse this repository registration.'
-printf 'INSTALL: this must be an isolated test guest, without production credentials or Judge-private files.\n'
-sudo -v
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl git tar python3 python3-venv docker.io postgresql-client
-if ! docker info >/dev/null 2>&1; then
-  sudo systemctl start docker || stop 'Start the local Linux Docker engine, then rerun install.'
-fi
-if ! docker info >/dev/null 2>&1; then
-  printf '\nDocker group membership grants control equivalent to root inside this guest.\n'
-  printf 'Only continue for the dedicated test user in this isolated guest.\n'
-  read -r -p 'Type ALLOW_DOCKER_ACCESS to add this user to the docker group: ' consent
-  [[ "$consent" == ALLOW_DOCKER_ACCESS ]] || stop 'Docker permission change was not authorized.'
-  sudo usermod -aG docker "$(id -un)"
-  printf 'Group membership updated. Sign out of this Linux guest and sign in again, then rerun install.\n'
+if [[ "$mode" == register ]]; then
+  [[ -x "$runner_dir/config.sh" && ! -e "$runner_dir/.runner" ]] || stop 'Use a prepared, unregistered Runner directory.'
+  [[ -x "$HOME/ci-python/bin/python" ]] || stop 'The dedicated Python 3.12 virtual environment must be provisioned first.'
+  export PATH="$HOME/ci-python/bin:$PATH"
+  export RUNNER_TOOL_CACHE="$HOME/tool-cache"
+  python -I -c 'import sys; assert sys.version_info[:2] == (3,12), "CI requires Python 3.12"'
+  check_tools
+  check_docker
+  printf 'Use only the one-hour registration token for https://github.com/%s.\n' "$repo"
+  read -r -s -p 'Repository Runner registration token (hidden): ' registration_token
+  printf '\n'
+  [[ -n "$registration_token" ]] || stop 'Registration token is empty.'
+  cd "$runner_dir"
+  ./config.sh --unattended --url "https://github.com/$repo" --token "$registration_token" \
+    --name "fm-ci-$(hostname | tr -cd 'A-Za-z0-9-' | cut -c1-32)" --labels fm-ci --work _work
+  unset registration_token
+  touch "$runner_dir/.ready"
+  printf 'REGISTERED_FOR_REPOSITORY: the VM systemd path unit may now start the Runner. Verify Online/Idle separately.\n'
   exit 0
+fi
+
+[[ ! -e "$runner_dir" ]] || stop 'Runner directory already exists. Review it; use start to reuse this repository registration.'
+printf 'PREPARE: this must be an isolated test guest, without production credentials or Judge-private files.\n'
+if [[ "$mode" == install ]]; then
+  sudo -v
+  sudo apt-get update
+  sudo apt-get install -y ca-certificates curl git tar python3 python3-venv docker.io postgresql-client
+  if ! docker info >/dev/null 2>&1; then
+    sudo systemctl start docker || stop 'Start the local Linux Docker engine, then rerun install.'
+  fi
+  if ! docker info >/dev/null 2>&1; then
+    printf '\nDocker group membership grants control equivalent to root inside this guest.\n'
+    read -r -p 'Type ALLOW_DOCKER_ACCESS to add this dedicated guest user to docker: ' consent
+    [[ "$consent" == ALLOW_DOCKER_ACCESS ]] || stop 'Docker permission change was not authorized.'
+    sudo usermod -aG docker "$(id -un)"
+    printf 'Sign out of the Linux guest and sign in again before continuing.\n'
+    exit 0
+  fi
 fi
 check_tools
 check_docker
@@ -123,6 +145,11 @@ printf '%s  %s\n' "$asset_sha" "$scratch_dir/runner.tar.gz" | sha256sum --check 
 mkdir -m 700 "$runner_dir"
 tar -xzf "$scratch_dir/runner.tar.gz" -C "$runner_dir"
 cd "$runner_dir"
+if [[ "$mode" == prepare ]]; then
+  ./bin/Runner.Listener --version
+  printf 'RUNNER_PREPARED_NOT_REGISTERED: preinstalled VM dependencies; no sudo, no token or service changes.\n'
+  exit 0
+fi
 sudo ./bin/installdependencies.sh
 printf '\nIn your normal signed-in browser, open this repository: Settings > Actions > Runners > New self-hosted runner > Linux > x64.\n'
 printf 'Copy only the short-lived registration token from its configuration command. Never paste a PAT, password, or token into chat.\n'

@@ -43,7 +43,7 @@ jobs:
        !(github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/self-hosted-runner-20261106' && github.event.pull_request.user.login == github.repository_owner) ||
        inputs.runner_target == 'self-hosted')
     name: PG16 DDL, permissions, transaction, idempotency and concurrency
-    runs-on: ${{ fromJSON(inputs.runner_target == 'self-hosted' && '["self-hosted","Linux","X64","fm-ci"]' || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON((inputs.runner_target == 'self-hosted' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/local-main-readiness-20261106' && github.event.pull_request.user.login == github.repository_owner)) && '["self-hosted","Linux","X64","fm-ci"]' || '"ubuntu-latest"') }}
     timeout-minutes: 20
     services:
       postgres:
@@ -69,15 +69,17 @@ jobs:
     steps:
       - name: Checkout candidate
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Install PostgreSQL client
-        if: inputs.runner_target != 'self-hosted'
+        if: runner.environment != 'self-hosted'
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
 
       - name: Verify PostgreSQL client on the self-hosted machine
-        if: inputs.runner_target == 'self-hosted'
+        if: runner.environment == 'self-hosted'
         run: |
           command -v psql
           command -v pg_isready

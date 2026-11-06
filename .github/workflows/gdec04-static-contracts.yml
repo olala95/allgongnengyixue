@@ -20,12 +20,15 @@ permissions:
 jobs:
   static-contracts:
     name: Validate GDEC-04 schemas, fixtures, matrix and ownership guards
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/local-main-readiness-20261106' && github.event.pull_request.user.login == github.repository_owner) && '["self-hosted","Linux","X64","fm-ci"]' || '"ubuntu-latest"') }}
     timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Python
+        if: runner.environment != 'self-hosted'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -49,12 +52,15 @@ jobs:
 
   synthetic-reference-model:
     name: Run the independent 40-case synthetic reference-model suite
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/local-main-readiness-20261106' && github.event.pull_request.user.login == github.repository_owner) && '["self-hosted","Linux","X64","fm-ci"]' || '"ubuntu-latest"') }}
     timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Python
+        if: runner.environment != 'self-hosted'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -78,7 +84,7 @@ jobs:
 
   pg16-candidate-regression:
     name: Run disposable PostgreSQL 16 SingleSource and GDEC-04 regression
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/local-main-readiness-20261106' && github.event.pull_request.user.login == github.repository_owner) && '["self-hosted","Linux","X64","fm-ci"]' || '"ubuntu-latest"') }}
     timeout-minutes: 15
     services:
       postgres:
@@ -88,7 +94,7 @@ jobs:
           POSTGRES_PASSWORD: gdec04_ci_ephemeral_only
           POSTGRES_DB: fm_v14_synthetic_gdec04_ci
         ports:
-          - 5432:5432
+          - 127.0.0.1:5432:5432
         options: >-
           --health-cmd "pg_isready -U postgres -d fm_v14_synthetic_gdec04_ci"
           --health-interval 5s
@@ -104,6 +110,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Prepare execution evidence
         run: |
           mkdir -p gdec04-pg16-evidence
