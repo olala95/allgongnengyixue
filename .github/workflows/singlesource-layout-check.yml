@@ -248,14 +248,10 @@ jobs:
   m16-production-gate-invariant:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout candidate
+      - name: Checkout candidate and base history
+        with:
+          fetch-depth: 0
         uses: actions/checkout@v4
-      - name: Fetch PR base commit only (no history)
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          git fetch --no-tags --depth=1 origin "$BASE_SHA"
       - name: Ensure m16_release_active is unchanged from PR base
         if: github.event_name == 'pull_request'
         env:
