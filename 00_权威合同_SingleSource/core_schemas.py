@@ -1726,7 +1726,7 @@ class TechVerificationReceipt(Contract):
     planner_actor_ref: ActorRef
     implementation_release_ref: OpaqueValue
     independent_validation_evidence_ref: OpaqueValue
-    domain_coverage: tuple[HealthDomain, ...]
+    domain_coverage: tuple[HealthDomain, ...] = Field(min_length=1, json_schema_extra={'uniqueItems': True})
     m07_recalculation_receipt_ref: UUID | None = None
     m08_rule_eval_receipt_ref: OpaqueValue
     assertions: tuple[M17TechAssertion, ...] = Field(min_length=1)
@@ -1753,7 +1753,12 @@ class ReviewWorkItem(Contract):
                 'required': ['assigned_actor_ref','credential_verification_ref'],
                 'properties': {
                     'assigned_actor_ref': {'$ref': '#/$defs/ActorRef'},
-                    'credential_verification_ref': {'type': 'string', 'minLength': 1, 'maxLength': 128, 'pattern': r'^\\S+    contract_kind: Literal['M17_REVIEW_WORK_ITEM'] = 'M17_REVIEW_WORK_ITEM'
+                    'credential_verification_ref': {'type': 'string', 'minLength': 1, 'maxLength': 128, 'pattern': r'^\S+$'}
+                }
+            }
+        }]
+    })
+    contract_kind: Literal['M17_REVIEW_WORK_ITEM'] = 'M17_REVIEW_WORK_ITEM'
     work_item_ref: UUID
     tenant_id: UUID
     subject_person_id: UUID
@@ -1761,7 +1766,7 @@ class ReviewWorkItem(Contract):
     tech_verification_receipt_ref: UUID
     state: Literal['QUEUED','ASSIGNED','IN_REVIEW','WAITING_FOR_INFO','PAUSED','CLOSED','CANCELLED']
     work_item_version: Annotated[int, Field(ge=1)]
-    required_roles: tuple[OpaqueValue, ...] = Field(min_length=1)
+    required_roles: tuple[OpaqueValue, ...] = Field(min_length=1, json_schema_extra={'uniqueItems': True})
     domain_scope: tuple[HealthDomain, ...] = Field(min_length=1, json_schema_extra={'uniqueItems': True})
     requesting_organization_ref: OpaqueValue
     assigned_actor_ref: ActorRef | None = None
