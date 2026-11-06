@@ -1197,3 +1197,15 @@ MedRAGChecker 思想必须落实到 claim-level 的原子主张、证据片段�
 - PR分支全量文件索引必须以cleanup最新索引为底稿，再合入四份候选模块规格的实际字节数和本交叉核对件；不得覆盖cleanup最新workflow/Runbook行。
 - 当前PR #21仍未执行PG16数据库验收。静态检查通过也不能代替M02/M04/M16/M17正向、负向、并发、权限测试。
 
+
+
+### 11.11 PR #21 当前 head 的 CI 证据
+
+- 当前 PR #21 head：e02ba792b5b194df8b05ac1f6d3faa77f69055fa；cleanup base：7e8ff1533faa7f6996f73ea6af54cd9aae7cfae2；compare ahead 55 / behind 0；PR 仍 Draft。
+- PR #21 变更文件为 6 个：全量文件索引、M02/M04/M16/M17 四份候选规格、本文交叉核对件。PR 分支 workflow 与 cleanup base workflow Blob 相同，PR #21 没有修改 workflow；SingleSource SQL/Python/Schema/Ownership/Manifest 均未修改。
+- 当前 head 对应 workflow run #159，两个 Job 均 FAILURE：static-layout-manifest-security、m16-production-gate-invariant。Job logs 通过 GitHub API 返回 404，不能声称已读取具体 runner traceback。
+- static-layout 的失败原因已由 workflow 源码和 Git tree 独立确认：唯一权威源扫描对 contract_manifest.json 使用 root.rglob(name)，实际找到两个文件：根目录 00_权威合同_SingleSource/contract_manifest.json，以及 pack00_执行回执_20261102/metadata_before/contract_manifest.json。后者是历史审计快照，不是活跃权威源。当前 workflow 未排除 metadata_before，故唯一源断言会误报。应在 cleanup base 的 CI workflow 单独修复扫描范围；不能删除历史快照，也不能在 PR #21 中把历史文件当作第二套活跃合同。
+- m16-production-gate-invariant Job 当前仍失败，但日志不可读取。独立核对确认 candidate/base 的 core_contracts.sql Blob 都是 9780e05fb799fe2633c1335a1864c13984c9d669，m16_release_active 定义数量均为 1，规范化函数体一致。因此当前失败不能归因于 PR #21 修改了 SQL；可能涉及 base SHA fetch、Issue #20 Owner marker 读取或 runner 步骤，必须取得实际日志后才能定因。
+- 当前 workflow 已有 issues: read 和 Issue #20 分阶段 CR marker；Issue #20 仍 CR_NOT_APPROVED。不得为了通过 CI 修改 m16_release_active 或伪造 Owner marker。
+- 文件索引路径集合和字节数已独立比对：491 个仓库文件全部被索引，无缺失/陈旧/大小不匹配；SingleSource Manifest 25 个文件与实际文件集合/字节数一致。该静态核对不能替代 workflow 全量 Python 单测和实际 SQL 验收。
+- 合并准入仍 BLOCKED。需先在 cleanup base 单独修正 CI false-positive / runner base-check 问题，再重跑当前 PR head 的全部 CI；随后取得 CR/Owner 决议和真实合成 PG16 证据。
