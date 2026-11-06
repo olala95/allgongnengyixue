@@ -331,7 +331,6 @@ P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖�
 | DEC-M04-04 | M04超时、重试、Attempt与Checkpoint如何继承PR #21合同 | M04/M00/M05 | 复用m04_tool_invocations与M04-CR-06候选；不建第二调用账本 | PROPOSED |
 | DEC-M04-05 | CheckpointStorePort/TaskCheckpoint正文Owner、物理存储与事务边界如何裁决 | M04/M00 | M04为候选Owner；M00拥有Worker Lease/Fencing/WorkAvailable；不建立第二M00 Checkpoint表；需共同CR/Owner签核 | UNRESOLVED |
 | DEC-M04-06 | m04_tool_invocations.idempotency_key的唯一性作用域、同Key异参、并发重试和M05 Receipt复用规则 | M04/M05/M00 | 与PR #21 M04-C02一致：当前基线先检测重复写入风险；批准实施唯一约束/幂等Port后再验收一次逻辑调用；需Owner/CR裁决及并发PG16测试 | UNRESOLVED |
-| DEC-M04-05 | CheckpointStorePort/TaskCheckpoint正文Owner、物理存储与事务边界如何裁决 | M04/M00 | M04为候选Owner；M00拥有Worker Lease/Fencing/WorkAvailable；不建立第二M00 Checkpoint表；需共同CR/Owner签核 | UNRESOLVED |
 
 ### 3.3 一人推进时的可落地审批组织
 
@@ -363,7 +362,6 @@ P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖�
 | M04-CR-06 | 候选跨边界持久化裁决，未签核 | Checkpoint/Lease边界可作设计参考，不能直接开发放行；DEC-M04-05 Owner/事务边界未决 |
 | DEC-M04-05 CheckpointStorePort Owner/物理存储/事务边界 | M04候选Owner；M04/M00共同决议与CR未签核；UNRESOLVED / BLOCKED |
 | DEC-M04-06 idempotency_key作用域/并发/Receipt复用 | 当前idempotency_key无UNIQUE；外部副作用幂等合同未签核；UNRESOLVED / BLOCKED |
-| DEC-M04-05 CheckpointStorePort Owner/物理存储/事务边界 | M04候选Owner；M04/M00共同决议与CR未签核；UNRESOLVED / BLOCKED |
 | M17 M04Runtime/Checkpoint/Attempt ReadPort字段合同 | PR #21目前只列对象级M04RuntimeReadPort/M04InvocationReadPort；当前SQL缺Checkpoint正文/版本/CAS和Attempt事件表；完整独立验证BLOCKED |
 
 说明：M04-CR-06的跨边界持久化补充候选曾出现在`research/full-agent-technology-transfer-v1`分支的审阅资料中；当前main未提供其正式签核证据。不得把分支候选或PR文本当作已批准的main合同。
@@ -382,7 +380,6 @@ P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖�
 | M04/M00原子唤醒交接 | M04/M00 | Inbox Receipt、TaskWakeup和WorkAvailable Outbox的事务边界 | DEV04/DEV05、M04 Port、PG16测试 |
 | M04/M00 CheckpointStorePort Owner/物理存储决议 | M04/M00 | TaskCheckpoint正文Owner、存储位置、版本CAS和Worker提交事务边界 | DEC-M04-05、M04-CR-06、DEV05、Owner签核及PG16并发测试 |
 | M04/M05 idempotency_key与Receipt复用决议 | M04/M05/M00 | 同Key异参、并发重复、UNKNOWN重试、唯一键范围和外部副作用一次性；基线缺陷检测映射PR #21 M04-C02 | DEC-M04-06、M05 Receipt/UNKNOWN合同、PG16并发与重放测试 |
-| M04/M00 CheckpointStorePort Owner/物理存储决议 | M04/M00 | TaskCheckpoint正文Owner、存储位置、版本CAS和Worker提交事务边界 | DEC-M04-05、M04-CR-06、DEV05、Owner签核及PG16并发测试 |
 | M05 Receipt/UNKNOWN查询 | M05/M04 | Receipt读取、对账、UNKNOWN恢复及不可盲重发 | M05规格、M04工具合同、SingleSource |
 | M17 90天独立Judge与专业盲审 | M17/EVAL | 真值隔离、只读观察、专业盲审、结果签名和证据保留 | M17规格、部署隔离矩阵、Judge权限合同 |
 | M03候选生命周期与可信度/纠正合同 | M03/M02/M01 | 抽取来源、候选状态、核验状态、用户纠正、Owner Receipt、过期/冲突/替代链 | M03候选规格、MemoryCandidate DTO、M03 field map（仅审批后） |
