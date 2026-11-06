@@ -19,6 +19,7 @@
 | 文件 | cleanup Git blob SHA | 字节数 |
 |---|---|---:|
 | `core_schemas.py` | `476dbdf8fbb4c967eb50750eeb5a0d6594300052` | 89,464 |
+| `deep_patch_models.py` | `9b7ca9d61f50c56b4bdeffad9e41f0a152eff0f9` | 15,449 |
 | `core_contracts.sql` | `9780e05fb799fe2633c1335a1864c13984c9d669` | 169,220 |
 | `core_contracts.schema.json` | `ceb14224431c40e665dd8c03223696c9833626ac` | 273,042 |
 | `ownership_registry.json` | `fa192869c6358d1cf28e81db3a54b6f4dbd9c4e7` | 38,595 |
@@ -33,7 +34,7 @@
 - 当前 M16、M17 module additions 均为 `S1_NOT_APPROVED`，`production_enabled=false`。
 - R03-CR-01 / Issue #18、R03-CR-04 / Issue #19、R03-CR-07 / Issue #20 均未批准。
 - PR #17（cleanup 物理归位）及 PR #21 均未合并。
-- 本次只读检查了 Python、SQL、Schema、Registry、Manifest、已有测试和私有 Judge 仓库目录/README/Manifest；没有读取、复制或公开私有 Oracle 内容及其指纹。
+- 本次只读检查了 core_schemas.py、deep_patch_models.py、SQL、Schema、Registry、Manifest、已有测试和私有 Judge 仓库目录/README/Manifest；没有读取、复制或公开私有 Oracle 内容及其指纹。
 - 没有执行 PG16。当前执行环境没有 `psql`、`postgres` 或 Docker；cleanup 仓库也没有 PG16 Actions 工作流，只有 SingleSource layout/link 检查工作流。
 
 ---
@@ -302,7 +303,7 @@ After：增加严格 DTO 与 SQL 对齐；保持当前 SQL 的唯一键、node_c
 | M04-N06 | 负向 | M16 结果 TRUNCATED/TIMEOUT/WAIT_RELEASE 或 request/result hash 不匹配 | 不得 HIGH，不得持久化为完整路径证据 |
 | M04-N07 | 负向 | M05 通用 Receipt ref 与 M16 领域 result ref 混用 | DTO/Port 拒绝 |
 | M04-C01 | 并发 | 两事务同时创建同一 hypothesis/version assessment | PK/CAS 保证只产生一个有效版本 |
-| M04-C02 | 并发 | 同一 invocation 并发重复提交 | 幂等唯一键只允许一个逻辑调用 |
+| M04-C02 | 并发 | 同一 invocation 并发重复提交相同 idempotency_key | 当前 SQL 无 idempotency_key UNIQUE，基线需先暴露重复写入风险；批准并实施唯一约束/幂等 Port 后才可只产生一个逻辑调用 |
 | M04-C03 | 并发 | M02 分组规则升级与 M04 assessment 写入同时发生 | assessment 只能绑定一个确定 rule_version；旧版本不被覆盖 |
 | M04-C04 | 并发 | M16 Release 撤回与 M04 assessment 写入并发 | 按受控快照/事务语义阻止使用失效 Release，并追加重评估事件 |
 
@@ -946,3 +947,225 @@ Schema 验收必须包括：
 9. 全部证据通过后，才由相应 Owner 决定 PR 是否转 Ready、合并及是否允许后续开发准入。
 
 **最终结论：** 本文已完成基于 cleanup 唯一基线的字段差异识别与变更提案；CR 仍未批准，权威源修改未实施，PG16 真实验收未执行。不得将本文件状态提升为 IMPLEMENTED / ACCEPTED / PRODUCTION。
+
+
+---
+
+## 11. 字段类型、SQL 有效约束与跨模块遗漏的第二轮核对
+
+本节补充原有字段名映射中尚未完整表达的 SQL 类型、NULL/default/generated/CHECK/UNIQUE/FK 语义，以及会影响真实执行的差异。基线固定为 cleanup tip 39180a93c89a5aad3f057075f5d45ea1002fc774；所有 After 仍为候选，不改变权威源。
+
+### 11.1 Python/Schema 实际导出链
+
+1. core_schemas.py 不是唯一 Python 模型源；它从 deep_patch_models.py 导入 TelemetryBatch、TelemetryAggregateProposal、TelemetryPoint（嵌套）、PhysiologicalContext、Tier2BConfirmation 等。
+2. deep_patch_models.py 已在当前 Manifest.files 中登记，Git Blob SHA 为 9b7ca9d61f50c56b4bdeffad9e41f0a152eff0f9，Manifest SHA-256 为 03830b52566d4fcb12c1ed72181cf42c686d0299095a42fb0defb93f2571bc6a，字节数 15,449。
+3. 现有 94 个 Schema defs / Manifest models 包含 deep_patch_models 导入模型；不能把 TelemetryBatch、TelemetryPoint 误判为不存在，也不能只扫描 core_schemas.py 的 class 声明。
+4. Python→Schema 一致性测试必须通过 core_schemas.py 的真实导出入口加载所有 import，校验导出模型集合、字段、默认值、Literal、嵌套引用及 public union visibility。
+
+### 11.2 M02 类型/约束遗漏
+
+#### A. FactVersion SQL 类型补录
+
+原 2.1 已列出字段名，本表补充 SQL 类型和列约束。所有原字段均保持原类型/约束，不提出无必要的类型重写。
+
+| 字段组 | cleanup SQL Before |
+|---|---|
+| 身份/版本 | tenant_id uuid NN；subject_person_id uuid NN；fact_id uuid NN；fact_version_id uuid NN；version_no bigint NN CHECK > 0；expected_version bigint NN CHECK >= 0 |
+| discriminator/来源 | record_kind text NN DEFAULT FACT CHECK = FACT；fact_type text NN enum CHECK；metric_code/source_ref/source_context_ref text NN；source_tier text NN enum CHECK；source_weight numeric(3,2) GENERATED ALWAYS AS (...) STORED |
+| 来源审计 | source_origin/ingestion_method/source_check_state/asserted_by_actor_ref/recorded_by_actor_ref/submitted_by_actor_ref text NN；professional_review_ref text NULL |
+| 时间 | effective_time timestamptz NULL；effective_date date NULL；effective_time_precision text NN；effective_period text NULL；recorded_time timestamptz NN DEFAULT clock_timestamp()；valid_from/valid_until timestamptz NULL |
+| TTL/值 | ttl_policy_ref uuid NULL；raw_value/raw_unit text NULL；normalized_value numeric NULL；normalized_unit/unit_dictionary_version text NULL；missing_reason text NULL |
+| HFG/面板 | hfg_decision_ref uuid NN；decision_outcome text NN DEFAULT ACCEPTED CHECK = ACCEPTED；panel_group_ref/assay_method_code text NULL |
+| 参考区间 | lab_ref_low/lab_ref_high/functional_opt_low/functional_opt_high numeric NULL；abnormal_flag text NULL enum CHECK |
+| 结构化内容 | structured_payload_json jsonb NN DEFAULT {}；physiological_context/tier2b_confirmation jsonb NULL；observation_granularity text NN DEFAULT DISCRETE enum CHECK；aggregation_receipt_ref text NULL；payload_schema_ref text NN；payload jsonb NN DEFAULT {"record_kind":"FACT"} |
+
+关键表约束：PK (tenant_id,fact_version_id)；UNIQUE (tenant_id,fact_id,version_no)；UNIQUE (tenant_id,fact_version_id,subject_person_id)；FK 绑定 fact_heads、HFG decision、freshness policy；valid_from/valid_until、effective_time_precision、source_tier、normalization/missing_reason、numeric finite、reference interval、structured payload、Tier2B evidence 等 CHECK 必须原样保留。
+
+SQL-only 字段的完整分层：
+- expected_version：CAS 写命令字段，不属于不可变事实 DTO。
+- source_weight：数据库生成列，不由 Python/LLM 写入。
+- decision_outcome：固定 ACCEPTED 的 DB invariant，不是用户可提交字段。
+- payload：兼容信封；必须证明其与 structured_payload_json 的单一事实正文关系，不能形成第二个事实真源。
+- Python-only contract_kind：JSON Schema discriminator，不新增 SQL 列。
+
+#### B. FreshnessPolicy 的持久化映射不是一对一
+
+cleanup m02_freshness_policies 当前列为：
+- tenant_id uuid NN；
+- policy_id uuid NN；
+- metric_code/purpose/source_tier text NN；
+- policy_version bigint NN CHECK > 0；
+- ttl_seconds/half_life_seconds bigint NULL CHECK > 0；
+- no_expiry boolean NN DEFAULT false；
+- time_basis text NN DEFAULT PRECISE_SAMPLE CHECK PRECISE_SAMPLE/USER_CONFIRMATION；
+- approval_status text NN CHECK PROPOSED/APPROVED/REVOKED；
+- professional_approval_ref text NULL；
+- enabled boolean NN DEFAULT false。
+
+额外 CHECK：
+- USER_CONFIRMATION 只允许 TIER_2B_USER_CONFIRMED_REPORT + DELIVERY_GRADE_0_FOUNDATIONAL；
+- no_expiry 与 ttl_seconds NULL/非 NULL 必须一致；
+- enabled=true 必须 APPROVED 且 professional_approval_ref 非空；
+- source_tier 必须是受控枚举。
+
+当前 Python FreshnessPolicy 缺少 tenant_id 与 policy_version；Schema 因从 Python 导出也缺少这两项。After 不能简单把 FreshnessPolicy 当作完整 DB row。候选决议必须二选一：
+1. FreshnessPolicy 保持无租户的计算 DTO，新增 MODULE_INTERNAL FreshnessPolicyRecord 映射完整 SQL 行；或
+2. M02 Owner 明确 tenant_id 由受控 Port 注入、policy_version 只作为 DB metadata，并增加独立只读 Record DTO。
+迁移前需检查租户归属、policy_version 单调性、已启用策略是否具备批准引用；不得将历史 PROPOSED 策略自动升级为 APPROVED。
+
+#### C. M02 DB-only 物理对象字段
+
+| 表 | cleanup 字段/类型 | 所有权与映射 |
+|---|---|---|
+| m02_hfg_decisions | tenant_id/decision_id/subject_person_id/proposal_ref uuid；idempotency_key/request_hash/outcome/submitted_by_actor_ref text；recorded_time timestamptz | M02 DB record；request_hash 64 位 SHA；UNIQUE tenant+subject+idempotency_key；不是 M05 Receipt |
+| m02_fact_heads | tenant_id/subject_person_id/fact_id uuid；current_version_no bigint NN DEFAULT 0 CHECK >=0 | M02 CAS head；只允许 current_version_no 受控更新 |
+| m02_fact_lifecycle_events | tenant_id/subject_person_id/fact_version_id uuid；event_seq bigint identity；state/reason_ref text；recorded_time timestamptz | M02 append-only 生命周期记录 |
+| m02_fact_conflict_tickets | tenant_id/subject_person_id/conflict_ticket_id uuid；opened_at timestamptz；comparison_policy_ref text | M02 冲突工单记录 |
+| m02_fact_conflict_members | tenant_id/subject_person_id/conflict_ticket_id/fact_version_id uuid | M02 关系行；复合 FK 同时约束 ticket 与 fact 主体 |
+| m02_fact_conflict_decisions | tenant_id/subject_person_id/conflict_ticket_id/decision_id uuid；outcome/reviewer_ref/evidence_ref text；recorded_time timestamptz；decision_seq bigint identity | M02 append-only 冲突决定 |
+| m02_timeseries_telemetry | tenant_id/subject_person_id/batch_ref uuid；device_stream_ref/metric_code/unit/source_ref text；measured_at/received_at timestamptz；value numeric；quality_flag text | 对应 deep_patch_models.TelemetryBatch + TelemetryPoint；received_at SQL 默认；MISSING 必须 value IS NULL；不得写入 FactVersion 高频原始点 |
+| m02_panel_groups | tenant_id/subject_person_id uuid；panel_group_ref/source_report_ref/protocol_release_ref/panel_kind text | 面板/曲线分组；不是 ObservationGroup；当前没有独立 typed row model，须由 M02 Owner 决定 DB-only 或 MODULE_INTERNAL |
+
+#### D. ObservationGroup 候选列的类型锁定建议
+
+当前 2.2 只有字段名，缺少类型和列级约束。候选类型建议：
+- tenant_id/subject_person_id/observation_group_ref：uuid NOT NULL；
+- grouping_rule_version：bigint NOT NULL CHECK > 0；
+- grouping_rule_sha256：text NOT NULL CHECK 64 位小写 hex；
+- grouping_basis：text NOT NULL CHECK SPECIMEN_REF / COLLECTION_EVENT_REF / VERIFIED_SOURCE_CONTEXT；
+- source_identity_hmac：bytea NOT NULL CHECK octet_length=32；
+- source_identity_key_version：text NOT NULL；
+- verified_by_actor_ref：text NOT NULL；
+- verified_at/created_at：timestamptz NOT NULL，created_at DEFAULT clock_timestamp()；
+- Member.fact_version_id：uuid NOT NULL；assigned_by_actor_ref text NOT NULL；assigned_at timestamptz NOT NULL。
+
+HMAC 建议固定 HMAC-SHA-256，输入用长度前缀编码并包含域分离标签、tenant UUID、subject UUID、grouping_basis、identity_kind、canonical source identity。密钥只在 KMS/受控服务；不存明文身份、不把 HMAC 放入公共 Schema。source_identity_key_version 与 grouping_rule_version 分开锁定；轮换必须有可审计 re-key/alias，不允许双写形成两个独立组。以上 bytea 与编码规则仍需 M02/Security Owner 在 R03-CR-01 中确认，不能当作已批准 SQL。
+
+### 11.3 M04 实际 SQL 约束与遗漏
+
+#### A. M04 表字段类型/约束补录
+
+| 表 | 当前字段类型/约束摘要 |
+|---|---|
+| m04_tasks | tenant_id/subject_person_id/task_id/turn_id uuid NN；task_version bigint NN CHECK >0；complexity_level text NN CHECK L1/L2/L3；runtime_state text NN CHECK PEV 状态枚举；max_steps_per_turn integer NN DEFAULT 6 CHECK 1..6；steps_used integer NN DEFAULT 0 CHECK 0..max_steps；repair_count integer NN DEFAULT 0 CHECK 0..1；natural_language_question_rounds integer NN DEFAULT 0 CHECK 0..3；authorization_epoch bigint NN CHECK >0；checkpoint_ref/checkpoint_hash text NULL |
+| m04_clinical_hypotheses | tenant_id/subject_person_id/hypothesis_id/task_id uuid NN；hypothesis_version bigint NN CHECK >0；record_kind text NN DEFAULT HYPOTHESIS CHECK固定值；hypothesis_code/status text NN；knowledge_release_refs text[] NN；rule_release_ref text NN；created_at timestamptz NN DEFAULT clock_timestamp() |
+| m04_hypothesis_evidence | tenant_id/subject_person_id/hypothesis_id/fact_version_id uuid NN；hypothesis_version bigint NN；复合 FK 同时绑定 hypothesis 和 M02 fact |
+| m04_tool_invocations | tenant_id/subject_person_id/invocation_id/task_id/turn_id uuid NN；node_ref/tool_name/tool_version text NN；canonical_args_hash text NN CHECK 64 位小写 hex；node_call_number integer NN CHECK 1..3；idempotency_key text NN；receipt_ref text NULL；external_state text NN CHECK NOT_EXECUTED/IN_FLIGHT/SUCCEEDED/FAILED/UNKNOWN |
+| m04_pathway_hypothesis_assessments | tenant_id/subject_person_id/hypothesis_id uuid NN；hypothesis_version bigint NN；pathway_code/knowledge_release_ref/retrieval_receipt_ref/m08_rule_eval_receipt_ref text NN；graph_path_edge_refs uuid[] NN CHECK 非空；m07_ratio_receipt_refs text[] NN DEFAULT {}；evidence_tier/grade_level/abnormality_severity/confidence_band/intervention_target text NN enum；independent_observation_groups integer NN CHECK >0；alternative_explanation_refs text[] NN CHECK 非空；is_diagnosis boolean NN DEFAULT false CHECK false |
+
+#### B. 当前幂等性测试合同有一处错误，必须修正
+
+当前 m04_tool_invocations 的唯一约束是：
+- UNIQUE (tenant_id, task_id, turn_id, tool_name, tool_version, canonical_args_hash)
+- UNIQUE (tenant_id, task_id, turn_id, node_ref, node_call_number)
+
+当前没有 idempotency_key UNIQUE，也没有独立 idempotency registry。原 M04-C02 “幂等唯一键只允许一个逻辑调用”的通过标准不能写成当前 SQL 已实现。
+
+After 候选必须由 M04/M00/M05 Owner 决定幂等键作用域，例如 tenant+task+turn+idempotency_key，及相同 key 不同 args/tool/version 时的冲突行为。实施前扫描历史重复 key；不能直接删除或合并历史调用。UNKNOWN 结果在对账前不得盲目重放外部副作用。
+
+#### C. 墙钟延迟、重试与 Checkpoint 的真实缺口
+
+- RuntimeBudget 当前有 max_steps_per_turn、max_tool_calls_per_node、max_semantic_repairs、max_natural_language_question_rounds 和使用计数；没有 max_runtime_ms、deadline_at、per-tool timeout、elapsed latency 或 deadline propagation。
+- m04_tasks 只有 checkpoint_ref/checkpoint_hash，没有 checkpoint payload/version/created_at/restore receipt。
+- m04_tool_invocations 没有 attempt_no、started_at、completed_at、timeout_ms、elapsed_ms、retry_after、error_code、result_hash；external_state=UNKNOWN 不能替代 attempt/reconciliation ledger。
+- 当前 M00 物理表只有 event_identity/outbox/inbox/audit_log，没有 M00 checkpoint 表。因此 Checkpoint 的存储 Owner/Port 必须由 M04/M00 决议；不允许另建第二套 M00 event/outbox/receipt。
+- 当前 tool_name/tool_version 是 text，未见数据库层 Tool Registry allowlist、scope、timeout、retry class、idempotency policy 绑定。必须由受控 Tool Port/Registry 约束；模型不能任意指定工具。
+- PEV 状态机和次数预算已存在，但缺少 wall-clock stop condition。After 应明确安全红旗、授权失效、硬截止、预算耗尽、不可恢复错误、UNKNOWN 未对账、依赖冲突的停止/转人工条件。
+
+**更正 M04-C02：** 在 idempotency_key 唯一约束及 Port 实施前，该测试是“当前基线缺陷检测”，预期应发现可重复插入风险；批准并实施后才可改为“并发重复提交只产生一个逻辑调用”。不得把候选通过标准写成当前已通过。
+
+### 11.4 M16 Evidence Intelligence 与旧对象所有权冲突
+
+#### A. 旧知识表权限与 Ownership Registry 不一致
+
+当前 SQL 对旧 m16_knowledge_chunks、kg_nodes、kg_edges 后续执行：
+- REVOKE INSERT/UPDATE/DELETE FROM fm_v14_m16；
+- REVOKE SELECT FROM fm_v14_m16,fm_v14_m04；
+- 只向 fm_v14_m16_publisher 授予 SELECT；
+- SQL 注释标明 legacy candidate tables frozen historical structures。
+
+但当前 ownership_registry 对上述三个旧表仍登记：
+- normative_status = OWNED_CANDIDATE；
+- authoritative_write_owner = M16/KNOW；
+- read_contract_owner = M16。
+
+这与最终有效 SQL 权限不一致。After 候选应由 M16/M00 Owner 决议将其标记为 LEGACY_FROZEN / NO_RUNTIME_READ / NO_AUTHORITATIVE_WRITE，或提交其他明确处置；不删除历史表，不恢复写权限，不把旧 kg_nodes/kg_edges 当成第二套活跃 GraphRAG。
+
+#### B. Evidence Intelligence 尚缺的物理/执行合同
+
+当前 evidence_sources、canonical_chunks、edge_evidence、Evidence Tier、GRADE、quarantine、curation、Release seal/revocation、embedding profile/vector table 已存在。但当前 edge_evidence 只有 supporting_claim_code，没有 claim stance；也没有完整原子主张验证闭环。
+
+必须补成候选合同（仍复用当前 PostgreSQL/GraphRAG，不建设独立图数据库）：
+1. Atomic Claim：claim_ref、claim_text、claim_sha256、claim_scope、population_scope、source_ref/source_version、excerpt_locator。
+2. ClaimEvidenceLink：claim_ref、chunk/edge/source ref、SUPPORTS / CONTRADICTS / CONTEXTUALIZES / NO_EVIDENCE / NOT_APPLICABLE、evidence locator、evidence tier、GRADE。
+3. ClaimValidationReceipt：验证器版本、输入证据快照 Hash、验证状态 SUPPORTED / CONTRADICTED / INSUFFICIENT / CONFLICTED / NOT_APPLICABLE、冲突说明、不确定性、验证时间。
+4. Reverse Evidence Retrieval：必须能够以同一 claim 找到反对证据，不得只做支持性召回；记录 counter-evidence coverage。
+5. KnowledgeDependency：source→chunk→claim→edge/path→retrieval result→M04 assessment 的依赖关系；来源撤稿、Release revoke、chunk/claim 更新后触发下游失效与重评估。
+6. Retrieval execution Port：m16_retrieval_extensions.sql 当前创建 embedding profiles、chunk embeddings、release guard 和索引，不等于存在完整 RetrievalRequest SQL 查询闭环。需定义 lexical/vector/GraphRAG 融合、tenant/Release 过滤、重排、反向证据召回和 RetrievalReceipt 绑定。
+
+MedRAGChecker 思想必须落实到 claim-level 的原子主张、证据片段定位、支持/反驳判定、知识图谱兼容性、验证器版本和失败门禁；不能仅在 Prompt 中写“请核验证据”。
+
+#### C. M16 BFS 预算和结果合同补充
+
+当前 cleanup SQL 与 Python 都按全局 pending queue 计算 frontier；当前 expansions 按出队状态计数且包含 root。CR-04 After 的 per-depth frontier、discovered/enqueued-state 预算、稳定 path_index、request/result/path Hash 仍是待实施目标。当前 SQL 函数不返回 path_index/request_sha256/path_sha256/result_sha256；Python/SQL 成功状态也尚未统一。所有预算语义必须由 SQL 与 Python 黄金向量共同验证，不能只通过静态字符串测试。
+
+### 11.5 M17 Guard 的精确行为与字段约束缺口
+
+当前 SQL 实际行为必须准确表述：
+
+- m17_work_item_guard：只检查 QUEUED 初始状态、状态迁移、work_item_version 递增及主体/计划/Receipt 引用不变；没有要求 ASSIGNED/IN_REVIEW/WAITING_FOR_INFO/PAUSED 必须同时具备 assigned_actor_ref + credential_verification_ref。
+- m17_decision_guard：会检查 work item 当前 IN_REVIEW、reviewer_actor_ref 与 assigned_actor_ref 一致、credential_verification_ref 与 work item 当前绑定一致、decision_version CAS、reviewer 不等于 verifier/planner、plan/dependency SHA 匹配。
+- m17_decision_guard 不等于 credential validator；当前没有完整检查 credential.actor_ref 是否等于 reviewer、valid_from/valid_until、credential_revocations、qualified_roles、domain_scope、action_scope_codes、jurisdiction 与当前 decision/action 是否匹配。
+- m17_credential_attestations 当前 action_scope_codes text[] 没有 cardinality > 0 CHECK；m17_tech_verification_receipts.domain_coverage text[] 没有非空/枚举 CHECK；plan_content_sha256/dependency_sha256 是 text，SQL 没有 64 位小写 hex CHECK；assertions 仅 CHECK jsonb_typeof='array'，未校验 mandatory assertion、唯一 assertion_code 和 PASS/FAIL 关系。
+- ReviewWorkItem/ProfessionalReviewDecision 的 tech_status 在 SQL 已固定 PASS 并参与复合 FK；Python/Schema 缺少该 Literal 字段。
+- Independent Judge Runner、JudgeReadPort、Eval append-only Store、Oracle ACL 和四角色隔离没有在当前 SingleSource 真实实现；fm_v14_m17 是专业审核业务角色，不是 Judge。
+
+### 11.6 变更字段的 Before/After、迁移与兼容性要求
+
+| 变更字段/对象 | Before 类型/约束 | After 候选类型/约束 | 变更理由 | 迁移影响 | 依赖/兼容/测试 |
+|---|---|---|---|---|---|
+| FactVersion.source_context_kind | 不存在 | text NN DEFAULT UNKNOWN + enum CHECK；Python Literal；Schema enum | 区分来源场景，禁止把 Opaque ref 当验证 | 旧行全部 UNKNOWN；禁止从 ref 非空自动回填 | M02→M04/M17；旧 DTO 增加可选兼容版本；P/N/B/C/PERM/R |
+| FreshnessPolicy.tenant_id | SQL uuid NN；Python/Schema 缺失 | 另建 FreshnessPolicyRecord.tenant_id uuid NN，或明确由 Port 注入 | DB row 与计算 DTO 不是同一对象 | 先盘点租户归属；不回填审批状态 | M02/M00；新增内部模型不进入公共 union |
+| FreshnessPolicy.policy_version | SQL bigint NN CHECK >0；Python/Schema 缺失 | FreshnessPolicyRecord.policy_version bigint NN CHECK >0 | 策略版本不可只依赖 policy_id | 扫描旧版本并建立单调版本 | M02/M04；并发版本锁测试 |
+| ObservationGroup.source_identity_hmac | 不存在 | bytea NN CHECK octet_length=32（候选） | 稳定识别来源且不暴露 PII | 旧事实不自动分组；经验证来源才受控回填 | M02/Security；HMAC 黄金向量、key rotation、权限测试 |
+| ObservationGroup.grouping_rule_sha256/key_version | 不存在 | text 64 位 SHA + text key version | 锁定算法和密钥版本 | 同版本冲突必须停止，不能覆盖 | M02/M00；并发规则锁测试 |
+| M04Task | SQL 表存在；Python/Schema 模型缺失 | MODULE_INTERNAL model，字段逐项映射 SQL | 防止任务持久化与 DTO 双定义 | 不改历史 SQL 行；按状态枚举校验 | M04/M00；CAS、状态迁移、恢复测试 |
+| M04ToolInvocation | SQL 表存在；Python/Schema 模型缺失 | MODULE_INTERNAL model，字段逐项映射 SQL | 调用账本必须可校验 | 历史调用保留；先扫描重复 idempotency_key | M04/M05/M00；幂等、UNKNOWN、重试并发测试 |
+| m04_tool_invocations.idempotency_key | text NN，无 UNIQUE | 经 CR 确认 scope 后 UNIQUE；不得预先假定 scope | 当前唯一键没有约束该字段 | 先查历史重复键和冲突参数 | M04/M00；同 key 同 args、同 key 不同 args 并发测试 |
+| RuntimeBudget wall-clock fields | 无 deadline/timeout/elapsed | 候选 max_runtime_ms/deadline_at/per-tool timeout/elapsed receipt | 次数预算不等于延迟预算 | 新字段对旧 task 采用显式迁移默认，不伪造已运行时间 | M04/M00；超时边界、取消传播、重启恢复 |
+| M16PathQueryResult | 无独立模型；SQL JSONB | MODULE_INTERNAL DTO，含 graph_release_ref、request/path/result Hash、path_index、status、budget echo | 结果可重放、可独立验证 | 旧结果不能补造 Hash；旧 release_ref 不自动当双 Release | M16/M04/M05；SQL/Python 黄金向量 |
+| M16Claim/ClaimEvidenceLink/ClaimValidationReceipt | 无完整主张级关系 | MODULE_INTERNAL + 同一 PostgreSQL Release 结构 | 支持/反驳证据和 MedRAGChecker 主张验证 | 只从可追溯 source/chunk 建立；缺 locator 的标记 INSUFFICIENT | M16/M17/M04；反向召回与撤稿失效传播 |
+| M16旧表 ownership | Registry 写 Owner M16/KNOW；SQL 已 revoke M16/M04 写/读 | Owner 批准后改为 LEGACY_FROZEN/NO_RUNTIME_READ/NO_AUTHORITATIVE_WRITE | SQL 有效权限与 Registry 冲突 | 不删表、不迁移/删除历史数据 | M16/M00；权限矩阵回归 |
+| ReviewWorkItem.tech_status | SQL text NN DEFAULT PASS CHECK PASS；Python/Schema 缺失 | Literal['PASS'] | 复合 FK 依赖该字段 | 现有 SQL 值固定 PASS；Python/Schema 同步 | M17；Schema 生成回归 |
+| ProfessionalReviewDecision.tech_status | SQL text NN DEFAULT PASS CHECK PASS；Python/Schema 缺失 | Literal['PASS'] | 复合 FK 依赖该字段 | 同上 | M17；决策 CAS 回归 |
+| TechVerificationReceipt.plan_content_sha256/dependency_sha256 | SQL text NN，无 SHA 格式 CHECK；Python Sha256 | text NN + 64 位小写 hex CHECK | 防止格式不一致 | 迁移前扫描非 64 位/大写/空值，禁止静默修复 | M17/M11；N/B/R |
+| TechVerificationReceipt.domain_coverage | SQL text[] NN，无非空/枚举 CHECK；Python tuple，无 min_length | 非空且受控 enum；Python Field(min_length=1) | 保证技术验证覆盖声明可信 | 迁移前扫描空数组/未知值 | M17；N/B/PERM |
+| credential scope/validity | FK 仅保证 credential 行存在 | SQL/Port 校验 actor、有效期、revocation、role/domain/action/jurisdiction | FK 不等于资质当前有效 | 旧决定不自动补资格；缺证据标记 REVIEW_REQUIRED | M17/Security；expiry/revoke 并发 |
+| M17 ReadPort/Judge | 无 Registry read_ports、无 Judge 独立 DB role | 机器可校验 allow/deny matrix + 独立 SUT RO + Eval append-only identity | 业务审核与独立验证不能共用身份 | 不迁移 Oracle 真值；只迁移公开合成 SUT fixture | M17/M00/Security；ACL、越权写、撤权测试 |
+
+### 11.7 六类测试的执行状态字段
+
+原有 M02/M04/M16/M17 P/N/C 测试表保留。每个测试 ID 必须在最终执行登记中另有以下列，不能只写测试用例描述：
+
+- test_id、module、test_type（POSITIVE/NEGATIVE/BOUNDARY/CONCURRENCY/PERMISSION/REGRESSION）
+- fixture_id、synthetic_run_id、baseline_commit、SQL Blob SHA、Python/Schema Blob SHA
+- precondition、action、expected_result、actual_result
+- DB role、tenant scope、subject scope、authorization epoch
+- SQLSTATE / application error code、request_hash/result_hash
+- execution timestamp、duration_ms、runner identity、log artifact ref
+- status（NOT_RUN/PASS/FAIL/BLOCKED）、reviewer、evidence_ref
+
+任何没有 actual_result、log artifact ref、runner identity 的用例保持 NOT_RUN。Python reference PASS 不得填入 PG16 SQL PASS；静态检查 PASS 不得填入并发/权限 PASS。
+
+### 11.8 本轮复核结论
+
+本轮新增发现：
+1. Python 模型导入依赖 deep_patch_models.py 必须进入完整字段核对范围。
+2. FreshnessPolicy 与 m02_freshness_policies 不是一对一映射，缺 tenant_id/policy_version。
+3. M04 当前 idempotency_key 没有 UNIQUE；原 M04-C02 的“当前 SQL 幂等已保证”表述不成立。
+4. M04 现有次数预算不包含墙钟 deadline/per-tool timeout；checkpoint 只有 ref/hash，M00 无 checkpoint 表。
+5. M16 Evidence Intelligence 仍缺原子主张、支持/反驳立场、claim validation receipt、反向检索和知识依赖失效传播。
+6. M16 旧知识表的 Ownership Registry write owner 与最终 SQL revoke 权限冲突。
+7. M17 decision guard 会核对 assignment/credential ref 与 planner/verifier/hash，但没有完整验证资质当前有效性和角色范围。
+
+以上均为候选审查发现，不构成 CR 批准。PR #21 继续保持 Draft；SingleSource 未修改；PG16 仍 NOT_RUN；不得批准合并。
