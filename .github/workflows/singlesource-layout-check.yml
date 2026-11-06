@@ -262,16 +262,19 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
+          REPOSITORY_NAME: ${{ github.repository }}
+          CR_APPROVER_LOGIN: olala95
         shell: bash
         run: |
           set -euo pipefail
-          comments="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/20/comments" --jq '.[] | select(.user.login == "olala95") | .body')"
+          comments="$(gh api --paginate "repos/${REPOSITORY_NAME}/issues/20/comments" --jq '.[] | select(.user.login == env.CR_APPROVER_LOGIN) | .body')"
           marker="CR_DECISION: R03-CR-07=APPROVE_SYNTHETIC_DEV_ONLY"
-          baseline="CR_BASELINE: a0905c2b7697bb771099db7554ef366e2349a032"
+          core_sql_blob="CR_BASELINE_CORE_SQL_BLOB: 9780e05fb799fe2633c1335a1864c13984c9d669"
+          bfs_sql_blob="CR_BASELINE_M16_BFS_BLOB: 24632aa2173701be3b61edb22212a73a9c0a2919"
           scope="CR_SCOPE: synthetic graph-path query only; no production enablement"
           if printf '%s\n' "$comments" | grep -F "$marker" >/dev/null \
-             && printf '%s\n' "$comments" | grep -F "$baseline" >/dev/null \
+             && printf '%s\n' "$comments" | grep -F "$core_sql_blob" >/dev/null \\
+             && printf '%s\n' "$comments" | grep -F "$bfs_sql_blob" >/dev/null \\
              && printf '%s\n' "$comments" | grep -F "$scope" >/dev/null; then
             echo "approved=true" >> "$GITHUB_OUTPUT"
             echo "CR20_OWNER_DECISION_APPROVED_SYNTHETIC_DEV_ONLY"
