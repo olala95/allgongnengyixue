@@ -1753,7 +1753,12 @@ class ReviewWorkItem(Contract):
                 'required': ['assigned_actor_ref','credential_verification_ref'],
                 'properties': {
                     'assigned_actor_ref': {'$ref': '#/$defs/ActorRef'},
-                    'credential_verification_ref': {'type': 'string', 'minLength': 1, 'maxLength': 128, 'pattern': r'^\S+    contract_kind: Literal['M17_REVIEW_WORK_ITEM'] = 'M17_REVIEW_WORK_ITEM'
+                    'credential_verification_ref': {'type': 'string', 'minLength': 1, 'maxLength': 128, 'pattern': r'^\S+$'}
+                }
+            }
+        }]
+    })
+    contract_kind: Literal['M17_REVIEW_WORK_ITEM'] = 'M17_REVIEW_WORK_ITEM'
     work_item_ref: UUID
     tenant_id: UUID
     subject_person_id: UUID
