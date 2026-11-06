@@ -1,0 +1,112 @@
+run:
+  run_id: "41860109149"
+  run_number: 145
+  workflow: "GDEC-04 Static and PG16 Candidate Tests"
+  workflow_url: "https://github.com/olala95/allgongnengyixue/actions/runs/41860109149"
+  git_commit: "8e4b74f39d791f24bfa791615efae98b1aa79dd4"
+  branch: "audit/20261104-global-architecture-v1-rebased"
+  event: "push"
+  overall_workflow_conclusion: "success"
+  executed_at_utc: "2026-11-04T15:40Z"
+  environment:
+    provider: "GitHub Actions"
+    database: "fm_v14_synthetic_gdec04_ci"
+    postgres_version: "16.15"
+    service_image: "postgres:16"
+    database_storage: "tmpfs"
+    host_binding: "127.0.0.1:5432"
+    production_database_used: false
+    real_user_data_used: false
+    runner_id: "NOT_CAPTURED_IN_CURRENT_WORKFLOW"
+    container_image_digest: "NOT_CAPTURED_IN_CURRENT_WORKFLOW"
+  results:
+    static_contracts:
+      status: "PASS"
+      python_unittest_count: 59
+      failures: 0
+      skipped: 0
+      coverage:
+        - "8 JSON Schema files parse as closed objects"
+        - "synthetic fixtures match all 8 JSON contracts"
+        - "76-case end-to-end acceptance matrix has unique IDs and remains NOT_RUN"
+        - "11 M00 event candidates remain PROPOSED and payload allowlist is checked"
+        - "M00 outbox contains no M02-only fact columns"
+        - "M02 health fact table retains fact-only constraints"
+        - "candidate schema guard/RLS/owner boundaries are statically checked"
+        - "CI PG16 service is tmpfs-backed and disposable"
+        - "40-case synthetic reference suite contains exactly 40 tests"
+        - "FACT01-05 crosswalk contains 216 field rows and FACT03 remains RESERVED"
+        - "all source_owner fields are explicit; no generic source-owner-reference placeholders remain"
+        - "all 216 fields have an explicit physical-column mapping or explicit CR/Owner gap"
+    synthetic_reference_suite:
+      status: "PASS_REFERENCE_MODEL"
+      test_cases: 40
+      failures: 0
+      skipped: 0
+      scope: "synthetic reference-model/contract tests only; not application E2E or clinical validation"
+    existing_m02_m01_pg16_regression:
+      status: "PASS"
+      assertions_reported: 16
+    gdec04_candidate_pg16_regression:
+      status: "PASS"
+      named_assertions: 40
+      postgres_version: "16.15"
+      covered:
+        - "M02-R artifact version, parse run, extracted field and evidence reference inserts"
+        - "M02-R cannot write FACT01 or HFG proposal tables"
+        - "M02-R cross-tenant/subject RLS isolation"
+        - "M10 immutable record versions, correction version and CAS head advance"
+        - "M10 cannot write FACT01 or HFG proposal tables"
+        - "FACT02 proposal persistence and HFG decision references"
+        - "FACT01 source evidence reference and FactVersionSource association"
+        - "FACT05 snapshot manifest and member references"
+        - "ReconciliationReceipt persistence"
+        - "append-only enforcement for source objects, record versions and FactVersionSource"
+        - "FACT01 version/head and existing M00 accepted-event Outbox insertion"
+        - "fact/head/audit/Outbox rollback behavior"
+        - "Outbox payload excludes raw/normalized health values and sensitive report content"
+        - "unapproved freshness policy does not create decision eligibility"
+        - "candidate role, RLS, idempotency, event payload and version/CAS guards"
+    field_crosswalk:
+      status: "PASS_AS_MAPPING_INVENTORY"
+      total_field_rows: 216
+      explicit_physical_column_mappings: 145
+      explicit_unmapped_cr_or_owner_decision: 71
+      generic_source_owner_placeholders: 0
+      interpretation: "71 physical gaps are explicitly recorded; this is not full physical schema implementation or approval"
+    artifact:
+      name: "gdec04-pg16-evidence"
+      artifact_id: "13338364908"
+      url: "https://github.com/olala95/allgongnengyixue/actions/runs/41860109149/artifacts/13338364908"
+      digest: "sha256:7f6a66bbaa95f7b447ba99a421cc114a42c1d61e5cc8cba6411c79ede02fdb63"
+  not_executed:
+    - "76 end-to-end scenario matrix: all remain NOT_RUN"
+    - "M02-R/M10 real application service and API integration"
+    - "M00 approved domain event catalog registration"
+    - "M00 runtime rejection of unregistered event/schema"
+    - "full Publisher/Inbox/sequence-gap/DLQ runtime integration"
+    - "M04/M07/M08/M11 dependency invalidation across live services"
+    - "longitudinal multi-seed virtual-agent simulation"
+    - "Independent Judge execution"
+    - "professional reviewer workflow"
+    - "production-like load, resilience and disaster recovery"
+    - "real-user testing; prohibited by project test policy"
+  approvals:
+    m02_owner: "PENDING"
+    m02r_owner: "NOT_ASSIGNED"
+    m10_owner: "NOT_ASSIGNED"
+    m00_owner: "PENDING"
+    m01_owner: "PENDING"
+    m08_professional_safety_owner: "PENDING"
+    m17_qa_owner: "PENDING"
+    required_change_requests: "NOT_APPROVED"
+  release_decision: "HOLD"
+  interpretation: >
+    Static contract tests, the 40-case synthetic reference-model suite, the existing 16-assertion
+    M02/M01 PostgreSQL 16 regression, and the 40-named-assertion GDEC-04 candidate PostgreSQL 16
+    regression completed successfully in a disposable PostgreSQL 16.15 tmpfs database using
+    synthetic data only. The 216-row field crosswalk is complete as a mapping inventory, but 71
+    physical mappings remain explicitly unresolved and require Owner/CR decisions. These results
+    do not establish application/API integration, event catalog approval, full 76-scenario
+    completion, clinical rule approval, professional review, Independent Judge approval, or
+    production readiness.
