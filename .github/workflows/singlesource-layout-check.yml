@@ -263,8 +263,11 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
-      - name: Ensure m16_release_active is unchanged from PR base before CR approval
-        if: github.event_name == 'pull_request' && steps.cr20.outputs.approved != 'true'
+      # Issue #20 is CR_NOT_APPROVED. Until its implementation CR is approved,
+      # preserve the exact PR-base active gate. The CR implementation must replace
+      # this invariant with production-only active + graph-only queryable assertions.
+      - name: Ensure m16_release_active is unchanged from PR base while Issue 20 is pending
+        if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         shell: bash
