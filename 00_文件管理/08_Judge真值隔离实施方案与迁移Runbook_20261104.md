@@ -2,16 +2,16 @@
 
 - 仓库：`olala95/allgongnengyixue`
 - 记录日期：2026-11-04
-- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / CONTROLLER_INPUT_CLASSIFIED / REPO_VISIBILITY_PRIVATE_AS_OF_2026-11-06 / CURRENT_28_BRANCH_TIPS_CLEAN / 6_OF_25_PR_REFS_DIRTY / PRIVATE_FINGERPRINTS_REDACTED_FROM_PR17_TREE / LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN / STAGE_A2_REQUIRED / REMOTE_PUSH_NOT_RUN / ACL_NOT_VERIFIED`
+- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / CONTROLLER_INPUT_CLASSIFIED / REPO_VISIBILITY_PRIVATE_AS_OF_2026-11-06 / CURRENT_29_BRANCH_TIPS_CLEAN / 6_OF_27_PR_REFS_DIRTY / KNOWN_PRIVATE_FINGERPRINTS_ZERO_IN_4_PR17_FILES / LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN / STAGE_A2_REQUIRED / REMOTE_PUSH_NOT_RUN / ACL_NOT_VERIFIED`
 - 当前仓库元数据截至2026-11-06显示为Private；此前记录曾为Public，具体可见性切换时间尚未取得审计证据。历史公开期间的暴露与缓存仍须按P0处理。
 - 目标：让业务 Agent、Codex 和普通测试执行进程无法读取 Independent Judge 的隐藏真值；只有受控 Judge Runner 可以读取。
 - 本文是实施规格和迁移操作手册，不是权限已经配置或隔离已经通过的证明。
 
 - **2026-11-05集成补记：** PR #14的11个安全治理文件已快进集成到PR #17候选分支；PR #14已关闭并显示merged=true，但仅合入PR #17分支，**PR #17仍未进入main**。PR #14的历史从63个提交整理为59个，删除了5个临时修订提交并用1个汇总提交替代；最终Git Tree SHA保持不变。
-- PR #14集成提交`09a9f2cc6128b666921dd9cbddba153e15f53c82`仍是PR #17当前历史的祖先；PR #17仍以main为base、保持Draft，当前变更文件数118；HEAD与提交数应以GitHub PR元数据为准，不在本Runbook冻结动态值。
-- 2026-11-05历史扫描曾记录PR #17集成树的11个PR #14安全审计文件未命中已知私有指纹，而当时main树有4个审计文件命中。2026-11-06本轮未取得私有指纹令牌对main的重新比对结果；不得将旧结果冒充当前结果。所有历史Blob仍须由Stage A2核验。
-- PR #14合入PR #17后，GitHub不再提供`refs/pull/14/merge`；截至2026-11-06最新复核，当前refs枚举为25个PR refs，其中6个dirty、19个clean。PR #14的`refs/pull/14/head`仍指向已脱敏的集成提交。
-- 2026-11-06 PR #17的CI已改为所有PR变更均触发，并加入当前树敏感载荷扫描、归档分块扫描及M16生产门禁与PR base函数体一致性检查。最近运行仍未分配Runner（`runner_id=0`、`steps=[]`），没有执行步骤或日志；这不是代码PASS。即使Runner恢复，当前未获CR批准的M16合成分支仍应被门禁拒绝。
+- PR #14集成提交`09a9f2cc6128b666921dd9cbddba153e15f53c82`仍是PR #17当前历史的祖先；PR #17仍以main为base、保持Draft，当前HEAD为`79f7066e909d7bd7b8676ba87ac5b518e80af068`、变更文件数134、提交数172；动态值以后续GitHub PR元数据为准。
+- 2026-11-06使用Judge私有manifest中的5个已知指纹，对main与PR #17当前HEAD的同4份工程审计/来源清单文件进行只读比对：main为4/4文件命中、共9处；PR #17当前HEAD为0/4文件命中。此结果只覆盖这4份当前文件，不代表全树或Git历史已清洁；所有历史Blob仍须由Stage A2核验。具体指纹值不写入本Runbook。
+- PR #14合入PR #17后，GitHub不再提供`refs/pull/14/merge`；截至2026-11-06最新复核，当前refs枚举为27个PR refs，其中6个dirty、21个clean。PR #14的`refs/pull/14/head`仍指向已脱敏的集成提交。
+- 2026-11-06 PR #17的CI已改为所有PR变更均触发，并加入当前树敏感载荷扫描、归档分块扫描及M16生产门禁与PR base函数体一致性检查。最新Run #223（`42177847017`，HEAD=`79f7066e909d7bd7b8676ba87ac5b518e80af068`）的两个Job均为Failure、`runner_id=0`、`steps=[]`，日志下载返回`404 BlobNotFound`，没有执行任何工作流步骤；这不是代码断言失败，也不是代码PASS。即使Runner恢复，当前未获CR批准的M16合成分支仍应被门禁拒绝。
 
 ## 1. 结论：原先只识别 ZIP 不够，必须同时隔离 DOCX
 
@@ -148,8 +148,8 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 
 - 私有Judge仓库已建立，原始ZIP、DOCX、独立Oracle和私有manifest已迁移并完成源完整性核验。
 - ACL仍未独立验证；必须配置Codex/业务Agent真实身份DENY与Judge Runner只读ALLOW，并保存独立身份请求回执。
-- 2026-11-06最新一次实时refs扫描：28个分支、0个标签、25个GitHub PR refs。执行前必须重新冻结写入并重新抓取所有refs；此数量只是本次扫描快照，不是未来执行时的固定值。
-- 当前28/28分支tip树级扫描未发现已知7类受限路径；但25个PR refs中6个仍能读取受限路径。树级清洁不能证明全历史清洁。
+- 2026-11-06最新一次实时refs扫描：29个分支、0个标签、27个GitHub PR refs。执行前必须重新冻结写入并重新抓取所有refs；此数量只是本次扫描快照，不是未来执行时的固定值。
+- 当前29/29分支tip树级扫描未发现已知7类受限路径；但27个PR refs中6个仍能读取受限路径。树级清洁不能证明全历史清洁。
 - 旧Stage A镜像基于14个分支、0个标签、13个PR refs的旧快照；预演期间PR #9相关refs发生漂移，之后仓库又新增/更新分支和PR refs。旧Stage A镜像已过期，禁止直接推送。
 - 通知所有本地开发者：历史改写后必须废弃旧clone、Codex工作区缓存和CI缓存并重新克隆；不能只执行普通git pull。
 - 开放PR关闭/重建策略必须由Owner明确决定。未经Owner确认，不自动关闭、合并或重建PR。
@@ -191,11 +191,11 @@ git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads
 
 | 对象 | 当前结果 |
 |---|---|
-| 分支tip最新文件树 | 28/28未发现已知7类受限路径 |
+| 分支tip最新文件树 | 29/29未发现已知7类受限路径 |
 | Git标签 | 0 |
-| GitHub PR refs | 25个 |
+| GitHub PR refs | 27个 |
 | 仍显示受限路径的PR refs | 6个 |
-| 干净PR refs | 19个 |
+| 干净PR refs | 21个 |
 
 6个残留ref及受限路径数：
 
@@ -208,14 +208,14 @@ git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads
 | refs/pull/8/head | 7/7 |
 | refs/pull/10/head | 2/7 |
 
-其余19个PR refs的最新tree未发现上述7类受限路径。tree扫描只验证当前tip树，不代表历史对象已清除。
+其余21个PR refs的最新tree未发现上述7类受限路径。新增/更新的PR #17、#21及PR #27相关refs已补扫，当前tip树未发现已知7类受限路径。tree扫描只验证当前tip树，不代表历史对象已清除。
 
 ### 6.6 Stage A/A2复核摘要
 
 - Stage A本地预演：git-filter-repo 2.47.0处理967个提交、27个refs SHA变化；7条直接受限路径零命中。
 - Stage A残留：17个归档分块仍可达（第03卷8个、第05卷9个），因此Stage A为PARTIAL。
 - 归档保全前置评估：657个成员中7个受限、650个非受限；650个非受限成员在Stage A main历史中有同路径SHA256副本（417个历史版本、233个main tip版本）。Stage A2必须在新快照重新核验。
-- Stage A原快照为14个分支、0个标签、13个PR refs；2026-11-06最新refs快照已为28个分支、0个标签、25个PR refs。旧镜像已过期，禁止直接推送。
+- Stage A原快照为14个分支、0个标签、13个PR refs；2026-11-06最新refs快照已为29个分支、0个标签、27个PR refs。旧镜像已过期，禁止直接推送。
 - 详细证据见《Judge历史清理阶段A与A2复核记录 V1.0》。
 
 ## 7. 独立权限与运行验收矩阵
@@ -245,17 +245,17 @@ GitHub仓库隔离只解决静态存储权限，不等于M17要求的四角色�
 | 拆分工具单元测试 | PASS | 9项本地合成测试通过 |
 | 新Judge私有仓库创建 | PASS | Private仓库已建立；当前迁移连接可读写 |
 | 私有资产上传/迁移 | PASS（私有域完整性） | 原ZIP、原DOCX、独立Oracle、私有manifest和README已上传；私有域内SHA256/CRC/结构核验通过，公开材料不含私有指纹 |
-| Scenario Controller输入分离 | PASS（当前树） | PR #13已合并；2026-11-06的28/28分支tip树级扫描未发现已知7类受限路径 |
+| Scenario Controller输入分离 | PASS（当前树） | PR #13已合并；2026-11-06的29/29分支tip树级扫描未发现已知7类受限路径 |
 | 本地历史改写预演 | PARTIAL / HOLD | Stage A处理967个提交/27个refs；7条直接路径零命中，但17个归档分块仍可达 |
 | Stage A2本地历史改写 | NOT_RUN / REQUIRED | 需要当前refs新快照；同时过滤7条受限路径和17个分块；复核650个非受限成员 |
 | 远端分支/标签历史推送 | NOT_RUN / OWNER_APPROVAL_REQUIRED | 旧Stage A镜像过期；未经Owner批准禁止force-push |
-| GitHub PR refs清理 | NOT_RUN / BLOCKED | 25个PR refs中6个仍显示受限路径；需Stage A2/Stage B后复扫并联系Support |
+| GitHub PR refs清理 | NOT_RUN / BLOCKED | 27个PR refs中6个仍显示受限路径；需Stage A2/Stage B后复扫并联系Support |
 | Codex/Agent反向读取DENY | NOT_RUN | 必须使用真实受限身份验证 |
 | Judge Runner只读ALLOW | NOT_RUN | 尚无独立Judge Runner身份和访问审计回执 |
 | M17四角色物理隔离 | NOT_RUN | 仓库拆分不能替代运行时隔离 |
 | 独立PG16 Judge | NOT_RUN | 未执行真实独立数据库观察和签名结果验收 |
 
-**P0保持OPEN / HOLD。** 截至2026-11-06最新快照，28/28分支tip树级检查未发现已知受限路径，但25个PR refs中仍有6个可读取受限路径。Stage A本地预演仅部分完成，17个归档分块仍可达；Stage A2、远端历史改写、GitHub Support清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收均未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。
+**P0保持OPEN / HOLD。** 截至2026-11-06最新快照，29/29分支tip树级检查未发现已知受限路径，但27个PR refs中仍有6个可读取受限路径。Stage A本地预演仅部分完成，17个归档分块仍可达；Stage A2、远端历史改写、GitHub Support清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收均未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。
 
 
 ## 9. Stage A2执行加固补充（2026-11-06）
