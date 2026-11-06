@@ -1,0 +1,357 @@
+{
+  "repository": "olala95/allgongnengyixue",
+  "status": "READ_ONLY_REF_SNAPSHOT_NOT_A_FROZEN_HISTORY_AUDIT",
+  "heads_and_tags": [
+    {
+      "ref": "refs/heads/architecture/a02-evidence-mcp-integration",
+      "sha": "58df840c20a1d10f13d179ececb81180e0182fe4",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/audit/20261104-global-architecture-v1",
+      "sha": "1b5d816568e842dbb674d66305ddf85d111a9a62",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/audit/20261104-global-architecture-v1-rebased",
+      "sha": "e59d9c7f35ef5c9631f7567f4af00b5dfc83f7d1",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/ci/self-hosted-runner-20261106",
+      "sha": "fd2eba4b11da7990916a7d813b30c59ef8071f8e",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/cleanup/20261105-singlesource-physical-consolidation",
+      "sha": "8e683124f89e0360d65a73b2d3424db863117880",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/cleanup/repo-organization-20261104",
+      "sha": "3ac3a37ebf6c44f9aa5a6d3476efc56feccba1e0",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/cleanup/second-round-governance-20261104",
+      "sha": "962a7d758f84028972709e356df0b6fab2c54232",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/codex/local-main-readiness-20261106",
+      "sha": "79dc698744f47128b300acbfb7709345cdb61293",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/codex/simplify-project-navigation",
+      "sha": "d1202bbbc110a2a2e5cd1aa9bfcfd15f1f138b87",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/engineering/20261105-m02-m04-m16-m17-contracts",
+      "sha": "a9b28b4a4be39594fc104df8fef23c9910b11f52",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/fix/issue-26-minimal-outbox-checks",
+      "sha": "30a73ad60b8fb54057dd3fdc09fe3876e13c7ff6",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/fix/issue-26-outbox-check-minimal",
+      "sha": "7ba6c30f93879e91afa411dfafe44fd0d7006bbc",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/fix/issue-26-outbox-check-minimal-v2",
+      "sha": "2809345fc4e911017ac29e464fee8c2567e274d0",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/fix/issue-26-outbox-checks-20261106",
+      "sha": "f34daa8569ba13821fccc00d51f6f4b9b2f5194f",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/gdec04/pr9-remediation-20261106",
+      "sha": "e29b062da69309815ef320a12cee6723c3bd8818",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/governance/github-pr-disposition-v1-20261105",
+      "sha": "32395658179a27abfdd6e138f5c970c2af4e19bf",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/governance/repo-navigation-consolidation-20261105",
+      "sha": "81601275ccf266c5293052becbe2b61822853a5e",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/impl/m17-receipt-review-constraints-20261106",
+      "sha": "49e03b19affba1096847ac17e4c666162e2c0e87",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/impl/m17-receipt-review-constraints-20261106-v2",
+      "sha": "4e4adc312f3f47362bb13af93f685f6d1b74f878",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/impl/r03-cr01-observation-groups-20261106",
+      "sha": "2e0e685b10072d202984f35de1e232540385fd98",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/impl/r03-cr01-observation-groups-20261106-rebased",
+      "sha": "7dd9c92a83acabc33aed352c4e6beeefad451e36",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/impl/r03-cr01-observation-groups-20261106-v2",
+      "sha": "62a8fb63e79c24e66af266052fef5ab0080f9fcd",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/impl/r03-cr01-observation-groups-20261106-v3",
+      "sha": "34aabc954401022d92814336ff5dbba6ee4f0273",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/impl/r03-cr01-observation-groups-phase2-20261106",
+      "sha": "c6d9f27d828ae4e685f4f428b01893f25ff4cd7b",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/implementation/pr21-module-db-approval-20261106",
+      "sha": "47433af0c0d7610f1176c55b8cd6d9ec4d6df024",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/main",
+      "sha": "57900bd6883c0caadf1981cecc101187e69f9a8d",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/p0/judge-isolation-runbook-20261104",
+      "sha": "6f4336899e075765242b3297e2b06552c48a43d8",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/p0/judge-pr-ref-audit-20261104",
+      "sha": "09a9f2cc6128b666921dd9cbddba153e15f53c82",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/p1/review-remediation-20261104",
+      "sha": "1039f30c5334d8f4ff007133f01d92362f3a7087",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/heads/p1/runtime-ports-implementation-v1",
+      "sha": "c4aa61ebcbb942d3cfcb5910fb24e844ffe49ffa",
+      "type": "commit"
+    }
+  ],
+  "pull_refs": [
+    {
+      "ref": "refs/pull/1/head",
+      "sha": "aa5c36439000427b269034993dbef93653fe4dbf",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/10/head",
+      "sha": "6c54e32d6a20e49afd10d50469e382eabd7b1cec",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/13/head",
+      "sha": "6f4336899e075765242b3297e2b06552c48a43d8",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/14/head",
+      "sha": "09a9f2cc6128b666921dd9cbddba153e15f53c82",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/15/head",
+      "sha": "d1202bbbc110a2a2e5cd1aa9bfcfd15f1f138b87",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/16/head",
+      "sha": "ada43c77ff2cef7c5222c844f9066c49a5dc3a5d",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/16/merge",
+      "sha": "01c4219fc78b8bb572435dcb5ce7971e9d514547",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/17/head",
+      "sha": "8e683124f89e0360d65a73b2d3424db863117880",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/17/merge",
+      "sha": "458d9c9b3c27c0635d74dd7cbb7cc538c57e811b",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/2/head",
+      "sha": "7e8aad8796aa05c9e7a7d6ca6744069016e91f35",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/2/merge",
+      "sha": "eeb81c06767d353825cb6a0951235f41ca9fec83",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/21/head",
+      "sha": "a9b28b4a4be39594fc104df8fef23c9910b11f52",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/21/merge",
+      "sha": "da43856dbbe7f50efc4d5a08cc77772a1c9fc12a",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/22/head",
+      "sha": "b99cc55c70816368658de1d6ab0ec49e165a5894",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/22/merge",
+      "sha": "bdff3ce720830e959a77b45c3f95684f187fa96e",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/23/head",
+      "sha": "e29b062da69309815ef320a12cee6723c3bd8818",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/23/merge",
+      "sha": "e77348baa37f806150f82b28165a82741c04f63f",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/24/head",
+      "sha": "294e1537d13677fe404940f13a726e7613ecadec",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/24/merge",
+      "sha": "241f0ca6d349c6b2998a05b7d199058480f9b699",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/27/head",
+      "sha": "30a73ad60b8fb54057dd3fdc09fe3876e13c7ff6",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/27/merge",
+      "sha": "2ba86fc438ba9bcbbf6c87b12e42addd3491a72f",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/28/head",
+      "sha": "2809345fc4e911017ac29e464fee8c2567e274d0",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/28/merge",
+      "sha": "c612936e9a46b97c9b1e25c14ff5f8f147649ad0",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/29/head",
+      "sha": "34aabc954401022d92814336ff5dbba6ee4f0273",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/3/head",
+      "sha": "7722318f7f71d80d6e184d64a443c525b1755250",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/3/merge",
+      "sha": "8bf5dc3832486e9b812ed409ab9464851a8edff6",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/30/head",
+      "sha": "7dd9c92a83acabc33aed352c4e6beeefad451e36",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/30/merge",
+      "sha": "8d5131402cf0454846673cce10737153641004f6",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/31/head",
+      "sha": "49e03b19affba1096847ac17e4c666162e2c0e87",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/32/head",
+      "sha": "4e4adc312f3f47362bb13af93f685f6d1b74f878",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/32/merge",
+      "sha": "137d3ff0b00491c351b61c0ec46476741cc7c006",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/33/head",
+      "sha": "fd2eba4b11da7990916a7d813b30c59ef8071f8e",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/33/merge",
+      "sha": "502e6f508632b7e3012d34d35c88eb19d64fa20d",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/34/head",
+      "sha": "79dc698744f47128b300acbfb7709345cdb61293",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/34/merge",
+      "sha": "3780a27e714333c4b1f834a9bee65437dbf741a9",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/7/head",
+      "sha": "ab72318b3165105d472aa5f566c5e1a71ba6a78f",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/8/head",
+      "sha": "d644198d96b53ab052b26ef20f38d234d71081cd",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/9/head",
+      "sha": "e59d9c7f35ef5c9631f7567f4af00b5dfc83f7d1",
+      "type": "commit"
+    },
+    {
+      "ref": "refs/pull/9/merge",
+      "sha": "aefe37b0542db2c6cebe63f0aa98c035dce84284",
+      "type": "commit"
+    }
+  ],
+  "stage_a2": "NOT_RUN",
+  "remote_history_rewrite": "NOT_RUN",
+  "rollback_bundle": "NOT_CREATED",
+  "support_ticket": "NOT_SUBMITTED"
+}

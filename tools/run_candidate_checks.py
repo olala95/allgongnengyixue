@@ -51,6 +51,7 @@ def main():
         raise RuntimeError('Expected both canonical workflow checks; refusing partial validation.')
     for name,block in zip(['layout-manifest-safety','m16-base-invariant'],blocks):
         run(name,[sys.executable,'-B','-c',textwrap.dedent(block.group('code'))])
+    run('m16-source-governance',[sys.executable,'-B',str(ROOT/'tools/check_m16_source.py')])
     summary={'status':'PASS' if all(x['status']=='PASS' for x in results) else 'FAIL','checks':results,
         'base_ref':args.base_ref,'database_desktop_history_and_real_identity_checks':'SEPARATE_EVIDENCE_REQUIRED'}
     (output/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n','utf-8')

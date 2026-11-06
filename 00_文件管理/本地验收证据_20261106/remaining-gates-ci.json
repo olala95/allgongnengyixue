@@ -1,0 +1,62 @@
+{
+  "head": "79dc698744f47128b300acbfb7709345cdb61293",
+  "scope": "PR34_PREVIOUS_UPLOADED_HEAD",
+  "status": "NOT_STARTED_BILLING_BLOCKED",
+  "jobs": [
+    {
+      "id": 127920705166,
+      "name": "static-layout-manifest-security",
+      "conclusion": "failure",
+      "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42226345689/job/127920705166",
+      "annotations": [
+        "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      ]
+    },
+    {
+      "id": 127920705666,
+      "name": "m16-production-gate-invariant",
+      "conclusion": "failure",
+      "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42226345689/job/127920705666",
+      "annotations": [
+        "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      ]
+    },
+    {
+      "id": 127920705283,
+      "name": "Validate GDEC-04 schemas, fixtures, matrix and ownership guards",
+      "conclusion": "failure",
+      "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42226345619/job/127920705283",
+      "annotations": [
+        "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      ]
+    },
+    {
+      "id": 127920705095,
+      "name": "Run the independent 40-case synthetic reference-model suite",
+      "conclusion": "failure",
+      "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42226345619/job/127920705095",
+      "annotations": [
+        "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      ]
+    },
+    {
+      "id": 127920704737,
+      "name": "Run disposable PostgreSQL 16 SingleSource and GDEC-04 regression",
+      "conclusion": "failure",
+      "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42226345619/job/127920704737",
+      "annotations": [
+        "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      ]
+    },
+    {
+      "id": 127920704378,
+      "name": "PG16 DDL, permissions, transaction, idempotency and concurrency",
+      "conclusion": "failure",
+      "url": "https://github.com/olala95/allgongnengyixue/actions/runs/42226345608/job/127920704378",
+      "annotations": [
+        "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      ]
+    }
+  ],
+  "local_tests_do_not_replace_remote_checks": true
+}

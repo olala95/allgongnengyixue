@@ -367,6 +367,8 @@ jobs:
           )
           print("No PG16 execution, full Git-history scan, ACL test or M17 four-role runtime test is implied.")
           PY
+      - name: Verify the approved M16 editable source and historical snapshots
+        run: python -B tools/check_m16_source.py
       - name: Run synthetic Python contract tests
         shell: bash
         run: |
