@@ -113,7 +113,7 @@ SELECT set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000026',true
        set_config('fm_v14.actor_ref','synthetic-i26-actor',true),
        set_config('fm_v14.trace_id','synthetic-i26-trace',true);
 SET LOCAL ROLE fm_v14_m02;
-DO $
+DO $i26_positive$
 DECLARE
   e uuid;
 BEGIN
@@ -122,10 +122,10 @@ BEGIN
     'I26_TEST','issue26','m00.issue26.valid','ISSUE26_TEST'
   );
   PERFORM set_config('fm_v14.i26_event_id',e::text,true);
-END $;
+END $i26_positive$;
 RESET ROLE;
 
-DO $
+DO $i26_assertions$
 DECLARE
   e uuid := current_setting('fm_v14.i26_event_id')::uuid;
   before_identity bigint;
@@ -180,7 +180,7 @@ BEGIN
      OR (SELECT count(*) FROM fm_v14.m00_outbox)<>before_outbox
      OR (SELECT count(*) FROM fm_v14.m00_audit_log)<>before_audit
   THEN RAISE EXCEPTION 'I26 event/Outbox/Audit partial transaction persisted'; END IF;
-END $$;
+END $i26_assertions$;
 
 RESET ROLE;
 ROLLBACK;
