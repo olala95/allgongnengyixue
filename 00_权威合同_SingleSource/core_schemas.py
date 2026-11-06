@@ -18,7 +18,7 @@ from pydantic import (
     field_validator, model_validator,
 )
 
-CONTRACT_VERSION = "1.4.0-candidate.2"
+CONTRACT_VERSION = "1.4.0-candidate.4"
 BASELINE_RELEASE = "ARCH-20261102-V1.4-CANDIDATE"
 
 
@@ -1765,6 +1765,8 @@ class ReviewWorkItem(Contract):
         has_actor=bool(self.assigned_actor_ref)
         has_credential=bool(self.credential_verification_ref)
         if has_actor!=has_credential:raise ValueError('assignment actor and credential must be supplied together')
+        if len(set(self.required_roles))!=len(self.required_roles):raise ValueError('duplicate required role')
+        if len(set(self.domain_scope))!=len(self.domain_scope):raise ValueError('duplicate review domain')
         if self.state in ('ASSIGNED','IN_REVIEW','WAITING_FOR_INFO','PAUSED') and not (has_actor and has_credential):raise ValueError('assigned review requires an actor and credential')
         return self
 
