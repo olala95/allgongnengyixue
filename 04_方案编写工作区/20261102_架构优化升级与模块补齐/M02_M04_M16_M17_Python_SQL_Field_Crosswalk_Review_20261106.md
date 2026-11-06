@@ -10,8 +10,8 @@
 
 - Repository：`olala95/allgongnengyixue`
 - Baseline branch：`cleanup/20261105-singlesource-physical-consolidation`
-- Baseline commit：`bce329b7ef559f17219f4098edf49650916e2b0c`
-- PR #21：`engineering/20261105-m02-m04-m16-m17-contracts` 已同步cleanup base `bce329b7ef559f17219f4098edf49650916e2b0c`；本次字段复核分支保持Draft。cleanup相对先前审计祖先新增的提交更新了CI workflow、全量文件索引和Judge隔离Runbook；相关SingleSource Blob SHA已逐项固定在下表。
+- Baseline commit：`47433af0c0d7610f1176c55b8cd6d9ec4d6df024`
+- PR #21：`engineering/20261105-m02-m04-m16-m17-contracts` 已同步cleanup base `47433af0c0d7610f1176c55b8cd6d9ec4d6df024`；本次字段复核分支保持Draft。cleanup相对先前审计祖先新增的提交更新了CI workflow、全量文件索引和Judge隔离Runbook；相关SingleSource Blob SHA已逐项固定在下表。
 - 本文所有 Before 字段、DDL、函数和权限均以该 cleanup tip 的 `00_权威合同_SingleSource/` 为准。不得把 P1/R03 旧分支的 SQL、字段映射或测试文件覆盖到此基线。
 
 ### 0.2 本次读取的权威候选文件
@@ -812,7 +812,7 @@ Schema 验收必须包括：
 
 ```json
 {
-  "baseline_commit": "bce329b7ef559f17219f4098edf49650916e2b0c",
+  "baseline_commit": "47433af0c0d7610f1176c55b8cd6d9ec4d6df024",
   "baseline_files": {
     "core_schemas.py": "476dbdf8fbb4c967eb50750eeb5a0d6594300052",
     "core_contracts.sql": "9780e05fb799fe2633c1335a1864c13984c9d669",
@@ -958,7 +958,7 @@ Schema 验收必须包括：
 
 ## 11. 字段类型、SQL 有效约束与跨模块遗漏的第二轮核对
 
-本节补充原有字段名映射中尚未完整表达的 SQL 类型、NULL/default/generated/CHECK/UNIQUE/FK 语义，以及会影响真实执行的差异。基线固定为 cleanup tip bce329b7ef559f17219f4098edf49650916e2b0c；所有 After 仍为候选，不改变权威源。
+本节补充原有字段名映射中尚未完整表达的 SQL 类型、NULL/default/generated/CHECK/UNIQUE/FK 语义，以及会影响真实执行的差异。基线固定为 cleanup tip 47433af0c0d7610f1176c55b8cd6d9ec4d6df024；所有 After 仍为候选，不改变权威源。
 
 ### 11.1 Python/Schema 实际导出链
 
@@ -1192,7 +1192,7 @@ MedRAGChecker思想必须落实到任务级原子主张、证据片段定位、�
 ### 11.10 当前 CI 的阻断定位（同步前后状态）
 
 - 旧PR head 8ffc8a4 的 workflow run #136 曾因两个Job失败；GitHub Job日志下载接口返回404，不能把未读取的日志描述为已定位。
-- 该失败发生在PR分支尚未继承cleanup最新CI workflow及其索引之前。cleanup tip `bce329b7ef559f17219f4098edf49650916e2b0c` 已更新全量索引和 M16 gate workflow；本次同步后必须重新运行，旧run不能代表当前head。
+- 该失败发生在PR分支尚未继承cleanup最新CI workflow及其索引之前。cleanup tip `47433af0c0d7610f1176c55b8cd6d9ec4d6df024` 已更新全量索引和 M16 gate workflow；本次同步后必须重新运行，旧run不能代表当前head。
 - 最新cleanup workflow的M16 gate已按Issue #20审批状态分阶段：没有Owner批准标记时，只要求 `m16_release_active` 与PR base完全一致，并禁止提前引入 `m16_release_queryable`；只有Issue #20存在由仓库Owner `olala95` 发布的明确决议标记、并同时绑定 `core_contracts.sql` 与 `m16_recursive_path_contract.sql` 的Blob SHA及“仅合成图路径查询、不启用生产”的范围，才启用production-only active + synthetic-only queryable断言。
 - 这避免了旧workflow同时要求“active与base完全一致”又要求“active必须production-only”的逻辑冲突。CR未批准时不修改权威SQL；CR批准后也必须由SQL/ReadPort实现和PG16验收满足后续断言。
 - PR分支全量文件索引必须以cleanup最新索引为底稿，再合入四份候选模块规格的实际字节数和本交叉核对件；不得覆盖cleanup最新workflow/Runbook行。
@@ -1202,7 +1202,7 @@ MedRAGChecker思想必须落实到任务级原子主张、证据片段定位、�
 
 ### 11.11 PR #21 当前 head 的 CI 证据
 
-- 当前 PR #21 head：ad4b97f38cb399428298d53de223cf7fbff20026；cleanup base：bce329b7ef559f17219f4098edf49650916e2b0c；compare ahead 65 / behind 0；PR 仍 Draft。
+- 当前 PR #21 head：ad4b97f38cb399428298d53de223cf7fbff20026；cleanup base：47433af0c0d7610f1176c55b8cd6d9ec4d6df024；compare ahead 65 / behind 0；PR 仍 Draft。
 - 当前 head 对应 workflow run #180，两个 Job 均 FAILURE：static-layout-manifest-security、m16-production-gate-invariant。Job logs 通过 GitHub API 返回 404，无法读取 runner traceback；不能把未定位的失败写成已修复。
 - 早期 workflow 的唯一源扫描确实会把 metadata_before/contract_manifest.json 误判为第二份权威源；但最新 cleanup workflow 已加入 metadata_before 历史快照排除。该旧问题已在 base 修正，不能再作为 run #180 的已确认失败原因。
 - 已独立复核并通过的静态输入：Manifest 25/25 文件路径与实际SingleSource文件集合一致；25个文件的字节数和SHA-256逐一一致；全量文件索引491个路径无缺失/陈旧/字节数不匹配；受限Judge文件名扫描无命中；public controller input SHA-256与manifest一致；WITHHELD source_inventory行的sha256为null且git_blob_sha未提供，按Python dict.get语义均为None。
@@ -1213,6 +1213,14 @@ MedRAGChecker思想必须落实到任务级原子主张、证据片段定位、�
 - 合并准入仍BLOCKED。需先取得两个Job实际失败日志，修复cleanup base上的CI问题并重新运行；随后取得CR/Owner决议和真实合成PG16证据。
 ### 11.12 cleanup 基线再次刷新（2026-11-06）
 
-- 最新 cleanup 分支头为 bce329b7ef559f17219f4098edf49650916e2b0c。本轮相对上一基线的提交仅涉及 workflow 与全量文件索引；core_contracts.sql、core_schemas.py、deep_patch_models.py、core_contracts.schema.json、ownership_registry.json、M16 BFS SQL/reference 的 Blob 未变化。
+- 最新 cleanup 分支头为 47433af0c0d7610f1176c55b8cd6d9ec4d6df024。本轮相对上一基线的提交仅涉及 workflow 与全量文件索引；core_contracts.sql、core_schemas.py、deep_patch_models.py、core_contracts.schema.json、ownership_registry.json、M16 BFS SQL/reference 的 Blob 未变化。
 - 最新 cleanup workflow 已将 metadata_before 历史快照从活跃唯一源扫描中排除；该修复来自 base，本 PR 不再修改 workflow。
 - PR #21 分支同步上述 cleanup tip 后，重新核对所有 SingleSource Blob 与 Manifest，并以最新 PR head 重新运行 CI。PR 仍保持 Draft。
+
+
+### 11.13 cleanup 基线同步补充（2026-11-06）
+
+- 最新 cleanup tip 47433af0c0d7610f1176c55b8cd6d9ec4d6df024 相对前一基线 bce329b7ef559f17219f4098edf49650916e2b0c 新增的 2 个提交，包含M17原件保护/指纹审计、source_inventory脱敏、Judge Runbook、workflow和索引更新。
+- PR #21 同步这些基础文件；M17候选规格采用最新base正文并保留本PR新增的14.10 SQL Guard/资质校验候选章节，避免覆盖cleanup对原件保护与隐私治理的更新。
+- source_inventory中的私有来源统一使用JUDGE_PRIVATE_SOURCE编号，公开sha256/git_blob_sha保持null；不得恢复真实来源路径、私有哈希或敏感映射。
+- 本轮仍不改SingleSource权威文件；合并后必须重新核对最新base的所有权威Blob和Manifest。

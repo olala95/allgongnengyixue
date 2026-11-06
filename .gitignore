@@ -25,7 +25,7 @@ Thumbs.db
 *.key
 
 # Reproducible review renders and extracted text are not source-of-truth files.
-# Keep review manifests, validation results, hashes and original DOCX/XLSX files.
+# Keep only sanitized public review manifests; private source hashes and mappings stay in the Judge-private domain.
 99_审阅缓存/**/*.pdf
 99_审阅缓存/**/*.png
 99_审阅缓存/**/*.txt
@@ -42,22 +42,22 @@ Thumbs.db
 04_方案编写工作区/**/*.inspect.ndjson
 *.inspect.ndjson
 
-# Judge-private synthetic evaluation truth/source artifacts.
-# These exact source files remain tracked until private migration and full history rewrite are verified.
-**/oracle_private.json
+# Judge-private source assets and derived caches.
+# Exact source filenames, paths, member names and fingerprints exist only in the Judge-private manifest.
+**/oracle_*.json
+**/judge_*payload.json
+**/archive_oracle_*.json.txt
+**/archive_agent_visible*.txt
+**/*虚拟测试资料包*.zip
+**/*虚拟用户*推演*.docx
+**/*虚拟用户*推演*.source.txt
+**/*虚拟用户*推演*.docx.txt
 **/judge-private-*.zip
-**/source_bundle_original.zip
-**/source_hidden_truth_design.docx
+**/private_source_archive.bin
+**/private_source_document.docx
+**/*hidden*truth*.docx
+**/m17_eval_审阅缓存/
+**/*原件保护核验.json
+**/*原件起始指纹.json
+**/*源文件指纹.json
 /Judge-Isolation/
-/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip
-/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx
-
-# Judge-private source files and extracted truth caches. Keep excluded from future commits.
-/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip
-/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx
-/04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_oracle_private.json.txt
-/04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt
-/99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt
-/99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt
-
-/04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_agent_visible.json.txt

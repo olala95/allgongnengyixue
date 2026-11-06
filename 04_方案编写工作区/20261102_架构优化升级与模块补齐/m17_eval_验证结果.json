@@ -228,49 +228,49 @@
     "pg16_independent_judge": "NOT_RUN",
     "derived_private_copies": [
       {
-        "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\archive_oracle_private.json.txt",
+        "path": "JUDGE_PRIVATE_DERIVED_COPY_01",
         "git_blob_sha": null,
-        "bytes": 168121,
-        "classification": "JUDGE_PRIVATE_ORACLE_TEXT_DERIVATIVE",
-        "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY"
+        "bytes": null,
+        "classification": "JUDGE_PRIVATE_DERIVED_COPY",
+        "fingerprint_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
       },
       {
-        "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt",
+        "path": "JUDGE_PRIVATE_DERIVED_COPY_02",
         "git_blob_sha": null,
-        "bytes": 34554,
-        "classification": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
-        "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY"
+        "bytes": null,
+        "classification": "JUDGE_PRIVATE_DERIVED_COPY",
+        "fingerprint_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
       },
       {
-        "path": "99_审阅缓存\\review_work\\text\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+        "path": "JUDGE_PRIVATE_DERIVED_COPY_03",
         "git_blob_sha": null,
-        "bytes": 36307,
-        "classification": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
-        "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY"
+        "bytes": null,
+        "classification": "JUDGE_PRIVATE_DERIVED_COPY",
+        "fingerprint_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
       },
       {
-        "path": "99_审阅缓存\\重新提取\\sources\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+        "path": "JUDGE_PRIVATE_DERIVED_COPY_04",
         "git_blob_sha": null,
-        "bytes": 36400,
-        "classification": "JUDGE_PRIVATE_DOCX_TEXT_DERIVATIVE",
-        "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY"
+        "bytes": null,
+        "classification": "JUDGE_PRIVATE_DERIVED_COPY",
+        "fingerprint_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
       },
       {
-        "path": "04_方案编写工作区\\20261102_架构优化升级与模块补齐\\m17_eval_审阅缓存\\source_read\\archive_agent_visible.json.txt",
+        "path": "JUDGE_PRIVATE_DERIVED_COPY_05",
         "git_blob_sha": null,
-        "bytes": 57760,
-        "classification": "SCENARIO_CONTROLLER_FULL_SCHEDULE_DERIVATIVE",
-        "fingerprint_visibility": "WITHHELD_FROM_PUBLIC_REPOSITORY"
+        "bytes": null,
+        "classification": "JUDGE_PRIVATE_DERIVED_COPY",
+        "fingerprint_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
       }
     ],
     "history_purge_paths": [
-      "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
-      "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
-      "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_oracle_private.json.txt",
-      "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt",
-      "99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
-      "99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
-      "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_agent_visible.json.txt"
+      "JUDGE_PRIVATE_PURGE_PATH_01",
+      "JUDGE_PRIVATE_PURGE_PATH_02",
+      "JUDGE_PRIVATE_PURGE_PATH_03",
+      "JUDGE_PRIVATE_PURGE_PATH_04",
+      "JUDGE_PRIVATE_PURGE_PATH_05",
+      "JUDGE_PRIVATE_PURGE_PATH_06",
+      "JUDGE_PRIVATE_PURGE_PATH_07"
     ],
     "branches_scanned": 12,
     "derived_private_copies_found": 5,
@@ -391,10 +391,10 @@
     },
     "private_fingerprint_history_scan": "REQUIRED_IN_STAGE_A2_USING_PRIVATE_MANIFEST_TOKEN_LIST",
     "public_metadata_files_with_prior_private_fingerprints": [
-      "00_文件管理/08_Judge真值隔离实施方案与迁移Runbook_20261104.md",
-      "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/source_inventory.json",
-      "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_验证结果.json",
-      "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/controller_input/manifest.agent.json"
+      "PUBLIC_METADATA_FILE_01",
+      "PUBLIC_METADATA_FILE_02",
+      "PUBLIC_METADATA_FILE_03",
+      "PUBLIC_METADATA_FILE_04"
     ],
     "post_pr14_integration_scan": {
       "checked_at": "2026-11-05",
@@ -419,7 +419,10 @@
       "dirty_ref_count": 6,
       "clean_ref_count": 12,
       "merge_ref_removed": "refs/pull/14/merge"
-    }
+    },
+    "history_purge_path_count": 7,
+    "public_metadata_file_count": 4,
+    "private_source_mapping_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
   },
   "branches_scanned": 21
 }
