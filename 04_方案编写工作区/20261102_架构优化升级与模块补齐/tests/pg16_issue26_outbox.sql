@@ -59,13 +59,18 @@ BEGIN
 
   IF NOT has_table_privilege('fm_v14_m00','fm_v14.m00_outbox','SELECT')
      OR NOT has_table_privilege('fm_v14_m00','fm_v14.m00_outbox','INSERT')
-     OR NOT has_table_privilege('fm_v14_m02','fm_v14.m00_outbox','INSERT') THEN
-    RAISE EXCEPTION 'PG-V16-I26-007 expected M00/M02 Outbox grants missing';
-  END IF;
-  IF has_table_privilege('fm_v14_m02','fm_v14.m00_outbox','UPDATE')
+     OR NOT has_table_privilege('fm_v14_m00','fm_v14.m00_outbox','UPDATE')
+     OR has_table_privilege('fm_v14_m00','fm_v14.m00_outbox','DELETE')
+     OR NOT has_table_privilege('fm_v14_m01','fm_v14.m00_outbox','INSERT')
+     OR has_table_privilege('fm_v14_m01','fm_v14.m00_outbox','UPDATE')
+     OR NOT has_table_privilege('fm_v14_m02','fm_v14.m00_outbox','INSERT')
+     OR has_table_privilege('fm_v14_m02','fm_v14.m00_outbox','SELECT')
+     OR has_table_privilege('fm_v14_m02','fm_v14.m00_outbox','UPDATE')
      OR has_table_privilege('fm_v14_m02','fm_v14.m00_outbox','DELETE')
+     OR NOT has_table_privilege('fm_v14_m04','fm_v14.m00_outbox','INSERT')
+     OR has_table_privilege('fm_v14_m04','fm_v14.m00_outbox','UPDATE')
      OR has_table_privilege('fm_v14_reader','fm_v14.m00_outbox','SELECT') THEN
-    RAISE EXCEPTION 'PG-V16-I26-008 unexpected Outbox privilege granted';
+    RAISE EXCEPTION 'PG-V16-I26-007/008 Outbox role privilege matrix changed';
   END IF;
 
   FOREACH v_relation IN ARRAY ARRAY[
@@ -83,7 +88,9 @@ BEGIN
 END $$;
 
 -- Positive insert: valid identity + Outbox event with scalar-only allowlisted payload.
-DO $$
+SET LOCAL ROLE fm_v14_m00;
+SELECT set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000091',true);
+DO $
 DECLARE
   v_tenant uuid := '00000000-0000-4000-8000-000000000091';
   v_event uuid := '00000000-0000-4000-8000-000000000092';
@@ -114,6 +121,8 @@ BEGIN
     RAISE EXCEPTION 'PG-V16-I26-010 valid Outbox event not persisted';
   END IF;
 END $$;
+
+RESET ROLE;
 
 -- Negative tests: every invalid case must be rejected by a CHECK or FK constraint.
 DO $$
@@ -175,13 +184,16 @@ BEGIN
 END $$;
 
 -- Idempotency: duplicate event identity, Outbox primary key and Inbox consumer key must fail.
-DO $$
+SET LOCAL ROLE fm_v14_m00;
+SELECT set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000091',true);
+DO $
 DECLARE
   v_tenant uuid := '00000000-0000-4000-8000-000000000091';
   v_event uuid := '00000000-0000-4000-8000-000000000092';
   v_aggregate uuid := '00000000-0000-4000-8000-000000000093';
   v_time timestamptz;
   v_hash text;
+  v_affected integer;
 BEGIN
   SELECT occurred_at,payload_hash INTO v_time,v_hash
   FROM fm_v14.m00_event_identity
@@ -217,7 +229,32 @@ BEGIN
     RAISE EXCEPTION 'PG-V16-I26-015 duplicate Inbox consumer key unexpectedly accepted';
   EXCEPTION WHEN unique_violation THEN NULL;
   END;
+
+  -- ON CONFLICT DO NOTHING is the idempotent retry path for all three keys.
+  INSERT INTO fm_v14.m00_event_identity(tenant_id,event_id,producer,payload_hash,occurred_at)
+  VALUES(v_tenant,v_event,'SYNTHETIC_TEST',v_hash,v_time) ON CONFLICT DO NOTHING;
+  GET DIAGNOSTICS v_affected=ROW_COUNT;
+  IF v_affected<>0 THEN RAISE EXCEPTION 'PG-V16-I26-020 event identity retry inserted duplicate'; END IF;
+
+  INSERT INTO fm_v14.m00_outbox(
+    tenant_id,event_id,occurred_at,aggregate_ref,aggregate_version,
+    event_type,schema_version,producer,aggregate_type,aggregate_id,sequence_no,trace_id,payload
+  ) VALUES(
+    v_tenant,v_event,v_time,v_aggregate,1,'test.valid',1,
+    'SYNTHETIC_TEST','test','synthetic-aggregate',1,'synthetic-trace',
+    jsonb_build_object('object_ref','synthetic-aggregate','aggregate_version',1,'reason_code','TEST')
+  ) ON CONFLICT DO NOTHING;
+  GET DIAGNOSTICS v_affected=ROW_COUNT;
+  IF v_affected<>0 THEN RAISE EXCEPTION 'PG-V16-I26-021 Outbox retry inserted duplicate'; END IF;
+
+  INSERT INTO fm_v14.m00_inbox(tenant_id,consumer,event_id,payload_hash,receipt_ref)
+  VALUES(v_tenant,'issue26-regression',v_event,v_hash,'synthetic-receipt-retry') ON CONFLICT DO NOTHING;
+  GET DIAGNOSTICS v_affected=ROW_COUNT;
+  IF v_affected<>0 THEN RAISE EXCEPTION 'PG-V16-I26-022 Inbox retry inserted duplicate'; END IF;
+
 END $$;
+
+RESET ROLE;
 
 -- Transaction atomicity: a rejected event must not leave an identity, Outbox or audit row.
 DO $$
@@ -255,6 +292,35 @@ BEGIN
   END IF;
 END $$;
 
+-- A successful M02 event rolled back by its caller must leave no partial rows.
+SELECT set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000091',true);
+SELECT set_config('fm_v14.actor_ref','synthetic-actor',true);
+SELECT set_config('fm_v14.trace_id','issue26-successful-rollback',true);
+SAVEPOINT issue26_successful_emit_rollback;
+SET LOCAL ROLE fm_v14_m02;
+SELECT fm_v14.emit_local_event(
+  '00000000-0000-4000-8000-000000000091',
+  '00000000-0000-4000-8000-000000000095',
+  1,'SYNTHETIC_TEST','test','test.valid','TEST'
+) AS rollback_event_id \gset
+ROLLBACK TO SAVEPOINT issue26_successful_emit_rollback;
+RELEASE SAVEPOINT issue26_successful_emit_rollback;
+RESET ROLE;
+SELECT set_config('fm_v14.test.rollback_event_id', :'rollback_event_id', true);
+DO $
+DECLARE e uuid:=current_setting('fm_v14.test.rollback_event_id')::uuid;
+BEGIN
+  IF EXISTS(SELECT 1 FROM fm_v14.m00_event_identity
+            WHERE tenant_id='00000000-0000-4000-8000-000000000091' AND event_id=e)
+     OR EXISTS(SELECT 1 FROM fm_v14.m00_outbox
+            WHERE tenant_id='00000000-0000-4000-8000-000000000091' AND event_id=e)
+     OR EXISTS(SELECT 1 FROM fm_v14.m00_audit_log
+            WHERE tenant_id='00000000-0000-4000-8000-000000000091'
+              AND trace_ref='issue26-successful-rollback') THEN
+    RAISE EXCEPTION 'PG-V16-I26-023 successful event rollback left partial identity/Outbox/audit rows';
+  END IF;
+END $;
+
 -- M00 runtime role can read its tenant only; cross-tenant rows remain invisible.
 SET LOCAL ROLE fm_v14_m00;
 SELECT set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000091',true);
@@ -274,7 +340,18 @@ BEGIN
     WHERE tenant_id='00000000-0000-4000-8000-000000000091'
       AND event_id='00000000-0000-4000-8000-000000000092'
   ) THEN RAISE EXCEPTION 'PG-V16-I26-019 M00 cross-tenant Outbox leak'; END IF;
-END $$;
+END $;
+SELECT set_config('fm_v14.tenant_id','00000000-0000-4000-8000-000000000095',true);
+DO $
+BEGIN
+  BEGIN
+    INSERT INTO fm_v14.m00_event_identity(tenant_id,event_id,producer,payload_hash,occurred_at)
+    VALUES('00000000-0000-4000-8000-000000000091',gen_random_uuid(),
+           'SYNTHETIC_TEST',repeat('f',64),clock_timestamp());
+    RAISE EXCEPTION 'PG-V16-I26-024 cross-tenant event identity insert unexpectedly accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $;
 RESET ROLE;
 
 ROLLBACK;
