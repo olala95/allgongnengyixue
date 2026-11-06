@@ -10306,6 +10306,6 @@
     }
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:functional-medicine:contracts:1.4.0-candidate.2",
+  "$id": "urn:functional-medicine:contracts:1.4.0-candidate.4",
   "title": "Functional medicine agent candidate core contracts"
 }
