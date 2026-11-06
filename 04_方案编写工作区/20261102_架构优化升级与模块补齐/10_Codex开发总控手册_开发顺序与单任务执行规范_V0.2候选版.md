@@ -39,7 +39,7 @@ V0.2候选版　2026年11月2日　ARCH-20261102-V1.4-CANDIDATE
 | DEV04 | M00-DEV04_工程任务书与验收规格_V1.0.docx |
 | DEV05 | M00-DEV05_工程任务书与验收规格_V1.0.docx |
 
-所有SQL/Pydantic/JSON Schema字段以00_统一代码契约_SingleSource为唯一代码合同。文档解释与代码冲突时记录差异、影响和Owner，不静默选择方便版本。每个任务冻结release manifest及SHA256，输入变更时重新检查范围和验收依赖。
+所有SQL/Pydantic/JSON Schema字段以00_权威合同_SingleSource为唯一代码合同。文档解释与代码冲突时记录差异、影响和Owner，不静默选择方便版本。每个任务冻结release manifest及SHA256，输入变更时重新检查范围和验收依赖。
 
 DEV03输入为03_模块方案/M00_工程底座/DEV03_验收任务/M00-DEV03-AT下正式任务书；DEV04和DEV05采用对应模块目录中的V1.0任务书与矩阵，并叠加BASE已明确的全局事件身份与分区裁决。原旧DEV04只读方案不能覆盖V1.4事件身份注册要求。
 

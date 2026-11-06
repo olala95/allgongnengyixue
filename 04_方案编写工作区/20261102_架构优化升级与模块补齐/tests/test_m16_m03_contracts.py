@@ -4,7 +4,7 @@ from datetime import datetime,timedelta,timezone
 from decimal import Decimal,localcontext
 from uuid import UUID
 import copy,json,sys,unittest
-B=Path(__file__).resolve().parents[1];SS=B/'00_统一代码契约_SingleSource';sys.path.insert(0,str(SS))
+B=Path(__file__).resolve().parents[1];SS=B.parents[1]/'00_权威合同_SingleSource';sys.path.insert(0,str(SS))
 import core_schemas as c
 import m16_m03_reference as ref
 T=UUID('10000000-0000-4000-8000-000000000001');S=UUID('20000000-0000-4000-8000-000000000002')
@@ -56,9 +56,14 @@ class GraphBoundaries(unittest.TestCase):
         out=paths(query(start_node_code='METHIONINE',direction='UPSTREAM'))
         self.assertTrue(out['paths']);self.assertTrue(any('MTR_REACTION' in p['node_codes'] for p in out['paths']))
     def test_truncation_is_explicit(self):
-        self.assertEqual(paths(query(max_rows=1))['status'],'TRUNCATED')
-        self.assertEqual(paths(query(max_expansions=1))['status'],'TRUNCATED')
-        self.assertEqual(paths(query(max_frontier=1))['status'],'TRUNCATED')
+        for out in (
+            paths(query(max_rows=1)),
+            paths(query(max_expansions=1)),
+            paths(query(max_frontier=1))
+        ):
+            self.assertEqual(out['status'],'TRUNCATED')
+            self.assertFalse(out['complete'])
+            self.assertTrue(out['truncation_reason'])
     def test_query_budget_rejects_escalation(self):
         for kw in [dict(max_depth=7),dict(max_rows=201),dict(max_expansions=5001),dict(max_frontier=1001),dict(statement_timeout_ms=1501)]:
             with self.subTest(kw=kw),self.assertRaises(ValueError):query(**kw)
@@ -73,7 +78,40 @@ class GraphBoundaries(unittest.TestCase):
     def test_constraints_cannot_be_generic_biochemistry(self):
         q=query(start_node_code='METRIC_KYN_TRP_RATIO',pathway_code='TRYPTOPHAN',allowed_relations=('RESTRICTS_UNREVIEWED_ACTION',))
         self.assertFalse(paths(q)['paths'])
-        self.assertTrue(paths(q.model_copy(update={'include_action_constraints':True}))['paths'])
+        blocked=paths(q.model_copy(update={'include_action_constraints':True}))
+        self.assertEqual(blocked['status'],'REJECTED')
+        self.assertEqual(blocked['truncation_reason'],'M08_RECEIPT_BOUND_PORT_REQUIRED')
+
+    def test_unknown_relation_is_rejected(self):
+        out=paths(query(allowed_relations=('UNKNOWN_RELATION',)))
+        self.assertEqual(out['status'],'REJECTED')
+        self.assertEqual(out['truncation_reason'],'RELATION_NOT_IN_RELEASE')
+
+    def test_timeout_has_no_usable_partial_paths(self):
+        out=paths(timeout_occurred=True)
+        self.assertEqual(out['status'],'TIMEOUT')
+        self.assertFalse(out['complete'])
+        self.assertEqual(out['paths'],())
+
+    def test_query_and_result_hash_are_stable_and_tenant_bound(self):
+        a=paths(tenant_ref='SYNTHETIC-TENANT-A')
+        b=paths(tenant_ref='SYNTHETIC-TENANT-A')
+        other=paths(tenant_ref='SYNTHETIC-TENANT-B')
+        self.assertEqual(a['query_sha256'],b['query_sha256'])
+        self.assertEqual(a['result_sha256'],b['result_sha256'])
+        self.assertNotEqual(a['query_sha256'],other['query_sha256'])
+        self.assertNotEqual(a['result_sha256'],other['result_sha256'])
+        self.assertEqual([p['path_sha256'] for p in a['paths']],
+                         [p['path_sha256'] for p in other['paths']])
+
+    def test_path_order_is_deterministic(self):
+        out=paths()
+        keys=[
+            (p['depth'], ('\x1f'.join(p['node_codes'])+'\x1e'+'\x1f'.join(p['edge_ids'])).encode('utf-8'))
+            for p in out['paths']
+        ]
+        self.assertEqual(keys,sorted(keys))
+        self.assertTrue(all(len(p['path_sha256'])==64 for p in out['paths']))
     def test_rrf_ties_dedup_and_not_probability(self):
         self.assertEqual(ref.reciprocal_rank_fusion(['a','b'],['b','a']),('a','b'))
         self.assertEqual(len(ref.reciprocal_rank_fusion(['a','a'],['a'])),1)
@@ -83,8 +121,17 @@ class GraphBoundaries(unittest.TestCase):
             self.assertIn('CREATE TABLE fm_v14.'+name,sql)
         self.assertIn('REVOKE INSERT,UPDATE,DELETE ON fm_v14.kg_nodes',sql)
         self.assertNotIn('CREATE TABLE fm_v14.m03_person',sql)
-        cte=(SS/'m16_recursive_path_contract.sql').read_text(encoding='utf-8')
-        self.assertIn('WITH RECURSIVE',cte);self.assertIn('MATERIALIZED',cte);self.assertIn('NOT (CASE',cte)
+        bfs=(SS/'m16_recursive_path_contract.sql').read_text(encoding='utf-8')
+        for token in [
+            'CREATE OR REPLACE FUNCTION fm_v14.m16_bounded_bfs',
+            'WHILE v_head <= cardinality(v_queue)',
+            'MAX_FRONTIER','MAX_EXPANSIONS',
+            'ORDER BY n.canonical_code COLLATE "C",e.edge_id',
+            'M16_CONSTRAINT_QUERY_REQUIRES_M08_RECEIPT_BOUND_PORT',
+            'statement_timeout'
+        ]:
+            self.assertIn(token,bfs)
+        self.assertNotIn('WITH RECURSIVE',bfs)
         ext=(SS/'m16_retrieval_extensions.sql').read_text(encoding='utf-8')
         self.assertIn('USING hnsw',ext);self.assertIn('USING paradedb',ext)
         self.assertNotIn('staging_quarantine USING',ext)

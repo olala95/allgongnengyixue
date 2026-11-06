@@ -1,5 +1,5 @@
 {
-  "status": "PASS",
+  "status": "SANITIZED_PUBLIC_VIEW",
   "unexpected_changes": [],
   "checks": [
     {
@@ -1095,16 +1095,18 @@
       "status": "UNCHANGED"
     },
     {
-      "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
-      "before_sha256": "ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f",
-      "after_sha256": "ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f",
-      "status": "UNCHANGED"
+      "path": "JUDGE_PRIVATE_SOURCE_01",
+      "before_sha256": null,
+      "after_sha256": null,
+      "status": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
+      "fingerprint_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
     },
     {
-      "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
-      "before_sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9",
-      "after_sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9",
-      "status": "UNCHANGED"
+      "path": "JUDGE_PRIVATE_SOURCE_02",
+      "before_sha256": null,
+      "after_sha256": null,
+      "status": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
+      "fingerprint_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
     },
     {
       "path": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\06_M00工程底座\\个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx",
@@ -1154,5 +1156,9 @@
       "after_sha256": "d95f56d24b483f30469bbdb0aced6b6b83532acf330852fa9cf4ac76cebb7688",
       "status": "UNCHANGED"
     }
-  ]
+  ],
+  "original_audit_status": "PASS",
+  "withheld_private_source_records": 2,
+  "withheld_private_hash_occurrences": 4,
+  "private_integrity_evidence_location": "JUDGE_PRIVATE_MANIFEST"
 }

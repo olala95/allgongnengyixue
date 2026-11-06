@@ -1,7 +1,7 @@
 {
-  "status": "UNCHANGED",
+  "status": "SANITIZED_PUBLIC_VIEW",
   "protected_files": 122,
-  "all_read_sources_unchanged": true,
+  "all_read_sources_unchanged": null,
   "files": [
     {
       "path": "01_项目总控/功能医学健康管理Agent_项目总控台账_V1.2.xlsx",
@@ -564,14 +564,18 @@
       "after_sha256": "0d99347aa415fe78b4b31f98521327130eb20047292378fc9110a0456013888c"
     },
     {
-      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
-      "before_sha256": "ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f",
-      "after_sha256": "ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f"
+      "path": "JUDGE_PRIVATE_SOURCE_01",
+      "before_sha256": null,
+      "after_sha256": null,
+      "fingerprint_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
+      "status": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
     },
     {
-      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
-      "before_sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9",
-      "after_sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9"
+      "path": "JUDGE_PRIVATE_SOURCE_02",
+      "before_sha256": null,
+      "after_sha256": null,
+      "fingerprint_visibility": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
+      "status": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
     },
     {
       "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx",
@@ -613,5 +617,9 @@
       "before_sha256": "d95f56d24b483f30469bbdb0aced6b6b83532acf330852fa9cf4ac76cebb7688",
       "after_sha256": "d95f56d24b483f30469bbdb0aced6b6b83532acf330852fa9cf4ac76cebb7688"
     }
-  ]
+  ],
+  "original_audit_status": "UNCHANGED",
+  "withheld_private_source_records": 2,
+  "withheld_private_hash_occurrences": 4,
+  "private_integrity_evidence_location": "JUDGE_PRIVATE_MANIFEST"
 }
