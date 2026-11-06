@@ -315,12 +315,15 @@ GitHub仓库隔离只解决静态存储权限，不等于M17要求的四角色�
 
 ### 9.2 PowerShell本地执行流程
 
-要求Windows PowerShell 5.1或PowerShell 7、Git、Python 3、Git LFS、git-filter-repo 2.47.0或更高版本。先完成仓库写入冻结；冻结不是口头假设，必须暂停所有分支push、PR更新、合并和自动化写入。
+要求Windows PowerShell 7.4或更高版本（本流程暂不支持Windows PowerShell 5.1的原生命令stderr/错误终止语义）、Git、Python 3、Git LFS、通过pip安装的git-filter-repo 2.47.0或更高版本。先完成仓库写入冻结；冻结不是口头假设，必须暂停所有分支push、PR更新、合并和自动化写入。
 
 下面脚本只在用户目录创建原始备份镜像、改写镜像和本地证据目录。脚本没有任何push命令。
 
-\`\`\`powershell
+```powershell
 $ErrorActionPreference = 'Stop'
+if ($PSVersionTable.PSVersion -lt [version]'7.4.0') {
+    throw 'STOP: run Stage A2 in PowerShell 7.4+; Windows PowerShell 5.1 is not supported.'
+}
 
 $RepoUrl = 'https://github.com/olala95/allgongnengyixue.git'
 $JudgeRoot = Join-Path $env:USERPROFILE 'Judge-Isolation'
@@ -389,11 +392,500 @@ if (-not (Test-Path -LiteralPath $ExtraFingerprintFile)) { throw 'STOP: addition
 if (-not (Test-Path -LiteralPath $PreserveCsv)) { throw 'STOP: 650-member preservation baseline missing.' }
 if (Test-Path -LiteralPath $Work) { throw 'STOP: Stage A2 work directory already exists; do not reuse a stale mirror.' }
 
-$filterVersionText = (& git filter-repo --version 2>&1 | Out-String).Trim()
-$versionMatch = [regex]::Match($filterVersionText, '(\d+\.\d+\.\d+)')
-if (-not $versionMatch.Success -or ([version]$versionMatch.Groups[1].Value -lt [version]'2.47.0')) {
-    throw 'STOP: git-filter-repo 2.47.0 or later is required.'
+# git filter-repo --version normally prints a script SHA, not a semantic version.
+# Use pip's installed-package metadata for a verifiable minimum version gate.
+$filterVersionText = (& python -c "from importlib.metadata import version; print(version('git-filter-repo'))" | Out-String).Trim()
+Assert-GitExit 'git-filter-repo package version lookup'
+$versionMatch = [regex]::Match($filterVersionText, '^(\d+\.\d+\.\d+)
+Assert-GitExit 'Git LFS availability'
+& python --version *> $null
+Assert-GitExit 'Python availability'
+
+$purgePaths = @(
+    Get-Content -LiteralPath $PathFile -Encoding UTF8 |
+    ForEach-Object { $_.Trim() } |
+    Where-Object { $_ -ne '' -and -not $_.StartsWith('#') }
+)
+if ($purgePaths.Count -ne 24 -or @($purgePaths | Sort-Object -Unique).Count -ne 24) {
+    throw 'STOP: private purge list must contain exactly 24 unique paths.'
 }
+foreach ($p in $purgePaths) {
+    if ($p.StartsWith('/') -or $p -match '^[A-Za-z]:' -or $p -match '(^|/)\.\.(/|$)' -or $p.Contains('\')) {
+        throw 'STOP: purge list contains an absolute, traversal, or non-POSIX path.'
+    }
+}
+
+$members = @(Import-Csv -LiteralPath $PreserveCsv)
+if ($members.Count -ne 650) { throw 'STOP: preservation CSV must contain exactly 650 rows.' }
+$memberPaths = @($members | ForEach-Object { [string]$_.path })
+if (@($memberPaths | Sort-Object -Unique).Count -ne 650) { throw 'STOP: preservation CSV has duplicate paths.' }
+foreach ($m in $members) {
+    if ([string]::IsNullOrWhiteSpace($m.path) -or $m.path.StartsWith('/') -or
+        $m.path -match '^[A-Za-z]:' -or $m.path -match '(^|/)\.\.(/|$)' -or $m.path.Contains('\')) {
+        throw 'STOP: invalid path in preservation CSV.'
+    }
+    if ([string]$m.bytes -notmatch '^\d+$' -or [string]$m.sha256 -notmatch '(?i)^[0-9a-f]{64}$') {
+        throw 'STOP: invalid byte count or SHA256 in preservation CSV.'
+    }
+}
+
+# Extract exact SHA-1/Git-Blob and SHA-256 values from the private manifest.
+# Merge additional values found in the Stage A1/derived-copy audit.
+$manifestRaw = Get-Content -LiteralPath $JudgeManifest -Raw -Encoding UTF8
+$fingerprints = @(
+    [regex]::Matches($manifestRaw, '(?i)(?<![0-9a-f])(?:[0-9a-f]{40}|[0-9a-f]{64})(?![0-9a-f])') |
+    ForEach-Object { $_.Value.ToLowerInvariant() }
+)
+$extraFingerprints = @(
+    Get-Content -LiteralPath $ExtraFingerprintFile -Encoding UTF8 |
+    ForEach-Object { $_.Trim().ToLowerInvariant() } |
+    Where-Object { $_ -ne '' -and -not $_.StartsWith('#') }
+)
+foreach ($fp in $extraFingerprints) {
+    if ($fp -notmatch '^(?:[0-9a-f]{40}|[0-9a-f]{64})$') {
+        throw 'STOP: malformed value in additional private fingerprint file.'
+    }
+}
+$fingerprints = @($fingerprints + $extraFingerprints | Sort-Object -Unique)
+if ($fingerprints.Count -lt 5) { throw 'STOP: fewer than five private fingerprints found; reconcile the private manifest.' }
+
+$rules = @($fingerprints | ForEach-Object { "$($_)==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"; "$($_.ToUpperInvariant())==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST" } | Sort-Object -Unique)
+Write-PrivateLines -FilePath $RulesFile -Lines $rules
+
+$freeze = Read-Host 'Confirm all remote writes/merges are frozen. Type REFS_FROZEN'
+if ($freeze -cne 'REFS_FROZEN') { throw 'STOP: write freeze not confirmed.' }
+$coverage = Read-Host 'Confirm additional fingerprints cover Stage A1 and all known derived private copies. Type COVERAGE_CONFIRMED'
+if ($coverage -cne 'COVERAGE_CONFIRMED') { throw 'STOP: private fingerprint coverage not confirmed.' }
+
+New-Item -ItemType Directory -Force $Work, $Evidence | Out-Null
+
+# B. Freeze-consistent mirror creation. Any ref drift invalidates both mirrors.
+$remoteBefore = Get-RemoteRefMap
+$tagRefs = @($remoteBefore.Keys | Where-Object { $_.StartsWith('refs/tags/') })
+$unknownRefs = @($remoteBefore.Keys | Where-Object {
+    -not $_.StartsWith('refs/heads/') -and -not $_.StartsWith('refs/pull/')
+})
+if ($tagRefs.Count -gt 0 -or $unknownRefs.Count -gt 0) {
+    throw 'STOP: tags or unreviewed ref namespaces exist; reconcile and obtain separate approval.'
+}
+Write-PrivateLines (Join-Path $Evidence 'remote-refs-before.tsv') @(
+    $remoteBefore.Keys | Sort-Object | ForEach-Object { "$($_)" + [char]9 + "$($remoteBefore[$_])" }
+)
+
+& git clone --mirror $RepoUrl $Backup 2>&1 | Out-File (Join-Path $Evidence 'clone-backup.log') -Encoding UTF8
+Assert-GitExit 'original backup mirror clone'
+& git clone --mirror $RepoUrl $Mirror 2>&1 | Out-File (Join-Path $Evidence 'clone-working.log') -Encoding UTF8
+Assert-GitExit 'working mirror clone'
+
+$remoteAfterClone = Get-RemoteRefMap
+Assert-RefMapEqual $remoteBefore $remoteAfterClone 'remote-after-clone'
+Assert-RefMapEqual $remoteBefore (Get-LocalRefMap $Backup) 'backup-mirror'
+Assert-RefMapEqual $remoteBefore (Get-LocalRefMap $Mirror) 'working-mirror'
+
+# Disable accidental push in both local mirrors. Stage A2 never pushes.
+& git -C $Backup remote set-url --push origin 'NO_PUSH_STAGE_A2'
+Assert-GitExit 'disable backup push'
+& git -C $Mirror remote set-url --push origin 'NO_PUSH_STAGE_A2'
+Assert-GitExit 'disable working mirror push'
+
+$refNames = @($remoteBefore.Keys | Sort-Object)
+Write-PrivateLines (Join-Path $Evidence 'refs-before-stage-a2.tsv') @(
+    $refNames | ForEach-Object { "$_" + [char]9 + "$($remoteBefore[$_])" }
+)
+
+# C. Preserve and verify LFS before rewriting. Logs remain local.
+$LfsBefore = & git -C $Mirror lfs ls-files --all --long 2>&1
+Assert-GitExit 'LFS inventory before rewrite'
+Write-PrivateLines (Join-Path $Evidence 'lfs-before.txt') @($LfsBefore)
+
+if (@($LfsBefore).Count -gt 0) {
+    foreach ($repoPath in @($Backup, $Mirror)) {
+        $lfsFetch = & git -C $repoPath lfs fetch --all origin 2>&1
+        if ($LASTEXITCODE -ne 0) { throw 'STOP: could not fetch all LFS objects into both local mirrors.' }
+        foreach ($ref in $refNames) {
+            $lfsCheck = & git -C $repoPath lfs fsck --objects --pointers $ref 2>&1
+            if ($LASTEXITCODE -ne 0) { throw 'STOP: pre-rewrite LFS verification failed.' }
+        }
+    }
+}
+
+# D. Create a local-only verifier. It never prints hashes, paths, or object IDs.
+$verifierSource = @'
+import argparse, csv, hashlib, json, re, subprocess, sys
+from pathlib import Path
+
+MARKER = b"WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
+
+def git(repo, *args):
+    p = subprocess.run(["git", "-C", str(repo), *args],
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if p.returncode:
+        raise RuntimeError("git operation failed")
+    return p.stdout
+
+def read_rules(path):
+    values = []
+    for raw in Path(path).read_text(encoding="utf-8-sig").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if "==>" not in line:
+            raise RuntimeError("invalid replacement rules")
+        value = line.split("==>", 1)[0].encode("ascii")
+        if not re.fullmatch(rb"(?:[0-9a-f]{40}|[0-9a-f]{64})", value, re.I):
+            raise RuntimeError("invalid fingerprint rule")
+        values.append(value)
+    values = list(dict.fromkeys(values))
+    if len(values) < 5:
+        raise RuntimeError("insufficient fingerprints")
+    return values
+
+def scan_all_objects(repo, needles):
+    p = subprocess.Popen(
+        ["git", "-C", str(repo), "cat-file", "--batch-all-objects", "--batch"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE
+    )
+    counts, hit_objects = {}, 0
+    max_len = max(map(len, needles))
+    while True:
+        header = p.stdout.readline()
+        if not header:
+            break
+        parts = header.rstrip(b"\n").split(b" ")
+        if len(parts) != 3:
+            p.kill()
+            raise RuntimeError("invalid cat-file batch header")
+        obj_type = parts[1].decode("ascii")
+        remaining = int(parts[2])
+        tail = b""
+        hit = False
+        while remaining:
+            chunk = p.stdout.read(min(1024 * 1024, remaining))
+            if not chunk:
+                p.kill()
+                raise RuntimeError("truncated cat-file object")
+            combined = tail + chunk
+            lowered = combined.lower()
+            if not hit and any(n.lower() in lowered for n in needles):
+                hit = True
+            tail = combined[-(max_len - 1):] if max_len > 1 else b""
+            remaining -= len(chunk)
+        if p.stdout.read(1) != b"\n":
+            p.kill()
+            raise RuntimeError("invalid cat-file object terminator")
+        counts[obj_type] = counts.get(obj_type, 0) + 1
+        if hit:
+            hit_objects += 1
+    p.stderr.read()
+    rc = p.wait()
+    if rc:
+        raise RuntimeError("cat-file scan failed")
+    return {"objects": sum(counts.values()), "blobs": counts.get("blob", 0),
+            "commits": counts.get("commit", 0), "trees": counts.get("tree", 0),
+            "tags": counts.get("tag", 0), "hit_objects": hit_objects}
+
+def ref_map(repo):
+    raw = git(repo, "for-each-ref", "--format=%(refname) %(objectname)")
+    result = {}
+    for line in raw.decode("utf-8").splitlines():
+        name, oid = line.split(" ", 1)
+        result[name] = oid
+    return result
+
+def tree_map(repo, ref):
+    raw = git(repo, "ls-tree", "-r", "-z", "--full-tree", ref)
+    result = {}
+    for record in raw.split(b"\0"):
+        if not record:
+            continue
+        meta, path = record.split(b"\t", 1)
+        mode, obj_type, oid = meta.split(b" ", 2)
+        result[path] = (obj_type, oid.decode("ascii"))
+    return result
+
+def blob(repo, oid):
+    return git(repo, "cat-file", "blob", oid)
+
+def compare_trees(before, after, rules, purge_file):
+    purge = {
+        x.strip().encode("utf-8")
+        for x in Path(purge_file).read_text(encoding="utf-8-sig").splitlines()
+        if x.strip() and not x.lstrip().startswith("#")
+    }
+    old_refs, new_refs = ref_map(before), ref_map(after)
+    if set(old_refs) != set(new_refs):
+        raise RuntimeError("ref names changed")
+    removed = redacted = unexpected = 0
+    old_cache, new_cache = {}, {}
+    for ref in sorted(old_refs):
+        old_tree, new_tree = tree_map(before, ref), tree_map(after, ref)
+        old_paths, new_paths = set(old_tree), set(new_tree)
+        for path in old_paths - new_paths:
+            removed += 1
+            if path not in purge:
+                unexpected += 1
+        unexpected += len(new_paths - old_paths)
+        for path in old_paths & new_paths:
+            old_type, old_oid = old_tree[path]
+            new_type, new_oid = new_tree[path]
+            if (old_type, old_oid) == (new_type, new_oid):
+                continue
+            if old_type != b"blob" or new_type != b"blob":
+                unexpected += 1
+                continue
+            if old_oid not in old_cache:
+                old_cache[old_oid] = blob(before, old_oid)
+            if new_oid not in new_cache:
+                new_cache[new_oid] = blob(after, new_oid)
+            old_data, new_data = old_cache[old_oid], new_cache[new_oid]
+            old_lower, new_lower = old_data.lower(), new_data.lower()
+            old_hit = any(n.lower() in old_lower for n in rules)
+            new_hit = any(n.lower() in new_lower for n in rules)
+            expected_data = old_data
+            for needle in rules:
+                expected_data = expected_data.replace(needle, MARKER)
+            if old_hit and not new_hit and expected_data == new_data:
+                redacted += 1
+            else:
+                unexpected += 1
+    return {"refs_compared": len(old_refs), "removed_entries": removed,
+            "redacted_file_entries": redacted, "unexpected_tree_changes": unexpected}
+
+def preserve_members(repo, csv_path):
+    with Path(csv_path).open(encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    if len(rows) != 650:
+        raise RuntimeError("preservation manifest row count mismatch")
+    seen, cache, matched = set(), {}, 0
+    for row in rows:
+        path = row["path"]
+        if path in seen:
+            raise RuntimeError("duplicate preservation path")
+        seen.add(path)
+        if path.startswith("/") or "\\" in path or ".." in Path(path).parts:
+            raise RuntimeError("unsafe preservation path")
+        expected_size = int(row["bytes"])
+        expected_sha = row["sha256"].lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", expected_sha):
+            raise RuntimeError("invalid preservation digest")
+        pathspec = ":(literal)" + path
+        commits = git(repo, "log", "--all", "--full-history", "--format=%H", "--", pathspec)
+        oids = set()
+        for commit in commits.decode("ascii").splitlines():
+            listing = git(repo, "ls-tree", "-r", "--full-tree", commit, "--", pathspec)
+            for line in listing.splitlines():
+                m = re.match(rb"^\d+\s+blob\s+([0-9a-f]{40,64})\t", line)
+                if m:
+                    oids.add(m.group(1).decode("ascii"))
+        ok = False
+        for oid in oids:
+            if oid not in cache:
+                data = blob(repo, oid)
+                cache[oid] = (len(data), hashlib.sha256(data).hexdigest())
+            size, digest = cache[oid]
+            if size == expected_size and digest == expected_sha:
+                ok = True
+                break
+        if not ok:
+            raise RuntimeError("a preserved member is missing or changed")
+        matched += 1
+    return {"expected": 650, "matched": matched, "mismatch": 0}
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="mode", required=True)
+    s = sub.add_parser("scan")
+    s.add_argument("--repo", required=True); s.add_argument("--rules", required=True)
+    c = sub.add_parser("compare")
+    c.add_argument("--before", required=True); c.add_argument("--after", required=True)
+    c.add_argument("--rules", required=True); c.add_argument("--paths", required=True)
+    v = sub.add_parser("preserve")
+    v.add_argument("--repo", required=True); v.add_argument("--csv", required=True)
+    a = ap.parse_args()
+    try:
+        if a.mode == "scan":
+            result = scan_all_objects(a.repo, read_rules(a.rules))
+        elif a.mode == "compare":
+            result = compare_trees(a.before, a.after, read_rules(a.rules), a.paths)
+        else:
+            result = preserve_members(a.repo, a.csv)
+        print(json.dumps({"mode": a.mode, **result}, ensure_ascii=False))
+        if a.mode == "compare" and result["unexpected_tree_changes"] != 0:
+            return 2
+        return 0
+    except Exception:
+        print(json.dumps({"mode": a.mode, "verification": "FAILED"}, ensure_ascii=False))
+        return 2
+
+if __name__ == "__main__":
+    sys.exit(main())
+'@
+[System.IO.File]::WriteAllText($Verifier, $verifierSource, (New-Object System.Text.UTF8Encoding($false)))
+
+# Pre-scan the original backup. A zero-hit result means fingerprint coverage must be reconciled.
+$preScan = & python $Verifier scan --repo $Backup --rules $RulesFile
+Assert-GitExit 'pre-rewrite full-object fingerprint scan'
+$preScan | Out-File (Join-Path $Evidence 'object-scan-before.json') -Encoding UTF8
+$preResult = $preScan | ConvertFrom-Json
+if ($preResult.hit_objects -lt 1) { throw 'STOP: pre-scan found no known fingerprint; reconcile fingerprint coverage before rewriting.' }
+
+# E. One local rewrite: remove 24 paths and replace private fingerprints in blobs and commit/tag messages.
+$filterArgs = @(
+    '--sensitive-data-removal', '--force', '--no-fetch',
+    '--invert-paths', '--paths-from-file', $PathFile,
+    '--replace-text', $RulesFile,
+    '--replace-message', $RulesFile
+)
+$filterOutput = & git -C $Mirror filter-repo @filterArgs 2>&1
+$filterExit = $LASTEXITCODE
+Write-PrivateLines (Join-Path $Evidence 'git-filter-repo-stage-a2.log') @($filterOutput)
+if ($filterExit -ne 0) { throw 'STOP: git-filter-repo failed. Keep both mirrors; do not push.' }
+
+# Scan all objects immediately after filter-repo, before explicit reflog expiry/GC.
+# This captures any old/unreachable objects still present at this point.
+$preGcScan = & python $Verifier scan --repo $Mirror --rules $RulesFile
+Assert-GitExit 'post-filter pre-GC full-object fingerprint scan'
+$preGcScan | Out-File (Join-Path $Evidence 'object-scan-before-gc.json') -Encoding UTF8
+
+# Prune reflogs and unreachable objects only in the disposable filtered mirror.
+& git -C $Mirror reflog expire --expire=now --all
+Assert-GitExit 'expire filtered-mirror reflogs'
+& git -C $Mirror gc --prune=now
+Assert-GitExit 'prune filtered-mirror unreachable objects'
+
+# F. Preserve git-filter-repo audit files locally.
+$filterDirText = (& git -C $Mirror rev-parse --git-path filter-repo | Out-String).Trim()
+$filterDir = if ([System.IO.Path]::IsPathRooted($filterDirText)) { $filterDirText } else { Join-Path $Mirror $filterDirText }
+foreach ($name in @('changed-refs','ref-map','commit-map','first-changed-commits','original_lfs_objects','orphaned_lfs_objects')) {
+    $source = Join-Path $filterDir $name
+    if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination (Join-Path $Evidence $name) -Force }
+}
+
+$refsAfter = Get-LocalRefMap $Mirror
+if ($refsAfter.Count -ne $remoteBefore.Count) { throw 'STOP: ref count changed unexpectedly after rewrite.' }
+foreach ($name in $remoteBefore.Keys) {
+    if (-not $refsAfter.ContainsKey($name)) { throw 'STOP: a ref disappeared during rewrite.' }
+}
+Write-PrivateLines (Join-Path $Evidence 'refs-after-stage-a2.tsv') @(
+    $refsAfter.Keys | Sort-Object | ForEach-Object { "$_" + [char]9 + "$($refsAfter[$_])" }
+)
+
+# G. Verify all 24 paths are absent from all remaining ref histories.
+$remainingPaths = 0
+foreach ($p in $purgePaths) {
+    $hits = & git -C $Mirror log --all --full-history --format=%H -- ":(literal)$p"
+    Assert-GitExit 'restricted-path history scan'
+    if (@($hits).Count -gt 0) { $remainingPaths++ }
+}
+if ($remainingPaths -ne 0) { throw 'STOP: one or more restricted paths remain in ref history.' }
+
+# H. Compare every ref tip tree, scan every object, and verify all 650 safe members.
+$treeResultText = & python $Verifier compare --before $Backup --after $Mirror --rules $RulesFile --paths $PathFile
+if ($LASTEXITCODE -ne 0) { throw 'STOP: ref-tip tree comparison failed.' }
+$treeResultText | Out-File (Join-Path $Evidence 'ref-tip-tree-comparison.json') -Encoding UTF8
+$treeResult = $treeResultText | ConvertFrom-Json
+
+$preserveResultText = & python $Verifier preserve --repo $Mirror --csv $PreserveCsv
+if ($LASTEXITCODE -ne 0) { throw 'STOP: 650-member preservation verification failed.' }
+$preserveResultText | Out-File (Join-Path $Evidence 'members-preservation.json') -Encoding UTF8
+$preserveResult = $preserveResultText | ConvertFrom-Json
+
+& git -C $Mirror fsck --full --no-reflogs --unreachable 2>&1 |
+    Out-File (Join-Path $Evidence 'git-fsck-unreachable.txt') -Encoding UTF8
+Assert-GitExit 'full fsck after pruning'
+$fsckText = Get-Content (Join-Path $Evidence 'git-fsck-unreachable.txt') -Raw
+if ($fsckText -match '(?i)\b(unreachable|dangling)\b') {
+    throw 'STOP: unreachable or dangling Git objects remain after pruning.'
+}
+
+$postScan = & python $Verifier scan --repo $Mirror --rules $RulesFile
+Assert-GitExit 'post-rewrite full-object fingerprint scan'
+$postScan | Out-File (Join-Path $Evidence 'object-scan-after.json') -Encoding UTF8
+$postResult = $postScan | ConvertFrom-Json
+if ($postResult.hit_objects -ne 0) { throw 'STOP: private fingerprints remain in the complete Git object database.' }
+
+# I. LFS after-check. Keep orphaned LFS IDs as local evidence; do not delete or upload them.
+$LfsAfter = & git -C $Mirror lfs ls-files --all --long 2>&1
+Assert-GitExit 'LFS inventory after rewrite'
+Write-PrivateLines (Join-Path $Evidence 'lfs-after.txt') @($LfsAfter)
+if (@($LfsAfter).Count -gt 0) {
+    foreach ($ref in $refsAfter.Keys) {
+        $lfsCheck = & git -C $Mirror lfs fsck --objects --pointers $ref 2>&1
+        if ($LASTEXITCODE -ne 0) { throw 'STOP: post-rewrite LFS verification failed.' }
+    }
+}
+& git -C $Mirror count-objects -vH 2>&1 |
+    Out-File (Join-Path $Evidence 'git-object-store-after.txt') -Encoding UTF8
+Assert-GitExit 'object-store statistics'
+
+$orphanFile = Join-Path $filterDir 'orphaned_lfs_objects'
+$orphanCount = if (Test-Path -LiteralPath $orphanFile) {
+    @(Get-Content -LiteralPath $orphanFile | Where-Object { $_.Trim() -ne '' }).Count
+} else { 0 }
+
+# Confirm the remote did not drift while the local rewrite was running.
+Assert-RefMapEqual $remoteBefore (Get-RemoteRefMap) 'remote-after-local-rewrite'
+
+@"
+stage_a2_local_rewrite=COMPLETED
+remote_push=NOT_RUN
+restricted_paths_expected=24
+restricted_paths_remaining=$remainingPaths
+private_fingerprint_count=$($fingerprints.Count)
+private_fingerprint_hits_after=$($postResult.hit_objects)
+preservation_members_expected=650
+preservation_members_matched=$($preserveResult.matched)
+tree_comparison_unexpected=$($treeResult.unexpected_tree_changes)
+lfs_orphan_count=$orphanCount
+stage_b=OWNER_APPROVAL_REQUIRED
+"@ | Set-Content -LiteralPath (Join-Path $Evidence 'stage-a2-local-summary.txt') -Encoding UTF8
+
+Write-Host 'Stage A2 local verification completed. No remote push was performed.'
+Write-Host "Evidence directory: $Evidence"
+Write-Host 'Do not upload private rules, purge paths, preservation CSV, raw LFS lists, or unredacted logs to the engineering repository.'
+```
+
+### 9.3 本地验证器说明
+
+上面PowerShell会在Work目录生成一个仅本地使用的Python标准库验证器。它执行三项检查：
+
+1. 使用git cat-file --batch-all-objects --batch逐对象读取对象数据库中的blob、commit、tree、tag内容，按字节流扫描全部私有指纹；该范围不局限于git rev-list --objects --all可达对象。扫描输出只含对象总数和命中对象数，不输出指纹值或对象ID。
+2. 对每个原始/改写ref tip执行git ls-tree -r -z比较。允许的差异只有24条指定路径删除，以及旧blob确实包含私有指纹、改写blob已替换且不再含指纹的文件。新增文件、非预期内容变化、ref名变化均失败。
+3. 对650条保全清单逐项查找历史提交中的同路径blob，并核对字节数与SHA-256；任一成员缺失或不一致即失败。
+
+### 9.4 Stage A2通过标准与停止条件
+
+只有以下条件全部满足，才可将Stage A2标记为本地PASS：
+
+- 改写前refs快照与冻结窗口内远端refs完全对应；标签为0，所有PR refs均已抓取。
+- 7条受限来源路径和17个归档分块路径在所有refs历史中均无记录。
+- 650个非受限成员全部同路径、同字节数、同SHA-256。
+- 所有refs tip Tree比较无非预期变化；仅允许24条受限路径删除和私有指纹替换。
+- git fsck --full --no-reflogs --unreachable无unreachable/dangling对象。
+- git cat-file --batch-all-objects --batch全对象扫描的私有指纹命中数为0。
+- Git LFS全历史清单、各ref的git lfs fsck --objects --pointers和orphaned_lfs_objects均已检查；若存在LFS orphan，保留本地清单并列为GitHub Support处理项，不得自行推断服务器端已删除。
+- changed-refs、ref-map、commit-map、first-changed-commits、原始/改写refs快照、树比较摘要、650成员摘要、对象扫描摘要和LFS证据均已保存在本地受限目录。
+
+任一项失败，立即丢弃改写镜像并从最新冻结快照重新开始；不得在失败镜像上继续补丁式改写，更不得推送。原始备份镜像保持不动。
+
+### 9.5 Stage A2与Stage B边界
+
+Stage A2通过只代表本地候选历史已满足验证条件，不授权远端改写。Stage B仍需Owner单独批准最新refs快照、所有changed-refs、First Changed Commit(s)、受影响PR数量、650成员保全证据、LFS orphan清单、回滚镜像、维护窗口和旧clone处置。GitHub管理的refs/pull/*不能作为普通分支强推；需要按GitHub官方敏感数据清理流程向Support提交受影响PR和First Changed Commit(s)信息。
+
+注意：本地镜像的全对象扫描只覆盖实际克隆到本地对象数据库的对象；GitHub服务器端未公开的缓存、隐藏对象、PR缓存和其他clone不在本地扫描范围内，必须在Stage B后由GitHub Support及旧clone清理流程处理。
+
+参考：
+- [GitHub：Removing sensitive data from a repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
+- [git-filter-repo官方文档](https://github.com/newren/git-filter-repo/blob/main/Documentation/git-filter-repo.txt)
+- [Git LFS fsck文档](https://github.com/git-lfs/git-lfs/blob/main/docs/man/git-lfs-fsck.adoc)
+
+**本补充不改变当前状态：Stage A2仍为NOT_RUN，Stage B仍为OWNER_APPROVAL_REQUIRED，Issue #11继续OPEN / P0 HOLD。上述脚本尚未在Owner本地隔离环境执行，不得标记为验收PASS。**
+)
+if (-not $versionMatch.Success -or ([version]$versionMatch.Groups[1].Value -lt [version]'2.47.0')) {
+    throw 'STOP: pip-installed git-filter-repo 2.47.0 or later is required.'
+}
+& git filter-repo --version *> $null
+Assert-GitExit 'git-filter-repo git subcommand availability'
 & git lfs version *> $null
 Assert-GitExit 'Git LFS availability'
 & python --version *> $null
@@ -841,7 +1333,7 @@ stage_b=OWNER_APPROVAL_REQUIRED
 Write-Host 'Stage A2 local verification completed. No remote push was performed.'
 Write-Host "Evidence directory: $Evidence"
 Write-Host 'Do not upload private rules, purge paths, preservation CSV, raw LFS lists, or unredacted logs to the engineering repository.'
-\`\`\`
+```
 
 ### 9.3 本地验证器说明
 
