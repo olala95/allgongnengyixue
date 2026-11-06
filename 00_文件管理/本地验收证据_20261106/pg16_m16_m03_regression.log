@@ -1,0 +1,15 @@
+BEGIN
+DO
+              set_config              
+--------------------------------------
+ 10000000-0000-4000-8000-000000000001
+(1 row)
+
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+DO
+INSERT 0 1
+DO
+ROLLBACK
+Prepared M16/M03 assertions 001 through 010 completed; all fixtures rolled back.

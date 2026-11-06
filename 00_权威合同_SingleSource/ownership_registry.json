@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.4.0-candidate.2",
+  "contract_version": "1.4.0-candidate.5",
   "status": "PROPOSED_NOT_APPROVED",
   "sql_enforcement": "MODULE_LEVEL_CANDIDATE",
   "slice_isolation": "需在正式业务Port及迁移白名单落实；候选M02数据库角色并不证明FACT01/02/04切片权限已验收",
@@ -326,12 +326,12 @@
     {
       "object_name": "FactSnapshot",
       "module_owner": "M02",
-      "formal_slice": "FACT05",
-      "authoritative_write_owner": "M02/FACT05 candidate",
+      "formal_slice": "M02-FACT05 (candidate)",
+      "authoritative_write_owner": "M02/FACT05 Snapshot Service (candidate)",
       "projection_writer": null,
-      "read_contract_owner": "M02",
-      "migration_owner": null,
-      "normative_status": "OWNER_DECISION",
+      "read_contract_owner": "M02/FACT05 Snapshot Read Port (candidate)",
+      "migration_owner": "M02/FACT05 Owner pending CR-032 sign-off; no migration before approval",
+      "normative_status": "OWNED_CANDIDATE",
       "approval_status": "NOT_APPROVED"
     },
     {
@@ -341,7 +341,7 @@
       "authoritative_write_owner": null,
       "projection_writer": null,
       "read_contract_owner": null,
-      "migration_owner": null,
+      "migration_owner": "NONE_PENDING_SEPARATE_CR",
       "normative_status": "OWNER_DECISION",
       "approval_status": "NOT_APPROVED"
     },
@@ -727,7 +727,10 @@
       "read_contract_owner": "M07",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m07_calculation_receipts",
@@ -737,7 +740,10 @@
       "read_contract_owner": "M07",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m07_catalog_releases",
@@ -747,7 +753,10 @@
       "read_contract_owner": "M07",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m07_cook_retention_factors",
@@ -757,7 +766,10 @@
       "read_contract_owner": "M07",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m07_cooking_profiles",
@@ -767,7 +779,10 @@
       "read_contract_owner": "M07",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m07_food_nutrients",
@@ -777,7 +792,10 @@
       "read_contract_owner": "M07",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m07_food_nutrition_catalog",
@@ -787,7 +805,10 @@
       "read_contract_owner": "M07",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m07_recipe_recalculations",
@@ -797,7 +818,10 @@
       "read_contract_owner": "M07",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m09_infeasibility_certificates",
@@ -807,7 +831,10 @@
       "read_contract_owner": "M09",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m09_solution_lines",
@@ -817,7 +844,10 @@
       "read_contract_owner": "M09",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m09_solution_nutrient_totals",
@@ -827,7 +857,10 @@
       "read_contract_owner": "M09",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m09_solver_constraints",
@@ -837,7 +870,10 @@
       "read_contract_owner": "M09",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m09_solver_requests",
@@ -847,7 +883,10 @@
       "read_contract_owner": "M09",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m09_solver_solutions",
@@ -857,7 +896,10 @@
       "read_contract_owner": "M09",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m11_activation_receipts",
@@ -867,7 +909,10 @@
       "read_contract_owner": "M11",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m11_confirmation_revocations",
@@ -877,7 +922,10 @@
       "read_contract_owner": "M11",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m11_goal_versions",
@@ -887,7 +935,10 @@
       "read_contract_owner": "M11",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m11_plan_domain_sections",
@@ -897,7 +948,10 @@
       "read_contract_owner": "M11",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m11_plan_fact_dependencies",
@@ -907,7 +961,10 @@
       "read_contract_owner": "M11",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m11_plan_hold_events",
@@ -917,7 +974,10 @@
       "read_contract_owner": "M11",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m11_plan_revision_links",
@@ -927,7 +987,10 @@
       "read_contract_owner": "M11",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m11_plan_state_events",
@@ -937,7 +1000,10 @@
       "read_contract_owner": "M11",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m11_plan_states",
@@ -947,7 +1013,10 @@
       "read_contract_owner": "M11",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m11_plan_versions",
@@ -957,7 +1026,10 @@
       "read_contract_owner": "M11",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m11_user_confirmations",
@@ -967,7 +1039,10 @@
       "read_contract_owner": "M11",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m17_credential_attestations",
@@ -977,7 +1052,10 @@
       "read_contract_owner": "M17",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m17_credential_revocations",
@@ -987,7 +1065,10 @@
       "read_contract_owner": "M17",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m17_decision_revocations",
@@ -997,7 +1078,10 @@
       "read_contract_owner": "M17",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m17_professional_review_decisions",
@@ -1007,7 +1091,10 @@
       "read_contract_owner": "M17",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m17_review_work_items",
@@ -1017,7 +1104,10 @@
       "read_contract_owner": "M17",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m17_tech_verification_receipts",
@@ -1027,7 +1117,10 @@
       "read_contract_owner": "M17",
       "migration_owner": "M00 reviewed isolated candidate only",
       "normative_status": "OWNED_CANDIDATE",
-      "approval_status": "NOT_APPROVED"
+      "approval_status": "NOT_APPROVED",
+      "projection_writer": null,
+      "projection_writer_decision_ref": "P0-A-01-DEC-01",
+      "projection_writer_rationale": "NOT_APPLICABLE: this is an authoritative M07/M09/M11/M17 owned record, not a derived read projection; its module Owner writes the authoritative record directly."
     },
     {
       "object_name": "m02_timeseries_telemetry",
@@ -1050,6 +1143,128 @@
       "migration_owner": "M00 reviewed collective candidate only",
       "normative_status": "OWNED_CANDIDATE",
       "approval_status": "NOT_APPROVED"
+    },
+    {
+      "object_name": "FactSnapshotItem",
+      "module_owner": "M02",
+      "formal_slice": "M02-FACT05 (candidate)",
+      "authoritative_write_owner": "M02/FACT05 Snapshot Service (candidate)",
+      "projection_writer": null,
+      "read_contract_owner": "M02/FACT05 Snapshot Read Port (candidate)",
+      "migration_owner": "M02/FACT05 Owner pending CR-032 sign-off; no migration before approval",
+      "normative_status": "OWNED_CANDIDATE",
+      "approval_status": "NOT_APPROVED",
+      "storage_mapping": "child item in FactSnapshot candidate aggregate; separate table only if approved by CR-032"
+    },
+    {
+      "object_name": "TaskSnapshot",
+      "module_owner": "M04",
+      "formal_slice": "M04_RUNTIME (candidate)",
+      "authoritative_write_owner": "M04 Task Context Service (candidate)",
+      "projection_writer": null,
+      "read_contract_owner": "M04 Runtime Port (candidate)",
+      "migration_owner": "M04 Owner pending M04-CR-06; no independent table by default",
+      "normative_status": "OWNED_CANDIDATE",
+      "approval_status": "NOT_APPROVED",
+      "storage_mapping": "minimal task context snapshot; no copied HealthFact payload"
+    },
+    {
+      "object_name": "GoalContractSnapshot",
+      "module_owner": "M04",
+      "formal_slice": "M04_RUNTIME (candidate)",
+      "authoritative_write_owner": "M04 Runtime Service (candidate)",
+      "projection_writer": null,
+      "read_contract_owner": "M04 Runtime Port (candidate)",
+      "migration_owner": "M04 Owner pending M04-CR-06",
+      "normative_status": "OWNED_CANDIDATE",
+      "approval_status": "NOT_APPROVED",
+      "storage_mapping": "immutable versioned JSONB snapshot inside m04_task_plan_versions"
+    },
+    {
+      "object_name": "TaskPlanVersion",
+      "module_owner": "M04",
+      "formal_slice": "M04_RUNTIME (candidate)",
+      "authoritative_write_owner": "M04 Runtime Service (candidate)",
+      "projection_writer": null,
+      "read_contract_owner": "M04 Runtime Port (candidate)",
+      "migration_owner": "M04 Owner pending M04-CR-06",
+      "normative_status": "OWNED_CANDIDATE",
+      "approval_status": "NOT_APPROVED",
+      "storage_mapping": "m04_task_plan_versions"
+    },
+    {
+      "object_name": "PlanGraphSnapshot",
+      "module_owner": "M04",
+      "formal_slice": "M04_RUNTIME (candidate)",
+      "authoritative_write_owner": "M04 Runtime Service (candidate)",
+      "projection_writer": null,
+      "read_contract_owner": "M04 Runtime Port (candidate)",
+      "migration_owner": "M04 Owner pending M04-CR-06",
+      "normative_status": "OWNED_CANDIDATE",
+      "approval_status": "NOT_APPROVED",
+      "storage_mapping": "immutable plan_graph_snapshot JSONB inside m04_task_plan_versions; contains PlanNode and DependencyEdge; no separate tables"
+    },
+    {
+      "object_name": "ActionDecision",
+      "module_owner": "M04",
+      "formal_slice": "M04_RUNTIME (candidate)",
+      "authoritative_write_owner": "M04 Runtime Service (candidate)",
+      "projection_writer": null,
+      "read_contract_owner": "M04 Runtime Port (candidate)",
+      "migration_owner": "M04 Owner pending M04-CR-06",
+      "normative_status": "OWNED_CANDIDATE",
+      "approval_status": "NOT_APPROVED",
+      "storage_mapping": "m04_action_decisions"
+    },
+    {
+      "object_name": "ExecutionAttempt",
+      "module_owner": "M04",
+      "formal_slice": "M04_RUNTIME (candidate)",
+      "authoritative_write_owner": "M04 Runtime Service (candidate)",
+      "projection_writer": null,
+      "read_contract_owner": "M04 Runtime Port (candidate)",
+      "migration_owner": "M04 Owner pending M04-CR-06",
+      "normative_status": "OWNED_CANDIDATE",
+      "approval_status": "NOT_APPROVED",
+      "storage_mapping": "m04_execution_attempts; distinct from m04_tool_invocations"
+    },
+    {
+      "object_name": "TaskCheckpoint",
+      "module_owner": "M04",
+      "formal_slice": "M04_RUNTIME (candidate)",
+      "authoritative_write_owner": "M04 Checkpoint Adapter (candidate)",
+      "projection_writer": null,
+      "read_contract_owner": "M04 CheckpointStorePort (candidate)",
+      "migration_owner": "M04 Owner pending M04-CR-06",
+      "normative_status": "OWNED_CANDIDATE",
+      "approval_status": "NOT_APPROVED",
+      "storage_mapping": "m04_task_checkpoints; M00 stores pointer only"
+    },
+    {
+      "object_name": "WorkerLease",
+      "module_owner": "M00",
+      "formal_slice": "DEV05 (candidate)",
+      "authoritative_write_owner": "M00/DEV05 LeaseCoordinator (candidate)",
+      "projection_writer": null,
+      "read_contract_owner": "M00/DEV05 Worker Lease Port (candidate)",
+      "migration_owner": "M00 Owner after DEV03/DEV04 baseline and DEC-03 approval",
+      "normative_status": "OWNED_CANDIDATE",
+      "approval_status": "NOT_APPROVED",
+      "storage_mapping": "m00_worker_leases; work_id is not task_id"
+    },
+    {
+      "object_name": "WorkerDLQ",
+      "module_owner": "M00",
+      "formal_slice": "DEV05 (candidate)",
+      "authoritative_write_owner": "M00/DEV05 DLQ Adapter (candidate)",
+      "projection_writer": null,
+      "read_contract_owner": "M00/DEV05 Worker DLQ Port (candidate)",
+      "migration_owner": "M00 Owner after DEV03/DEV04 baseline and DEC-03 approval",
+      "normative_status": "OWNED_CANDIDATE",
+      "approval_status": "NOT_APPROVED",
+      "storage_mapping": "m00_worker_dead_letters; separate from DEV04 Event Delivery DLQ"
     }
-  ]
+  ],
+  "registry_revision": "P0-A01-A03-M04-DEV05-RESOLUTION-CANDIDATE-2026-11-04",
+  "resolution_note": "31 missing projection_writer keys were explicitly set to null for non-projection authoritative objects. FactSnapshot/FactSnapshotItem, TaskSnapshot, M04 runtime objects and DEV05 worker objects are registered as candidates only; approvals remain NOT_APPROVED."
 }

@@ -1,4 +1,4 @@
--- Candidate 1.4.0-candidate.2. NEW disposable synthetic database ONLY.
+-- Candidate 1.4.0-candidate.5. NEW disposable synthetic database ONLY.
 -- Precondition: DB name fm_v14_synthetic_<suffix>; SET fm_v14.synthetic_ddl='on'.
 -- No production migration, existing table replacement, clinical rule approval,
 -- extension availability, integration PASS or latency guarantee is implied.
@@ -143,6 +143,7 @@ CREATE TABLE m02_health_facts (
  fact_type text NOT NULL CHECK(fact_type IN ('ANTHROPOMETRIC','VITAL_SIGN','LAB_RESULT','SYMPTOM_REPORT',
  'MEDICATION_STATEMENT','ALLERGY_STATEMENT','CONDITION_HISTORY','PREFERENCE','LIFESTYLE_OBSERVATION','DERIVED_VALUE')),
  metric_code text NOT NULL, source_ref text NOT NULL, source_context_ref text NOT NULL,
+ source_context_kind text NOT NULL DEFAULT 'UNKNOWN' CHECK(source_context_kind IN ('REPORT_FIELD','SPECIMEN','COLLECTION_EVENT','DEVICE_SESSION','SELF_REPORTED_EVENT','OTHER_VERIFIED','UNKNOWN')),
  source_tier text NOT NULL CHECK(source_tier IN ('TIER_1_CLINICIAN_VERIFIED','TIER_2_LAB_REPORT_VERIFIED','TIER_2A_LAB_REPORT_VERIFIED','TIER_2B_USER_CONFIRMED_REPORT',
  'TIER_3_WEARABLE_DEVICE','TIER_4_USER_SELF_REPORTED')),
  source_weight numeric(3,2) GENERATED ALWAYS AS (CASE source_tier
@@ -427,28 +428,10 @@ CREATE TABLE m00_outbox (
  delivery_state text NOT NULL DEFAULT 'PENDING' CHECK(delivery_state IN ('PENDING','IN_FLIGHT','DELIVERED','RETRY_WAIT','DEAD_LETTER')),
  PRIMARY KEY(tenant_id,occurred_at,event_id),
  FOREIGN KEY(tenant_id,event_id,occurred_at) REFERENCES m00_event_identity(tenant_id,event_id,occurred_at),
- CHECK(metric_code NOT IN ('CGM_GLUCOSE_RAW','HEART_RATE_RAW','HRV_RAW') AND ingestion_method<>'HIGH_FREQUENCY_RAW'),
- CHECK(observation_granularity='DISCRETE' OR (fact_type='DERIVED_VALUE' AND aggregation_receipt_ref IS NOT NULL)),
- CHECK(metric_code NOT IN ('CGM_TIR_24H','POSTPRANDIAL_AUC','HRV_NOCTURNAL_RMSSD','CRITICAL_TELEMETRY_EVENT') OR observation_granularity<>'DISCRETE'),
- CHECK(lab_ref_low IS NULL OR lab_ref_low::text NOT IN ('NaN','Infinity','-Infinity')),
- CHECK(lab_ref_high IS NULL OR lab_ref_high::text NOT IN ('NaN','Infinity','-Infinity')),
- CHECK(functional_opt_low IS NULL OR functional_opt_low::text NOT IN ('NaN','Infinity','-Infinity')),
- CHECK(functional_opt_high IS NULL OR functional_opt_high::text NOT IN ('NaN','Infinity','-Infinity')),
- CHECK(lab_ref_low IS NULL OR lab_ref_high IS NULL OR lab_ref_low<=lab_ref_high),
- CHECK(functional_opt_low IS NULL OR functional_opt_high IS NULL OR functional_opt_low<=functional_opt_high),
- CHECK(coalesce(lab_ref_low,lab_ref_high,functional_opt_low,functional_opt_high) IS NULL OR (normalized_unit IS NOT NULL AND assay_method_code IS NOT NULL)),
- CHECK(jsonb_typeof(structured_payload_json)='object' AND NOT(structured_payload_json ?| ARRAY['hypothesis','ai_inference','reasoning_trace'])),
- CHECK(source_tier<>'TIER_2B_USER_CONFIRMED_REPORT' OR coalesce((tier2b_confirmation IS NOT NULL AND
-   jsonb_typeof(tier2b_confirmation)='object' AND
-   coalesce(length(tier2b_confirmation->>'user_confirmation_receipt_ref'),0)>0 AND
-   coalesce(tier2b_confirmation->>'confirmed_at','') ~ '[0-9]T.*(Z|[+-][0-9]{2}:[0-9]{2})$' AND
-   coalesce(tier2b_confirmation->>'source_sha256','') ~ '^[0-9a-f]{64}$' AND
-   ((source_check_state='USER_CONFIRMED_HISTORY_PERIOD' AND fact_type='CONDITION_HISTORY' AND effective_time_precision IN ('YEAR','MONTH') AND tier2b_confirmation->>'evidence_kind'='CHRONIC_HISTORY_PERIOD') OR
-    (source_check_state='USER_CONFIRMED_REPORT_REGION' AND tier2b_confirmation->>'evidence_kind'='REPORT_REGION' AND
-     coalesce(length(tier2b_confirmation->>'ocr_check_receipt_ref'),0)>0 AND coalesce(length(tier2b_confirmation->>'vlm_check_receipt_ref'),0)>0 AND coalesce(length(tier2b_confirmation->>'source_region_ref'),0)>0))),false)),
  CHECK(jsonb_typeof(payload)='object' ),
  CHECK((payload - ARRAY['object_ref','aggregate_version','cancellation_epoch','reason_code'])='{}'::jsonb),
- CHECK(NOT jsonb_path_exists(payload,'$.* ? (@.type() == "object" || @.type() == "array")'))
+ -- Strict JSONPath preserves array values instead of implicitly unwrapping them.
+ CHECK(NOT jsonb_path_exists(payload,'strict $.* ? (@.type() == "object" || @.type() == "array")'))
 ) PARTITION BY RANGE(occurred_at);
 CREATE TABLE m00_outbox_default PARTITION OF m00_outbox DEFAULT;
 CREATE INDEX outbox_pending_idx ON m00_outbox(tenant_id,delivery_state,occurred_at);
@@ -1425,21 +1408,64 @@ CREATE TABLE fm_v14.m17_credential_revocations (
  tenant_id uuid NOT NULL,credential_ref text NOT NULL,revocation_receipt_ref text NOT NULL,revoked_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(tenant_id,credential_ref),FOREIGN KEY(tenant_id,credential_ref) REFERENCES fm_v14.m17_credential_attestations
 );
+CREATE FUNCTION fm_v14.m17_text_array_unique_nonempty(p_values text[]) RETURNS boolean
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE SET search_path=pg_catalog AS $m17$
+ SELECT cardinality(p_values)>0 AND cardinality(p_values)=(SELECT count(DISTINCT v) FROM unnest(p_values) AS x(v)) AND (SELECT bool_and(v ~ '^[^[:space:]]{1,128}$') FROM unnest(p_values) AS x(v))
+$m17$;
+CREATE FUNCTION fm_v14.m17_tech_assertions_valid(p_assertions jsonb,p_status text) RETURNS boolean
+LANGUAGE plpgsql IMMUTABLE SET search_path=pg_catalog AS $m17$
+DECLARE a jsonb; st text; has_fail boolean:=false; has_blocking_fail boolean:=false; has_unblocked_fail boolean:=false;
+ mandatory text[]:=ARRAY['VERIFIER_IDENTITY','OWNER_BOUNDARIES','AUTHORIZATION','DEPENDENCIES','M08_SAFETY','DOMAIN_COVERAGE','DOMAIN_ACTION_SCOPE'];
+BEGIN
+ IF p_assertions IS NULL OR p_status IS NULL OR p_status NOT IN ('PASS','FAIL') THEN RETURN false; END IF;
+ IF jsonb_typeof(p_assertions)<>'array' THEN RETURN false; END IF;
+ IF jsonb_array_length(p_assertions)=0 THEN RETURN false; END IF;
+ FOR a IN SELECT value FROM jsonb_array_elements(p_assertions) LOOP
+  IF jsonb_typeof(a)<>'object' THEN RETURN false; END IF;
+  IF NOT (a ?& ARRAY['assertion_code','status','policy_release_ref'])
+    OR EXISTS(SELECT 1 FROM jsonb_object_keys(a) AS keys(key) WHERE key NOT IN ('assertion_code','status','blocking_path','policy_release_ref','reason_code'))
+    OR jsonb_typeof(a->'assertion_code')<>'string' OR (a->>'assertion_code') !~ '^[^[:space:]]{1,128}$'
+    OR jsonb_typeof(a->'status')<>'string' OR a->>'status' NOT IN ('PASS','FAIL','NOT_APPLICABLE')
+    OR jsonb_typeof(a->'policy_release_ref')<>'string' OR (a->>'policy_release_ref') !~ '^[^[:space:]]{1,128}$' THEN RETURN false; END IF;
+  IF a ? 'blocking_path' AND jsonb_typeof(a->'blocking_path') NOT IN ('string','null') THEN RETURN false; END IF;
+  IF jsonb_typeof(a->'blocking_path')='string' AND a->>'blocking_path'='' THEN RETURN false; END IF;
+  IF a ? 'reason_code' AND jsonb_typeof(a->'reason_code') NOT IN ('string','null') THEN RETURN false; END IF;
+  IF jsonb_typeof(a->'reason_code')='string' AND (a->>'reason_code') !~ '^[^[:space:]]{1,128}$' THEN RETURN false; END IF;
+  st:=a->>'status';
+  IF st='FAIL' THEN has_fail:=true; IF nullif(a->>'blocking_path','') IS NOT NULL THEN has_blocking_fail:=true; ELSE has_unblocked_fail:=true; END IF; END IF;
+  IF p_status='PASS' AND st='FAIL' THEN RETURN false; END IF;
+ END LOOP;
+ IF (SELECT count(*) FROM jsonb_array_elements(p_assertions))<>(SELECT count(DISTINCT value->>'assertion_code') FROM jsonb_array_elements(p_assertions)) THEN RETURN false; END IF;
+ IF p_status='FAIL' THEN RETURN has_fail AND has_blocking_fail AND NOT has_unblocked_fail; END IF;
+ RETURN NOT has_fail AND NOT EXISTS (
+  SELECT 1 FROM unnest(mandatory) m(code)
+  WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements(p_assertions) x(value)
+                    WHERE x.value->>'assertion_code'=m.code AND x.value->>'status'='PASS')
+ );
+END $m17$;
+REVOKE ALL ON FUNCTION fm_v14.m17_text_array_unique_nonempty(text[]) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fm_v14.m17_tech_assertions_valid(jsonb,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fm_v14.m17_text_array_unique_nonempty(text[]) TO fm_v14_m17;
+GRANT EXECUTE ON FUNCTION fm_v14.m17_tech_assertions_valid(jsonb,text) TO fm_v14_m17;
 CREATE TABLE fm_v14.m17_tech_verification_receipts (
  tenant_id uuid NOT NULL,subject_person_id uuid NOT NULL,receipt_ref uuid NOT NULL,plan_version_ref uuid NOT NULL,plan_content_sha256 text NOT NULL,dependency_sha256 text NOT NULL,authorization_epoch bigint NOT NULL CHECK(authorization_epoch>0),
  verifier_actor_ref text NOT NULL,planner_actor_ref text NOT NULL,implementation_release_ref text NOT NULL,independent_validation_evidence_ref text NOT NULL,
- domain_coverage text[] NOT NULL,m07_recalculation_receipt_ref uuid,m08_rule_eval_receipt_ref text NOT NULL,assertions jsonb NOT NULL CHECK(jsonb_typeof(assertions)='array'),
+ domain_coverage text[] NOT NULL CHECK(domain_coverage <@ ARRAY['NUTRITION','GASTROINTESTINAL','SLEEP','EXERCISE','STRESS','REHABILITATION','MEDICAL_COLLABORATION','LIFE_STAGE']::text[] AND fm_v14.m17_text_array_unique_nonempty(domain_coverage)),m07_recalculation_receipt_ref uuid,m08_rule_eval_receipt_ref text NOT NULL,assertions jsonb NOT NULL,
  status text NOT NULL CHECK(status IN ('PASS','FAIL')),verified_at timestamptz NOT NULL,valid_until timestamptz NOT NULL,
  PRIMARY KEY(tenant_id,receipt_ref),UNIQUE(tenant_id,receipt_ref,plan_version_ref,subject_person_id,status),
  FOREIGN KEY(tenant_id,plan_version_ref,subject_person_id) REFERENCES fm_v14.m11_plan_versions(tenant_id,plan_version_ref,subject_person_id),
  FOREIGN KEY(tenant_id,m07_recalculation_receipt_ref,subject_person_id) REFERENCES fm_v14.m07_recipe_recalculations(tenant_id,receipt_ref,subject_person_id),
  FOREIGN KEY(tenant_id,m08_rule_eval_receipt_ref,subject_person_id) REFERENCES fm_v14.m08_eval_receipts(tenant_id,rule_eval_receipt_ref,subject_person_id),
+ CHECK(plan_content_sha256 ~ '^[0-9a-f]{64}$'),CHECK(dependency_sha256 ~ '^[0-9a-f]{64}$'),
+ CHECK(fm_v14.m17_tech_assertions_valid(assertions,status)),
  CHECK(verifier_actor_ref<>planner_actor_ref),CHECK(valid_until>verified_at)
 );
 CREATE TABLE fm_v14.m17_review_work_items (
  tenant_id uuid NOT NULL,subject_person_id uuid NOT NULL,work_item_ref uuid NOT NULL,plan_version_ref uuid NOT NULL,tech_verification_receipt_ref uuid NOT NULL,tech_status text NOT NULL DEFAULT 'PASS' CHECK(tech_status='PASS'),
  state text NOT NULL DEFAULT 'QUEUED' CHECK(state IN ('QUEUED','ASSIGNED','IN_REVIEW','WAITING_FOR_INFO','PAUSED','CLOSED','CANCELLED')),work_item_version bigint NOT NULL CHECK(work_item_version>0),
- required_roles text[] NOT NULL CHECK(cardinality(required_roles)>0),domain_scope text[] NOT NULL CHECK(cardinality(domain_scope)>0),requesting_organization_ref text NOT NULL,assigned_actor_ref text,credential_verification_ref text,
+ required_roles text[] NOT NULL CHECK(fm_v14.m17_text_array_unique_nonempty(required_roles)),domain_scope text[] NOT NULL CHECK(domain_scope <@ ARRAY['NUTRITION','GASTROINTESTINAL','SLEEP','EXERCISE','STRESS','REHABILITATION','MEDICAL_COLLABORATION','LIFE_STAGE']::text[] AND fm_v14.m17_text_array_unique_nonempty(domain_scope)),requesting_organization_ref text NOT NULL,assigned_actor_ref text,credential_verification_ref text,
+ CHECK((assigned_actor_ref IS NULL)=(credential_verification_ref IS NULL)),
+ CHECK(state NOT IN ('ASSIGNED','IN_REVIEW','WAITING_FOR_INFO','PAUSED') OR (assigned_actor_ref ~ '^[^[:space:]]{1,128}$' AND credential_verification_ref ~ '^[^[:space:]]{1,128}$')),
  PRIMARY KEY(tenant_id,work_item_ref),UNIQUE(tenant_id,work_item_ref,plan_version_ref,subject_person_id),
  FOREIGN KEY(tenant_id,tech_verification_receipt_ref,plan_version_ref,subject_person_id,tech_status) REFERENCES fm_v14.m17_tech_verification_receipts(tenant_id,receipt_ref,plan_version_ref,subject_person_id,status),
  FOREIGN KEY(tenant_id,credential_verification_ref) REFERENCES fm_v14.m17_credential_attestations(tenant_id,credential_ref)

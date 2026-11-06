@@ -1794,9 +1794,9 @@
       "sha256": "44e30316a2de187712391e4db61a520b64c71dfbf1baa99637c9b4e3736e8971"
     },
     {
-      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_agent_visible.json.txt",
+      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/JUDGE_PRIVATE_SOURCE_01",
       "bytes": 57760,
-      "sha256": "7bf78e2d483fe77f8ef6cfbab9e7a52f004f3ac885914307d9e27606326d09f7"
+      "sha256": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
     },
     {
       "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_manifest.json.txt",
@@ -1804,14 +1804,14 @@
       "sha256": "5ad7cba0806d83f32e2df40d13bdd34939869054a655ed3cfa646df002d25b43"
     },
     {
-      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_oracle_private.json.txt",
+      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_JUDGE_PRIVATE_SOURCE_02",
       "bytes": 168121,
-      "sha256": "3917a43d97c92dadc2b11660d24f79cc7cdad50a49d5e02e9a6e5af871896072"
+      "sha256": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
     },
     {
-      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt",
+      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/JUDGE_PRIVATE_SOURCE_03",
       "bytes": 34554,
-      "sha256": "e32ca42db806c7878ecd5bf424751a06e112cca6b33c7a886e5061bf8cd7ca56"
+      "sha256": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
     },
     {
       "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/xlsx_单任务DoD/page-1.png",
@@ -2759,14 +2759,14 @@
       "sha256": "0d99347aa415fe78b4b31f98521327130eb20047292378fc9110a0456013888c"
     },
     {
-      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/JUDGE_PRIVATE_SOURCE_04",
       "bytes": 57928,
-      "sha256": "ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f"
+      "sha256": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
     },
     {
-      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/JUDGE_PRIVATE_SOURCE_06",
       "bytes": 21367,
-      "sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9"
+      "sha256": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
     },
     {
       "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx",
@@ -3504,9 +3504,9 @@
       "sha256": "98d7ac3d5ee05ee30a5a353a1e7a7406bd23dcd8dc393ea482ec04323e1108d9"
     },
     {
-      "path": "99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+      "path": "99_审阅缓存/review_work/text/05_虚拟用户测试资料/JUDGE_PRIVATE_SOURCE_04.txt",
       "bytes": 36307,
-      "sha256": "e3bce90525bb888fb7733afea71d0f57a8474571a4265216ba64b2b3a6e74cbe"
+      "sha256": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
     },
     {
       "path": "99_审阅缓存/review_work/text/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx.txt",
@@ -4999,9 +4999,9 @@
       "sha256": "1247550193e6f309e03dd579b41b9662f11c0fb6afbfddbaf1ca0a16271eb673"
     },
     {
-      "path": "99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+      "path": "99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/JUDGE_PRIVATE_SOURCE_04.txt",
       "bytes": 36400,
-      "sha256": "35277274f0c1897ff5adc2bcb477087efd77f603b89bbfd648732ddfb738b185"
+      "sha256": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"
     },
     {
       "path": "99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/06_M00工程底座/个性化精准营养管理Agent平台_M00-DEV-03_PostgreSQL数据库底座实施与验收报告_V1.0.docx.txt",

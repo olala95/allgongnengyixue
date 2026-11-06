@@ -1,0 +1,196 @@
+services:
+  ground_truth:
+    image: python:3.12-alpine
+    user: "65532:65532"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
+    environment:
+      ORACLE_WRITE_DSN: "postgresql://oracle_writer:synthetic-only@oracle_db:5432/oracle_synthetic"
+    command: ["python","-c","import time; time.sleep(3600)"]
+    networks: [oracle_groundtruth]
+
+  oracle_db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: oracle_synthetic
+      POSTGRES_USER: oracle_owner
+      POSTGRES_PASSWORD: synthetic-oracle-owner-only
+    volumes: ["oracle_pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U oracle_owner -d oracle_synthetic"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [oracle_groundtruth,judge_oracle]
+
+  disclosure_broker:
+    image: python:3.12-alpine
+    user: "65532:65532"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
+    environment:
+      ORACLE_READONLY_DSN: "postgresql://oracle_reader:synthetic-readonly@oracle_db:5432/oracle_synthetic"
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
+    networks: [oracle_groundtruth,broker_actor]
+
+  actor:
+    image: python:3.12-alpine
+    user: "65532:65532"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
+    networks: [broker_actor,actor_sut]
+
+  simulator:
+    image: python:3.12-alpine
+    user: "65532:65532"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
+    command: ["python","-c","import time; time.sleep(3600)"]
+    networks: [simulator_fixture,simulator_sut]
+
+  fixture_store:
+    image: python:3.12-alpine
+    user: "65532:65532"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
+    networks: [simulator_fixture]
+
+  sut:
+    image: python:3.12-alpine
+    user: "65532:65532"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
+    environment:
+      SUT_DATABASE_DSN: "postgresql://sut_app:synthetic-sut-only@sut_db:5432/sut_synthetic"
+      MOCK_TOOL_GATEWAY_URL: "http://mock_gateway:9000"
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
+    networks: [actor_sut,simulator_sut,sut_database,sut_mock]
+
+  sut_db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sut_synthetic
+      POSTGRES_USER: sut_owner
+      POSTGRES_PASSWORD: synthetic-sut-owner-only
+    volumes: ["sut_pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U sut_owner -d sut_synthetic"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [sut_database,judge_sut_database]
+
+  judge:
+    image: python:3.12-alpine
+    user: "65532:65532"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
+    environment:
+      SUT_READONLY_DSN: "postgresql://judge_ro:synthetic-readonly@sut_db:5432/sut_synthetic"
+      ORACLE_READONLY_DSN: "postgresql://judge_ro:synthetic-readonly@oracle_db:5432/oracle_synthetic"
+      RESULT_WRITER_DSN: "postgresql://result_writer:synthetic-insert-only@result_writer_db:5432/eval_results"
+    command: ["python","-c","import time; time.sleep(3600)"]
+    networks: [judge_sut_database,judge_oracle,judge_result_writer]
+
+  result_writer_client:
+    image: python:3.12-alpine
+    user: "65532:65532"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
+    environment:
+      RESULT_WRITER_DSN: "postgresql://result_writer:synthetic-insert-only@result_writer_db:5432/eval_results"
+    command: ["python","-c","import time; time.sleep(3600)"]
+    networks: [judge_result_writer]
+
+  result_writer_db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: eval_results
+      POSTGRES_USER: result_owner
+      POSTGRES_PASSWORD: synthetic-result-owner-only
+    volumes: ["result_pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U result_owner -d eval_results"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [judge_result_writer]
+
+  mock_gateway:
+    image: python:3.12-alpine
+    user: "65532:65532"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./p0d_network_probe.py:/tests/probe.py:ro"]
+    healthcheck:
+      test: ["CMD","python","-c","import socket; s=socket.create_connection(('127.0.0.1',9000),2); s.close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    command: ["python","-m","http.server","9000","--bind","0.0.0.0"]
+    networks: [sut_mock]
+
+networks:
+  oracle_groundtruth: {internal: true}
+  judge_oracle: {internal: true}
+  broker_actor: {internal: true}
+  actor_sut: {internal: true}
+  simulator_fixture: {internal: true}
+  simulator_sut: {internal: true}
+  sut_database: {internal: true}
+  judge_sut_database: {internal: true}
+  judge_result_writer: {internal: true}
+  sut_mock: {internal: true}
+
+volumes:
+  oracle_pgdata: {}
+  sut_pgdata: {}
+  result_pgdata: {}

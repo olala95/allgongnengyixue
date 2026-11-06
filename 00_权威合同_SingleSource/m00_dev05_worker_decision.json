@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "decision_id": "M00-DEV05-ADR-01",
+  "status": "PROPOSED_NOT_APPROVED",
+  "owner": "M00/DEV05",
+  "objects": [
+    {
+      "object": "WorkerLease",
+      "table": "fm_v14.m00_worker_leases",
+      "fields": [
+        "work_id",
+        "task_ref",
+        "work_type",
+        "state",
+        "worker_ref",
+        "lease_token",
+        "fencing_token",
+        "claim_attempt",
+        "state_version",
+        "lease_until",
+        "heartbeat_at",
+        "checkpoint_ref",
+        "checkpoint_version",
+        "retry_at",
+        "source_dead_letter_ref"
+      ],
+      "rules": [
+        "work_id is distinct from task_id",
+        "lease expiry and heartbeat use database clock",
+        "reclaim increments fencing_token and claim_attempt",
+        "state changes use CAS state_version",
+        "waiting/hand-off immediately releases lease"
+      ]
+    },
+    {
+      "object": "WorkerDLQ",
+      "table": "fm_v14.m00_worker_dead_letters",
+      "fields": [
+        "dead_letter_ref",
+        "work_id",
+        "task_ref",
+        "failure_class",
+        "reason_code",
+        "claim_attempt",
+        "last_fencing_token",
+        "payload_hash",
+        "redacted_diagnostic_ref",
+        "created_at"
+      ],
+      "rules": [
+        "append-only",
+        "no raw health data or payload body",
+        "separate from DEV04 Event Delivery DLQ",
+        "replay creates a new work_id and links source_dead_letter_ref"
+      ]
+    }
+  ],
+  "prohibited": [
+    "M00 does not own AgentTask, GoalContract, TaskPlanVersion, PlanNode, DependencyEdge, ExecutionAttempt or TaskCheckpoint content.",
+    "Worker never writes M04 Repository directly.",
+    "No m00_task_checkpoints, m00_execution_attempts or m00_agent_tasks.",
+    "No exactly-once claim for external side effects; M05 idempotency and UNKNOWN reconciliation remain authoritative."
+  ],
+  "execution_gate": [
+    "DEV03 PG16 verified",
+    "DEV04 PG16 verified",
+    "M00 DEC-03 approved",
+    "M00 DEC-04 approved",
+    "M04-CR-06 approved",
+    "M05 tool receipt contract approved",
+    "40 DEV05 acceptance cases pass with zero skip"
+  ],
+  "owner_signatures": [],
+  "production_enabled": false
+}

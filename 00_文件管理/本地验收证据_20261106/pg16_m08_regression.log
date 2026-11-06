@@ -1,0 +1,24 @@
+BEGIN
+DO
+              set_config              
+--------------------------------------
+ 10000000-0000-4000-8000-000000000001
+(1 row)
+
+INSERT 0 1
+DO
+INSERT 0 1
+DO
+INSERT 0 1
+INSERT 0 1
+DO
+SET
+              set_config              
+--------------------------------------
+ 20000000-0000-4000-8000-000000000002
+(1 row)
+
+DO
+RESET
+ROLLBACK
+M08-PG-001 through M08-PG-009 completed; rollback removed fixtures.

@@ -40,8 +40,8 @@ Stage A直接路径检查通过，但导入归档的二进制分块仍然可达�
 
 | 卷 | 分块路径 | 数量 | 其中包含已知受限成员 |
 |---|---|---:|---:|
-| 03 | codex-import-03-000.bin 至 codex-import-03-007.bin | 8 | 6 |
-| 05 | codex-import-05-000.bin 至 codex-import-05-008.bin | 9 | 1 |
+| 03 | JUDGE_PRIVATE_SOURCE_07 至 JUDGE_PRIVATE_SOURCE_08 | 8 | 6 |
+| 05 | JUDGE_PRIVATE_SOURCE_09 至 JUDGE_PRIVATE_SOURCE_10 | 9 | 1 |
 | 合计 | — | 17 | 7 |
 
 这17个分块对象在原始镜像全部引用、已核对的远端main历史、Stage A镜像全部引用及其main历史中均可达。虽然7条受限路径和已知Blob已从Stage A普通Git文件历史中移除，但仍可通过这些归档分块重建，因此Stage A不能判定为历史清理PASS。

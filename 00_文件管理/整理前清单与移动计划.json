@@ -811,21 +811,21 @@
       "last_write_time": "2026-10-31T12:10:04.0000000+08:00"
     },
     {
-      "old_relative_path": "Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
-      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
-      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
-      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/JUDGE_PRIVATE_SOURCE_04",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/JUDGE_PRIVATE_SOURCE_04",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\JUDGE_PRIVATE_SOURCE_04",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\JUDGE_PRIVATE_SOURCE_04",
       "size_bytes": 57928,
-      "sha256": "ab6daf7e62e2e47cf9fc0600de2ea4a32a7f1a77261596508f50baafa6d1ab6f",
+      "sha256": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
       "last_write_time": "2026-10-31T12:10:04.0000000+08:00"
     },
     {
-      "old_relative_path": "Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
-      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
-      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
-      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
+      "old_relative_path": "Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/JUDGE_PRIVATE_SOURCE_06",
+      "new_relative_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/JUDGE_PRIVATE_SOURCE_06",
+      "old_path": "D:\\功能医学agent\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\JUDGE_PRIVATE_SOURCE_06",
+      "new_path": "D:\\功能医学agent\\90_来源资料包\\Agent项目_当前工作资料包_20261031\\05_虚拟用户测试资料\\JUDGE_PRIVATE_SOURCE_06",
       "size_bytes": 21367,
-      "sha256": "be02159214d37f762f4c5e5e5652b78a901a1ac8daa463c066e39cda71cd52f9",
+      "sha256": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
       "last_write_time": "2026-10-31T12:10:04.0000000+08:00"
     },
     {
@@ -1909,12 +1909,12 @@
       "last_write_time": "2026-10-31T20:44:53.7487775+08:00"
     },
     {
-      "old_relative_path": "review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
-      "new_relative_path": "99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
-      "old_path": "D:\\功能医学agent\\review_work\\text\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
-      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\05_虚拟用户测试资料\\健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+      "old_relative_path": "review_work/text/05_虚拟用户测试资料/JUDGE_PRIVATE_SOURCE_04.txt",
+      "new_relative_path": "99_审阅缓存/review_work/text/05_虚拟用户测试资料/JUDGE_PRIVATE_SOURCE_04.txt",
+      "old_path": "D:\\功能医学agent\\review_work\\text\\05_虚拟用户测试资料\\JUDGE_PRIVATE_SOURCE_04.txt",
+      "new_path": "D:\\功能医学agent\\99_审阅缓存\\review_work\\text\\05_虚拟用户测试资料\\JUDGE_PRIVATE_SOURCE_04.txt",
       "size_bytes": 36307,
-      "sha256": "e3bce90525bb888fb7733afea71d0f57a8474571a4265216ba64b2b3a6e74cbe",
+      "sha256": "WITHHELD_IN_JUDGE_PRIVATE_MANIFEST",
       "last_write_time": "2026-10-31T20:44:53.7685735+08:00"
     },
     {

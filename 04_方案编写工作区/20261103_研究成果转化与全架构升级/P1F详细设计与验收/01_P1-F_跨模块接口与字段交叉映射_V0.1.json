@@ -1,0 +1,423 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "P1F-CROSSWALK-01",
+  "status": "CANDIDATE_NOT_APPROVED",
+  "baseline_branch": "research/full-agent-technology-transfer-v1",
+  "baseline_head": "8d8436c0205407d76eda1216c6c860e08c611f84",
+  "scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+  "policy": {
+    "real_user_testing": false,
+    "no_production_ddl": true,
+    "no_new_authoritative_fact_store": true,
+    "no_personal_data_in_m16_shared_kb": true,
+    "no_new_persistent_retrieval_receipt": true,
+    "owner_signatures_recorded": false,
+    "cr_approval_recorded": false,
+    "pg16_execution_status": "NOT_RUN",
+    "m17_runtime_status": "NOT_IMPLEMENTED"
+  },
+  "modules": [
+    {
+      "module": "M01",
+      "role": "TrustedContext and per-request access guard",
+      "source_file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_schemas.py",
+      "current_contract": "TrustedContext",
+      "fields": [
+        "tenant_id",
+        "subject_ref",
+        "subject_person_id",
+        "identity",
+        "purpose",
+        "consent_ref",
+        "consent_version",
+        "authorization_epoch",
+        "policy_release_ref",
+        "eligibility_ref",
+        "resource_version",
+        "allowed_scopes",
+        "guard_receipt_ref",
+        "expires_at"
+      ],
+      "owner_registry_status": "CANDIDATE_NOT_APPROVED",
+      "approval_gate": {
+        "file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/consent_compatibility_decision.json",
+        "status": "BLOCKED_BASELINE",
+        "executable_create_allowed": false,
+        "security_behavior_until_approval": "DENY_ALL_SENSITIVE_HEALTH_ACCESS"
+      },
+      "p1f_rule": "Personal read is denied until AUTH03 compatibility baseline, CR, Owner approvals and actual Guard integration are approved and tested. Client/LLM cannot construct TrustedContext."
+    },
+    {
+      "module": "M02",
+      "role": "Authoritative structured personal health facts",
+      "source_file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/02_M02健康事实双时态主库与假设物理分表工程规格_V1.2候选版.md",
+      "schema_file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_schemas.py",
+      "model": "FactVersion",
+      "exact_fields": [
+        "tenant_id",
+        "subject_person_id",
+        "fact_id",
+        "fact_version_id",
+        "version_no",
+        "fact_type",
+        "metric_code",
+        "source_ref",
+        "source_context_ref",
+        "source_tier",
+        "source_origin",
+        "ingestion_method",
+        "source_check_state",
+        "effective_time",
+        "effective_date",
+        "effective_time_precision",
+        "effective_period",
+        "recorded_time",
+        "valid_from",
+        "valid_until",
+        "ttl_policy_ref",
+        "raw_value",
+        "raw_unit",
+        "normalized_value",
+        "normalized_unit",
+        "unit_dictionary_version",
+        "missing_reason",
+        "hfg_decision_ref",
+        "payload_schema_ref",
+        "assay_method_code",
+        "panel_group_ref"
+      ],
+      "read_contract": "subject_ref + purpose + fact_type scope + time window + version selection + field whitelist",
+      "authoritative_objects": [
+        "m02_health_facts",
+        "m02_fact_heads",
+        "m02_fact_lifecycle_events",
+        "m02_fact_conflict_tickets",
+        "m02_fact_conflict_members",
+        "m02_fact_conflict_decisions"
+      ],
+      "p1f_rule": "Exact personal values always come from M02 exact fact_version_ref and source refs; no vector similarity or LLM summary may replace them. All new fact candidates use existing M02/HFG path."
+    },
+    {
+      "module": "M02_FACT05",
+      "role": "Candidate fact snapshot slice",
+      "source_file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/ownership_registry.json",
+      "models": [
+        "FactSnapshot",
+        "FactSnapshotItem",
+        "PersonProfileProjection"
+      ],
+      "owner_registry_status": "NOT_APPROVED",
+      "p1f_rule": "Do not create or consume an unapproved FACT05 snapshot store as if it were an approved personal memory source."
+    },
+    {
+      "module": "M03",
+      "role": "Rebuildable read projection and descriptive trend",
+      "source_file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/06_M03纵向患者状态模型与个人档案读投影工程规格_V1.0候选版.md",
+      "schema_file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_schemas.py",
+      "models": {
+        "profile": "M03PersonProfileProjection",
+        "projected_field": "M03ProjectedField",
+        "trend_request": "M03TrendRequest",
+        "trend_summary": "M03TrendSummary"
+      },
+      "projection_objects": [
+        "m03_person_profile_base",
+        "m03_current_trend_points"
+      ],
+      "projection_invariants": [
+        "rebuildable=true",
+        "writable=false",
+        "authorization_epoch",
+        "guard_receipt_ref",
+        "source_version_vector",
+        "exact source refs",
+        "trend causal_inference=false",
+        "trend action_authorization=false"
+      ],
+      "unresolved_fields": [
+        "display_name",
+        "contact",
+        "M01 GuardianQualification exact legacy columns",
+        "M03 communication preferences dictionary",
+        "PersonStateSnapshot"
+      ],
+      "owner_conflicts": [
+        {
+          "logical_name": "PersonProfileProjection",
+          "registry_owner": "M02",
+          "formal_slice": "FACT05",
+          "approval_status": "NOT_APPROVED",
+          "conflicting_m03_objects": [
+            "M03PersonProfileProjection DTO",
+            "m03_person_profile_base M03 rebuildable projection"
+          ],
+          "resolution": "Owner decision required; do not silently transfer ownership or conflate M02 FACT05 FactSnapshot with M03 projection."
+        },
+        {
+          "logical_name": "PersonStateSnapshot",
+          "registry_owner": null,
+          "normative_status": "OWNER_DECISION",
+          "resolution": "Do not create/use until explicit Owner and CR decision."
+        }
+      ],
+      "missing_reason_mismatch": {
+        "fact_version_allowed": [
+          "UNKNOWN",
+          "DECLINED",
+          "NOT_ASKED",
+          "NOT_PROVIDED",
+          "NOT_APPLICABLE",
+          "UNSUPPORTED_UNIT",
+          "UNRESOLVED_VALUE"
+        ],
+        "projected_field_allowed": [
+          "UNKNOWN",
+          "NOT_PROVIDED",
+          "NOT_AUTHORIZED",
+          "SOURCE_UNAVAILABLE",
+          "CONFLICT_PENDING"
+        ],
+        "resolution": "No lossy mapping. Preserve source M02 semantics; M03 Owner decides approved extension or explicit projection-unavailable behavior. CR required if schema changes."
+      },
+      "p1f_rule": "M03 is a read projection contract, not an authority or direct write path. Profile/Trend positive reads remain gated by AUTH03 and M03/M02 Owner decisions."
+    },
+    {
+      "module": "M04",
+      "role": "Only orchestrator, retrieval router and hypothesis owner",
+      "source_file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/03_M04复杂度三级路由与核心自主运行PEV架构设计_V1.2候选版.md",
+      "owner_objects": [
+        "m04_tasks",
+        "m04_clinical_hypotheses",
+        "m04_hypothesis_evidence",
+        "m04_tool_invocations"
+      ],
+      "candidate_runtime_decision": {
+        "file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/m04_cr06_decision.json",
+        "status": "PROPOSED_NOT_APPROVED",
+        "production_enabled": false
+      },
+      "p1f_rule": "M04 selects minimum retrieval lanes and budgets. A02 cannot directly query DB/vector/MCP. Retrieval retry consumes existing task budget. No second orchestrator or persistent evidence bundle."
+    },
+    {
+      "module": "M05",
+      "role": "Governed external retrieval/tool boundary",
+      "source_file": "03_模块方案/M05_工具治理与MCP接入/01_M05统一工具治理与MCP接入工程规格_V0.1.md",
+      "p1f_rule": "External search only after M04/M08/M01 gates and approved whitelist/scrubber. Never send personal report/dialogue text, subject IDs or identifiable health profile to public search or unapproved embedding providers."
+    },
+    {
+      "module": "M16",
+      "role": "Shared non-personal evidence RAG and pathway GraphRAG",
+      "source_file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/05_M16受控循证知识库与六大功能医学通路图谱工程规格_V1.0候选版.md",
+      "schema_file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_schemas.py",
+      "models": {
+        "request": "M16RetrievalRequest",
+        "hit": "M16RetrievalHit",
+        "receipt": "M16RetrievalReceipt",
+        "path_query": "M16PathQuery"
+      },
+      "request_fields": [
+        "query_concept_codes",
+        "knowledge_release_ref",
+        "graph_release_ref",
+        "retrieval_profile_ref",
+        "population_scope_codes",
+        "purpose",
+        "top_k",
+        "risk_class",
+        "m08_risk_receipt_ref",
+        "export_scrubber_receipt_ref"
+      ],
+      "path_query_fields": [
+        "release_ref",
+        "start_node_code",
+        "pathway_code",
+        "direction",
+        "allowed_relations",
+        "max_depth",
+        "max_rows",
+        "max_frontier",
+        "max_expansions",
+        "statement_timeout_ms",
+        "include_action_constraints"
+      ],
+      "receipt_states": [
+        "HIT",
+        "OUT_OF_KB",
+        "HOLD_FOR_M17",
+        "WAIT_EXTENSION",
+        "WAIT_RELEASE",
+        "WAIT_CURATION",
+        "TRUNCATED"
+      ],
+      "path_query_release_mapping": "M16PathQuery currently has release_ref, not graph_release_ref. M16 Owner must define its binding to graph release; no new field is assumed.",
+      "approval_gate": {
+        "file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/m16_retrieval_owner_decision.json",
+        "status": "PROPOSED_NOT_APPROVED",
+        "execution_allowed": false,
+        "canonical_entry": "m16_retrieval_extensions.sql"
+      },
+      "p1f_rule": "Only approved non-personal canonical knowledge may enter shared M16 retrieval. Personal reports/dialogue/health facts never enter the shared corpus or embeddings."
+    },
+    {
+      "module": "M17",
+      "role": "Only independent evaluation and professional review system",
+      "source_file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/eval_design_registry.json",
+      "current_baseline": {
+        "status": "S1_NOT_APPROVED",
+        "runtime_status": "NOT_IMPLEMENTED",
+        "assertion_groups": 25,
+        "virtual_users": 10,
+        "days": 30,
+        "m04_sim_cases": 36,
+        "source_mapping_rows": 104,
+        "open_gates": 8
+      },
+      "p1f_rule": "P1-F 24 cases are candidate only. Register through existing M17 Scenario Crosswalk after Owner dedup/review; do not modify existing 25 P0 assertions. Judge oracle stays isolated."
+    },
+    {
+      "module": "M00",
+      "role": "Generic audit/event/worker infrastructure, not narrative source owner",
+      "source_file": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/ownership_registry.json",
+      "current_objects": [
+        "m00_event_identity",
+        "m00_outbox",
+        "m00_inbox",
+        "m00_audit_log"
+      ],
+      "p1f_rule": "Audit/event log is not a personal conversation or report archive. No source-text search from M00 audit unless a separately approved data owner contract explicitly says so."
+    },
+    {
+      "module": "F01",
+      "role": "Candidate user ingress, anonymous session and gradual profile capture",
+      "source_file": "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01原子动作契约与合成验收用例_V0.5.json",
+      "review_file": "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01_V0.6静态审查结果与结构化验收用例.json",
+      "candidate_models": {
+        "InboundEvent": [
+          "event_id",
+          "session_id",
+          "client_message_id",
+          "channel",
+          "text",
+          "actor_id",
+          "occurred_at",
+          "received_at",
+          "trace_id",
+          "synthetic_tag"
+        ],
+        "FactWriteProposal": [
+          "proposal_id",
+          "subject_id",
+          "source_event_id",
+          "source_span",
+          "fact_type",
+          "value",
+          "unit",
+          "effective_at",
+          "certainty",
+          "consent_epoch",
+          "expected_fact_version"
+        ]
+      },
+      "candidate_actions": [
+        "F01-01.a01",
+        "F01-05.a01",
+        "F01-05.a04"
+      ],
+      "candidate_event": "ChatMessageAccepted",
+      "current_status": {
+        "f01_meta": "CANDIDATE_NOT_APPROVED",
+        "test_status": "NOT_RUN",
+        "implementation_status": "NOT_IMPLEMENTED"
+      },
+      "open_review_findings": [
+        "F01-A07",
+        "F01-A08",
+        "F01-A11",
+        "F01-A13",
+        "F01-A21",
+        "F01-A22"
+      ],
+      "retention_gap": "F01-A21 OPEN: anonymous session TTL, sensitive-field isolation, log minimization and deletion/revocation linkage not settled.",
+      "m00_event_boundary": {
+        "source_file": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/10_DELIVERABLES/M00-DEV04_工程任务书与验收规格_V1.0.docx",
+        "rule": "Event payload carries minimal opaque object references and versions; no health plaintext, report original or complete dialogue. Sensitive payload keys are negative-test rejects.",
+        "event_catalog_status": "CANDIDATE_ONLY; no ChatMessageAccepted domain event registered/approved."
+      },
+      "p1f_rule": "F01 InboundEvent.text is a candidate ingress input and FactWriteProposal.source_event_id/source_span are candidate provenance pointers. They do not prove durable original-text storage, retention, query API or current authorization. Until F01/M00/M01 Owners approve the content owner/read port/retention/deletion contract, narrative recall remains fail-closed."
+    }
+  ],
+  "source_owner_gap": {
+    "status": "BLOCKED_OWNER_UNRESOLVED",
+    "current_registry_scan": "Ownership Registry has no explicit canonical raw conversation/report/OCR content-store object or ReadPort. F01 V0.5 proposes InboundEvent.text, ChatMessageAccepted and FactWriteProposal.source_event_id/source_span, but F01 is CANDIDATE_NOT_APPROVED/NOT_IMPLEMENTED and F01 V0.6 retains open retention/idempotency/session findings. M00 DEV04 explicitly limits event payload to minimal references/versions and forbids health plaintext, report original and complete dialogue. Therefore F01 candidate ingress is not a durable narrative archive or retrieval Port.",
+    "prohibited_assumptions": [
+      "M02 source_ref automatically means report full text is retrievable",
+      "M00 audit log is a legal narrative corpus",
+      "M04 task log is a patient conversation archive",
+      "M16 shared knowledge index may store personal narratives",
+      "F01 InboundEvent.text or ChatMessageAccepted automatically means the original message is durably retained and retrievable.",
+      "FactWriteProposal.source_event_id/source_span proves an approved source content store exists."
+    ],
+    "required_decisions": [
+      "source inventory",
+      "authoritative owner",
+      "read port",
+      "purpose/field scopes",
+      "source locator/span contract",
+      "version/correction semantics",
+      "retention/deletion",
+      "revocation/cache/index consumers",
+      "embedding processing location and third-party terms",
+      "assistant/system/tool text exclusion",
+      "F01 anonymous/session message content retention and privacy lifecycle; M00 event reference semantics; source-event resolution ReadPort and versioned source span"
+    ]
+  },
+  "existing_gates": [
+    {
+      "id": "M01-AUTH03-COMPAT-01",
+      "status": "BLOCKED_BASELINE"
+    },
+    {
+      "id": "M16-RETRIEVAL-ADR-01",
+      "status": "PROPOSED_NOT_APPROVED",
+      "execution_allowed": false
+    },
+    {
+      "id": "M04-CR-06",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "M17-RUNTIME",
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "id": "G-EVAL-02",
+      "status": "DESIGN_REGISTERED_RUNTIME_NOT_RUN"
+    },
+    {
+      "id": "G-EVAL-05",
+      "status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "id": "G-P0D-01",
+      "status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "id": "G-P0D-02",
+      "status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "id": "F01-V0.6-A21",
+      "status": "OPEN",
+      "meaning": "Anonymous session retention, sensitive log minimization and deletion/revocation linkage unresolved."
+    }
+  ],
+  "no_new_persistent_models": [
+    "PersonalMemory",
+    "PatientMemory",
+    "PersonalRetrievalReceipt",
+    "EvidenceBundle",
+    "EvidenceClaim",
+    "EvidenceBrief"
+  ],
+  "status_summary": "CROSSWALK_DRAFTED_OWNER_REVIEW_REQUIRED_NOT_APPROVED_NOT_RUN"
+}

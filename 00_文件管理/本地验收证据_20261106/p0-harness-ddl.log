@@ -1,0 +1,100 @@
+DO
+psql:pg16_synthetic_harness.sql:34: NOTICE:  role "judge_a" has already been granted membership in role "fm_eval_judge_ro" by role "postgres"
+psql:pg16_synthetic_harness.sql:34: NOTICE:  role "judge_b" has already been granted membership in role "fm_eval_judge_ro" by role "postgres"
+GRANT ROLE
+psql:pg16_synthetic_harness.sql:35: NOTICE:  role "oracle_reader_a" has already been granted membership in role "fm_eval_oracle_reader" by role "postgres"
+psql:pg16_synthetic_harness.sql:35: NOTICE:  role "oracle_reader_b" has already been granted membership in role "fm_eval_oracle_reader" by role "postgres"
+GRANT ROLE
+psql:pg16_synthetic_harness.sql:36: NOTICE:  role "judge_unmapped" has already been granted membership in role "fm_eval_judge_ro" by role "postgres"
+GRANT ROLE
+psql:pg16_synthetic_harness.sql:37: NOTICE:  role "writer_a" has already been granted membership in role "fm_eval_result_writer" by role "postgres"
+GRANT ROLE
+psql:pg16_synthetic_harness.sql:38: NOTICE:  role "sut_a" has already been granted membership in role "fm_eval_sut" by role "postgres"
+GRANT ROLE
+psql:pg16_synthetic_harness.sql:39: NOTICE:  role "reconciler_a" has already been granted membership in role "fm_eval_reconciler" by role "postgres"
+GRANT ROLE
+CREATE SCHEMA
+CREATE SCHEMA
+REVOKE
+SET
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TABLE
+INSERT 0 1
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE TRIGGER
+RESET
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT

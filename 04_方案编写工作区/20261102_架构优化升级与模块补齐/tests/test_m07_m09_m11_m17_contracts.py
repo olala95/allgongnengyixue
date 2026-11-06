@@ -159,6 +159,81 @@ def render_case(old,new):
         with self.assertRaisesRegex(ValueError,'POST_RENDER'):r.verify_cooking_text(m,changed)
     return test
 for name,old,new in [('food','SYN_FOOD_A','SYN_FOOD_B'),('raw','生可食克数=10','生可食克数=15'),('cooked','熟可食克数=5','熟可食克数=9'),('limit','1000','9999'),('extra','','\n另加一勺盐')]:setattr(SolverTests,'test_render_tamper_'+name,render_case(old,new))
+
+
+class M17ReceiptConstraintTests(unittest.TestCase):
+    def work_item(self, **overrides):
+        data=dict(work_item_ref=U(60),tenant_id=U(1),subject_person_id=U(2),
+                  plan_version_ref=U(21),tech_verification_receipt_ref=U(30),
+                  state='QUEUED',work_item_version=1,required_roles=('REGISTERED_DIETITIAN',),
+                  domain_scope=('NUTRITION',),requesting_organization_ref='SYN_ORG')
+        data.update(overrides)
+        return c.ReviewWorkItem(**data)
+
+    def test_receipt_requires_nonempty_domain_coverage(self):
+        _,t,_,_,_=plan_fixture()
+        with self.assertRaises(ValueError):
+            c.TechVerificationReceipt(**{**dict(t),'domain_coverage':()})
+
+    def test_receipt_rejects_duplicate_domain_coverage(self):
+        _,t,_,_,_=plan_fixture()
+        with self.assertRaises(ValueError):
+            c.TechVerificationReceipt(**{**dict(t),'domain_coverage':('NUTRITION','NUTRITION')})
+
+    def test_receipt_rejects_empty_failure_blocking_path(self):
+        _,t,_,_,_=plan_fixture()
+        assertions=list(t.assertions)
+        with self.assertRaises(ValueError):
+            assertions[0]=c.M17TechAssertion(assertion_code='VERIFIER_IDENTITY',status='FAIL',
+                blocking_path='',policy_release_ref='SYN_POLICY')
+            c.TechVerificationReceipt(**{**dict(t),'assertions':tuple(assertions),'status':'FAIL'})
+
+    def test_work_item_tech_status_is_fixed_pass(self):
+        self.assertEqual(self.work_item().tech_status,'PASS')
+        with self.assertRaises(ValueError):
+            self.work_item(tech_status='FAIL')
+
+    def test_assigned_work_item_requires_actor_and_credential(self):
+        with self.assertRaises(ValueError):
+            self.work_item(state='ASSIGNED')
+        item=self.work_item(state='ASSIGNED',assigned_actor_ref=c.ActorRef(value='SYN_REVIEWER'),
+                            credential_verification_ref='SYN_CREDENTIAL')
+        self.assertEqual(item.state,'ASSIGNED')
+
+    def test_assignment_identity_fields_must_be_paired(self):
+        with self.assertRaises(ValueError):
+            self.work_item(state='CLOSED',assigned_actor_ref=c.ActorRef(value='SYN_REVIEWER'))
+
+    def test_generated_schema_and_python_agree_on_assignment_pairs(self):
+        import json
+        from jsonschema import Draft202012Validator
+        schema=c.export_json_schema()
+        validator=Draft202012Validator({'$ref':'#/$defs/ReviewWorkItem','$defs':schema['$defs']})
+        base=self.work_item().model_dump(mode='json')
+        states=('QUEUED','ASSIGNED','IN_REVIEW','WAITING_FOR_INFO','PAUSED','CLOSED','CANCELLED')
+        pairs=((None,None),(None,'SYN_CREDENTIAL'),({'kind':'ACTOR','value':'SYN_REVIEWER'},None),
+               ({'kind':'ACTOR','value':'SYN_REVIEWER'},'SYN_CREDENTIAL'))
+        for state in states:
+            for actor,credential in pairs:
+                payload={**base,'state':state,'assigned_actor_ref':actor,'credential_verification_ref':credential}
+                expected=(actor is not None)==(credential is not None)
+                expected=expected and (state not in ('ASSIGNED','IN_REVIEW','WAITING_FOR_INFO','PAUSED') or actor is not None)
+                with self.subTest(state=state,actor=actor,credential=credential):
+                    self.assertEqual(validator.is_valid(payload),expected)
+                    if expected:
+                        c.ReviewWorkItem.model_validate_json(json.dumps(payload))
+                    else:
+                        with self.assertRaises(ValueError):
+                            c.ReviewWorkItem.model_validate_json(json.dumps(payload))
+
+    def test_work_item_rejects_invalid_role_reference(self):
+        with self.assertRaises(ValueError):
+            self.work_item(required_roles=('ROLE WITH SPACE',))
+
+    def test_work_item_rejects_duplicate_roles_and_domains(self):
+        with self.assertRaises(ValueError):
+            self.work_item(required_roles=('ROLE_A','ROLE_A'))
+        with self.assertRaises(ValueError):
+            self.work_item(domain_scope=('NUTRITION','NUTRITION'))
+
 if __name__=='__main__':unittest.main()
-
-

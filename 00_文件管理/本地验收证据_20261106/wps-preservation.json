@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "original_sha256": "4e0ff266e359fcde9714dd643e25b3910b79ada736fddbba2d4a2528824ecfae",
+  "repaired_sha256": "6c788b3b8a8c6f6929c2c7732b61b51e775fe988d758ccaa80e0fdcef717c098",
+  "preserved_sheet_count": 6,
+  "formula_and_nonformula_cells_preserved_except_title": true,
+  "native_serialization_changes": "Optional sheet-name quotes and empty-string/blank representations only.",
+  "intended_content_change": "模块开发包!A2: 32个原子任务与文件范围 -> 43个原子任务与文件范围; A1 remains blank."
+}

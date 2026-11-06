@@ -1,0 +1,41 @@
+{
+  "schema_version": "P1-RUNTIME-OWNER-PORT-BINDINGS-1.0-CANDIDATE",
+  "status": "OWNER_REGISTRATION_REQUIRED",
+  "production_enabled": false,
+  "bindings": {
+    "M03_PROFILE_READ": {
+      "owner": "M03",
+      "port_ref": null,
+      "request_contract_ref": null,
+      "response_contract_ref": "M03PersonProfileProjection",
+      "release_ref": "M03-FIELD-MAP-1.0-CANDIDATE",
+      "approval_status": "NOT_REGISTERED",
+      "enabled": false
+    },
+    "M03_TREND_READ": {
+      "owner": "M03",
+      "port_ref": null,
+      "request_contract_ref": "M03TrendRequest",
+      "response_contract_ref": "M03TrendSummary",
+      "release_ref": "M03-FIELD-MAP-1.0-CANDIDATE",
+      "approval_status": "NOT_REGISTERED",
+      "enabled": false
+    },
+    "M07_CALCULATION": {
+      "owner": "M07",
+      "port_ref": null,
+      "request_contract_ref": "M07CalculationRequest",
+      "response_contract_ref": "M07CalculationReceipt",
+      "release_ref": null,
+      "approval_status": "NOT_REGISTERED",
+      "enabled": false
+    }
+  },
+  "constraints": [
+    "Do not guess Port IDs, endpoints, authentication headers, or Owner release refs.",
+    "M03 is read-projection-only; this adapter has no M03/M02 write operation.",
+    "M07 returns a CalculationReceipt; it does not authorize a derived fact write to M02.",
+    "Every call rechecks current authorization; no PHI cache is implemented.",
+    "Only a module Owner-approved binding can enable transport invocation."
+  ]
+}

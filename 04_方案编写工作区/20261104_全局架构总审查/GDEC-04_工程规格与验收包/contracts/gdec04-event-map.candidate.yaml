@@ -1,0 +1,109 @@
+status: PROPOSED
+approval_required: true
+catalog_baseline: "M00-DEV04 V1.0 candidate; currently only m00.test.echo is registered"
+privacy:
+  payload_allowlist:
+    - object_ref
+    - aggregate_version
+    - reason_code
+    - authorization_epoch
+  forbidden_payload_classes:
+    - personal_identifiers
+    - report_values
+    - ocr_text
+    - symptom_text
+    - medication_details
+    - consent_body
+    - credentials
+events:
+  - event_type: "m02r.report_artifact.received"
+    producer: "M02-R"
+    aggregate_type: "report_artifact"
+    aggregate_version_source: "artifact_version"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [m02r.parse_dispatcher]
+    approval_state: "PROPOSED"
+  - event_type: "m02r.report_parse.completed"
+    producer: "M02-R"
+    aggregate_type: "parse_run"
+    aggregate_version_source: "parse_run_version"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [hfg.proposal_builder, m17.audit_evidence]
+    approval_state: "PROPOSED"
+  - event_type: "m10.daily_record.submitted"
+    producer: "M10"
+    aggregate_type: "daily_record"
+    aggregate_version_source: "record_version"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [hfg.proposal_router, m04.task_dependency]
+    approval_state: "PROPOSED"
+  - event_type: "m10.daily_record.corrected"
+    producer: "M10"
+    aggregate_type: "daily_record"
+    aggregate_version_source: "record_version"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [hfg.proposal_router, m04.dependency_revalidator, m17.audit_evidence]
+    approval_state: "PROPOSED"
+  - event_type: "m10.device_sync.completed"
+    producer: "M10"
+    aggregate_type: "device_sync_batch"
+    aggregate_version_source: "batch_version"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [m02.telemetry_reconciliation, m17.audit_evidence]
+    approval_state: "PROPOSED"
+  - event_type: "m10.device_sync.conflict"
+    producer: "M10"
+    aggregate_type: "device_sync_batch"
+    aggregate_version_source: "batch_version"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [m02.device_batch_reconciliation, m17.audit_evidence]
+    approval_state: "PROPOSED"
+  - event_type: "m02.hfg_proposal.submitted"
+    producer: "FACT02/HFG"
+    aggregate_type: "hfg_proposal"
+    aggregate_version_source: "proposal_version"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [hfg.validation_worker]
+    approval_state: "PROPOSED"
+  - event_type: "m02.hfg_decision.recorded"
+    producer: "FACT02"
+    aggregate_type: "hfg_decision"
+    aggregate_version_source: "decision_version"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [m02r.receipt_consumer, m10.receipt_consumer, m17.audit_evidence]
+    approval_state: "PROPOSED"
+  - event_type: "m02.health_fact.accepted"
+    producer: "FACT01"
+    aggregate_type: "health_fact"
+    aggregate_version_source: "fact_version_no"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [m03.projection, m04.dependency_revalidator, m07.input_revalidator, m08.safety_revalidator, m11.plan_revalidator, m17.audit_evidence]
+    approval_state: "PROPOSED"
+  - event_type: "m02.fact_conflict.opened"
+    producer: "FACT04"
+    aggregate_type: "fact_conflict"
+    aggregate_version_source: "conflict_decision_seq"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [m04.dependency_revalidator, m08.safety_revalidator, m11.plan_revalidator, m17.audit_evidence]
+    approval_state: "PROPOSED"
+  - event_type: "m02.fact_conflict.resolved"
+    producer: "FACT04"
+    aggregate_type: "fact_conflict"
+    aggregate_version_source: "conflict_decision_seq"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [m04.dependency_revalidator, m08.safety_revalidator, m11.plan_revalidator, m17.audit_evidence]
+    approval_state: "PROPOSED"
+  - event_type: "m02r.report_artifact.withdrawn"
+    producer: "M02-R"
+    aggregate_type: "report_artifact"
+    aggregate_version_source: "artifact_version"
+    payload_keys: [object_ref, aggregate_version, reason_code]
+    subscribers: [hfg.proposal_router, m02.dependency_revalidator, m17.audit_evidence]
+    approval_state: "PROPOSED"
+  - event_type: "m01.consent.revoked"
+    producer: "M01"
+    aggregate_type: "consent"
+    aggregate_version_source: "consent_version"
+    payload_keys: [object_ref, aggregate_version, reason_code, authorization_epoch]
+    subscribers: [all_sensitive_consumers]
+    approval_state: "PROPOSED"

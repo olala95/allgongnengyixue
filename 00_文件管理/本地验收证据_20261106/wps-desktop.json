@@ -1,0 +1,102 @@
+{
+  "status": "PASS",
+  "source_path": "04_方案编写工作区/20261104_七大方向国际研究对标/11_Codex开发包路线图与验收台账_V0.3候选版.xlsx",
+  "source_sha256_before": "6c788b3b8a8c6f6929c2c7732b61b51e775fe988d758ccaa80e0fdcef717c098",
+  "source_sha256_after": "6c788b3b8a8c6f6929c2c7732b61b51e775fe988d758ccaa80e0fdcef717c098",
+  "wps_version": "12.0",
+  "application_name": "Microsoft Excel",
+  "application_caption": "WPS 表格",
+  "application_path": "WPS_OFFICE_LOCAL_INSTALLATION",
+  "application_vendor": "WPS",
+  "application_processes": [
+    "et",
+    "wps"
+  ],
+  "source_worksheet_table_counts": {
+    "阶段路线": 1,
+    "模块开发包": 1,
+    "验收台账": 1,
+    "用例映射": 1,
+    "独立断言": 1,
+    "单任务DoD": 1
+  },
+  "roundtrip_copy_path": "LOCAL_DISPOSABLE_ROUNDTRIP_COPY",
+  "roundtrip_copy_sha256": "d143adf72c12b6e4fe1b05ddbca8fcab48d6587a270865fc85f85de5e18be0cd",
+  "checks": [
+    {
+      "phase": "SOURCE_OPEN",
+      "sheet_names": [
+        "阶段路线",
+        "模块开发包",
+        "验收台账",
+        "用例映射",
+        "独立断言",
+        "单任务DoD"
+      ],
+      "task_table_range": "A5:X48",
+      "task_count": 43,
+      "task_title_cell": "A2",
+      "task_title": "43个原子任务与文件范围",
+      "task_ids_unique": true,
+      "raci_headers": [
+        "AccountableOwnerCandidate",
+        "AccountableOwnerConfirmed",
+        "ContributingOwners",
+        "Reviewers",
+        "IndependentEvaluatorCandidate",
+        "IndependentEvaluatorConfirmed",
+        "OwnerDecisionStatus",
+        "OwnerDecisionRef",
+        "RequiredCR",
+        "CRStatus",
+        "ApprovalStatus",
+        "ApprovalReceiptRef"
+      ],
+      "stage_formula_count": 33,
+      "task_formula_count": 86,
+      "ev_formula_count": 129,
+      "formula_error_cells": [],
+      "calculation_mode": "-4105",
+      "calculation_state": "0"
+    },
+    {
+      "phase": "ROUNDTRIP_REOPEN",
+      "sheet_names": [
+        "阶段路线",
+        "模块开发包",
+        "验收台账",
+        "用例映射",
+        "独立断言",
+        "单任务DoD"
+      ],
+      "task_table_range": "A5:X48",
+      "task_count": 43,
+      "task_title_cell": "A2",
+      "task_title": "43个原子任务与文件范围",
+      "task_ids_unique": true,
+      "raci_headers": [
+        "AccountableOwnerCandidate",
+        "AccountableOwnerConfirmed",
+        "ContributingOwners",
+        "Reviewers",
+        "IndependentEvaluatorCandidate",
+        "IndependentEvaluatorConfirmed",
+        "OwnerDecisionStatus",
+        "OwnerDecisionRef",
+        "RequiredCR",
+        "CRStatus",
+        "ApprovalStatus",
+        "ApprovalReceiptRef"
+      ],
+      "stage_formula_count": 33,
+      "task_formula_count": 86,
+      "ev_formula_count": 129,
+      "formula_error_cells": [],
+      "calculation_mode": "-4105",
+      "calculation_state": "0"
+    }
+  ],
+  "error": null,
+  "original_workbook_modified": false,
+  "generated_at": "2026-11-06T21:10:35.3924213+08:00"
+}

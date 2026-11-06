@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "P0A-OWNER-CR-SIGNOFF-REGISTER",
+  "status": "BLOCKED_OWNER_CR",
+  "diagnostic_run_id": 41821212945,
+  "diagnostic_run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41821212945",
+  "diagnostic_summary": {
+    "findings": 39,
+    "pass": 22,
+    "blocked_cr": 8,
+    "blocked_owner": 7,
+    "not_run": 2,
+    "fail": 0
+  },
+  "blockers": [
+    {
+      "finding_id": "P0-A01-OWNER-DECISION",
+      "approval_type": "Owner approval",
+      "required_owners": "M07/M09/M11/M17/M00 data architecture Owners",
+      "decision_scope": "31 Projection Writer objects: object-level disposition and write authority",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    },
+    {
+      "finding_id": "P0-A02-CR-APPROVAL",
+      "approval_type": "CR-M01-033",
+      "required_owners": "M01/AUTH01-AUTH04/M02/HFG/M00/QA/Security/Privacy",
+      "decision_scope": "Identity field crosswalk and canonical identity/authorization semantics",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    },
+    {
+      "finding_id": "P0-A03-CR-032",
+      "approval_type": "CR-FACT01-032",
+      "required_owners": "M02 FACT01/02/04/05, M01, M04, M11, M17, M00, QA",
+      "decision_scope": "Snapshot object ownership and immutable snapshot semantics",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    },
+    {
+      "finding_id": "P0-A04-OWNER-APPROVAL",
+      "approval_type": "Owner approval",
+      "required_owners": "M08/M11/M17",
+      "decision_scope": "required_roles single source and ReviewWorkItem immutable source receipt",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    },
+    {
+      "finding_id": "P0-A05-OWNER-APPROVAL",
+      "approval_type": "Owner approval",
+      "required_owners": "M04/M11/A02 Registry/M08/DOM-MEDINFO/DOM-CARE",
+      "decision_scope": "COMPOSITE capability root and intersection-only Scope semantics",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    },
+    {
+      "finding_id": "P0-A06-CR",
+      "approval_type": "M04-CR-06",
+      "required_owners": "M04/M00",
+      "decision_scope": "M04 runtime persistence mapping and Invocation/Attempt ownership",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    },
+    {
+      "finding_id": "P0-A07-CR",
+      "approval_type": "M00 DEC-03/04",
+      "required_owners": "M00 DEV05/M04/M05",
+      "decision_scope": "WorkerLease CAS/Fencing/Checkpoint and event/receipt cross-boundary persistence",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    },
+    {
+      "finding_id": "P0-A08-CONSENT-CR",
+      "approval_type": "AUTH03 compatibility CR pending assignment",
+      "required_owners": "M01 AUTH03/AUTH04, M00 migration, M02/M04/M05 ConsumerGuard",
+      "decision_scope": "Legacy consent/grant compatibility and fail-closed migration boundary",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    },
+    {
+      "finding_id": "P0-A09-M16-ENTRY",
+      "approval_type": "Owner approval",
+      "required_owners": "M16/M00",
+      "decision_scope": "Canonical retrieval extension entry and version/extension approval",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    },
+    {
+      "finding_id": "P0A-23-PARTITION-OWNER",
+      "approval_type": "Owner approval",
+      "required_owners": "M00 data architecture + each partitioned object Owner",
+      "decision_scope": "Partition ownership inheritance, retention and purge policy",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    },
+    {
+      "finding_id": "P0A-24-FIELD-PORT-EVENT-CROSSWALK",
+      "approval_type": "CR approval",
+      "required_owners": "M00 + source Owners for M01/M02/M04/M05/M08/M11/M16/M17",
+      "decision_scope": "Bidirectional Model/Field/SQL/Port/Event semantics",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    },
+    {
+      "finding_id": "P0A-26-CHANGE-IMPACT-OWNER",
+      "approval_type": "Owner approval",
+      "required_owners": "Each source module Owner + QA",
+      "decision_scope": "Change impact map and test responsibility completeness",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    },
+    {
+      "finding_id": "P0A-27-M16-LEGACY-OWNER",
+      "approval_type": "Owner approval",
+      "required_owners": "M16/M00",
+      "decision_scope": "Legacy read/write and migration lifecycle decision",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    },
+    {
+      "finding_id": "P0A-28-BUSINESS-EVENTS",
+      "approval_type": "CR approval",
+      "required_owners": "15 source Owners + M00 DEV04 + real consumer Owners",
+      "decision_scope": "Production event registration and consumer invalidation propagation",
+      "status": "PENDING",
+      "owner_accounts": [],
+      "decision": null,
+      "cr_number": null,
+      "approval_evidence": [],
+      "signed_at": null
+    }
+  ],
+  "runtime_evidence": {
+    "pg16": {
+      "status": "PASS_EXTERNAL_RUN",
+      "run_id": 41819684377,
+      "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819684377",
+      "tests": 97,
+      "artifact_id": 13316491598,
+      "sha256": "9219d3781fad7f5e04d5170327c7ea0bd7e8a1d665ee0714b394c608b66f3984",
+      "note": "Static diagnostic still reports NOT_RUN because it does not import external PG16 workflow evidence."
+    },
+    "legacy_database": {
+      "status": "NOT_RUN",
+      "reason": "No authorized read-only connection/baseline supplied; do not connect or infer legacy schema."
+    }
+  },
+  "global_release_rule": "No P0-A closure until all required Owner decisions and formal CR approvals are evidenced and the authorized legacy read-only baseline is reviewed.",
+  "owner_signatures": [],
+  "formal_cr_approvals": [],
+  "main_modified": false,
+  "pr_merge_allowed": false
+}

@@ -71,7 +71,7 @@ class SplitJudgeDatasetTests(unittest.TestCase):
                 self.assertEqual(set(z.namelist()), {"README_JUDGE_PRIVATE.md", splitter.ORACLE_MEMBER_NAME, splitter.PRIVATE_SOURCE_ARCHIVE_MEMBER, splitter.PRIVATE_SOURCE_DOCX_MEMBER, "manifest.judge.json"})
                 self.assertIn(b"DO_NOT_LEAK", z.read(splitter.ORACLE_MEMBER_NAME))
                 self.assertEqual(z.read(splitter.PRIVATE_SOURCE_DOCX_MEMBER), docx.read_bytes())
-                with zipfile.ZipFile(z.open(splitter.PRIVATE_SOURCE_ARCHIVE_MEMBER")) as original:
+                with zipfile.ZipFile(z.open(splitter.PRIVATE_SOURCE_ARCHIVE_MEMBER)) as original:
                     self.assertIn(splitter.ORACLE_MEMBER_NAME, original.namelist())
                     self.assertIn("agent_visible.json", original.namelist())
                 private_manifest = json.loads(z.read("manifest.judge.json"))

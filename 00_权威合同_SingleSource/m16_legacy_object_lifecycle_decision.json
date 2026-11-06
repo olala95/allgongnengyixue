@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "decision_id": "P0A-27-M16-LEGACY-LIFECYCLE-01",
+  "status": "PROPOSED_NOT_APPROVED",
+  "rule": "旧对象与Canonical对象的关系、读写状态、迁移处置和下线条件必须由M16 Owner逐对象裁决；不得根据命名或新旧版本自行推断。",
+  "legacy_objects": [
+    {
+      "legacy_object": "m16_knowledge_chunks",
+      "candidate_counterpart": "m16_kb_canonical_chunks",
+      "relationship_status": "OWNER_DECISION",
+      "write_policy": "OWNER_DECISION",
+      "read_policy": "OWNER_DECISION",
+      "migration_disposition": "OWNER_DECISION",
+      "sunset_condition": null,
+      "owner": "M16",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "legacy_object": "kg_nodes",
+      "candidate_counterpart": "m16_kg_nodes",
+      "relationship_status": "OWNER_DECISION",
+      "write_policy": "OWNER_DECISION",
+      "read_policy": "OWNER_DECISION",
+      "migration_disposition": "OWNER_DECISION",
+      "sunset_condition": null,
+      "owner": "M16",
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "legacy_object": "kg_edges",
+      "candidate_counterpart": "m16_kg_edges",
+      "relationship_status": "OWNER_DECISION",
+      "write_policy": "OWNER_DECISION",
+      "read_policy": "OWNER_DECISION",
+      "migration_disposition": "OWNER_DECISION",
+      "sunset_condition": null,
+      "owner": "M16",
+      "approval_status": "PENDING_OWNER"
+    }
+  ],
+  "owner_signatures": [],
+  "approval_gate": [
+    "M16 Owner",
+    "M00 database/migration Owner"
+  ],
+  "prohibited": [
+    "不得同时默认旧库和Canonical库均为可写权威",
+    "不得仅凭legacy命名判定只读或可删除",
+    "不得在迁移和回滚方案批准前下线旧对象"
+  ]
+}
