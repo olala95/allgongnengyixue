@@ -560,6 +560,8 @@ SQL 已有 `m17_required_review_roles(primary_role,special_population,dssi,high_
 
 - M17ReviewReadPort：读取 M04 hypothesis/task/evidence/assessment/invocation 最小字段、M02 ObservationGroup 非敏感 group/member 映射、M16 历史 Release/edge 只读快照、M05 通用 Receipt 的已批准投影。
 - M17JudgeReadPort：只读读取被注册的合成 SUT 证据与断言输入；Judge 结果仅追加写入独立 Eval 结果区。
+- M03MemoryViewReadPort（M03 Owner）：经 M17SUTReadPort 代理读取 M03 派生 MemoryView；必须绑定 RunScope/M01 Guard、tenant/subject/purpose/as_of/authorization_epoch，使用固定 query_id/field allowlist/max_rows，并返回 snapshot_ref、read_receipt_ref、query/result Hash、view_hash、source_version_vector、freshness_state 与 expires_at；不得直连 M03 业务表或建设第二记忆库。
+- M04RuntimeReadPort / M04InvocationReadPort（M04 Owner）：当前只暴露 cleanup 已存在的基础 Task/Invocation 字段；Checkpoint 正文/版本/CAS、Plan/DAG/source_version_vector/deadline、ExecutionAttempt 事件序列只有在 DEC-M04-05、M04-CR-06、M00 DEV05 获批并归位后才可返回。字段可用性必须标记 BASE_AVAILABLE / CR_PENDING / NOT_REGISTERED / SOURCE_UNAVAILABLE。
 - M02 的 source_identity_hmac、密钥、原始标本身份永不对 M04/M17/Judge ReadPort 开放。M04/M17 最小可读字段限于 observation_group_ref、subject_person_id、grouping_rule_version、grouping_rule_sha256、grouping_basis、source_identity_key_version、verified_by_actor_ref、verified_at 及 fact_version_id 成员映射。
 - M16 已撤回 Release 只允许历史审计读取，不重新开放给运行时推理。
 - M05 Receipt Archive 仍由 M05 拥有；M16PathQueryResult 是领域 DTO，不新增第二个通用 Receipt Archive。
@@ -1475,3 +1477,39 @@ Issue #25必须覆盖六类测试：正向Receipt/资质/读取/Eval追加；负
 **M17-CR-01签核：** M17 Owner、DB/Security Owner、项目负责人决议、正式CR编号、批准Blob SHA、迁移/回滚负责人均待真实填写；当前NOT_APPROVED。
 
 **PR #21总阻断更新：** 三项R03功能CR（#18/#19/#20）之外，M17字段/权限合同还需Issue #25；Issue #11仍独立P0 HOLD。四项均未批准前，PR #21不能达到合并准入。
+
+
+### 14.8 PR #16 ↔ PR #21 跨模块接口依赖：M03 MemoryView 与 M04 Checkpoint/Attempt
+
+PR #16（当前HEAD `ada43c77ff2cef7c5222c844f9066c49a5dc3a5d`）已提出M03/M04 Owner ReadPort候选合同。PR #21必须显式消费这些接口，但不能把PR #16候选规格当作已批准物理实现。
+
+| 接口/对象 | Owner与当前Before | PR #21需要的After响应合同 | 未满足时的M17状态 |
+|---|---|---|---|
+| M03MemoryViewReadPort | M03候选Owner；当前PR #21 M17 ReadPort矩阵未登记该Port | 经M17SUTReadPort代理；RunScope/M01 Guard绑定；固定query/field allowlist/max_rows；返回read_receipt_ref、query/result Hash、snapshot_ref、view_hash、source_version_vector、authorization_epoch、guard_receipt_ref、freshness_state、expires_at | M03/M17 Owner CR未批、Owner Adapter未实现或授权/来源版本不一致：BLOCKED |
+| M04RuntimeReadPort | cleanup当前m04_tasks只有基础Task/PEV字段及checkpoint_ref/hash | 基础字段可BASE_AVAILABLE；Checkpoint规范化只读快照、版本/CAS、Plan/DAG、source_version_vector、预算/deadline/wait/stop及Store Receipt仅在DEC-M04-05 + M04-CR-06 + DEV05获批归位后返回 | 只有ref/hash：Checkpoint完整性断言BLOCKED |
+| M04InvocationReadPort | cleanup当前m04_tool_invocations只有基础Invocation身份/args hash/node_call/external_state/receipt_ref；idempotency_key无UNIQUE | 基础字段可BASE_AVAILABLE；Attempt引用、attempt_no、append-only事件序列仅在M04-CR-06获批归位后返回；幂等语义由DEC-M04-06/M05 Receipt合同证明 | Attempt未归位或幂等未批准：Attempt级/一次性副作用断言BLOCKED |
+| CheckpointStorePort | M04候选Owner；M00拥有Worker Lease/Fencing/WorkAvailable；M04/M00共同批准事务边界 | 单一Owner Port提供版本CAS与规范化Checkpoint快照；不建立第二M00 Checkpoint表或M04 Attempt账本 | DEC-M04-05未批准：不得宣称恢复验收通过 |
+| M05 Receipt / ReconciliationReceipt | M05唯一拥有外部副作用Receipt与UNKNOWN对账 | M17通过M05ReceiptReadPort读取不可变Receipt/对账回执 | M05 P0-B未批准或Port缺失：UNKNOWN/重试断言BLOCKED |
+
+#### 必须维持的跨PR规则
+
+1. M03 MemoryView是派生投影，不是第二健康事实库；健康事实条目必须引用当前有效M02 FactVersion，用户自述/模型假设不得升级为已验证事实。
+2. Judge不得直连M03/M04业务表、自由SQL或执行工具；只经M17SUTReadPort调用对应Owner Port。
+3. M04基础Task/Invocation字段与M04-CR-06扩展字段必须分开标注；PR #16中提出的候选字段不代表cleanup SQL已经存在这些字段/表。
+4. 当前m04_tool_invocations的两组身份唯一约束不能替代idempotency_key唯一性或M05外部副作用幂等保证；DEC-M04-06未批准前必须先暴露基线重复写入风险，不得写成当前PASS。
+5. Checkpoint正文、版本CAS与Attempt事件级验证必须等待DEC-M04-05、M04-CR-06、M00 DEV05和M05 P0-B相应Owner决议及真实Port/PG16证据。
+6. M03 MemoryView独立验证必须等待M03/M17 Owner对ReadPort、Scope、撤权、快照、Hash和来源版本向量的CR批准与真实权限测试。
+
+#### 跨PR测试映射
+
+| 测试ID | 类型 | 核验内容 | 当前执行状态 |
+|---|---|---|---|
+| XPR-M03-P01 | 正向 | Judge按RunScope读取MemoryView，核对read receipt、query/result Hash、view_hash和source_version_vector | NOT_RUN |
+| XPR-M03-N01 | 负向 | 跨tenant/subject/purpose、自由SQL、撤权后缓存重放 | NOT_RUN |
+| XPR-M03-C01 | 并发 | MemoryView来源版本变化/撤权与读取提交竞态 | NOT_RUN |
+| XPR-M04-P01 | 正向 | 读取cleanup当前基础Task/Invocation字段并标记BASE_AVAILABLE | NOT_RUN |
+| XPR-M04-N01 | 负向 | 仅有checkpoint_ref/hash却要求证明Checkpoint正文/版本/CAS | NOT_RUN / BLOCKED |
+| XPR-M04-N02 | 负向 | M04-CR-06未归位却读取Attempt事件表 | NOT_RUN / BLOCKED |
+| XPR-M04-C01 | 并发 | Checkpoint CAS、Worker Fencing、Attempt/M05 Receipt UNKNOWN对账 | NOT_RUN |
+
+**责任边界：** M03 ReadPort由M03 Owner提供，M17定义Judge消费合同；CheckpointStorePort由M04候选提供者与M00共同批准事务边界；M05 Receipt仍由M05拥有。Issue #25只跟踪M17消费端与Judge权限合同，不替代M03/M04/M00/M05各自的Owner CR。
