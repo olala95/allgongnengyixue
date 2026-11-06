@@ -33,6 +33,7 @@ jobs:
         run: |
           mkdir -p gdec04-static-evidence
           git rev-parse HEAD | tee gdec04-static-evidence/commit-sha.txt
+          printf 'run_id=%s\nrun_attempt=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > gdec04-static-evidence/run-meta.txt
           set -o pipefail
           python -m unittest discover \
             -s "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests" \
@@ -61,6 +62,7 @@ jobs:
         run: |
           mkdir -p gdec04-synthetic-evidence
           git rev-parse HEAD | tee gdec04-synthetic-evidence/commit-sha.txt
+          printf 'run_id=%s\nrun_attempt=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > gdec04-synthetic-evidence/run-meta.txt
           set -o pipefail
           python -m unittest discover \
             -s "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests" \
