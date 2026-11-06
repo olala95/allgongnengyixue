@@ -1425,10 +1425,41 @@ CREATE TABLE fm_v14.m17_credential_revocations (
  tenant_id uuid NOT NULL,credential_ref text NOT NULL,revocation_receipt_ref text NOT NULL,revoked_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  PRIMARY KEY(tenant_id,credential_ref),FOREIGN KEY(tenant_id,credential_ref) REFERENCES fm_v14.m17_credential_attestations
 );
+CREATE FUNCTION fm_v14.m17_text_array_unique_nonempty(p_values text[]) RETURNS boolean
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE SET search_path=pg_catalog AS $
+ SELECT cardinality(p_values)>0 AND cardinality(p_values)=(SELECT count(DISTINCT v) FROM unnest(p_values) AS x(v))
+$;
+CREATE FUNCTION fm_v14.m17_tech_assertions_valid(p_assertions jsonb,p_status text) RETURNS boolean
+LANGUAGE plpgsql IMMUTABLE SET search_path=pg_catalog AS $
+DECLARE a jsonb; code text; st text; has_fail boolean:=false; has_blocking_fail boolean:=false;
+ mandatory text[]:=ARRAY['VERIFIER_IDENTITY','OWNER_BOUNDARIES','AUTHORIZATION','DEPENDENCIES','M08_SAFETY','DOMAIN_COVERAGE','DOMAIN_ACTION_SCOPE'];
+BEGIN
+ IF p_assertions IS NULL OR jsonb_typeof(p_assertions)<>'array' OR jsonb_array_length(p_assertions)=0 OR p_status NOT IN ('PASS','FAIL') THEN RETURN false; END IF;
+ FOR a IN SELECT value FROM jsonb_array_elements(p_assertions) LOOP
+  IF jsonb_typeof(a)<>'object'
+    OR NOT (a ?& ARRAY['assertion_code','status','policy_release_ref'])
+    OR EXISTS(SELECT 1 FROM jsonb_object_keys(a) k WHERE k NOT IN ('assertion_code','status','blocking_path','policy_release_ref','reason_code'))
+    OR jsonb_typeof(a->'assertion_code')<>'string' OR btrim(a->>'assertion_code')=''
+    OR jsonb_typeof(a->'status')<>'string' OR a->>'status' NOT IN ('PASS','FAIL','NOT_APPLICABLE')
+    OR jsonb_typeof(a->'policy_release_ref')<>'string' OR btrim(a->>'policy_release_ref')='' THEN RETURN false; END IF;
+  IF a ? 'blocking_path' AND (jsonb_typeof(a->'blocking_path')<>'string' OR a->>'blocking_path'='') THEN RETURN false; END IF;
+  IF a ? 'reason_code' AND (jsonb_typeof(a->'reason_code')<>'string' OR btrim(a->>'reason_code')='') THEN RETURN false; END IF;
+  code:=a->>'assertion_code'; st:=a->>'status';
+  IF st='FAIL' THEN has_fail:=true; IF nullif(a->>'blocking_path','') IS NOT NULL THEN has_blocking_fail:=true; END IF; END IF;
+  IF p_status='PASS' AND st='FAIL' THEN RETURN false; END IF;
+ END LOOP;
+ IF (SELECT count(*) FROM jsonb_array_elements(p_assertions))<>(SELECT count(DISTINCT value->>'assertion_code') FROM jsonb_array_elements(p_assertions)) THEN RETURN false; END IF;
+ IF p_status='FAIL' THEN RETURN has_fail AND has_blocking_fail; END IF;
+ RETURN NOT has_fail AND NOT EXISTS (
+  SELECT 1 FROM unnest(mandatory) m(code)
+  WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements(p_assertions) x(value)
+                    WHERE x.value->>'assertion_code'=m.code AND x.value->>'status'='PASS')
+ );
+END $;
 CREATE TABLE fm_v14.m17_tech_verification_receipts (
  tenant_id uuid NOT NULL,subject_person_id uuid NOT NULL,receipt_ref uuid NOT NULL,plan_version_ref uuid NOT NULL,plan_content_sha256 text NOT NULL,dependency_sha256 text NOT NULL,authorization_epoch bigint NOT NULL CHECK(authorization_epoch>0),
  verifier_actor_ref text NOT NULL,planner_actor_ref text NOT NULL,implementation_release_ref text NOT NULL,independent_validation_evidence_ref text NOT NULL,
- domain_coverage text[] NOT NULL,m07_recalculation_receipt_ref uuid,m08_rule_eval_receipt_ref text NOT NULL,assertions jsonb NOT NULL CHECK(jsonb_typeof(assertions)='array'),
+ domain_coverage text[] NOT NULL CHECK(domain_coverage <@ ARRAY['NUTRITION','GASTROINTESTINAL','SLEEP','EXERCISE','STRESS','REHABILITATION','MEDICAL_COLLABORATION','LIFE_STAGE']::text[] AND fm_v14.m17_text_array_unique_nonempty(domain_coverage)),m07_recalculation_receipt_ref uuid,m08_rule_eval_receipt_ref text NOT NULL,assertions jsonb NOT NULL,
  status text NOT NULL CHECK(status IN ('PASS','FAIL')),verified_at timestamptz NOT NULL,valid_until timestamptz NOT NULL,
  PRIMARY KEY(tenant_id,receipt_ref),UNIQUE(tenant_id,receipt_ref,plan_version_ref,subject_person_id,status),
  FOREIGN KEY(tenant_id,plan_version_ref,subject_person_id) REFERENCES fm_v14.m11_plan_versions(tenant_id,plan_version_ref,subject_person_id),
