@@ -1258,3 +1258,64 @@ D. 在一次性合成 PG16 数据库实施迁移并执行正向、负向、并�
 E. 只有权威源变更、CI、PG16 证据和 M17 独立 Judge 全部满足准入门槛后，才重新评估 PR #21 Draft 状态。
 
 **本决策建议单当前状态：PROPOSED / NOT_APPROVED / NO_AUTHORITATIVE_CHANGE.**
+
+
+## 13. 项目负责人方向确认与 CR 审批状态登记
+
+### 13.1 方向确认记录
+
+- 日期：2026-11-06。
+- 确认来源：项目负责人在本轮对话中对“采用第12节建议技术方向并进入CR决议阶段”的回复为“好”。
+- 记录解释：该回复登记为**项目方向性确认**，不扩张解释为各模块Owner正式批准、正式CR签核、数据库迁移授权或生产变更授权。
+- 当前状态：`PROJECT_DIRECTION_CONFIRMED` / `MODULE_OWNER_APPROVAL_PENDING` / `CR_NOT_APPROVED` / `NO_SINGLE_SOURCE_CHANGE_AUTHORIZED`。
+
+### 13.2 已确认的方向，不等于已批准的实现细节
+
+| 决策 | 方向确认 | 仍待正式批准/确认的细节 |
+|---|---|---|
+| DEC-18-01 | 采用可验证的规范化 ObservationGroup/Member 方向 | source_context_ref 复用边界、HMAC 输入规范、密钥Owner/轮换、唯一键、规则版本锁、RLS及回放算法 |
+| DEC-18-02 | M04只消费已验证组，HIGH不得接受模型自报组数 | M04关联表字段/复合FK、派生计数一致性、延迟约束实现、M17独立重算ReadPort |
+| DEC-19-01 | 保留cleanup现有PL/pgSQL FIFO BFS；算法After需SQL/Python同步 | per-depth frontier边界、discovered-state计数时点、截断哨兵、排序/Hash规范、黄金向量 |
+| DEC-19-02 | M16领域结果DTO复用M05通用Receipt体系，不建第二套Receipt Archive | 路径结果不可变工件唯一Owner、result_ref目标、保留期、权限、哈希与恢复策略；必须与P0-B决议一致 |
+| DEC-20-01 | 生产active与受控synthetic queryable分离；RAG/Embedding/legacy projection保持生产门禁 | 具体函数调用清单、RLS策略清单、执行角色、SECURITY INVOKER/search_path及权限撤销 |
+| DEC-20-02 | synthetic开关按事务局部使用，并验证连接池泄漏 | SET LOCAL/事务结束恢复、session级残留拒绝、角色/tenant/RLS隔离及非合成环境拒绝证据 |
+| DEC-11-01 | M17 Judge安全治理单独维持P0 HOLD | Stage A2全历史扫描、远端refs处理审批、私有ACL真实ALLOW/DENY、四角色隔离和复扫证据 |
+
+### 13.3 CR 审批责任矩阵（待填真实授权角色，不虚构签名）
+
+| CR/Issue | 必须参与的责任角色 | 项目负责人方向确认 | 模块Owner批准 | 正式CR批准 | 真实PG16验收 |
+|---|---|---|---|---|---|
+| R03-CR-01 / Issue #18 | M02、M04、M17、DB/Security | CONFIRMED | PENDING | NOT_APPROVED | NOT_RUN |
+| R03-CR-04 / Issue #19 | M16、M04、M05、M00、DB | CONFIRMED | PENDING | NOT_APPROVED | NOT_RUN |
+| R03-CR-07 / Issue #20 | M16、M00/DB、M04、M17、Security | CONFIRMED | PENDING | NOT_APPROVED | NOT_RUN |
+| M17 P0 / Issue #11 | M17、安全负责人、仓库Owner | HOLD_ACKNOWLEDGED | PENDING | NOT_APPROVED | NOT_RUN |
+
+说明：当前尚未登记真实模块Owner姓名/账号及授权凭据。不得把项目负责人方向确认自动复制为所有模块Owner批准。若项目现阶段由单人兼任多个Owner角色，必须由项目负责人明确角色兼任授权，并在决议记录中逐项声明；独立技术验证仍须由可复核自动化证据/Judge完成。
+
+### 13.4 当前允许与禁止的动作
+
+**允许：**
+1. 完成各CR的精确字段、对象、函数、RLS、Schema、Registry、Manifest补丁清单。
+2. 补充不接触生产数据的静态检查、合成测试设计和PG16隔离验收脚本草案。
+3. 为每项正式决议准备批准人、批准时间、CR编号、基线Blob SHA、目标Blob SHA和回滚字段。
+
+**禁止：**
+1. 未正式CR批准前修改 `00_权威合同_SingleSource/` 下SQL、Python、JSON Schema、Ownership Registry、Manifest。
+2. 未完成P0安全批准前执行Stage A2远端写操作、force-push或处理GitHub管理的PR refs。
+3. 把PG16脚本存在、静态检查通过或Python参考实现通过写成真实数据库验收通过。
+4. 把项目方向确认、Issue评论或本审阅件本身标记为正式CR批准。
+
+### 13.5 下一交付物
+
+下一步先生成三份CR独立审批包（R03-CR-01、R03-CR-04、R03-CR-07），每份只包含该CR自身的：
+- cleanup基线与逐字段Before/After；
+- 精确修改文件、对象、字段、函数、约束及权限清单；
+- Schema/Ownership Registry/Manifest增量；
+- 向前迁移、回滚和兼容性策略；
+- 正向、负向、并发、RLS和故障恢复测试；
+- Owner决议项与明确的禁止项；
+- 待签核区及机器可读审批状态。
+
+三份审批包完成后，再逐项取得正式CR批准。Issue #11继续单独保持P0 HOLD，不混入三个功能CR，也不允许其安全门禁被功能开发绕过。
+
+**本节最终状态：方向已确认；正式CR未批准；SingleSource未授权修改；PG16真实验收未执行。**
