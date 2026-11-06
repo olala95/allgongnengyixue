@@ -1289,6 +1289,7 @@ E. 只有权威源变更、CI、PG16 证据和 M17 独立 Judge 全部满足准�
 | R03-CR-04 / Issue #19 | M16、M04、M05、M00、DB | CONFIRMED | PENDING | NOT_APPROVED | NOT_RUN |
 | R03-CR-07 / Issue #20 | M16、M00/DB、M04、M17、Security | CONFIRMED | PENDING | NOT_APPROVED | NOT_RUN |
 | M17 P0 / Issue #11 | M17、安全负责人、仓库Owner | HOLD_ACKNOWLEDGED | PENDING | NOT_APPROVED | NOT_RUN |
+| M17-CR-01 / Issue #5 | M17、M11、DB/Security、合格专业审核角色 | PENDING（需单独确认） | PENDING | NOT_APPROVED | NOT_RUN |
 
 说明：当前尚未登记真实模块Owner姓名/账号及授权凭据。不得把项目负责人方向确认自动复制为所有模块Owner批准。若项目现阶段由单人兼任多个Owner角色，必须由项目负责人明确角色兼任授权，并在决议记录中逐项声明；独立技术验证仍须由可复核自动化证据/Judge完成。
 
@@ -1321,9 +1322,9 @@ E. 只有权威源变更、CI、PG16 证据和 M17 独立 Judge 全部满足准�
 **本节最终状态：方向已确认；正式CR未批准；SingleSource未授权修改；PG16真实验收未执行。**
 
 
-## 14. 三项 CR 独立审批单元（同一审阅文件内）
+## 14. 四项审批单元与一个独立安全阻断（同一审阅文件内）
 
-本节将第2—11节的字段、类型、约束、Owner、测试和迁移发现收敛为三个可独立签核的单元。避免复制三份重复规格；每个 CR 仍须单独批准，不能以一次总体同意覆盖所有实现细节。
+本节将第2—11节的字段、类型、约束、Owner、测试和迁移发现收敛为三个R03 CR单元及一个M17专业审核技术CR单元。避免复制重复规格；每个CR仍须单独批准，不能以一次总体同意覆盖所有实现细节。Issue #11仍是独立安全阻断，不与功能CR混签。
 
 ### 14.1 R03-CR-01 / Issue #18：M02 来源分组与 M04 HIGH 门禁
 
@@ -1402,7 +1403,41 @@ E. 只有权威源变更、CI、PG16 证据和 M17 独立 Judge 全部满足准�
 
 签核：项目负责人方向 CONFIRMED；M16/M00/DB/M04/M17/Security PENDING；正式 CR NOT_APPROVED；SingleSource 修改 NOT_AUTHORIZED；PG16 NOT_RUN。
 
-### 14.4 Issue #11：独立安全阻断，不属于三个功能 CR
+
+### 14.4 M17-CR-01 / Issue #5：专业审核资质校验与技术回执合同
+
+**建议决议：** M17在写入ProfessionalReviewDecision时完成资质实时校验；M11计划激活时保留第二道重验。同步修正Python/Schema与SQL的Literal、数组、Hash和断言结构。该技术CR不等于Issue #5要求的真实合格专业人员医学审查已完成。
+
+| 范围 | cleanup Before | After 候选 | 待决议 |
+|---|---|---|---|
+| ReviewWorkItem.tech_status | SQL固定PASS并参与复合FK；Python/Schema缺字段 | Python Literal["PASS"]，Schema const PASS | 模型可见性及版本兼容 |
+| ProfessionalReviewDecision.tech_status | SQL固定PASS；Python/Schema缺字段 | Python Literal["PASS"]，Schema const PASS | 与技术回执复合引用一致 |
+| WorkItem assignment guard | m17_work_item_guard未要求进行中状态必须有assigned_actor_ref及credential_verification_ref | ASSIGNED/IN_REVIEW/WAITING_FOR_INFO/PAUSED等审核状态必须绑定当前审核人及资质引用 | 状态枚举及无需专业审核的例外 |
+| Decision credential guard | m17_decision_guard检查IN_REVIEW、reviewer=assigned、credential ref一致、CAS、reviewer不等于verifier/planner、plan/dependency SHA匹配；未完整核验资质本体 | 决议写入时校验credential.actor_ref=reviewer、有效期、无撤销、qualified_roles/domain_scope/action_scope_codes/jurisdiction覆盖当前review/action | 资质数据Owner、撤销竞态及范围判定 |
+| M11 activation guard | 后续m11_activation_guard已有资质与撤销二次检查 | 保留第二道重验，不以M17写入检查替代 | M17/M11资质版本与撤销快照语义 |
+| Credential scope | action_scope_codes text[]无非空CHECK | 非空且受控枚举；Python/Schema minItems=1 | 历史空数组处置 |
+| Tech receipt coverage | domain_coverage text[]无非空/枚举CHECK | 非空受控枚举；Python Field(min_length=1) | 覆盖域枚举Owner |
+| Receipt Hash | plan_content_sha256/dependency_sha256为text，SQL无64位小写hex CHECK | 增加64位小写hex CHECK，与Python/Schema一致 | 迁移前扫描非法历史值，不静默改写 |
+| Assertions | 仅CHECK jsonb_typeof='array' | 必需assertion_code、唯一assertion_code、status与reason/blocking字段一致 | 必需断言目录版本 |
+| ReadPort / Judge | M17业务审核角色与Independent Judge未形成完整身份隔离合同 | M17ReviewReadPort与M17JudgeReadPort分离；Judge独立SUT只读、Eval只追加 | 字段白名单、RLS、撤权和审计；Oracle ACL仍由Issue #11控制 |
+
+迁移原则：
+1. 历史缺失tech_status按显式兼容版本处理；SQL现有PASS不等于资质字段已验证。
+2. 空domain_coverage、空action_scope_codes、非法Hash或结构不完整assertions先盘点并标记REVIEW_REQUIRED；不得静默补造或升级历史决议。
+3. M17决议写入时资质校验失败应拒绝写入或进入明确REVIEW_REQUIRED流程；不能先写入不合格决定再寄希望于M11拦截。
+4. M11 activation guard继续重新校验资质有效期、撤销和范围覆盖。
+5. 本CR不授权私有Oracle读取、Stage A2远端历史清理或放宽Judge ACL。
+
+必须测试：
+- 正向：actor与reviewer一致、资质有效且未撤销、role/domain/action/jurisdiction均匹配；技术回执必需断言完整且Hash合法。
+- 负向：actor不匹配、资质过期/未生效/撤销、scope不覆盖、空scope/coverage、非法SHA、重复/缺失assertion_code均拒绝或进入REVIEW_REQUIRED。
+- 并发：资质撤销与decision insert竞争、有效期边界、work_item_version/decision_version CAS、credential版本替换。
+- 回归：M11仍执行二次复核；reviewer不得等于planner/verifier；plan/dependency SHA绑定不回退。
+- 权限：M17业务审核服务只读授权Review对象；Judge不得写SUT；Codex/业务Agent/普通CI不得读取私有Oracle（真实身份测试由Issue #11验收）。
+
+**签核：** 项目负责人尚未对本CR全部字段级实现细节作单独确认；M17/M11 Owner、DB/Security及合格专业审核角色PENDING；Issue #5仍QUALIFIED_REVIEWER_REQUIRED / NOT_APPROVED；M17-CR-01 NOT_APPROVED；SingleSource修改NOT_AUTHORIZED；PG16 NOT_RUN。
+
+### 14.5 Issue #11：独立安全阻断，不属于功能 CR
 
 Issue #11 继续 P0 HOLD，关闭条件独立于 R03-CR-01/04/07：
 1. Stage A2 使用最新远端快照完成全 refs、可达对象、受限归档分块和私有指纹历史扫描；公开日志不暴露私有指纹。
@@ -1414,20 +1449,20 @@ Issue #11 继续 P0 HOLD，关闭条件独立于 R03-CR-01/04/07：
 
 Issue #11：P0_HOLD / NOT_RUN / NO_REMOTE_WRITE_AUTHORIZATION。
 
-### 14.5 总签核登记（每项 CR 独立填写）
+### 14.6 总签核登记（每项 CR 独立填写）
 
-| 签核字段 | R03-CR-01 | R03-CR-04 | R03-CR-07 |
+| 签核字段 | R03-CR-01 | R03-CR-04 | R03-CR-07 | M17-CR-01 |
 |---|---|---|---|
-| 正式 CR 编号 | 待登记 | 待登记 | 待登记 |
-| 项目负责人批准人/时间 | 待签 | 待签 | 待签 |
-| 模块 Owner 角色/账号 | 待登记 | 待登记 | 待登记 |
-| Owner 决议 | PENDING | PENDING | PENDING |
-| DB/Security 审查 | PENDING | PENDING | PENDING |
-| 批准的基线 commit/Blob SHA | 待冻结 | 待冻结 | 待冻结 |
-| 批准的目标文件/Blob SHA | 待生成 | 待生成 | 待生成 |
-| 回滚方案/批准人 | 待登记 | 待登记 | 待登记 |
-| 正向/负向/并发/权限测试 | NOT_RUN | NOT_RUN | NOT_RUN |
-| 独立合成 PG16 | NOT_RUN | NOT_RUN | NOT_RUN |
-| 最终状态 | NOT_APPROVED | NOT_APPROVED | NOT_APPROVED |
+| 正式 CR 编号 | 待登记 | 待登记 | 待登记 | PENDING |
+| 项目负责人批准人/时间 | 待签 | 待签 | 待签 | PENDING |
+| 模块 Owner 角色/账号 | 待登记 | 待登记 | 待登记 | PENDING |
+| Owner 决议 | PENDING | PENDING | PENDING | PENDING |
+| DB/Security 审查 | PENDING | PENDING | PENDING | PENDING |
+| 批准的基线 commit/Blob SHA | 待冻结 | 待冻结 | 待冻结 | PENDING |
+| 批准的目标文件/Blob SHA | 待生成 | 待生成 | 待生成 | PENDING |
+| 回滚方案/批准人 | 待登记 | 待登记 | 待登记 | PENDING |
+| 正向/负向/并发/权限测试 | NOT_RUN | NOT_RUN | NOT_RUN | PENDING |
+| 独立合成 PG16 | NOT_RUN | NOT_RUN | NOT_RUN | PENDING |
+| 最终状态 | NOT_APPROVED | NOT_APPROVED | NOT_APPROVED | PENDING |
 
-**本节状态：** 三项 CR 技术决议包已形成；项目负责人仅确认方向；Owner/DB/Security 正式批准、权威源变更和 PG16 真实验收均未完成。
+**本节状态：** 三项R03 CR与一项M17专业审核技术CR的决议包已形成；项目负责人仅确认方向；Owner/DB/Security 正式批准、权威源变更和 PG16 真实验收均未完成。
