@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fm:gdec04:decision-receipt:v1",
+  "title": "HFG DecisionReceipt Candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "decision_ref",
+    "proposal_ref",
+    "proposal_version",
+    "request_hash",
+    "decision_code",
+    "reason_codes",
+    "decided_at",
+    "decision_actor_ref",
+    "policy_release_ref",
+    "schema_release_ref",
+    "validation_run_ref",
+    "trace_id"
+  ],
+  "properties": {
+    "decision_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "proposal_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "proposal_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "request_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "decision_code": {
+      "enum": [
+        "ACCEPTED",
+        "NEEDS_VERIFICATION",
+        "CONFLICT",
+        "REJECTED"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "uniqueItems": true
+    },
+    "decided_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "decision_actor_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "policy_release_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "schema_release_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "validation_run_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "accepted_fact_version_ref": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "verification_task_ref": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "conflict_ticket_ref": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "audit_ref": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "event_ref": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "trace_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision_code": {
+            "const": "ACCEPTED"
+          }
+        },
+        "required": [
+          "decision_code"
+        ]
+      },
+      "then": {
+        "required": [
+          "accepted_fact_version_ref"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision_code": {
+            "const": "NEEDS_VERIFICATION"
+          }
+        },
+        "required": [
+          "decision_code"
+        ]
+      },
+      "then": {
+        "required": [
+          "verification_task_ref"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision_code": {
+            "const": "CONFLICT"
+          }
+        },
+        "required": [
+          "decision_code"
+        ]
+      },
+      "then": {
+        "required": [
+          "conflict_ticket_ref"
+        ]
+      }
+    }
+  ]
+}
