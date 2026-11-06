@@ -27,7 +27,7 @@ SELECT set_config('fm_v14.tenant_id','$tenant',true);
 SET LOCAL ROLE fm_v14_m00;
 INSERT INTO fm_v14.m00_event_identity(tenant_id,event_id,producer,payload_hash,occurred_at)
 VALUES('$tenant','$event_id','I26_CONCURRENCY',repeat('c',64),'$occurred');
-\\echo I26_SESSION_A_INSERTED
+\echo I26_SESSION_A_INSERTED
 SELECT pg_sleep(5);
 COMMIT;
 SQL
