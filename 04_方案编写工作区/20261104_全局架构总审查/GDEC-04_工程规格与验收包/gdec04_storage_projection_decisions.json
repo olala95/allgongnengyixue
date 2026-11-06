@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0",
+  "status": "OWNER_DECISIONS_PENDING_NOT_APPROVAL",
+  "source": "current physical mapping audit",
+  "production_contract_enabled": false,
+  "decisions": [
+    {
+      "field": "FACT01/HealthFactVersion.asserted_by_actor_ref",
+      "wire_type": "ActorRef",
+      "storage_type": "text",
+      "table": "m02_health_facts",
+      "column": "asserted_by_actor_ref",
+      "required_decision": "CANONICAL_ACTORREF_VALUE_PROJECTION",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    },
+    {
+      "field": "FACT01/HealthFactVersion.recorded_by_actor_ref",
+      "wire_type": "ActorRef",
+      "storage_type": "text",
+      "table": "m02_health_facts",
+      "column": "recorded_by_actor_ref",
+      "required_decision": "CANONICAL_ACTORREF_VALUE_PROJECTION",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    },
+    {
+      "field": "FACT01/HealthFactVersion.submitted_by_actor_ref",
+      "wire_type": "ActorRef",
+      "storage_type": "text",
+      "table": "m02_health_facts",
+      "column": "submitted_by_actor_ref",
+      "required_decision": "CANONICAL_ACTORREF_VALUE_PROJECTION",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    },
+    {
+      "field": "FACT01/HealthFactVersion.hfg_decision_ref",
+      "wire_type": "opaque_ref",
+      "storage_type": "uuid",
+      "table": "m02_health_facts",
+      "column": "hfg_decision_ref",
+      "required_decision": "OPAQUE_REFERENCE_TO_UUID_RESOLVER",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    },
+    {
+      "field": "FACT01/F04/FactVersionSource.linked_by_actor_ref",
+      "wire_type": "ActorRef",
+      "storage_type": "text",
+      "table": "m02_fact_version_sources",
+      "column": "linked_by_actor_ref",
+      "required_decision": "CANONICAL_ACTORREF_VALUE_PROJECTION",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    },
+    {
+      "field": "FACT02/ProposalBatch.tenant_ref",
+      "wire_type": "opaque_ref",
+      "storage_type": "uuid",
+      "table": "m02_hfg_proposal_batches",
+      "column": "tenant_id",
+      "required_decision": "OPAQUE_REFERENCE_TO_UUID_RESOLVER",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    },
+    {
+      "field": "FACT02/ProposalBatch.subject_ref",
+      "wire_type": "opaque_ref",
+      "storage_type": "uuid",
+      "table": "m02_hfg_proposal_batches",
+      "column": "subject_person_id",
+      "required_decision": "OPAQUE_REFERENCE_TO_UUID_RESOLVER",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    },
+    {
+      "field": "FACT02/HFGDecision.decision_actor_ref",
+      "wire_type": "ActorRef",
+      "storage_type": "text",
+      "table": "m02_hfg_decisions",
+      "column": "submitted_by_actor_ref",
+      "required_decision": "CANONICAL_ACTORREF_VALUE_PROJECTION",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    },
+    {
+      "field": "FACT02/ItemDecisionReceipt.accepted_fact_version_ref",
+      "wire_type": "opaque_ref",
+      "storage_type": "uuid",
+      "table": "m02_hfg_item_receipts",
+      "column": "fact_version_ref",
+      "required_decision": "OPAQUE_REFERENCE_TO_UUID_RESOLVER",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    },
+    {
+      "field": "FACT04/FactConflictTicket.tenant_ref",
+      "wire_type": "opaque_ref",
+      "storage_type": "uuid",
+      "table": "m02_fact_conflict_tickets",
+      "column": "tenant_id",
+      "required_decision": "OPAQUE_REFERENCE_TO_UUID_RESOLVER",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    },
+    {
+      "field": "FACT04/FactConflictTicket.subject_ref",
+      "wire_type": "opaque_ref",
+      "storage_type": "uuid",
+      "table": "m02_fact_conflict_tickets",
+      "column": "subject_person_id",
+      "required_decision": "OPAQUE_REFERENCE_TO_UUID_RESOLVER",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    },
+    {
+      "field": "FACT04/FactConflictMember.fact_version_ref",
+      "wire_type": "opaque_ref",
+      "storage_type": "uuid",
+      "table": "m02_fact_conflict_members",
+      "column": "fact_version_id",
+      "required_decision": "OPAQUE_REFERENCE_TO_UUID_RESOLVER",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    },
+    {
+      "field": "FACT05/TaskFactSnapshotManifest.tenant_ref",
+      "wire_type": "opaque_ref",
+      "storage_type": "uuid",
+      "table": "m02_fact_snapshot_manifests",
+      "column": "tenant_id",
+      "required_decision": "OPAQUE_REFERENCE_TO_UUID_RESOLVER",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    },
+    {
+      "field": "FACT05/TaskFactSnapshotManifest.subject_ref",
+      "wire_type": "opaque_ref",
+      "storage_type": "uuid",
+      "table": "m02_fact_snapshot_manifests",
+      "column": "subject_person_id",
+      "required_decision": "OPAQUE_REFERENCE_TO_UUID_RESOLVER",
+      "approval_status": "PENDING",
+      "adapter_implemented": false
+    }
+  ]
+}

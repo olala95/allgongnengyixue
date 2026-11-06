@@ -402,6 +402,10 @@ jobs:
           PY
       - name: Verify the approved M16 editable source and historical snapshots
         run: python -B tools/check_m16_source.py
+      - name: Verify imported public P1 IDs, routes and closed execution gates
+        run: python -B tools/check_imported_p1_specs.py
+      - name: Test Judge preflight protocol with synthetic FakeApi only
+        run: python -B -m unittest discover -s .github/judge-reader -p 'test_*.py' -v
       - name: Run synthetic Python contract tests
         shell: bash
         run: |

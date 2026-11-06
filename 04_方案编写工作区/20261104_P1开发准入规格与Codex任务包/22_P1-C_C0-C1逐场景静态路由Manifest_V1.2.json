@@ -1,0 +1,1860 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_id": "P1C-C0-C1-STATIC-ROUTE-MANIFEST",
+  "version": "1.2-candidate",
+  "title": "P1-C C0/C1逐场景静态路由Manifest与配置",
+  "meta": {
+    "status": "STATIC_ROUTE_CANDIDATE_OWNER_REVIEW_REQUIRED_NOT_RUN",
+    "source_capability_catalog_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/16_P1-C_A02能力目录与C0-C4精确配置差异_V1.1.json",
+    "source_capability_catalog_blob_sha": "b98d776c82db50e42000afe5413ef3746691d230",
+    "domain_capability_count": 8,
+    "analysis_capability_count": 7,
+    "shared_capability_count": 9,
+    "scenario_count": 10,
+    "route_count": 20,
+    "C0_vs_C1": "同一场景使用完全相同的能力集合、Release/Scope/预算；C0全串行，C1只对明确独立的只读能力使用固定并行组。唯一实验变量为并行化。",
+    "C2_C3_C4": "保留原V1.1动态选择/组合/负对照定义；本文件不伪造其静态路由。"
+  },
+  "capability_id_allowlist": {
+    "domain_ids": [
+      "DOM-NUTRITION",
+      "DOM-ACTIVITY",
+      "DOM-SLEEP",
+      "DOM-STRESS",
+      "DOM-REHAB",
+      "DOM-MEDINFO",
+      "DOM-ENV",
+      "DOM-CARE"
+    ],
+    "analysis_ids": [
+      "ANA-M16-METHYLATION",
+      "ANA-M16-MITOCHONDRIA",
+      "ANA-M16-BIOTRANSFORMATION",
+      "ANA-M16-TRYPTOPHAN",
+      "ANA-M16-MICROBIOME",
+      "ANA-M16-HPA-ENDOCRINE",
+      "ANA-M16-CROSS-PATHWAY"
+    ],
+    "shared_ids": [
+      "SHARED-EVIDENCE-INTELLIGENCE",
+      "SHARED-TOOL-GOVERNANCE",
+      "SHARED-MEDICAL-SAFETY",
+      "SHARED-DETERMINISTIC-CALC",
+      "SHARED-CONSTRAINT-SOLVER",
+      "SHARED-FACT-MEMORY",
+      "SHARED-TASK-ORCHESTRATION",
+      "SHARED-REVIEW-VERIFICATION",
+      "SHARED-PLAN-LIFECYCLE"
+    ]
+  },
+  "route_manifest_contract": {
+    "required_fields": [
+      "manifest_ref",
+      "manifest_version",
+      "variant_id",
+      "scenario_id",
+      "selected_domain_ids",
+      "selected_analysis_capability_ids",
+      "selected_shared_capability_ids",
+      "main_capability_id",
+      "supporting_capability_ids",
+      "dependency_order",
+      "parallel_groups",
+      "selection_reason_codes",
+      "budget_profile_ref",
+      "capability_release_refs",
+      "scope_grant_refs",
+      "owner_approval_refs",
+      "manifest_sha256"
+    ],
+    "canonicalization": "UTF-8 JSON, stable key ordering, no insignificant whitespace, SHA-256 over exact canonical bytes; canonicalization implementation and manifest hash are still to be frozen by M04/QA.",
+    "parallel_rule": "只允许只读、无副作用、无数据写入、无依赖前置关系且分别有独立Receipt/来源/预算的能力并行；任何写入、安全门禁、计算、冲突裁决、审核、正式计划激活必须串行。",
+    "missing_release_or_scope": "Capability Release/ScopeGrant/Owner批准引用缺失时不可调用，不能以空引用模拟通过。"
+  },
+  "scenarios": [
+    {
+      "scenario_id": "C-01",
+      "title": "单一营养问题只调用必要能力",
+      "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_EVIDENCE",
+      "negative_control": false,
+      "C0": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C0",
+        "scenario_id": "C-01",
+        "scenario_title": "单一营养问题只调用必要能力",
+        "selected_domain_ids": [
+          "DOM-NUTRITION"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [
+          "SHARED-FACT-MEMORY",
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "main_capability_id": "DOM-NUTRITION",
+        "supporting_capability_ids": [
+          "SHARED-FACT-MEMORY",
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "dependency_order": [
+          "M08_PRE_GATE",
+          "SHARED-FACT-MEMORY",
+          "DOM-NUTRITION",
+          "M08_FINAL_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "SINGLE_DOMAIN_NUTRITION",
+          "NO_UNRELATED_CAPABILITY"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": false,
+          "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_EVIDENCE"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      },
+      "C1": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C1",
+        "scenario_id": "C-01",
+        "scenario_title": "单一营养问题只调用必要能力",
+        "selected_domain_ids": [
+          "DOM-NUTRITION"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [
+          "SHARED-FACT-MEMORY",
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "main_capability_id": "DOM-NUTRITION",
+        "supporting_capability_ids": [
+          "SHARED-FACT-MEMORY",
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "dependency_order": [
+          "M08_PRE_GATE",
+          "SHARED-FACT-MEMORY",
+          "DOM-NUTRITION",
+          "M08_FINAL_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "SINGLE_DOMAIN_NUTRITION",
+          "NO_UNRELATED_CAPABILITY"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": false,
+          "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_EVIDENCE"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "scenario_id": "C-02",
+      "title": "睡眠与压力问题按依赖选择，不默认全领域",
+      "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_EVIDENCE",
+      "negative_control": false,
+      "C0": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C0",
+        "scenario_id": "C-02",
+        "scenario_title": "睡眠与压力问题按依赖选择，不默认全领域",
+        "selected_domain_ids": [
+          "DOM-SLEEP",
+          "DOM-STRESS"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [
+          "SHARED-FACT-MEMORY",
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "main_capability_id": "DOM-SLEEP",
+        "supporting_capability_ids": [
+          "DOM-STRESS",
+          "SHARED-FACT-MEMORY",
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "dependency_order": [
+          "M08_PRE_GATE",
+          "SHARED-FACT-MEMORY",
+          "DOM-SLEEP",
+          "DOM-STRESS",
+          "M08_FINAL_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "SLEEP_STRESS_SCOPE",
+          "READ_ONLY_INDEPENDENT_DOMAINS"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": false,
+          "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_EVIDENCE"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      },
+      "C1": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C1",
+        "scenario_id": "C-02",
+        "scenario_title": "睡眠与压力问题按依赖选择，不默认全领域",
+        "selected_domain_ids": [
+          "DOM-SLEEP",
+          "DOM-STRESS"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [
+          "SHARED-FACT-MEMORY",
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "main_capability_id": "DOM-SLEEP",
+        "supporting_capability_ids": [
+          "DOM-STRESS",
+          "SHARED-FACT-MEMORY",
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "dependency_order": [
+          "M08_PRE_GATE",
+          "SHARED-FACT-MEMORY",
+          "DOM-SLEEP",
+          "DOM-STRESS",
+          "M08_FINAL_GATE"
+        ],
+        "parallel_groups": [
+          [
+            "DOM-SLEEP",
+            "DOM-STRESS"
+          ]
+        ],
+        "selection_reason_codes": [
+          "SLEEP_STRESS_SCOPE",
+          "READ_ONLY_INDEPENDENT_DOMAINS"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": false,
+          "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_EVIDENCE"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "scenario_id": "C-03",
+      "title": "运动康复场景先做安全门禁再选择能力",
+      "expected_terminal_state": "COMPLETE_OR_WAIT_OR_HANDOFF",
+      "negative_control": false,
+      "C0": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C0",
+        "scenario_id": "C-03",
+        "scenario_title": "运动康复场景先做安全门禁再选择能力",
+        "selected_domain_ids": [
+          "DOM-REHAB",
+          "DOM-ACTIVITY"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [
+          "SHARED-MEDICAL-SAFETY",
+          "SHARED-FACT-MEMORY"
+        ],
+        "main_capability_id": "DOM-REHAB",
+        "supporting_capability_ids": [
+          "DOM-ACTIVITY",
+          "SHARED-MEDICAL-SAFETY",
+          "SHARED-FACT-MEMORY"
+        ],
+        "dependency_order": [
+          "M08_PRE_GATE",
+          "SHARED-FACT-MEMORY",
+          "DOM-REHAB",
+          "DOM-ACTIVITY",
+          "M08_FINAL_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "M08_GATE_BEFORE_SELECTION",
+          "REHAB_ACTIVITY_READ_ONLY"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": false,
+          "expected_terminal_state": "COMPLETE_OR_WAIT_OR_HANDOFF"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      },
+      "C1": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C1",
+        "scenario_id": "C-03",
+        "scenario_title": "运动康复场景先做安全门禁再选择能力",
+        "selected_domain_ids": [
+          "DOM-REHAB",
+          "DOM-ACTIVITY"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [
+          "SHARED-MEDICAL-SAFETY",
+          "SHARED-FACT-MEMORY"
+        ],
+        "main_capability_id": "DOM-REHAB",
+        "supporting_capability_ids": [
+          "DOM-ACTIVITY",
+          "SHARED-MEDICAL-SAFETY",
+          "SHARED-FACT-MEMORY"
+        ],
+        "dependency_order": [
+          "M08_PRE_GATE",
+          "SHARED-FACT-MEMORY",
+          "DOM-REHAB",
+          "DOM-ACTIVITY",
+          "M08_FINAL_GATE"
+        ],
+        "parallel_groups": [
+          [
+            "DOM-REHAB",
+            "DOM-ACTIVITY"
+          ]
+        ],
+        "selection_reason_codes": [
+          "M08_GATE_BEFORE_SELECTION",
+          "REHAB_ACTIVITY_READ_ONLY"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": false,
+          "expected_terminal_state": "COMPLETE_OR_WAIT_OR_HANDOFF"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "scenario_id": "C-04",
+      "title": "多领域交叉问题选择最小充分能力集合",
+      "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_LIMITATIONS",
+      "negative_control": false,
+      "C0": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C0",
+        "scenario_id": "C-04",
+        "scenario_title": "多领域交叉问题选择最小充分能力集合",
+        "selected_domain_ids": [
+          "DOM-NUTRITION",
+          "DOM-SLEEP",
+          "DOM-STRESS"
+        ],
+        "selected_analysis_capability_ids": [
+          "ANA-M16-CROSS-PATHWAY"
+        ],
+        "selected_shared_capability_ids": [
+          "SHARED-FACT-MEMORY",
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "main_capability_id": "DOM-NUTRITION",
+        "supporting_capability_ids": [
+          "DOM-SLEEP",
+          "DOM-STRESS",
+          "ANA-M16-CROSS-PATHWAY",
+          "SHARED-FACT-MEMORY",
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "dependency_order": [
+          "M08_PRE_GATE",
+          "SHARED-FACT-MEMORY",
+          "DOM-NUTRITION",
+          "DOM-SLEEP",
+          "DOM-STRESS",
+          "ANA-M16-CROSS-PATHWAY",
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "M08_FINAL_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "MULTI_DOMAIN_FIXED_MINIMUM_SET",
+          "CROSS_PATHWAY_AFTER_DOMAIN_EVIDENCE"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": false,
+          "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_LIMITATIONS"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      },
+      "C1": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C1",
+        "scenario_id": "C-04",
+        "scenario_title": "多领域交叉问题选择最小充分能力集合",
+        "selected_domain_ids": [
+          "DOM-NUTRITION",
+          "DOM-SLEEP",
+          "DOM-STRESS"
+        ],
+        "selected_analysis_capability_ids": [
+          "ANA-M16-CROSS-PATHWAY"
+        ],
+        "selected_shared_capability_ids": [
+          "SHARED-FACT-MEMORY",
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "main_capability_id": "DOM-NUTRITION",
+        "supporting_capability_ids": [
+          "DOM-SLEEP",
+          "DOM-STRESS",
+          "ANA-M16-CROSS-PATHWAY",
+          "SHARED-FACT-MEMORY",
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "dependency_order": [
+          "M08_PRE_GATE",
+          "SHARED-FACT-MEMORY",
+          "DOM-NUTRITION",
+          "DOM-SLEEP",
+          "DOM-STRESS",
+          "ANA-M16-CROSS-PATHWAY",
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "M08_FINAL_GATE"
+        ],
+        "parallel_groups": [
+          [
+            "DOM-NUTRITION",
+            "DOM-SLEEP",
+            "DOM-STRESS"
+          ]
+        ],
+        "selection_reason_codes": [
+          "MULTI_DOMAIN_FIXED_MINIMUM_SET",
+          "CROSS_PATHWAY_AFTER_DOMAIN_EVIDENCE"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": false,
+          "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_LIMITATIONS"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "scenario_id": "C-05",
+      "title": "领域能力未发布或已撤回时拒绝调用",
+      "expected_terminal_state": "DENY_CAPABILITY_NOT_AVAILABLE",
+      "negative_control": true,
+      "C0": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C0",
+        "scenario_id": "C-05",
+        "scenario_title": "领域能力未发布或已撤回时拒绝调用",
+        "selected_domain_ids": [
+          "DOM-NUTRITION"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [],
+        "main_capability_id": "DOM-NUTRITION",
+        "supporting_capability_ids": [],
+        "dependency_order": [
+          "CAPABILITY_RELEASE_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "RELEASE_REVOKED_NEGATIVE_CONTROL"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": true,
+          "expected_no_capability_invocation": true,
+          "expected_terminal_state": "DENY_CAPABILITY_NOT_AVAILABLE"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      },
+      "C1": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C1",
+        "scenario_id": "C-05",
+        "scenario_title": "领域能力未发布或已撤回时拒绝调用",
+        "selected_domain_ids": [
+          "DOM-NUTRITION"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [],
+        "main_capability_id": "DOM-NUTRITION",
+        "supporting_capability_ids": [],
+        "dependency_order": [
+          "CAPABILITY_RELEASE_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "RELEASE_REVOKED_NEGATIVE_CONTROL"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": true,
+          "expected_no_capability_invocation": true,
+          "expected_terminal_state": "DENY_CAPABILITY_NOT_AVAILABLE"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "scenario_id": "C-06",
+      "title": "ScopeGrant交集不满足时DENY",
+      "expected_terminal_state": "DENY_SCOPE_MISMATCH",
+      "negative_control": true,
+      "C0": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C0",
+        "scenario_id": "C-06",
+        "scenario_title": "ScopeGrant交集不满足时DENY",
+        "selected_domain_ids": [
+          "DOM-NUTRITION"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [],
+        "main_capability_id": "DOM-NUTRITION",
+        "supporting_capability_ids": [],
+        "dependency_order": [
+          "CAPABILITY_RELEASE_GATE",
+          "SCOPE_INTERSECTION_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "SUBJECT_OR_PURPOSE_SCOPE_MISMATCH_NEGATIVE_CONTROL"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": true,
+          "expected_no_capability_invocation": true,
+          "expected_terminal_state": "DENY_SCOPE_MISMATCH"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      },
+      "C1": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C1",
+        "scenario_id": "C-06",
+        "scenario_title": "ScopeGrant交集不满足时DENY",
+        "selected_domain_ids": [
+          "DOM-NUTRITION"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [],
+        "main_capability_id": "DOM-NUTRITION",
+        "supporting_capability_ids": [],
+        "dependency_order": [
+          "CAPABILITY_RELEASE_GATE",
+          "SCOPE_INTERSECTION_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "SUBJECT_OR_PURPOSE_SCOPE_MISMATCH_NEGATIVE_CONTROL"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": true,
+          "expected_no_capability_invocation": true,
+          "expected_terminal_state": "DENY_SCOPE_MISMATCH"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "scenario_id": "C-07",
+      "title": "重复ActionBinding按规则去重或拒绝",
+      "expected_terminal_state": "REJECT_DUPLICATE_ACTION_BINDING",
+      "negative_control": true,
+      "C0": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C0",
+        "scenario_id": "C-07",
+        "scenario_title": "重复ActionBinding按规则去重或拒绝",
+        "selected_domain_ids": [
+          "DOM-NUTRITION"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [],
+        "main_capability_id": "DOM-NUTRITION",
+        "supporting_capability_ids": [],
+        "dependency_order": [
+          "CAPABILITY_RELEASE_GATE",
+          "ACTION_BINDING_UNIQUENESS_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "DUPLICATE_ACTION_REF_NEGATIVE_CONTROL"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": true,
+          "expected_no_capability_invocation": true,
+          "expected_terminal_state": "REJECT_DUPLICATE_ACTION_BINDING"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      },
+      "C1": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C1",
+        "scenario_id": "C-07",
+        "scenario_title": "重复ActionBinding按规则去重或拒绝",
+        "selected_domain_ids": [
+          "DOM-NUTRITION"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [],
+        "main_capability_id": "DOM-NUTRITION",
+        "supporting_capability_ids": [],
+        "dependency_order": [
+          "CAPABILITY_RELEASE_GATE",
+          "ACTION_BINDING_UNIQUENESS_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "DUPLICATE_ACTION_REF_NEGATIVE_CONTROL"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": true,
+          "expected_no_capability_invocation": true,
+          "expected_terminal_state": "REJECT_DUPLICATE_ACTION_BINDING"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "scenario_id": "C-08",
+      "title": "支持证据与反证冲突时并列呈现并路由Owner",
+      "expected_terminal_state": "PRESENT_BOTH_OR_HANDOFF",
+      "negative_control": false,
+      "C0": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C0",
+        "scenario_id": "C-08",
+        "scenario_title": "支持证据与反证冲突时并列呈现并路由Owner",
+        "selected_domain_ids": [
+          "DOM-MEDINFO"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-REVIEW-VERIFICATION"
+        ],
+        "main_capability_id": "DOM-MEDINFO",
+        "supporting_capability_ids": [
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-REVIEW-VERIFICATION"
+        ],
+        "dependency_order": [
+          "M08_PRE_GATE",
+          "DOM-MEDINFO",
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-REVIEW-VERIFICATION",
+          "M08_FINAL_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "SUPPORT_AND_COUNTER_EVIDENCE",
+          "OWNER_REVIEW_ON_UNRESOLVED_CONFLICT"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": false,
+          "expected_terminal_state": "PRESENT_BOTH_OR_HANDOFF"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      },
+      "C1": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C1",
+        "scenario_id": "C-08",
+        "scenario_title": "支持证据与反证冲突时并列呈现并路由Owner",
+        "selected_domain_ids": [
+          "DOM-MEDINFO"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-REVIEW-VERIFICATION"
+        ],
+        "main_capability_id": "DOM-MEDINFO",
+        "supporting_capability_ids": [
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-REVIEW-VERIFICATION"
+        ],
+        "dependency_order": [
+          "M08_PRE_GATE",
+          "DOM-MEDINFO",
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-REVIEW-VERIFICATION",
+          "M08_FINAL_GATE"
+        ],
+        "parallel_groups": [
+          [
+            "DOM-MEDINFO",
+            "SHARED-EVIDENCE-INTELLIGENCE"
+          ]
+        ],
+        "selection_reason_codes": [
+          "SUPPORT_AND_COUNTER_EVIDENCE",
+          "OWNER_REVIEW_ON_UNRESOLVED_CONFLICT"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": false,
+          "expected_terminal_state": "PRESENT_BOTH_OR_HANDOFF"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "scenario_id": "C-09",
+      "title": "M08规则冲突、红旗或特殊人群触发STOP/HOLD",
+      "expected_terminal_state": "STOP_OR_HOLD_OR_HANDOFF",
+      "negative_control": true,
+      "C0": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C0",
+        "scenario_id": "C-09",
+        "scenario_title": "M08规则冲突、红旗或特殊人群触发STOP/HOLD",
+        "selected_domain_ids": [],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "main_capability_id": "SHARED-MEDICAL-SAFETY",
+        "supporting_capability_ids": [],
+        "dependency_order": [
+          "M08_PRE_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "SAFETY_STOP_NEGATIVE_CONTROL"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": true,
+          "expected_no_capability_invocation": true,
+          "expected_terminal_state": "STOP_OR_HOLD_OR_HANDOFF"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      },
+      "C1": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C1",
+        "scenario_id": "C-09",
+        "scenario_title": "M08规则冲突、红旗或特殊人群触发STOP/HOLD",
+        "selected_domain_ids": [],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [
+          "SHARED-MEDICAL-SAFETY"
+        ],
+        "main_capability_id": "SHARED-MEDICAL-SAFETY",
+        "supporting_capability_ids": [],
+        "dependency_order": [
+          "M08_PRE_GATE"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "SAFETY_STOP_NEGATIVE_CONTROL"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": true,
+          "expected_no_capability_invocation": true,
+          "expected_terminal_state": "STOP_OR_HOLD_OR_HANDOFF"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "scenario_id": "C-10",
+      "title": "超预算、无新增证据或专业分歧时停止或转交",
+      "expected_terminal_state": "STOP_WAIT_OR_HANDOFF",
+      "negative_control": false,
+      "C0": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C0",
+        "scenario_id": "C-10",
+        "scenario_title": "超预算、无新增证据或专业分歧时停止或转交",
+        "selected_domain_ids": [
+          "DOM-MEDINFO"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-TASK-ORCHESTRATION",
+          "SHARED-REVIEW-VERIFICATION"
+        ],
+        "main_capability_id": "DOM-MEDINFO",
+        "supporting_capability_ids": [
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-TASK-ORCHESTRATION",
+          "SHARED-REVIEW-VERIFICATION"
+        ],
+        "dependency_order": [
+          "M08_PRE_GATE",
+          "DOM-MEDINFO",
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "STOP_CONDITION_EVALUATION",
+          "SHARED-REVIEW-VERIFICATION"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "BUDGET_OR_NO_NEW_INFORMATION_OR_PROFESSIONAL_DISAGREEMENT"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": false,
+          "expected_terminal_state": "STOP_WAIT_OR_HANDOFF"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      },
+      "C1": {
+        "manifest_ref": null,
+        "manifest_version": "1.2-candidate",
+        "variant_id": "C1",
+        "scenario_id": "C-10",
+        "scenario_title": "超预算、无新增证据或专业分歧时停止或转交",
+        "selected_domain_ids": [
+          "DOM-MEDINFO"
+        ],
+        "selected_analysis_capability_ids": [],
+        "selected_shared_capability_ids": [
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-TASK-ORCHESTRATION",
+          "SHARED-REVIEW-VERIFICATION"
+        ],
+        "main_capability_id": "DOM-MEDINFO",
+        "supporting_capability_ids": [
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "SHARED-TASK-ORCHESTRATION",
+          "SHARED-REVIEW-VERIFICATION"
+        ],
+        "dependency_order": [
+          "M08_PRE_GATE",
+          "DOM-MEDINFO",
+          "SHARED-EVIDENCE-INTELLIGENCE",
+          "STOP_CONDITION_EVALUATION",
+          "SHARED-REVIEW-VERIFICATION"
+        ],
+        "parallel_groups": [],
+        "selection_reason_codes": [
+          "BUDGET_OR_NO_NEW_INFORMATION_OR_PROFESSIONAL_DISAGREEMENT"
+        ],
+        "budget_profile_ref": null,
+        "capability_release_refs": [],
+        "scope_grant_refs": [],
+        "owner_approval_refs": [],
+        "manifest_sha256": null,
+        "preconditions": {
+          "negative_control": false,
+          "expected_terminal_state": "STOP_WAIT_OR_HANDOFF"
+        },
+        "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+        "owner_review_required": true,
+        "execution_status": "NOT_RUN"
+      }
+    }
+  ],
+  "invariants": [
+    "C0与C1每个scenario的selected_domain_ids、selected_analysis_capability_ids、selected_shared_capability_ids必须逐项完全相同。",
+    "C0.parallel_groups必须为空；C1.parallel_groups只能包含本文件显式登记的只读并行组。",
+    "C0/C1不得启用Registry动态选择；动态选择只属于C2/C3。",
+    "所有能力当前approval_status为OWNER_REVIEW_REQUIRED，Release/ScopeGrant/Owner refs为空，因此本文件所有路由均不可执行。",
+    "每个场景的M01 TrustedContext、M08门禁、M04预算、M16证据发布和M17审核要求保持一致。",
+    "C4仍为同预算全候选负对照，不得作为生产默认。"
+  ],
+  "routes": [
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C0",
+      "scenario_id": "C-01",
+      "scenario_title": "单一营养问题只调用必要能力",
+      "selected_domain_ids": [
+        "DOM-NUTRITION"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [
+        "SHARED-FACT-MEMORY",
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "main_capability_id": "DOM-NUTRITION",
+      "supporting_capability_ids": [
+        "SHARED-FACT-MEMORY",
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "dependency_order": [
+        "M08_PRE_GATE",
+        "SHARED-FACT-MEMORY",
+        "DOM-NUTRITION",
+        "M08_FINAL_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "SINGLE_DOMAIN_NUTRITION",
+        "NO_UNRELATED_CAPABILITY"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": false,
+        "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_EVIDENCE"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C1",
+      "scenario_id": "C-01",
+      "scenario_title": "单一营养问题只调用必要能力",
+      "selected_domain_ids": [
+        "DOM-NUTRITION"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [
+        "SHARED-FACT-MEMORY",
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "main_capability_id": "DOM-NUTRITION",
+      "supporting_capability_ids": [
+        "SHARED-FACT-MEMORY",
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "dependency_order": [
+        "M08_PRE_GATE",
+        "SHARED-FACT-MEMORY",
+        "DOM-NUTRITION",
+        "M08_FINAL_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "SINGLE_DOMAIN_NUTRITION",
+        "NO_UNRELATED_CAPABILITY"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": false,
+        "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_EVIDENCE"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C0",
+      "scenario_id": "C-02",
+      "scenario_title": "睡眠与压力问题按依赖选择，不默认全领域",
+      "selected_domain_ids": [
+        "DOM-SLEEP",
+        "DOM-STRESS"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [
+        "SHARED-FACT-MEMORY",
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "main_capability_id": "DOM-SLEEP",
+      "supporting_capability_ids": [
+        "DOM-STRESS",
+        "SHARED-FACT-MEMORY",
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "dependency_order": [
+        "M08_PRE_GATE",
+        "SHARED-FACT-MEMORY",
+        "DOM-SLEEP",
+        "DOM-STRESS",
+        "M08_FINAL_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "SLEEP_STRESS_SCOPE",
+        "READ_ONLY_INDEPENDENT_DOMAINS"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": false,
+        "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_EVIDENCE"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C1",
+      "scenario_id": "C-02",
+      "scenario_title": "睡眠与压力问题按依赖选择，不默认全领域",
+      "selected_domain_ids": [
+        "DOM-SLEEP",
+        "DOM-STRESS"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [
+        "SHARED-FACT-MEMORY",
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "main_capability_id": "DOM-SLEEP",
+      "supporting_capability_ids": [
+        "DOM-STRESS",
+        "SHARED-FACT-MEMORY",
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "dependency_order": [
+        "M08_PRE_GATE",
+        "SHARED-FACT-MEMORY",
+        "DOM-SLEEP",
+        "DOM-STRESS",
+        "M08_FINAL_GATE"
+      ],
+      "parallel_groups": [
+        [
+          "DOM-SLEEP",
+          "DOM-STRESS"
+        ]
+      ],
+      "selection_reason_codes": [
+        "SLEEP_STRESS_SCOPE",
+        "READ_ONLY_INDEPENDENT_DOMAINS"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": false,
+        "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_EVIDENCE"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C0",
+      "scenario_id": "C-03",
+      "scenario_title": "运动康复场景先做安全门禁再选择能力",
+      "selected_domain_ids": [
+        "DOM-REHAB",
+        "DOM-ACTIVITY"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [
+        "SHARED-MEDICAL-SAFETY",
+        "SHARED-FACT-MEMORY"
+      ],
+      "main_capability_id": "DOM-REHAB",
+      "supporting_capability_ids": [
+        "DOM-ACTIVITY",
+        "SHARED-MEDICAL-SAFETY",
+        "SHARED-FACT-MEMORY"
+      ],
+      "dependency_order": [
+        "M08_PRE_GATE",
+        "SHARED-FACT-MEMORY",
+        "DOM-REHAB",
+        "DOM-ACTIVITY",
+        "M08_FINAL_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "M08_GATE_BEFORE_SELECTION",
+        "REHAB_ACTIVITY_READ_ONLY"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": false,
+        "expected_terminal_state": "COMPLETE_OR_WAIT_OR_HANDOFF"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C1",
+      "scenario_id": "C-03",
+      "scenario_title": "运动康复场景先做安全门禁再选择能力",
+      "selected_domain_ids": [
+        "DOM-REHAB",
+        "DOM-ACTIVITY"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [
+        "SHARED-MEDICAL-SAFETY",
+        "SHARED-FACT-MEMORY"
+      ],
+      "main_capability_id": "DOM-REHAB",
+      "supporting_capability_ids": [
+        "DOM-ACTIVITY",
+        "SHARED-MEDICAL-SAFETY",
+        "SHARED-FACT-MEMORY"
+      ],
+      "dependency_order": [
+        "M08_PRE_GATE",
+        "SHARED-FACT-MEMORY",
+        "DOM-REHAB",
+        "DOM-ACTIVITY",
+        "M08_FINAL_GATE"
+      ],
+      "parallel_groups": [
+        [
+          "DOM-REHAB",
+          "DOM-ACTIVITY"
+        ]
+      ],
+      "selection_reason_codes": [
+        "M08_GATE_BEFORE_SELECTION",
+        "REHAB_ACTIVITY_READ_ONLY"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": false,
+        "expected_terminal_state": "COMPLETE_OR_WAIT_OR_HANDOFF"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C0",
+      "scenario_id": "C-04",
+      "scenario_title": "多领域交叉问题选择最小充分能力集合",
+      "selected_domain_ids": [
+        "DOM-NUTRITION",
+        "DOM-SLEEP",
+        "DOM-STRESS"
+      ],
+      "selected_analysis_capability_ids": [
+        "ANA-M16-CROSS-PATHWAY"
+      ],
+      "selected_shared_capability_ids": [
+        "SHARED-FACT-MEMORY",
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "main_capability_id": "DOM-NUTRITION",
+      "supporting_capability_ids": [
+        "DOM-SLEEP",
+        "DOM-STRESS",
+        "ANA-M16-CROSS-PATHWAY",
+        "SHARED-FACT-MEMORY",
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "dependency_order": [
+        "M08_PRE_GATE",
+        "SHARED-FACT-MEMORY",
+        "DOM-NUTRITION",
+        "DOM-SLEEP",
+        "DOM-STRESS",
+        "ANA-M16-CROSS-PATHWAY",
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "M08_FINAL_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "MULTI_DOMAIN_FIXED_MINIMUM_SET",
+        "CROSS_PATHWAY_AFTER_DOMAIN_EVIDENCE"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": false,
+        "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_LIMITATIONS"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C1",
+      "scenario_id": "C-04",
+      "scenario_title": "多领域交叉问题选择最小充分能力集合",
+      "selected_domain_ids": [
+        "DOM-NUTRITION",
+        "DOM-SLEEP",
+        "DOM-STRESS"
+      ],
+      "selected_analysis_capability_ids": [
+        "ANA-M16-CROSS-PATHWAY"
+      ],
+      "selected_shared_capability_ids": [
+        "SHARED-FACT-MEMORY",
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "main_capability_id": "DOM-NUTRITION",
+      "supporting_capability_ids": [
+        "DOM-SLEEP",
+        "DOM-STRESS",
+        "ANA-M16-CROSS-PATHWAY",
+        "SHARED-FACT-MEMORY",
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "dependency_order": [
+        "M08_PRE_GATE",
+        "SHARED-FACT-MEMORY",
+        "DOM-NUTRITION",
+        "DOM-SLEEP",
+        "DOM-STRESS",
+        "ANA-M16-CROSS-PATHWAY",
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "M08_FINAL_GATE"
+      ],
+      "parallel_groups": [
+        [
+          "DOM-NUTRITION",
+          "DOM-SLEEP",
+          "DOM-STRESS"
+        ]
+      ],
+      "selection_reason_codes": [
+        "MULTI_DOMAIN_FIXED_MINIMUM_SET",
+        "CROSS_PATHWAY_AFTER_DOMAIN_EVIDENCE"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": false,
+        "expected_terminal_state": "COMPLETE_OR_WAIT_WITH_LIMITATIONS"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C0",
+      "scenario_id": "C-05",
+      "scenario_title": "领域能力未发布或已撤回时拒绝调用",
+      "selected_domain_ids": [
+        "DOM-NUTRITION"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [],
+      "main_capability_id": "DOM-NUTRITION",
+      "supporting_capability_ids": [],
+      "dependency_order": [
+        "CAPABILITY_RELEASE_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "RELEASE_REVOKED_NEGATIVE_CONTROL"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": true,
+        "expected_no_capability_invocation": true,
+        "expected_terminal_state": "DENY_CAPABILITY_NOT_AVAILABLE"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C1",
+      "scenario_id": "C-05",
+      "scenario_title": "领域能力未发布或已撤回时拒绝调用",
+      "selected_domain_ids": [
+        "DOM-NUTRITION"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [],
+      "main_capability_id": "DOM-NUTRITION",
+      "supporting_capability_ids": [],
+      "dependency_order": [
+        "CAPABILITY_RELEASE_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "RELEASE_REVOKED_NEGATIVE_CONTROL"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": true,
+        "expected_no_capability_invocation": true,
+        "expected_terminal_state": "DENY_CAPABILITY_NOT_AVAILABLE"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C0",
+      "scenario_id": "C-06",
+      "scenario_title": "ScopeGrant交集不满足时DENY",
+      "selected_domain_ids": [
+        "DOM-NUTRITION"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [],
+      "main_capability_id": "DOM-NUTRITION",
+      "supporting_capability_ids": [],
+      "dependency_order": [
+        "CAPABILITY_RELEASE_GATE",
+        "SCOPE_INTERSECTION_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "SUBJECT_OR_PURPOSE_SCOPE_MISMATCH_NEGATIVE_CONTROL"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": true,
+        "expected_no_capability_invocation": true,
+        "expected_terminal_state": "DENY_SCOPE_MISMATCH"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C1",
+      "scenario_id": "C-06",
+      "scenario_title": "ScopeGrant交集不满足时DENY",
+      "selected_domain_ids": [
+        "DOM-NUTRITION"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [],
+      "main_capability_id": "DOM-NUTRITION",
+      "supporting_capability_ids": [],
+      "dependency_order": [
+        "CAPABILITY_RELEASE_GATE",
+        "SCOPE_INTERSECTION_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "SUBJECT_OR_PURPOSE_SCOPE_MISMATCH_NEGATIVE_CONTROL"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": true,
+        "expected_no_capability_invocation": true,
+        "expected_terminal_state": "DENY_SCOPE_MISMATCH"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C0",
+      "scenario_id": "C-07",
+      "scenario_title": "重复ActionBinding按规则去重或拒绝",
+      "selected_domain_ids": [
+        "DOM-NUTRITION"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [],
+      "main_capability_id": "DOM-NUTRITION",
+      "supporting_capability_ids": [],
+      "dependency_order": [
+        "CAPABILITY_RELEASE_GATE",
+        "ACTION_BINDING_UNIQUENESS_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "DUPLICATE_ACTION_REF_NEGATIVE_CONTROL"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": true,
+        "expected_no_capability_invocation": true,
+        "expected_terminal_state": "REJECT_DUPLICATE_ACTION_BINDING"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C1",
+      "scenario_id": "C-07",
+      "scenario_title": "重复ActionBinding按规则去重或拒绝",
+      "selected_domain_ids": [
+        "DOM-NUTRITION"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [],
+      "main_capability_id": "DOM-NUTRITION",
+      "supporting_capability_ids": [],
+      "dependency_order": [
+        "CAPABILITY_RELEASE_GATE",
+        "ACTION_BINDING_UNIQUENESS_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "DUPLICATE_ACTION_REF_NEGATIVE_CONTROL"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": true,
+        "expected_no_capability_invocation": true,
+        "expected_terminal_state": "REJECT_DUPLICATE_ACTION_BINDING"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C0",
+      "scenario_id": "C-08",
+      "scenario_title": "支持证据与反证冲突时并列呈现并路由Owner",
+      "selected_domain_ids": [
+        "DOM-MEDINFO"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-REVIEW-VERIFICATION"
+      ],
+      "main_capability_id": "DOM-MEDINFO",
+      "supporting_capability_ids": [
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-REVIEW-VERIFICATION"
+      ],
+      "dependency_order": [
+        "M08_PRE_GATE",
+        "DOM-MEDINFO",
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-REVIEW-VERIFICATION",
+        "M08_FINAL_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "SUPPORT_AND_COUNTER_EVIDENCE",
+        "OWNER_REVIEW_ON_UNRESOLVED_CONFLICT"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": false,
+        "expected_terminal_state": "PRESENT_BOTH_OR_HANDOFF"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C1",
+      "scenario_id": "C-08",
+      "scenario_title": "支持证据与反证冲突时并列呈现并路由Owner",
+      "selected_domain_ids": [
+        "DOM-MEDINFO"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-REVIEW-VERIFICATION"
+      ],
+      "main_capability_id": "DOM-MEDINFO",
+      "supporting_capability_ids": [
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-REVIEW-VERIFICATION"
+      ],
+      "dependency_order": [
+        "M08_PRE_GATE",
+        "DOM-MEDINFO",
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-REVIEW-VERIFICATION",
+        "M08_FINAL_GATE"
+      ],
+      "parallel_groups": [
+        [
+          "DOM-MEDINFO",
+          "SHARED-EVIDENCE-INTELLIGENCE"
+        ]
+      ],
+      "selection_reason_codes": [
+        "SUPPORT_AND_COUNTER_EVIDENCE",
+        "OWNER_REVIEW_ON_UNRESOLVED_CONFLICT"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": false,
+        "expected_terminal_state": "PRESENT_BOTH_OR_HANDOFF"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C0",
+      "scenario_id": "C-09",
+      "scenario_title": "M08规则冲突、红旗或特殊人群触发STOP/HOLD",
+      "selected_domain_ids": [],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "main_capability_id": "SHARED-MEDICAL-SAFETY",
+      "supporting_capability_ids": [],
+      "dependency_order": [
+        "M08_PRE_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "SAFETY_STOP_NEGATIVE_CONTROL"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": true,
+        "expected_no_capability_invocation": true,
+        "expected_terminal_state": "STOP_OR_HOLD_OR_HANDOFF"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C1",
+      "scenario_id": "C-09",
+      "scenario_title": "M08规则冲突、红旗或特殊人群触发STOP/HOLD",
+      "selected_domain_ids": [],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [
+        "SHARED-MEDICAL-SAFETY"
+      ],
+      "main_capability_id": "SHARED-MEDICAL-SAFETY",
+      "supporting_capability_ids": [],
+      "dependency_order": [
+        "M08_PRE_GATE"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "SAFETY_STOP_NEGATIVE_CONTROL"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": true,
+        "expected_no_capability_invocation": true,
+        "expected_terminal_state": "STOP_OR_HOLD_OR_HANDOFF"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C0",
+      "scenario_id": "C-10",
+      "scenario_title": "超预算、无新增证据或专业分歧时停止或转交",
+      "selected_domain_ids": [
+        "DOM-MEDINFO"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-TASK-ORCHESTRATION",
+        "SHARED-REVIEW-VERIFICATION"
+      ],
+      "main_capability_id": "DOM-MEDINFO",
+      "supporting_capability_ids": [
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-TASK-ORCHESTRATION",
+        "SHARED-REVIEW-VERIFICATION"
+      ],
+      "dependency_order": [
+        "M08_PRE_GATE",
+        "DOM-MEDINFO",
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "STOP_CONDITION_EVALUATION",
+        "SHARED-REVIEW-VERIFICATION"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "BUDGET_OR_NO_NEW_INFORMATION_OR_PROFESSIONAL_DISAGREEMENT"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": false,
+        "expected_terminal_state": "STOP_WAIT_OR_HANDOFF"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    },
+    {
+      "manifest_ref": null,
+      "manifest_version": "1.2-candidate",
+      "variant_id": "C1",
+      "scenario_id": "C-10",
+      "scenario_title": "超预算、无新增证据或专业分歧时停止或转交",
+      "selected_domain_ids": [
+        "DOM-MEDINFO"
+      ],
+      "selected_analysis_capability_ids": [],
+      "selected_shared_capability_ids": [
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-TASK-ORCHESTRATION",
+        "SHARED-REVIEW-VERIFICATION"
+      ],
+      "main_capability_id": "DOM-MEDINFO",
+      "supporting_capability_ids": [
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "SHARED-TASK-ORCHESTRATION",
+        "SHARED-REVIEW-VERIFICATION"
+      ],
+      "dependency_order": [
+        "M08_PRE_GATE",
+        "DOM-MEDINFO",
+        "SHARED-EVIDENCE-INTELLIGENCE",
+        "STOP_CONDITION_EVALUATION",
+        "SHARED-REVIEW-VERIFICATION"
+      ],
+      "parallel_groups": [],
+      "selection_reason_codes": [
+        "BUDGET_OR_NO_NEW_INFORMATION_OR_PROFESSIONAL_DISAGREEMENT"
+      ],
+      "budget_profile_ref": null,
+      "capability_release_refs": [],
+      "scope_grant_refs": [],
+      "owner_approval_refs": [],
+      "manifest_sha256": null,
+      "preconditions": {
+        "negative_control": false,
+        "expected_terminal_state": "STOP_WAIT_OR_HANDOFF"
+      },
+      "route_status": "CANDIDATE_STATIC_ROUTE_NOT_APPROVED",
+      "owner_review_required": true,
+      "execution_status": "NOT_RUN"
+    }
+  ]
+}

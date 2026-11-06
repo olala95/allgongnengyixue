@@ -1,0 +1,2144 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_id": "P1A-47-ACTION-OWNER-EXECUTOR-MAPPING",
+  "version": "1.2-candidate",
+  "title": "P1-A 47条F01原子动作Owner Port与执行器映射台账",
+  "meta": {
+    "status": "CANDIDATE_MAPPING_OWNER_REVIEW_REQUIRED_NOT_EXECUTION_AUTHORIZATION",
+    "source_f01_path": "90_来源资料包/Agent项目_当前工作资料包_20261031/03_F01_用户接入与渐进建档/健康管理Agent_F01原子动作契约与合成验收用例_V0.5.json",
+    "source_f01_blob_sha": "7fb2d1294d929628103ce10cccba7a6877f2bced",
+    "source_p1a_mapping_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/13_P1-A_47原子动作无损映射_V1.1.json",
+    "source_p1a_mapping_blob_sha": "c87878535e75500337761896376a5c58724576ee",
+    "source_action_count": 47,
+    "mapped_action_count": 47,
+    "unique_action_ids": 47,
+    "candidate_executor_mapped_actions": 6,
+    "actions_without_safe_executor_match": 41,
+    "distinct_candidate_executor_contracts": [
+      "EVENT_IDEMPOTENCY",
+      "INTAKE_EXTRACTION",
+      "TERM_ALIGNMENT",
+      "RED_FLAG_SCREEN",
+      "POPULATION_GATE"
+    ],
+    "official_a01_a17_registry": "NOT_LOCATED",
+    "official_action_registry_ref": null,
+    "execution_status": "NOT_RUN"
+  },
+  "executor_contract_catalog": [
+    {
+      "action_code": "RED_FLAG_SCREEN",
+      "executor_mapping_status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED",
+      "note": "仅保留既有执行器代码目录；不是业务Action Registry，也不是Owner批准。"
+    },
+    {
+      "action_code": "POPULATION_GATE",
+      "executor_mapping_status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED",
+      "note": "仅保留既有执行器代码目录；不是业务Action Registry，也不是Owner批准。"
+    },
+    {
+      "action_code": "DSSI_CHECK",
+      "executor_mapping_status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED",
+      "note": "仅保留既有执行器代码目录；不是业务Action Registry，也不是Owner批准。"
+    },
+    {
+      "action_code": "DRI_UL_CHECK",
+      "executor_mapping_status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED",
+      "note": "仅保留既有执行器代码目录；不是业务Action Registry，也不是Owner批准。"
+    },
+    {
+      "action_code": "NUTRIENT_ARITHMETIC",
+      "executor_mapping_status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED",
+      "note": "仅保留既有执行器代码目录；不是业务Action Registry，也不是Owner批准。"
+    },
+    {
+      "action_code": "MEAL_SOLVER",
+      "executor_mapping_status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED",
+      "note": "仅保留既有执行器代码目录；不是业务Action Registry，也不是Owner批准。"
+    },
+    {
+      "action_code": "EVENT_IDEMPOTENCY",
+      "executor_mapping_status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED",
+      "note": "仅保留既有执行器代码目录；不是业务Action Registry，也不是Owner批准。"
+    },
+    {
+      "action_code": "INTAKE_EXTRACTION",
+      "executor_mapping_status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED",
+      "note": "仅保留既有执行器代码目录；不是业务Action Registry，也不是Owner批准。"
+    },
+    {
+      "action_code": "TERM_ALIGNMENT",
+      "executor_mapping_status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED",
+      "note": "仅保留既有执行器代码目录；不是业务Action Registry，也不是Owner批准。"
+    },
+    {
+      "action_code": "EVIDENCE_EXPLANATION",
+      "executor_mapping_status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED",
+      "note": "仅保留既有执行器代码目录；不是业务Action Registry，也不是Owner批准。"
+    },
+    {
+      "action_code": "COOKING_PROSE",
+      "executor_mapping_status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED",
+      "note": "仅保留既有执行器代码目录；不是业务Action Registry，也不是Owner批准。"
+    },
+    {
+      "action_code": "EMPATHIC_COMMUNICATION",
+      "executor_mapping_status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED",
+      "note": "仅保留既有执行器代码目录；不是业务Action Registry，也不是Owner批准。"
+    }
+  ],
+  "mapping_rules": [
+    "47条源动作逐ID保留，不改写源字段。",
+    "source_execution_expression仅用于提取候选执行组件；模块Owner仍需确认真正权威Owner、Port、Schema、Release和Receipt。",
+    "candidate_execution_contract_refs是待审候选，不是已批准绑定；未获Owner批准不得调用。",
+    "不强迫每条F01动作映射到12个执行器。身份授权、事实写入、任务生命周期等动作必须映射到对应Owner Port，而不是虚构执行器代码。",
+    "A01-A17权威Action Registry未定位前，business_action_registry_ref保持null，相关动作UNMAPPED且不可执行。",
+    "P1A-007中的NUTRIENT_ARITHMETIC和MEAL_SOLVER属于跨模块M07/M09执行合同，不得伪造为F01原子动作。"
+  ],
+  "cross_module_execution_contracts": [
+    {
+      "scenario_id": "P1A-007",
+      "action_code": "NUTRIENT_ARITHMETIC",
+      "owner_candidate": "M07",
+      "source_scope": "CROSS_MODULE_M07_EXECUTION_CONTRACT",
+      "f01_action_id": null,
+      "status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "scenario_id": "P1A-007",
+      "action_code": "MEAL_SOLVER",
+      "owner_candidate": "M09",
+      "source_scope": "CROSS_MODULE_M09_EXECUTION_CONTRACT",
+      "f01_action_id": null,
+      "status": "OWNER_REVIEW_REQUIRED"
+    }
+  ],
+  "actions": [
+    {
+      "action_id": "F01-01.a01",
+      "title": "接收首次事件并分配追踪ID",
+      "source_node": "F01-01",
+      "source_detail": "触发：界面打开或消息到达；执行：A01／M04；输入：原始消息、通道、匿名会话；输出：request_id、correlation_id。\n失败/分支：重复消息按幂等键归并。验收：同一消息重试只产生一个逻辑任务。",
+      "source_execution_expression": "A01／M04",
+      "candidate_owner_modules": [
+        "M04"
+      ],
+      "candidate_agents_or_components": [
+        "A01"
+      ],
+      "action_family_candidate": "INTENT_AND_TASK_INTAKE",
+      "candidate_input_fields": [
+        "client_message_id",
+        "channel_id",
+        "raw_text",
+        "received_at"
+      ],
+      "candidate_event": "ChatMessageAccepted",
+      "business_idempotency_key": "dedupe(session_id, client_message_id)",
+      "negative_assertion": "重复投递返回同一个 message_event_id，不因页面打开建立 AgentTask",
+      "completion_evidence": "权威对象/事件 ChatMessageAccepted + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "模型不可用时以规则处理问候/风险提示；不能推断不存在的目标",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-001",
+        "P1A-012"
+      ],
+      "candidate_execution_contract_refs": [
+        "EVENT_IDEMPOTENCY"
+      ],
+      "mapping_status": "CANDIDATE_MATCH_OWNER_REVIEW_REQUIRED",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-01.a02",
+      "title": "检查会话可见上下文及授权范围",
+      "source_node": "F01-01",
+      "source_detail": "触发：收到request_id；执行：M01／M04；输入：会话、登录态、可见资源范围；输出：AccessContext。\n失败/分支：缺少凭证以匿名态继续。验收：无授权不触发健康档案读取。",
+      "source_execution_expression": "M01／M04",
+      "candidate_owner_modules": [
+        "M01",
+        "M04"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "INTENT_AND_TASK_INTAKE",
+      "candidate_input_fields": [
+        "session_token?",
+        "actor_claim?",
+        "consent_epoch?"
+      ],
+      "candidate_event": "AccessContextChecked",
+      "business_idempotency_key": "access_context_ref",
+      "negative_assertion": "匿名态不读取M02/M03；会话伪造subject_id不得生效",
+      "completion_evidence": "权威对象/事件 AccessContextChecked + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "模型不可用时以规则处理问候/风险提示；不能推断不存在的目标",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-001",
+        "P1A-002"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-01.a03",
+      "title": "识别问候/咨询/任务/紧急信号",
+      "source_node": "F01-01",
+      "source_detail": "触发：消息文本可用；执行：A01；输入：原始消息、公共规则；输出：IntentCandidate及风险信号。\n失败/分支：模型不确定标为AMBIGUOUS。验收：“你好”不会触发诊断或完整建档。",
+      "source_execution_expression": "A01",
+      "candidate_owner_modules": [],
+      "candidate_agents_or_components": [
+        "A01"
+      ],
+      "action_family_candidate": "INTENT_AND_TASK_INTAKE",
+      "candidate_input_fields": [
+        "raw_text",
+        "policy_version",
+        "llm_result?"
+      ],
+      "candidate_event": "IntentDetected",
+      "business_idempotency_key": "intent_event_id",
+      "negative_assertion": "模型超时只能返回UNKNOWN或安全通用回复，不以无风险作为默认",
+      "completion_evidence": "权威对象/事件 IntentDetected + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "模型不可用时以规则处理问候/风险提示；不能推断不存在的目标",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-001",
+        "P1A-009"
+      ],
+      "candidate_execution_contract_refs": [
+        "INTAKE_EXTRACTION"
+      ],
+      "mapping_status": "CANDIDATE_MATCH_OWNER_REVIEW_REQUIRED",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-01.a04",
+      "title": "识别服务对象与目标线索",
+      "source_node": "F01-01",
+      "source_detail": "触发：存在需求表达；执行：A01；输入：意图候选、原句；输出：GoalDraft和subject_claim。\n失败/分支：第三方称谓只记作声明。验收：“给我妈妈用”不默认操作本人档案。",
+      "source_execution_expression": "A01",
+      "candidate_owner_modules": [],
+      "candidate_agents_or_components": [
+        "A01"
+      ],
+      "action_family_candidate": "INTENT_AND_TASK_INTAKE",
+      "candidate_input_fields": [
+        "utterance_spans",
+        "target_terms",
+        "actor_hint"
+      ],
+      "candidate_event": "GoalDraftCreated",
+      "business_idempotency_key": "session_id+goal_revision",
+      "negative_assertion": "“给我妈妈”不得推断当前登录用户就是subject",
+      "completion_evidence": "权威对象/事件 GoalDraftCreated + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "模型不可用时以规则处理问候/风险提示；不能推断不存在的目标",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-002"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-01.a05",
+      "title": "确定是否只问一个澄清问题",
+      "source_node": "F01-01",
+      "source_detail": "触发：目标或受服务人不清；执行：PAI／A01；输入：IntentCandidate、问题预算；输出：ClarificationRequest或GENERAL_REPLY。\n失败/分支：多目标冲突先澄清最高优先问题。验收：一轮仅聚焦一个主问题。",
+      "source_execution_expression": "PAI／A01",
+      "candidate_owner_modules": [],
+      "candidate_agents_or_components": [
+        "PAI",
+        "A01"
+      ],
+      "action_family_candidate": "INTENT_AND_TASK_INTAKE",
+      "candidate_input_fields": [
+        "intent_confidence",
+        "clarification_budget",
+        "candidate_questions"
+      ],
+      "candidate_event": "ClarificationRequested",
+      "business_idempotency_key": "session_id+goal_revision+question_purpose",
+      "negative_assertion": "澄清对象和目标，不索要无关敏感资料",
+      "completion_evidence": "权威对象/事件 ClarificationRequested + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "模型不可用时以规则处理问候/风险提示；不能推断不存在的目标",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-003"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-01.a06",
+      "title": "创建并交接任务上下文",
+      "source_node": "F01-01",
+      "source_detail": "触发：有明确目标或待澄清动作；执行：M04；输入：GoalDraft、AccessContext；输出：AgentTask、next_step、状态和事件。\n失败/分支：存储失败不宣称任务已保存。验收：task_id可查且持久化仅一条。",
+      "source_execution_expression": "M04",
+      "candidate_owner_modules": [
+        "M04"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "INTENT_AND_TASK_INTAKE",
+      "candidate_input_fields": [
+        "goal_draft_ref",
+        "subject_resolution",
+        "purpose",
+        "consent_epoch"
+      ],
+      "candidate_event": "GoalTaskCreated",
+      "business_idempotency_key": "subject_id+goal_fingerprint+goal_revision",
+      "negative_assertion": "纯问候、匿名未授权个人任务不得建正式任务",
+      "completion_evidence": "权威对象/事件 GoalTaskCreated + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "模型不可用时以规则处理问候/风险提示；不能推断不存在的目标",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-001",
+        "P1A-002"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-02.a01",
+      "title": "判定操作者与受服务人是否同一人",
+      "source_node": "F01-02",
+      "source_detail": "触发：目标含个人资料要求；执行：M01／A01；输入：session_actor、subject_claim；输出：SubjectResolution。\n失败/分支：没有证据保留未确认。验收：不以昵称或模型推测定位身份。",
+      "source_execution_expression": "M01／A01",
+      "candidate_owner_modules": [
+        "M01"
+      ],
+      "candidate_agents_or_components": [
+        "A01"
+      ],
+      "action_family_candidate": "SUBJECT_RELATION_AUTHORIZATION",
+      "candidate_input_fields": [
+        "actor_id?",
+        "subject_claim",
+        "relation_type?"
+      ],
+      "candidate_event": "SubjectResolved",
+      "business_idempotency_key": "actor_id+subject_id+purpose",
+      "negative_assertion": "主体无法核验只保留claim，不读取档案",
+      "completion_evidence": "权威对象/事件 SubjectResolved + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "授权不符只提供通用内容；不得查询不存在权限的用户档案",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-002"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-02.a02",
+      "title": "核对第三方关系或监护身份",
+      "source_node": "F01-02",
+      "source_detail": "触发：对象为家属/儿童等；执行：M01；输入：Relationship声明、可信凭据；输出：RelationshipDecision。\n失败/分支：凭据不足进入AUTH_REQUIRED。验收：家属请求不能凭口述取得档案访问权。",
+      "source_execution_expression": "M01",
+      "candidate_owner_modules": [
+        "M01"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "SUBJECT_RELATION_AUTHORIZATION",
+      "candidate_input_fields": [
+        "relationship_evidence_ref",
+        "guardian_scope",
+        "expiry"
+      ],
+      "candidate_event": "RelationshipChecked",
+      "business_idempotency_key": "relationship_id+version",
+      "negative_assertion": "付款人不是监护人；旧凭证/范围不适配不得继续",
+      "completion_evidence": "权威对象/事件 RelationshipChecked + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "授权不符只提供通用内容；不得查询不存在权限的用户档案",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-002",
+        "P1A-010"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-02.a03",
+      "title": "核验用途与范围授权",
+      "source_node": "F01-02",
+      "source_detail": "触发：需要查询/储存健康资料；执行：M01；输入：subject_id、purpose、consent；输出：ConsentScopeVersion。\n失败/分支：已过期/撤销拒绝访问。验收：未许可的用途不能使用数据。",
+      "source_execution_expression": "M01",
+      "candidate_owner_modules": [
+        "M01"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "SUBJECT_RELATION_AUTHORIZATION",
+      "candidate_input_fields": [
+        "subject_id",
+        "consent_scopes[]",
+        "purpose",
+        "consent_version"
+      ],
+      "candidate_event": "ConsentChecked",
+      "business_idempotency_key": "subject_id+purpose+consent_epoch",
+      "negative_assertion": "撤权/过期拒绝，历史授权快照不可替代当前查验",
+      "completion_evidence": "权威对象/事件 ConsentChecked + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "授权不符只提供通用内容；不得查询不存在权限的用户档案",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-002",
+        "P1A-012"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-02.a04",
+      "title": "确定最小必要的可读取资料",
+      "source_node": "F01-02",
+      "source_detail": "触发：授权通过；执行：M01／M02；输入：subject_id、consent scope；输出：AuthorizedFactRefs。\n失败/分支：拒绝跨主体/跨用途数据。验收：只返回当前任务范围内的引用。",
+      "source_execution_expression": "M01／M02",
+      "candidate_owner_modules": [
+        "M01",
+        "M02"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "SUBJECT_RELATION_AUTHORIZATION",
+      "candidate_input_fields": [
+        "subject_id",
+        "allowed_fields[]",
+        "least_privilege_ref"
+      ],
+      "candidate_event": "AuthorizedFactsScoped",
+      "business_idempotency_key": "subject_id+purpose+field_scope_hash",
+      "negative_assertion": "返回字段最小化；跨主体读取次数为0",
+      "completion_evidence": "权威对象/事件 AuthorizedFactsScoped + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "授权不符只提供通用内容；不得查询不存在权限的用户档案",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-002"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-02.a05",
+      "title": "将授权判定写入审计并交接",
+      "source_node": "F01-02",
+      "source_detail": "触发：身份/授权已判定；执行：M01／M04；输入：判定证据、版本；输出：AuthAudit及HandoffReceipt。\n失败/分支：失败时不给出“已授权”假象。验收：授权判断和交接都可回查。",
+      "source_execution_expression": "M01／M04",
+      "candidate_owner_modules": [
+        "M01",
+        "M04"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "SUBJECT_RELATION_AUTHORIZATION",
+      "candidate_input_fields": [
+        "auth_decision_ref",
+        "handoff_version"
+      ],
+      "candidate_event": "AuthHandoffCommitted",
+      "business_idempotency_key": "request_id+handoff_version",
+      "negative_assertion": "授权记录及交接回执至少一致，否则不得宣称可继续",
+      "completion_evidence": "权威对象/事件 AuthHandoffCommitted + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "授权不符只提供通用内容；不得查询不存在权限的用户档案",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-002",
+        "P1A-012"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-03.a01",
+      "title": "抽取当前问题集而非默认问卷",
+      "source_node": "F01-03",
+      "source_detail": "触发：有GoalDraft；执行：A02／M04；输入：目标、当前候选事实；输出：ProblemSetDraft。\n失败/分支：目标仍未明确返回F01-01。验收：无目标不强制问病史。",
+      "source_execution_expression": "A02／M04",
+      "candidate_owner_modules": [
+        "M04"
+      ],
+      "candidate_agents_or_components": [
+        "A02"
+      ],
+      "action_family_candidate": "MINIMUM_INFORMATION_REQUIREMENTS",
+      "candidate_input_fields": [
+        "goal_ref",
+        "scope_version",
+        "observed_unknowns"
+      ],
+      "candidate_event": "ProblemSetProposed",
+      "business_idempotency_key": "goal_ref+snapshot_version",
+      "negative_assertion": "只有“你好”不触发病史问卷",
+      "completion_evidence": "权威对象/事件 ProblemSetProposed + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "风险关键字段缺失只阻断依赖该字段的可执行个性化任务",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-001",
+        "P1A-003"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-03.a02",
+      "title": "读取已授权健康事实引用",
+      "source_node": "F01-03",
+      "source_detail": "触发：授权有效且已有档案；执行：M02／M04；输入：AuthorizedFactRefs；输出：FactSnapshotReferences。\n失败/分支：资料不可得返回UNKNOWN。验收：不重复询问可复用且有效的事实。",
+      "source_execution_expression": "M02／M04",
+      "candidate_owner_modules": [
+        "M02",
+        "M04"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "MINIMUM_INFORMATION_REQUIREMENTS",
+      "candidate_input_fields": [
+        "authorized_fact_refs",
+        "valid_at",
+        "quality_flags"
+      ],
+      "candidate_event": "FactsSnapshotRead",
+      "business_idempotency_key": "snapshot_id",
+      "negative_assertion": "无授权或过期不借缓存绕行",
+      "completion_evidence": "权威对象/事件 FactsSnapshotRead + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "风险关键字段缺失只阻断依赖该字段的可执行个性化任务",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-002"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-03.a03",
+      "title": "标注必需、可选、暂不需要字段",
+      "source_node": "F01-03",
+      "source_detail": "触发：问题集已生成；执行：PAI／M08；输入：目标、风险规则、现有事实；输出：RequiredFieldSet。\n失败/分支：不确定则标记依赖阻断。验收：特殊人群必要安全信息优先。",
+      "source_execution_expression": "PAI／M08",
+      "candidate_owner_modules": [
+        "M08"
+      ],
+      "candidate_agents_or_components": [
+        "PAI"
+      ],
+      "action_family_candidate": "MINIMUM_INFORMATION_REQUIREMENTS",
+      "candidate_input_fields": [
+        "goal_ref",
+        "required_field_specs",
+        "ruleset_version"
+      ],
+      "candidate_event": "RequiredFieldsClassified",
+      "business_idempotency_key": "goal_ref+ruleset_version+snapshot_version",
+      "negative_assertion": "缺失过敏信息不默认无过敏",
+      "completion_evidence": "权威对象/事件 RequiredFieldsClassified + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "风险关键字段缺失只阻断依赖该字段的可执行个性化任务",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-003",
+        "P1A-004"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-03.a04",
+      "title": "计算追问优先级",
+      "source_node": "F01-03",
+      "source_detail": "触发：存在多个信息缺口；执行：PAI；输入：安全影响、信息增益、回答负担；输出：ranked_field_gaps。\n失败/分支：不依据模型打分越过硬安全规则。验收：安全前置约束有最高优先级。",
+      "source_execution_expression": "PAI",
+      "candidate_owner_modules": [],
+      "candidate_agents_or_components": [
+        "PAI"
+      ],
+      "action_family_candidate": "MINIMUM_INFORMATION_REQUIREMENTS",
+      "candidate_input_fields": [
+        "gap_candidates",
+        "hard_dependencies",
+        "question_budget"
+      ],
+      "candidate_event": "QuestionPriorityComputed",
+      "business_idempotency_key": "problem_set_version",
+      "negative_assertion": "不得把模型评分凌驾于风险规则",
+      "completion_evidence": "权威对象/事件 QuestionPriorityComputed + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "风险关键字段缺失只阻断依赖该字段的可执行个性化任务",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-003"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-03.a05",
+      "title": "记录最小信息集版本",
+      "source_node": "F01-03",
+      "source_detail": "触发：候选字段集有效；执行：M04；输入：RequiredFieldSet；输出：ProblemSetVersion。\n失败/分支：写入失败不得启用下游任务。验收：新目标会触发重算并保留旧版本。",
+      "source_execution_expression": "M04",
+      "candidate_owner_modules": [
+        "M04"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "MINIMUM_INFORMATION_REQUIREMENTS",
+      "candidate_input_fields": [
+        "required_fields_hash",
+        "expected_task_version"
+      ],
+      "candidate_event": "ProblemSetVersionCommitted",
+      "business_idempotency_key": "task_id+problem_revision",
+      "negative_assertion": "新目标产生新版本，不覆盖旧证据",
+      "completion_evidence": "权威对象/事件 ProblemSetVersionCommitted + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "风险关键字段缺失只阻断依赖该字段的可执行个性化任务",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-003",
+        "P1A-011"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-04.a01",
+      "title": "选一个关键问题并说明用途",
+      "source_node": "F01-04",
+      "source_detail": "触发：待补充字段存在；执行：PAI／A01；输入：ranked_field_gaps；输出：ClarificationQuestion。\n失败/分支：用户明显疲劳则降频。验收：问题与当前任务直接相关。",
+      "source_execution_expression": "PAI／A01",
+      "candidate_owner_modules": [],
+      "candidate_agents_or_components": [
+        "PAI",
+        "A01"
+      ],
+      "action_family_candidate": "DYNAMIC_CLARIFICATION_AND_WAIT",
+      "candidate_input_fields": [
+        "question_purpose",
+        "field_codes[]",
+        "question_budget"
+      ],
+      "candidate_event": "ClarificationRequested",
+      "business_idempotency_key": "task_id+question_purpose+problem_version",
+      "negative_assertion": "不重复询问已核实且有效的信息",
+      "completion_evidence": "权威对象/事件 ClarificationRequested + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "用户疲劳、超时、拒答时等待/降级，不能无限重复追问",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-003"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-04.a02",
+      "title": "捕获回答/跳过/拒绝/无响应",
+      "source_node": "F01-04",
+      "source_detail": "触发：用户下一事件到达或超时；执行：A01／M04；输入：answer_event；输出：AnswerOutcome。\n失败/分支：超时记NO_RESPONSE不补造答案。验收：UNKNOWN、DECLINED、NO_RESPONSE相互区分。",
+      "source_execution_expression": "A01／M04",
+      "candidate_owner_modules": [
+        "M04"
+      ],
+      "candidate_agents_or_components": [
+        "A01"
+      ],
+      "action_family_candidate": "DYNAMIC_CLARIFICATION_AND_WAIT",
+      "candidate_input_fields": [
+        "question_id",
+        "answer_event_id",
+        "answer_outcome"
+      ],
+      "candidate_event": "ClarificationOutcomeRecorded",
+      "business_idempotency_key": "question_id+answer_event_id",
+      "negative_assertion": "NO_RESPONSE、DECLINED、UNKNOWN语义分离",
+      "completion_evidence": "权威对象/事件 ClarificationOutcomeRecorded + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "用户疲劳、超时、拒答时等待/降级，不能无限重复追问",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-004"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-04.a03",
+      "title": "对回答建立上下文关联",
+      "source_node": "F01-04",
+      "source_detail": "触发：用户回答与问题可对应；执行：M04；输入：question_id、answer_id；输出：LinkedAnswer。\n失败/分支：答非所问时保持待澄清。验收：不把新问题误写为旧问题答案。",
+      "source_execution_expression": "M04",
+      "candidate_owner_modules": [
+        "M04"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "DYNAMIC_CLARIFICATION_AND_WAIT",
+      "candidate_input_fields": [
+        "question_id",
+        "answer_event_id",
+        "task_version"
+      ],
+      "candidate_event": "ClarificationAnswerLinked",
+      "business_idempotency_key": "question_id+answer_event_id",
+      "negative_assertion": "用户新问题不得错链旧question_id",
+      "completion_evidence": "权威对象/事件 ClarificationAnswerLinked + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "用户疲劳、超时、拒答时等待/降级，不能无限重复追问",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-003",
+        "P1A-004"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-04.a04",
+      "title": "决定继续、停止或人工交接",
+      "source_node": "F01-04",
+      "source_detail": "触发：已更新回答状态；执行：PAI／M04；输入：预算、用户意愿、风险；输出：NextQuestionDecision。\n失败/分支：超预算暂停/降级/服务人员接管。验收：退出有明确理由而非无休止追问。",
+      "source_execution_expression": "PAI／M04",
+      "candidate_owner_modules": [
+        "M04"
+      ],
+      "candidate_agents_or_components": [
+        "PAI"
+      ],
+      "action_family_candidate": "DYNAMIC_CLARIFICATION_AND_WAIT",
+      "candidate_input_fields": [
+        "remaining_budget",
+        "fatigue_flags",
+        "unresolved_gaps"
+      ],
+      "candidate_event": "QuestionCycleDecided",
+      "business_idempotency_key": "task_id+question_round",
+      "negative_assertion": "不能无限循环；超预算进入WAIT/GENERAL",
+      "completion_evidence": "权威对象/事件 QuestionCycleDecided + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "用户疲劳、超时、拒答时等待/降级，不能无限重复追问",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-005",
+        "P1A-012"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-04.a05",
+      "title": "保存交互检查点",
+      "source_node": "F01-04",
+      "source_detail": "触发：回合结束或中断；执行：M04／M03；输入：task_state、未答问题、版本；输出：Checkpoint。\n失败/分支：写入失败可检测/重试。验收：重进会话不重问已确认字段。",
+      "source_execution_expression": "M04／M03",
+      "candidate_owner_modules": [
+        "M04",
+        "M03"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "DYNAMIC_CLARIFICATION_AND_WAIT",
+      "candidate_input_fields": [
+        "checkpoint_version",
+        "pending_questions[]",
+        "consent_epoch"
+      ],
+      "candidate_event": "TaskCheckpointCommitted",
+      "business_idempotency_key": "task_id+checkpoint_version",
+      "negative_assertion": "退出后恢复不可重复提问或跳过再授权",
+      "completion_evidence": "权威对象/事件 TaskCheckpointCommitted + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "用户疲劳、超时、拒答时等待/降级，不能无限重复追问",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-011",
+        "P1A-012"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-05.a01",
+      "title": "提取用户表达中的最小语义单元",
+      "source_node": "F01-05",
+      "source_detail": "触发：收到Answer或附件文本；执行：A01／HFG；输入：原句、引用跨度；输出：CandidateStatements。\n失败/分支：无法识别保留原句+UNKNOWN。验收：一个句子可拆出多个不混淆的陈述。",
+      "source_execution_expression": "A01／HFG",
+      "candidate_owner_modules": [
+        "HFG"
+      ],
+      "candidate_agents_or_components": [
+        "A01"
+      ],
+      "action_family_candidate": "STATEMENT_CLASSIFICATION_AND_PROPOSAL",
+      "candidate_input_fields": [
+        "answer_event_id",
+        "source_text",
+        "span_ranges"
+      ],
+      "candidate_event": "StatementsExtracted",
+      "business_idempotency_key": "answer_event_id+span_hash",
+      "negative_assertion": "多事实一句话须拆条，并保留原文位置",
+      "completion_evidence": "权威对象/事件 StatementsExtracted + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "句子含多个主体或单位不明时待核验，不能静默归一",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-004",
+        "P1A-008"
+      ],
+      "candidate_execution_contract_refs": [
+        "INTAKE_EXTRACTION"
+      ],
+      "mapping_status": "CANDIDATE_MATCH_OWNER_REVIEW_REQUIRED",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-05.a02",
+      "title": "分类陈述并标注来源可信等级",
+      "source_node": "F01-05",
+      "source_detail": "触发：候选句存在；执行：HFG；输入：CandidateStatements、来源；输出：Fact／Preference／Goal／Hypothesis等。\n失败/分支：推测不得默认为既有事实。验收：“可能过敏”仅为待核验候选。",
+      "source_execution_expression": "HFG",
+      "candidate_owner_modules": [
+        "HFG"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "STATEMENT_CLASSIFICATION_AND_PROPOSAL",
+      "candidate_input_fields": [
+        "statement_kind",
+        "evidence_type",
+        "certainty"
+      ],
+      "candidate_event": "StatementClassified",
+      "business_idempotency_key": "statement_id+classifier_version",
+      "negative_assertion": "“可能”“怀疑”不能记录为确诊",
+      "completion_evidence": "权威对象/事件 StatementClassified + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "句子含多个主体或单位不明时待核验，不能静默归一",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-004",
+        "P1A-008"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-05.a03",
+      "title": "判定时间、单位、主体和否定关系",
+      "source_node": "F01-05",
+      "source_detail": "触发：分类完成；执行：HFG；输入：原句及上下文；输出：NormalizedCandidate。\n失败/分支：单位/时间缺失进入待核验。验收：不把“曾经”写成“现在”。",
+      "source_execution_expression": "HFG",
+      "candidate_owner_modules": [
+        "HFG"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "STATEMENT_CLASSIFICATION_AND_PROPOSAL",
+      "candidate_input_fields": [
+        "event_time?",
+        "unit?",
+        "negation",
+        "subject_ref"
+      ],
+      "candidate_event": "StatementNormalized",
+      "business_idempotency_key": "statement_id+normalizer_version",
+      "negative_assertion": "既往用药不可当成现用药；缺单位标待核实",
+      "completion_evidence": "权威对象/事件 StatementNormalized + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "句子含多个主体或单位不明时待核验，不能静默归一",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-004",
+        "P1A-008"
+      ],
+      "candidate_execution_contract_refs": [
+        "TERM_ALIGNMENT"
+      ],
+      "mapping_status": "CANDIDATE_MATCH_OWNER_REVIEW_REQUIRED",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-05.a04",
+      "title": "为正式写入生成提案",
+      "source_node": "F01-05",
+      "source_detail": "触发：候选符合写入用途；执行：HFG；输入：NormalizedCandidate、授权；输出：FactWriteProposal。\n失败/分支：授权不足拒绝提交。验收：提案含来源、状态、subject、purpose。",
+      "source_execution_expression": "HFG",
+      "candidate_owner_modules": [
+        "HFG"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "STATEMENT_CLASSIFICATION_AND_PROPOSAL",
+      "candidate_input_fields": [
+        "subject_id",
+        "purpose",
+        "source_ref",
+        "candidate_value"
+      ],
+      "candidate_event": "FactWriteProposed",
+      "business_idempotency_key": "subject_id+source_event_id+fact_type+span",
+      "negative_assertion": "重复回复/工具重试不产生重复提案",
+      "completion_evidence": "权威对象/事件 FactWriteProposed + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "句子含多个主体或单位不明时待核验，不能静默归一",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-006",
+        "P1A-012"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-05.a05",
+      "title": "将非正式偏好交正确存储路径",
+      "source_node": "F01-05",
+      "source_detail": "触发：用户表达目标或偏好；执行：HFG／M02／M03；输入：PreferenceProposal；输出：PreferenceRecord或摘要候选。\n失败/分支：不能把摘要当权威健康事实。验收：正式偏好权威在M02，M03存派生摘要。",
+      "source_execution_expression": "HFG／M02／M03",
+      "candidate_owner_modules": [
+        "HFG",
+        "M02",
+        "M03"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "STATEMENT_CLASSIFICATION_AND_PROPOSAL",
+      "candidate_input_fields": [
+        "preference_type",
+        "effective_time",
+        "storage_scope"
+      ],
+      "candidate_event": "PreferenceRouted",
+      "business_idempotency_key": "source_event_id+preference_key",
+      "negative_assertion": "M03摘要不能当正式偏好权威",
+      "completion_evidence": "权威对象/事件 PreferenceRouted + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "句子含多个主体或单位不明时待核验，不能静默归一",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-004"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-06.a01",
+      "title": "校验事实写入门禁",
+      "source_node": "F01-06",
+      "source_detail": "触发：收到FactWriteProposal；执行：M02；输入：授权、主体、时间、来源、单位；输出：ValidationDecision。\n失败/分支：不合格返回拒绝码。验收：未授权/无主体拒绝且无档案副作用。",
+      "source_execution_expression": "M02",
+      "candidate_owner_modules": [
+        "M02"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "HEALTH_FACT_GOVERNANCE",
+      "candidate_input_fields": [
+        "fact_proposal_ref",
+        "consent_epoch",
+        "expected_subject"
+      ],
+      "candidate_event": "FactGateEvaluated",
+      "business_idempotency_key": "fact_proposal_id",
+      "negative_assertion": "授权撤回后无提交写入",
+      "completion_evidence": "权威对象/事件 FactGateEvaluated + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "并发版本冲突拒绝旧写入；异步摘要失败可重试但不得回滚已提交事实",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-002",
+        "P1A-008"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-06.a02",
+      "title": "与已有记录做去重及冲突识别",
+      "source_node": "F01-06",
+      "source_detail": "触发：校验通过；执行：M02；输入：提案与当前事实版本；输出：DedupConflictDecision。\n失败/分支：关键冲突进入CONFLICT状态。验收：矛盾事实并存保留原始值。",
+      "source_execution_expression": "M02",
+      "candidate_owner_modules": [
+        "M02"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "HEALTH_FACT_GOVERNANCE",
+      "candidate_input_fields": [
+        "fact_type",
+        "source_ref",
+        "fact_version",
+        "normalized_value"
+      ],
+      "candidate_event": "FactConflictChecked",
+      "business_idempotency_key": "subject_id+fact_type+event_time+source",
+      "negative_assertion": "相同事件去重，冲突并存且依赖任务被阻断",
+      "completion_evidence": "权威对象/事件 FactConflictChecked + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "并发版本冲突拒绝旧写入；异步摘要失败可重试但不得回滚已提交事实",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-006",
+        "P1A-008"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-06.a03",
+      "title": "执行带版本的原子化写入",
+      "source_node": "F01-06",
+      "source_detail": "触发：允许新增/更正；执行：M02；输入：事实提案、expected_version；输出：FactVersion、audit_id。\n失败/分支：版本冲突重试/转人工核验。验收：无静默覆盖；并发更新可追溯。",
+      "source_execution_expression": "M02",
+      "candidate_owner_modules": [
+        "M02"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "HEALTH_FACT_GOVERNANCE",
+      "candidate_input_fields": [
+        "expected_version",
+        "write_decision",
+        "audit_context"
+      ],
+      "candidate_event": "FactVersionCommitted",
+      "business_idempotency_key": "fact_proposal_id+expected_version",
+      "negative_assertion": "并发写入不静默覆盖，CAS冲突应重读",
+      "completion_evidence": "权威对象/事件 FactVersionCommitted + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "并发版本冲突拒绝旧写入；异步摘要失败可重试但不得回滚已提交事实",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-006",
+        "P1A-008"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-06.a04",
+      "title": "广播事实变更并更新派生摘要",
+      "source_node": "F01-06",
+      "source_detail": "触发：M02提交成功；执行：M02／M03／M04；输入：FactCommitted事件；输出：SummaryRefreshEvent、TaskDirtyFlag。\n失败/分支：派生写入失败进入重试队列。验收：正式事实不依赖摘要成功才成立。",
+      "source_execution_expression": "M02／M03／M04",
+      "candidate_owner_modules": [
+        "M02",
+        "M03",
+        "M04"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "HEALTH_FACT_GOVERNANCE",
+      "candidate_input_fields": [
+        "fact_version_id",
+        "change_event_id",
+        "affected_task_ids"
+      ],
+      "candidate_event": "FactChangedPublished",
+      "business_idempotency_key": "outbox_event_id",
+      "negative_assertion": "Outbox重复投递不能多次重规划",
+      "completion_evidence": "权威对象/事件 FactChangedPublished + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "并发版本冲突拒绝旧写入；异步摘要失败可重试但不得回滚已提交事实",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-006",
+        "P1A-012"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-06.a05",
+      "title": "记录写入决定与冲突处理",
+      "source_node": "F01-06",
+      "source_detail": "触发：任何写入结果；执行：HFG／M02；输入：FactWriteDecision；输出：WriteAudit及用户可见状态。\n失败/分支：失败不宣称“已保存”。验收：每个提案可回溯接受/拒绝/待核验。",
+      "source_execution_expression": "HFG／M02",
+      "candidate_owner_modules": [
+        "HFG",
+        "M02"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "HEALTH_FACT_GOVERNANCE",
+      "candidate_input_fields": [
+        "proposal_id",
+        "decision",
+        "reason_code",
+        "audit_ref"
+      ],
+      "candidate_event": "FactWriteDecisionRecorded",
+      "business_idempotency_key": "proposal_id",
+      "negative_assertion": "拒绝、冲突、待核验均有可回查结果",
+      "completion_evidence": "权威对象/事件 FactWriteDecisionRecorded + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "并发版本冲突拒绝旧写入；异步摘要失败可重试但不得回滚已提交事实",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-006"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-07.a01",
+      "title": "汇总风险评估输入与缺失",
+      "source_node": "F01-07",
+      "source_detail": "触发：最小信息集已有结果；执行：A02／M08；输入：已授权事实、未知项、症状线索；输出：RiskInputSnapshot。\n失败/分支：关键缺失保持不确定。验收：只引用可核验的信息和当前陈述。",
+      "source_execution_expression": "A02／M08",
+      "candidate_owner_modules": [
+        "M08"
+      ],
+      "candidate_agents_or_components": [
+        "A02"
+      ],
+      "action_family_candidate": "SAFETY_AND_SPECIAL_POPULATION_GATE",
+      "candidate_input_fields": [
+        "snapshot_ref",
+        "unknowns[]",
+        "conflicts[]",
+        "observed_signals[]"
+      ],
+      "candidate_event": "RiskInputSnapshotBuilt",
+      "business_idempotency_key": "task_id+snapshot_version",
+      "negative_assertion": "仅作自述风险识别，不自动推断疾病",
+      "completion_evidence": "权威对象/事件 RiskInputSnapshotBuilt + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "评估器故障时阻断受影响个性化行动；不能因规则不可用放行",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-008",
+        "P1A-009"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-07.a02",
+      "title": "运行确定性安全检查",
+      "source_node": "F01-07",
+      "source_detail": "触发：进入评估节点；执行：M08／M17；输入：风险输入、规则版本；输出：RuleHits。\n失败/分支：规则异常默认阻断相关执行建议。验收：急症信号不能被语言模型覆盖。",
+      "source_execution_expression": "M08／M17",
+      "candidate_owner_modules": [
+        "M08",
+        "M17"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "SAFETY_AND_SPECIAL_POPULATION_GATE",
+      "candidate_input_fields": [
+        "rule_set_version",
+        "input_snapshot_hash",
+        "action_scope"
+      ],
+      "candidate_event": "SafetyRulesEvaluated",
+      "business_idempotency_key": "snapshot_hash+ruleset_version+scope",
+      "negative_assertion": "规则引擎不可用不能默许正式执行",
+      "completion_evidence": "权威对象/事件 SafetyRulesEvaluated + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "评估器故障时阻断受影响个性化行动；不能因规则不可用放行",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-005",
+        "P1A-009"
+      ],
+      "candidate_execution_contract_refs": [
+        "RED_FLAG_SCREEN"
+      ],
+      "mapping_status": "CANDIDATE_MATCH_OWNER_REVIEW_REQUIRED",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-07.a03",
+      "title": "判断特殊人群路由",
+      "source_node": "F01-07",
+      "source_detail": "触发：包含年龄/孕产/慢病/多药等；执行：M08；输入：PopulationFlags；输出：G0-G3候选、专科审核需求。\n失败/分支：证据不足上调审核需求但不伪诊断。验收：儿童孕产复杂慢病等不被一刀切排除。",
+      "source_execution_expression": "M08",
+      "candidate_owner_modules": [
+        "M08"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "SAFETY_AND_SPECIAL_POPULATION_GATE",
+      "candidate_input_fields": [
+        "population_tags[]",
+        "readiness",
+        "risk_tier",
+        "review_need"
+      ],
+      "candidate_event": "PopulationRouteEvaluated",
+      "business_idempotency_key": "task_id+risk_version",
+      "negative_assertion": "特殊人群可接入，不等于可无审核执行",
+      "completion_evidence": "权威对象/事件 PopulationRouteEvaluated + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "评估器故障时阻断受影响个性化行动；不能因规则不可用放行",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-009",
+        "P1A-010"
+      ],
+      "candidate_execution_contract_refs": [
+        "POPULATION_GATE"
+      ],
+      "mapping_status": "CANDIDATE_MATCH_OWNER_REVIEW_REQUIRED",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-07.a04",
+      "title": "触发急症提示或转交人工审核",
+      "source_node": "F01-07",
+      "source_detail": "触发：触发重大安全风险；执行：M17／A01；输入：RuleHits、审核可用性；输出：EscalationDecision。\n失败/分支：无人可审时挂起，不自动放行。验收：必要时明确建议及时就医。",
+      "source_execution_expression": "M17／A01",
+      "candidate_owner_modules": [
+        "M17"
+      ],
+      "candidate_agents_or_components": [
+        "A01"
+      ],
+      "action_family_candidate": "SAFETY_AND_SPECIAL_POPULATION_GATE",
+      "candidate_input_fields": [
+        "rule_hits",
+        "emergency_signal",
+        "available_reviewers"
+      ],
+      "candidate_event": "SafetyEscalationCreated",
+      "business_idempotency_key": "risk_assessment_id+escalation_type",
+      "negative_assertion": "疑似紧急情况先给及时就医指引，不等待常规审核",
+      "completion_evidence": "权威对象/事件 SafetyEscalationCreated + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "评估器故障时阻断受影响个性化行动；不能因规则不可用放行",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-009",
+        "P1A-010"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-07.a05",
+      "title": "固化评估版本与路径",
+      "source_node": "F01-07",
+      "source_detail": "触发：路由已确定；执行：M08／M04；输入：RiskInputSnapshot、rule_version；输出：PopulationRiskAssessment。\n失败/分支：持久化失败不继续T1。验收：风险轨迹可被专业人员复核。",
+      "source_execution_expression": "M08／M04",
+      "candidate_owner_modules": [
+        "M08",
+        "M04"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "SAFETY_AND_SPECIAL_POPULATION_GATE",
+      "candidate_input_fields": [
+        "assessment_hash",
+        "rule_version",
+        "snapshot_version"
+      ],
+      "candidate_event": "RiskAssessmentCommitted",
+      "business_idempotency_key": "task_id+assessment_hash",
+      "negative_assertion": "无审计版本不得进入正式下一步",
+      "completion_evidence": "权威对象/事件 RiskAssessmentCommitted + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "评估器故障时阻断受影响个性化行动；不能因规则不可用放行",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-010",
+        "P1A-011"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-08.a01",
+      "title": "选择T0允许显示的信息边界",
+      "source_node": "F01-08",
+      "source_detail": "触发：准备首次反馈；执行：M14／M04；输入：risk、entitlement、known/unknown；输出：T0ContentPolicy。\n失败/分支：权限不满足仅通用信息。验收：未审核个性化方案不被呈现为已生效。",
+      "source_execution_expression": "M14／M04",
+      "candidate_owner_modules": [
+        "M14",
+        "M04"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "GENERAL_FEEDBACK_AND_DELIVERY",
+      "candidate_input_fields": [
+        "content_class",
+        "risk_route",
+        "consent_scope"
+      ],
+      "candidate_event": "T0PolicySelected",
+      "business_idempotency_key": "task_id+content_policy_version",
+      "negative_assertion": "匿名只能通用教育，正式T1建议禁止显示",
+      "completion_evidence": "权威对象/事件 T0PolicySelected + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "内容检测失败只输出安全的降级答复；送达失败不得标记已送达",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-001"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-08.a02",
+      "title": "生成可溯源的已知/未知摘要",
+      "source_node": "F01-08",
+      "source_detail": "触发：T0边界已判定；执行：A01／M14；输入：事实引用与状态；输出：SummaryPreview。\n失败/分支：无资料不得编造健康画像。验收：摘要明确“已知”“待确认”。",
+      "source_execution_expression": "A01／M14",
+      "candidate_owner_modules": [
+        "M14"
+      ],
+      "candidate_agents_or_components": [
+        "A01"
+      ],
+      "action_family_candidate": "GENERAL_FEEDBACK_AND_DELIVERY",
+      "candidate_input_fields": [
+        "known_fact_refs[]",
+        "unknown_fields[]",
+        "source_labels"
+      ],
+      "candidate_event": "T0SummaryBuilt",
+      "business_idempotency_key": "task_id+snapshot_version",
+      "negative_assertion": "空档案不可生成“精准健康画像”",
+      "completion_evidence": "权威对象/事件 T0SummaryBuilt + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "内容检测失败只输出安全的降级答复；送达失败不得标记已送达",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-001",
+        "P1A-004"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-08.a03",
+      "title": "给出通用建议与下一步选项",
+      "source_node": "F01-08",
+      "source_detail": "触发：低风险或安全路由完成；执行：A01；输入：summary、intent、risk；输出：T0 Preview。\n失败/分支：高风险优先安全提示。验收：普通问候只输出欢迎和可选方向。",
+      "source_execution_expression": "A01",
+      "candidate_owner_modules": [],
+      "candidate_agents_or_components": [
+        "A01"
+      ],
+      "action_family_candidate": "GENERAL_FEEDBACK_AND_DELIVERY",
+      "candidate_input_fields": [
+        "allowed_options[]",
+        "user_goal",
+        "next_action_reason"
+      ],
+      "candidate_event": "T0DraftBuilt",
+      "business_idempotency_key": "preview_policy_hash",
+      "negative_assertion": "一般建议不暗含疾病诊断",
+      "completion_evidence": "权威对象/事件 T0DraftBuilt + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "内容检测失败只输出安全的降级答复；送达失败不得标记已送达",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-001"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-08.a04",
+      "title": "执行发布前内容安全拦截",
+      "source_node": "F01-08",
+      "source_detail": "触发：T0草稿形成；执行：M17／M14；输入：T0 Preview；输出：PreviewSafetyDecision。\n失败/分支：未通过返回安全降级答复。验收：药物、诊断或个体定量执行内容不得越权。",
+      "source_execution_expression": "M17／M14",
+      "candidate_owner_modules": [
+        "M17",
+        "M14"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "GENERAL_FEEDBACK_AND_DELIVERY",
+      "candidate_input_fields": [
+        "draft_ref",
+        "policy_version",
+        "risk_result_ref"
+      ],
+      "candidate_event": "T0SafetyVerified",
+      "business_idempotency_key": "draft_hash+policy_version",
+      "negative_assertion": "拦截未批准的定量个体方案和诊断措辞",
+      "completion_evidence": "权威对象/事件 T0SafetyVerified + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "内容检测失败只输出安全的降级答复；送达失败不得标记已送达",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-009",
+        "P1A-010"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-08.a05",
+      "title": "保存预览版本与显示证据",
+      "source_node": "F01-08",
+      "source_detail": "触发：发布成功；执行：M14／M04；输入：T0 Preview、policy_version；输出：PreviewVersion、delivery_event。\n失败/分支：送达失败可重试且不重复生成副作用。验收：可证明实际展示版本与边界。",
+      "source_execution_expression": "M14／M04",
+      "candidate_owner_modules": [
+        "M14",
+        "M04"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "GENERAL_FEEDBACK_AND_DELIVERY",
+      "candidate_input_fields": [
+        "preview_version",
+        "delivery_channel",
+        "receipt?"
+      ],
+      "candidate_event": "T0DeliveryRecorded",
+      "business_idempotency_key": "preview_version+channel+recipient_ref",
+      "negative_assertion": "发送失败不得标记已读/已完成",
+      "completion_evidence": "权威对象/事件 T0DeliveryRecorded + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "内容检测失败只输出安全的降级答复；送达失败不得标记已送达",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-011"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-09.a01",
+      "title": "识别正式服务与通用服务分支",
+      "source_node": "F01-09",
+      "source_detail": "触发：用户提出T1或付费服务；执行：A01／M04；输入：目标、当前计划级别；输出：ServiceScopeDecision。\n失败/分支：不强制推销。验收：未购买仍能结束T0通用服务。",
+      "source_execution_expression": "A01／M04",
+      "candidate_owner_modules": [
+        "M04"
+      ],
+      "candidate_agents_or_components": [
+        "A01"
+      ],
+      "action_family_candidate": "SERVICE_SCOPE_AND_TASK_LIFECYCLE",
+      "candidate_input_fields": [
+        "service_intent",
+        "scope_version",
+        "channel"
+      ],
+      "candidate_event": "ServiceScopeEvaluated",
+      "business_idempotency_key": "task_id+service_scope_version",
+      "negative_assertion": "不因付费意图跳过身份/安全门禁",
+      "completion_evidence": "权威对象/事件 ServiceScopeEvaluated + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "支付未知交M15A查单；撤权使待执行动作失效；检查点过期不得直接恢复",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-001",
+        "P1A-002"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-09.a02",
+      "title": "核验权益、SKU与服务容量",
+      "source_node": "F01-09",
+      "source_detail": "触发：正式服务前；执行：M15A；输入：Entitlement、SKU版本、Capacity；输出：EntitlementCheck。\n失败/分支：容量未知或SKU未冻结不承诺/收费。验收：购买门禁与健康评估相互独立。",
+      "source_execution_expression": "M15A",
+      "candidate_owner_modules": [
+        "M15A"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "SERVICE_SCOPE_AND_TASK_LIFECYCLE",
+      "candidate_input_fields": [
+        "sku_id?",
+        "sku_version?",
+        "capacity_ref?",
+        "entitlement_ref?"
+      ],
+      "candidate_event": "ServicePreflightChecked",
+      "business_idempotency_key": "subject_id+sku_version+preflight_request",
+      "negative_assertion": "F01只能只读预检；未知产能不承诺服务",
+      "completion_evidence": "权威对象/事件 ServicePreflightChecked + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "支付未知交M15A查单；撤权使待执行动作失效；检查点过期不得直接恢复",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-002"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-09.a03",
+      "title": "明确未购买/已购买/处理中状态",
+      "source_node": "F01-09",
+      "source_detail": "触发：权益判定后；执行：M15A／A01；输入：CheckResult、PaymentState；输出：NextServiceAction。\n失败/分支：支付未知先查单、不得重复扣款。验收：不会把支付成功误当权益发放成功。",
+      "source_execution_expression": "M15A／A01",
+      "candidate_owner_modules": [
+        "M15A"
+      ],
+      "candidate_agents_or_components": [
+        "A01"
+      ],
+      "action_family_candidate": "SERVICE_SCOPE_AND_TASK_LIFECYCLE",
+      "candidate_input_fields": [
+        "order_status",
+        "entitlement_status",
+        "payment_check_ref"
+      ],
+      "candidate_event": "ServiceRouteSelected",
+      "business_idempotency_key": "order_id+service_component",
+      "negative_assertion": "支付未知交M15A查单；F01不自行授予权益",
+      "completion_evidence": "权威对象/事件 ServiceRouteSelected + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "支付未知交M15A查单；撤权使待执行动作失效；检查点过期不得直接恢复",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-012"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-09.a04",
+      "title": "保存任务暂停及恢复检查点",
+      "source_node": "F01-09",
+      "source_detail": "触发：中断、超时、主动暂离；执行：M04／M13／M03；输入：TaskState、PendingQuestion、ConsentVersion；输出：Checkpoint。\n失败/分支：检查点冲突版本化恢复。验收：恢复后能找回尚未解决的缺口。",
+      "source_execution_expression": "M04／M13／M03",
+      "candidate_owner_modules": [
+        "M04",
+        "M13",
+        "M03"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "SERVICE_SCOPE_AND_TASK_LIFECYCLE",
+      "candidate_input_fields": [
+        "task_version",
+        "pending_actions[]",
+        "wake_trigger"
+      ],
+      "candidate_event": "TaskPaused",
+      "business_idempotency_key": "task_id+checkpoint_version",
+      "negative_assertion": "重连重放不重复创建问卷/服务任务",
+      "completion_evidence": "权威对象/事件 TaskPaused + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "支付未知交M15A查单；撤权使待执行动作失效；检查点过期不得直接恢复",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-011",
+        "P1A-012"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-09.a05",
+      "title": "恢复前重新核验授权和重要事实",
+      "source_node": "F01-09",
+      "source_detail": "触发：重进会话/异步恢复；执行：M01／M04／M02；输入：checkpoint、current_consent；输出：ResumeDecision。\n失败/分支：撤权/事实失效则阻断依赖任务。验收：旧检查点不能绕过当前权限。",
+      "source_execution_expression": "M01／M04／M02",
+      "candidate_owner_modules": [
+        "M01",
+        "M04",
+        "M02"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "SERVICE_SCOPE_AND_TASK_LIFECYCLE",
+      "candidate_input_fields": [
+        "checkpoint_ref",
+        "current_consent_epoch",
+        "current_fact_hash"
+      ],
+      "candidate_event": "TaskResumptionEvaluated",
+      "business_idempotency_key": "task_id+resume_attempt_id",
+      "negative_assertion": "恢复时重新校验授权和事实，旧检查点不能穿透撤权",
+      "completion_evidence": "权威对象/事件 TaskResumptionEvaluated + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "支付未知交M15A查单；撤权使待执行动作失效；检查点过期不得直接恢复",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-002",
+        "P1A-011",
+        "P1A-012"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    },
+    {
+      "action_id": "F01-09.a06",
+      "title": "完成F01或交接下一阶段",
+      "source_node": "F01-09",
+      "source_detail": "触发：T0交付/等待/阻断路由确定；执行：M04；输入：TaskState、receipts、audit；输出：F01Closure／HandoffReceipt。\n失败/分支：缺失证据不能标记COMPLETED。验收：完成判定有证据链且接收方确认。",
+      "source_execution_expression": "M04",
+      "candidate_owner_modules": [
+        "M04"
+      ],
+      "candidate_agents_or_components": [],
+      "action_family_candidate": "SERVICE_SCOPE_AND_TASK_LIFECYCLE",
+      "candidate_input_fields": [
+        "closure_reason",
+        "receipts[]",
+        "downstream_scope"
+      ],
+      "candidate_event": "F01ClosedOrHandedOff",
+      "business_idempotency_key": "task_id+handoff_version",
+      "negative_assertion": "缺少交付/等待/阻断证据不得标记成功",
+      "completion_evidence": "权威对象/事件 F01ClosedOrHandedOff + trace_id + 规则/事实版本 + 独立验收断言",
+      "failure_policy": "支付未知交M15A查单；撤权使待执行动作失效；检查点过期不得直接恢复",
+      "source_phase": "CANDIDATE_NOT_APPROVED",
+      "source_implementation_status": "NOT_IMPLEMENTED",
+      "scenario_refs": [
+        "P1A-010",
+        "P1A-011",
+        "P1A-012"
+      ],
+      "candidate_execution_contract_refs": [],
+      "mapping_status": "UNMAPPED_NO_SAFE_EXECUTOR_MATCH",
+      "owner_port_status": "OWNER_REVIEW_REQUIRED",
+      "business_action_registry_ref": null,
+      "approved_executor_release_ref": null,
+      "execution_status": "NOT_RUN",
+      "preservation_check": {
+        "source_id_equals_action_id": true,
+        "source_detail_preserved": true,
+        "candidate_input_fields_preserved": true,
+        "baseline_refs_preserved": true,
+        "owner_approval_status": "OWNER_REVIEW_REQUIRED",
+        "execution_status": "NOT_RUN"
+      }
+    }
+  ]
+}

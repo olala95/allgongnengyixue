@@ -1,0 +1,291 @@
+{
+  "meta": {
+    "artifact_id": "P1E-M03-M07-SINGLESOURCE-FIELD-MAP",
+    "version": "1.1-candidate",
+    "status": "CANDIDATE_FIELD_MAPPING_OWNER_CR_PENDING",
+    "core_schemas_path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_schemas.py",
+    "core_schemas_blob_sha": "476dbdf8fbb4c967eb50750eeb5a0d6594300052",
+    "sql_source_path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/add_m07_m09_m11_m17_sql.py",
+    "sql_source_blob_sha": "a8cc3e8e7fe2314d3bc919129c383c2a8391f469"
+  },
+  "M03": {
+    "M03TrendRequest": {
+      "fields": [
+        "contract_kind",
+        "subject_ref",
+        "purpose",
+        "metric_code",
+        "effective_from",
+        "effective_until",
+        "known_at",
+        "as_of",
+        "mode",
+        "max_points",
+        "m02_read_receipt_ref"
+      ],
+      "constraints": [
+        "effective_until > effective_from",
+        "known_at <= as_of",
+        "max_points 2..500"
+      ],
+      "trusted_context": "tenant_id、authorization_epoch、guard_receipt_ref不在当前DTO；必须由Owner批准的服务端可信上下文承载。"
+    },
+    "M03TrendSummary": {
+      "fields": [
+        "contract_kind",
+        "summary_ref",
+        "subject_ref",
+        "purpose",
+        "m02_read_receipt_ref",
+        "authorization_epoch",
+        "known_at",
+        "as_of",
+        "source_fact_version_refs",
+        "points",
+        "status",
+        "direction_code",
+        "change_rate_decimal",
+        "clinical_significance",
+        "causal_inference",
+        "action_authorization"
+      ],
+      "must_not_add_without_CR": [
+        "source_version_vector"
+      ],
+      "fixed_values": {
+        "clinical_significance": "REQUIRES_M08_RULE_EVAL",
+        "causal_inference": false,
+        "action_authorization": false
+      },
+      "status_enum": [
+        "DESCRIPTIVE_ONLY",
+        "INSUFFICIENT",
+        "NOT_COMPARABLE",
+        "TRUNCATED"
+      ],
+      "source_version_rule": "TrendSummary使用source_fact_version_refs；source_version_vector仅属于PersonProfileProjection。"
+    },
+    "M03TrendPoint": {
+      "fields": [
+        "record_kind",
+        "fact_version_ref",
+        "fact_id",
+        "version_no",
+        "metric_code",
+        "value",
+        "unit",
+        "effective_time",
+        "effective_date",
+        "time_precision",
+        "recorded_time",
+        "sample_context",
+        "decision_eligible",
+        "historical_display_allowed",
+        "current_lifecycle_state"
+      ],
+      "notes": [
+        "fact_version_ref必须属于TrendSummary.source_fact_version_refs。",
+        "effective_time/effective_date与recorded_time分开；time_precision保留UNKNOWN。",
+        "CONFLICT_PENDING/WITHDRAWN/SUPERSEDED不得作为当前决策值。"
+      ]
+    },
+    "M03PersonProfileProjection": {
+      "fields": [
+        "contract_kind",
+        "projection_ref",
+        "mapping_release_ref",
+        "tenant_id",
+        "subject_ref",
+        "purpose",
+        "authorization_epoch",
+        "guard_receipt_ref",
+        "as_of",
+        "known_at",
+        "expires_at",
+        "source_version_vector",
+        "fields",
+        "rebuildable",
+        "writable"
+      ],
+      "fixed_values": {
+        "rebuildable": true,
+        "writable": false
+      },
+      "notes": [
+        "source_version_vector属于PersonProfileProjection。",
+        "expires_at必须晚于as_of；known_at不得晚于as_of。",
+        "逐字段source_ref/source_version_ref与purpose一致。"
+      ]
+    },
+    "M03ProjectedField": {
+      "fields": [
+        "field_code",
+        "source_owner",
+        "source_field_path",
+        "source_ref",
+        "source_version_ref",
+        "fact_version_refs",
+        "value",
+        "reference_values",
+        "unit",
+        "purpose",
+        "freshness",
+        "missing_reason",
+        "transform_code"
+      ],
+      "notes": [
+        "source_owner受现有Literal约束。",
+        "当前值必须有source_ref/source_version_ref；M02字段必须有fact_version_refs。",
+        "missing_reason非空时value和reference_values必须为空。",
+        "age_years必须使用AGE_COMPLETED_YEARS_V1。"
+      ]
+    }
+  },
+  "M07": {
+    "M07FactOperand": {
+      "fields": [
+        "operand_code",
+        "fact_version_id",
+        "normalized_unit"
+      ]
+    },
+    "M07CalculationRequest": {
+      "fields": [
+        "contract_kind",
+        "tenant_id",
+        "subject_person_id",
+        "operator_code",
+        "operator_release_ref",
+        "fact_version_refs",
+        "operand_bindings",
+        "m02_eligibility_receipt_refs",
+        "m08_applicability_receipt_ref",
+        "unit_dictionary_release_ref",
+        "purpose",
+        "as_of",
+        "canonical_input_sha256",
+        "rounding_policy_ref"
+      ],
+      "constraints": [
+        "operand_code不得重复",
+        "operand_bindings中的fact_version_id集合必须与fact_version_refs完全相等",
+        "operator_code必须属于现有Literal枚举",
+        "所有Receipt和Release须回源验真"
+      ]
+    },
+    "M07CalculationReceipt": {
+      "fields": [
+        "contract_kind",
+        "receipt_ref",
+        "tenant_id",
+        "subject_person_id",
+        "operator_code",
+        "operator_release_ref",
+        "input_sha256",
+        "output_sha256",
+        "fact_version_refs",
+        "telemetry_aggregate",
+        "status",
+        "result_decimal",
+        "result_unit",
+        "reason_code",
+        "clinical_interpretation"
+      ],
+      "status_enum": [
+        "PASS",
+        "WAIT_INPUT",
+        "WAIT_RULE",
+        "NOT_APPLICABLE",
+        "FAIL"
+      ],
+      "constraints": [
+        "PASS必须有有限Decimal字符串",
+        "非PASS不得携带result_decimal",
+        "telemetry_aggregate如存在必须与receipt_ref/operator_release_ref/metric/unit/result一致"
+      ],
+      "clinical_interpretation": "REQUIRES_M08_OR_PROFESSIONAL_REVIEW"
+    },
+    "sql_receipt_table": {
+      "ddl": "CREATE TABLE fm_v14.m07_calculation_receipts (\n tenant_id uuid NOT NULL,subject_person_id uuid NOT NULL,receipt_ref uuid NOT NULL,operator_code text NOT NULL,operator_release_ref text NOT NULL,\n idempotency_key text NOT NULL,input_sha256 text NOT NULL CHECK(input_sha256~'^[0-9a-f]{64}$'),output_sha256 text NOT NULL CHECK(output_sha256~'^[0-9a-f]{64}$'),\n unit_dictionary_release_ref text NOT NULL,rounding_policy_ref text NOT NULL,purpose text NOT NULL,\n status text NOT NULL CHECK(status IN ('PASS','WAIT_INPUT','WAIT_RULE','NOT_APPLICABLE','FAIL')),\n result_value numeric(38,12),result_unit text NOT NULL,reason_code text,output_schema_ref text NOT NULL,output_payload jsonb NOT NULL CHECK(jsonb_typeof(output_payload)='object'),\n created_at timestamptz NOT NULL DEFAULT clock_timestamp(),\n PRIMARY KEY(tenant_id,receipt_ref),UNIQUE(tenant_id,receipt_ref,subject_person_id),UNIQUE(tenant_id,subject_person_id,idempotency_key),\n FOREIGN KEY(tenant_id,subject_person_id) REFERENCES fm_v14.m01_subjects,\n CHECK(status='PASS' OR result_value IS NULL)\n);",
+      "columns": [
+        "tenant_id",
+        "subject_person_id",
+        "receipt_ref",
+        "operator_code",
+        "operator_release_ref",
+        "idempotency_key",
+        "input_sha256",
+        "output_sha256",
+        "unit_dictionary_release_ref",
+        "rounding_policy_ref",
+        "purpose",
+        "status",
+        "result_value NUMERIC(38,12)",
+        "result_unit",
+        "reason_code",
+        "output_schema_ref",
+        "output_payload JSONB",
+        "created_at"
+      ],
+      "mapping": [
+        {
+          "dto": "canonical_input_sha256",
+          "sql": "input_sha256",
+          "status": "DIRECT"
+        },
+        {
+          "dto": "output_sha256",
+          "sql": "output_sha256",
+          "status": "DIRECT"
+        },
+        {
+          "dto": "result_decimal",
+          "sql": "result_value NUMERIC(38,12)",
+          "status": "TYPE_ADAPTER_REQUIRED",
+          "rule": "按批准rounding_policy规范化；scale/precision超限拒绝，不静默截断。"
+        },
+        {
+          "dto": "result_unit",
+          "sql": "result_unit",
+          "status": "DIRECT"
+        },
+        {
+          "dto": "telemetry_aggregate",
+          "sql": "output_payload JSONB + output_schema_ref",
+          "status": "OWNER_CONFIRM_REQUIRED"
+        },
+        {
+          "dto": "unit_dictionary_release_ref",
+          "sql": "unit_dictionary_release_ref",
+          "status": "PERSISTED_NOT_IN_RECEIPT_DTO"
+        },
+        {
+          "dto": "rounding_policy_ref",
+          "sql": "rounding_policy_ref",
+          "status": "PERSISTED_NOT_IN_RECEIPT_DTO"
+        },
+        {
+          "dto": "purpose",
+          "sql": "purpose",
+          "status": "PERSISTED_NOT_IN_RECEIPT_DTO"
+        },
+        {
+          "dto": "idempotency_key",
+          "sql": "idempotency_key",
+          "status": "DTO_GAP_OWNER_DECISION_REQUIRED"
+        }
+      ],
+      "idempotency_decision": "当前M07CalculationRequest没有idempotency_key字段，而SQL要求NOT NULL并按tenant+subject唯一。M07 Owner裁决Transport Header/Command承载或CR扩展；冻结同键异Hash行为。",
+      "output_payload_decision": "telemetry_aggregate必须有到output_schema_ref/output_payload的版本化映射；不得丢弃。",
+      "decimal_decision": "NUMERIC(38,12)非任意精度字符串的无损容器；舍入、scale和溢出显式处理。"
+    }
+  },
+  "owner_decisions_required": [
+    "M03 Trend/Profile字段合同及服务端TrustedContext",
+    "M02ReadReceipt/M02EligibilityReceipt签发与生命周期",
+    "M07 idempotency_key承载位置和生成方",
+    "telemetry_aggregate到output_payload映射",
+    "Decimal(38,12)边界、舍入与溢出",
+    "M03/M07 Port ID、Release、CR-032/033和PG16门禁"
+  ]
+}

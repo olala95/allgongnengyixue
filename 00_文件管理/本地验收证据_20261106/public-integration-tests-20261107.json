@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-07",
+  "scope": "LOCAL_PUBLIC_INTEGRATION_AND_SYNTHETIC_CANDIDATES",
+  "python_contract_tests": 627,
+  "gdec_contract_tests": 77,
+  "judge_protocol_fake_api_tests": 6,
+  "m16_cr19_pg16_tests": 18,
+  "m16_cr19_golden_vectors": 37,
+  "m16_cr20_pg16_tests": 19,
+  "all_passed": true,
+  "total_tests": 747,
+  "judge_protocol_real_identity_verified": false,
+  "authoritative_m16_modified": false,
+  "formal_cr_approved": false,
+  "stage_a2_executed": false,
+  "stage_b_executed": false,
+  "remote_ci_for_this_new_commit": "PENDING_UPLOAD",
+  "main_merged": false,
+  "previous_unchanged_linux_runtime_and_packaging_tests": 38,
+  "previous_38_tests_rerun_in_this_round": false,
+  "embedding_scope": "actual guard and SELECT policy on isolated probe; vector/search extensions not tested"
+}

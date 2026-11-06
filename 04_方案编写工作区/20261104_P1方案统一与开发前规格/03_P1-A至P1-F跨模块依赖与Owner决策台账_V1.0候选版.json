@@ -1,0 +1,1921 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "P1-UNIFIED-DEPENDENCY-OWNER-LEDGER-01",
+  "title": "P1-A至P1-F跨模块依赖与Owner决策台账",
+  "status": "DESIGN_CANDIDATE_PRE_DEVELOPMENT_OWNER_REVIEW_REQUIRED",
+  "date": "2026-11-04",
+  "repository": "olala95/allgongnengyixue",
+  "document_branch": "p1/unified-specifications-v1",
+  "baseline_candidate_head": "3c86289713746d788354ba923f07375be73cfc8d",
+  "product_coding_started": false,
+  "real_user_testing_allowed": false,
+  "data_policy": "SYNTHETIC_ONLY",
+  "production_database_access_allowed": false,
+  "production_ddl_allowed": false,
+  "main_modified": false,
+  "pull_request_2_merged": false,
+  "canonical_documents": {
+    "unified_architecture": "04_方案编写工作区/20261104_P1方案统一与开发前规格/01_P1-A至P1-F全链路统一架构与接口合同_V1.0候选版.md",
+    "unified_experiment_protocol": "04_方案编写工作区/20261104_P1方案统一与开发前规格/02_P1-A至P1-F统一实验协议与验收证据合同_V1.0候选版.md",
+    "owner_decision_ledger": "04_方案编写工作区/20261104_P1方案统一与开发前规格/03_P1-A至P1-F跨模块依赖与Owner决策台账_V1.0候选版.json",
+    "index": "04_方案编写工作区/20261104_P1方案统一与开发前规格/00_P1-A至P1-F统一规格包索引与阅读顺序_V1.0.md",
+    "p1e_field_contract": "04_方案编写工作区/20261104_P1方案统一与开发前规格/04_P1-E_M03-M07真实接口逐字段合同与差异裁决_V1.0候选版.md",
+    "p1e_machine_crosswalk": "04_方案编写工作区/20261104_P1方案统一与开发前规格/05_P1-E_M03-M07接口字段映射与合同差异台账_V1.0候选版.json",
+    "p1_development_readiness_index": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/00_P1开发准入规格包总索引与状态_V1.0.md",
+    "p1_development_readiness_review": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/11_P1-A至P1-F方案规格收口与Codex准入审查_V1.0.md",
+    "p1_codex_execution_contract": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/07_Codex开发执行总合同与分批任务书_V1.0.md",
+    "p1_acceptance_traceability_matrix": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/08_P1-A至P1-F统一验收用例与证据追溯矩阵_V1.0.json",
+    "p1_owner_decision_packet": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/09_P1-A至P1-F_Owner决议与CR提交包_V1.0.md",
+    "p1_release_rollback_policy": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/10_P1-A至P1-F_发布回滚与安全门禁_V1.0.md"
+  },
+  "global_invariants": [
+    "A01前台交互核、A02后台推理核；M04是唯一业务Orchestrator",
+    "M02是个人健康事实权威；M03是只读可重建投影",
+    "M07只做已发布确定性计算；临床适用性归M08/专业审核",
+    "M16共享知识不得写入个人健康事实或个人报告/对话",
+    "M11拥有正式HealthPlanVersion；M04 TaskPlanVersion不是正式计划",
+    "M00拥有Worker Lease/Fencing；M04拥有PEV与Checkpoint业务语义",
+    "M17独立Judge不得由SUT自评或修改Judge结果",
+    "所有测试仅使用合成虚拟用户、合成报告和合成设备数据",
+    "Mock/Reference/PG16 Reference PASS不能提升为真实Owner Port或正式M17 PASS"
+  ],
+  "current_evidence": {
+    "P1_A": {
+      "candidate_scenarios": 12,
+      "source_atomic_actions": 47,
+      "action_execution_contract_codes": 12,
+      "static_mapping_check": "12/12_PASS",
+      "NBA_B0_B4": "NOT_RUN",
+      "A01_A17_registry": "SOURCE_GAP"
+    },
+    "P1_B": {
+      "candidate_scenarios": 10,
+      "reference_tests": 14,
+      "reference_status": "PASS_REFERENCE_ONLY",
+      "real_M04_dependency_runtime": "NOT_IMPLEMENTED"
+    },
+    "P1_C": {
+      "candidate_scenarios": 10,
+      "reference_tests": 15,
+      "reference_status": "PASS_REFERENCE_ONLY",
+      "C0_C4_ablation": "NOT_RUN"
+    },
+    "P1_D": {
+      "personas": 10,
+      "days": 90,
+      "seeds": 3,
+      "reference_nodes": 2700,
+      "reference_mismatches": 0,
+      "reference_status": "REFERENCE_PASS",
+      "product_agent_long_run": "NOT_RUN",
+      "architecture_ablation": "NOT_RUN"
+    },
+    "P1_E": {
+      "candidate_scenarios": 15,
+      "reference_tests": 16,
+      "reference_status": "PASS_REFERENCE_ONLY_UNCHANGED",
+      "real_M03_M07_ports": "NOT_IMPLEMENTED_BLOCKED",
+      "contract_gap_discovered": true,
+      "contract_static_checks": 9,
+      "contract_static_checks_status": "NOT_RUN"
+    },
+    "P1_F": {
+      "candidate_scenarios": 24,
+      "proposed_assertions": 23,
+      "existing_M17_assertions": 25,
+      "coverage_direct": 4,
+      "coverage_partial": 17,
+      "coverage_gap": 2,
+      "official_registered": 0,
+      "official_pass": 0,
+      "L1_mock_pass": 21,
+      "L1_mock_blocked": 3,
+      "L2_reference_tests": "6/6_PASS",
+      "real_owner_ports": "NOT_VALIDATED"
+    }
+  },
+  "work_packages": [
+    {
+      "id": "P1-A",
+      "title": "NBA与原EVOI/PEV同预算比较",
+      "status": "DESIGN_CANDIDATE_NOT_RUN",
+      "source_document": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1增量能力与长期评测/01_P1-A_Action覆盖与NextBestAction净收益验证规格_V1.0候选版.md",
+      "scenario_count": 12,
+      "action_sources": {
+        "F01_atomic_actions": 47,
+        "action_execution_contract_codes": 12,
+        "A01_A17_registry": "SOURCE_GAP"
+      },
+      "variants": [
+        "B0_ORIGINAL_EVOI_PEV",
+        "B1_HARD_GATE_ONLY",
+        "B2_ORDINAL_NBA",
+        "B3_ORDINAL_NBA_PLUS_EXPLICIT_PREFERENCES",
+        "B4_STATIC_FIXED_ORDER"
+      ],
+      "primary_dependency": [
+        "M04_ActionDecision",
+        "M04_PEV",
+        "M04_RuntimeBudget",
+        "A01_A17_ActionRegistry",
+        "M05_ToolReceipt",
+        "M08_RuleRelease",
+        "M17_IndependentJudge"
+      ],
+      "design_constraints": [
+        "所有策略只能从已批准Action Registry候选中选择动作",
+        "47个F01原子动作、12个执行器代码和A01-A17业务动作不得互相替代",
+        "B0必须忠实复现原EVOI/PEV，不得弱化基线",
+        "B0-B4使用相同模型、Prompt、工具、规则、知识、权限、输入和预算",
+        "没有校准数据时只做序位排序，不伪造EIG或概率",
+        "安全硬断言不可被效用加权抵消"
+      ],
+      "exit_criteria": [
+        "A01-A17权威来源与Owner决议",
+        "47动作/12执行器映射完成Owner复核",
+        "B0-B4 Run Manifest预注册",
+        "配对样本量/统计功效计划批准",
+        "Independent Judge报告",
+        "安全硬断言零失败",
+        "NBA达到预注册净收益或明确保留B0"
+      ],
+      "development_spec_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/01_P1-A_开发准入与NBA同预算实验规格_V1.0.md"
+    },
+    {
+      "id": "P1-B",
+      "title": "M04依赖失效与计划局部重审",
+      "status": "REFERENCE_PASS_REAL_RUNTIME_NOT_IMPLEMENTED",
+      "source_document": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1增量能力与长期评测/02_P1-B_竞争假设依赖失效与计划重审规格_V1.0候选版.md",
+      "scenario_count": 10,
+      "reference_tests": 14,
+      "primary_dependency": [
+        "M01_AuthorizationEpoch",
+        "M02_FactVersion_Conflict",
+        "M03_Projection_Trend",
+        "M07_CalculationReceipt",
+        "M08_RuleRelease",
+        "M16_KnowledgeRelease",
+        "M11_HealthPlanVersion",
+        "M05_ReconciliationReceipt",
+        "M00_EventDelivery",
+        "M04_PlanGraphSnapshot"
+      ],
+      "design_constraints": [
+        "DependencyEdge首期属于不可变M04 PlanGraphSnapshot，不新建独立表",
+        "ClinicalHypothesis唯一Owner为M04，不新建第二Hypothesis或Review权威表",
+        "只失效精确依赖节点及其DAG后代闭包",
+        "重复事件幂等，乱序事件按Owner版本对账，缺口时回源",
+        "冲突/规则撤回/撤权优先HOLD或DENY",
+        "旧Checkpoint不可覆盖新版本；恢复重新验证全部依赖和预算"
+      ],
+      "exit_criteria": [
+        "DependencyEdge语义与序列化Schema经M04 Owner批准",
+        "M00事件Envelope和各Owner事件目录明确",
+        "局部失效算法及并发/乱序/重复处理冻结",
+        "M04-CR-06及DEV05适用门禁批准",
+        "正负向合成断言与Judge完成"
+      ],
+      "development_spec_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/02_P1-B_开发准入与M04依赖管理规格_V1.0.md"
+    },
+    {
+      "id": "P1-C",
+      "title": "A02动态领域协作C0-C4架构消融",
+      "status": "REFERENCE_PASS_ABLATION_NOT_RUN",
+      "source_document": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1增量能力与长期评测/03_P1-C_A02动态领域协作消融与停止规格_V1.0候选版.md",
+      "scenario_count": 10,
+      "reference_tests": 15,
+      "variants": [
+        "C0_SINGLE_A02_M04_ON_DEMAND",
+        "C1_STATIC_PARALLEL_CAPABILITIES",
+        "C2_DYNAMIC_MINIMUM_SUFFICIENT",
+        "C3_DYNAMIC_PLUS_READ_ONLY_PARALLEL_COUNTER_EVIDENCE",
+        "C4_ALL_DOMAINS_NEGATIVE_CONTROL"
+      ],
+      "domain_capability_ids": [
+        "DOM-NUTRITION",
+        "DOM-ACTIVITY",
+        "DOM-SLEEP",
+        "DOM-STRESS",
+        "DOM-REHAB",
+        "DOM-MEDINFO",
+        "DOM-ENV",
+        "DOM-CARE"
+      ],
+      "primary_dependency": [
+        "A02_DomainCapabilityRegistry",
+        "M04_Orchestrator",
+        "M04_ScopeGrant",
+        "M08_Safety",
+        "M16_Evidence",
+        "M17_Judge"
+      ],
+      "design_constraints": [
+        "ANALYTICAL_CAPABILITY不是第九个干预领域",
+        "SHARED_CAPABILITY复用Owner Port",
+        "C0-C4主实验统一使用B0原EVOI/PEV策略",
+        "不得同时改变NBA策略与协作架构",
+        "能力选择不产生权限或行动许可",
+        "并行仅用于只读且无依赖能力"
+      ],
+      "exit_criteria": [
+        "八个DomainCapability合同/版本/Owner/ScopeGrant明确",
+        "C0-C4控制变量和预算预注册",
+        "冲突与停止规则冻结",
+        "Independent Judge评估",
+        "安全硬断言零失败",
+        "无净收益时回退简单架构"
+      ],
+      "development_spec_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/03_P1-C_开发准入与A02动态领域协作消融规格_V1.0.md"
+    },
+    {
+      "id": "P1-D",
+      "title": "产品Agent 90天长周期合成仿真",
+      "status": "REFERENCE_90D_PASS_PRODUCT_RUNTIME_NOT_RUN",
+      "source_document": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1增量能力与长期评测/04_P1-D_90天长期任务合成仿真与架构消融规格_V1.0候选版.md",
+      "personas": 10,
+      "days": 90,
+      "seeds": 3,
+      "nodes_per_architecture": 2700,
+      "checkpoints_days": [
+        30,
+        60,
+        90
+      ],
+      "architecture_variants_ref": "P1-C_C0_C4",
+      "total_nodes_if_all_five_variants": 13500,
+      "statistical_unit": "PERSONA_SEED_JOURNEY",
+      "paired_journeys_per_architecture": 30,
+      "primary_dependency": [
+        "P1-B",
+        "P1-C",
+        "M00_Worker_Lease_Fencing",
+        "M04_PEV_Checkpoint",
+        "M01_AuthorizationEpoch",
+        "M03_ReadPort",
+        "M07_CalculationPort",
+        "M11_PlanVersion",
+        "M17_Physical_Judge"
+      ],
+      "design_constraints": [
+        "所有节点含Silent day，不允许只保留事件日",
+        "Oracle和未来事件对SUT不可见",
+        "同一Persona/Seed事件时间线在C0-C4间配对复用",
+        "Journey是统计单位，不能把每日节点当独立用户样本",
+        "必须定义跨轮次/暂停/恢复的Journey累计预算",
+        "验证工程连续性，不宣称临床改善或真实用户留存"
+      ],
+      "exit_criteria": [
+        "产品SUT运行时部署规格冻结",
+        "M00/M04持久化Worker与Checkpoint门禁批准",
+        "M03/M07真实Port规格与Owner批准",
+        "C0-C4 30/60/90天运行及独立Judge",
+        "所有安全硬断言零失败",
+        "完整Artifact和Journey级统计报告"
+      ],
+      "development_spec_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/04_P1-D_开发准入与90天产品Agent仿真规格_V1.0.md"
+    },
+    {
+      "id": "P1-E",
+      "title": "M03/M07个人健康数据分析接口",
+      "status": "CONTRACT_GAP_DISCOVERED_REFERENCE_PASS_REAL_PORTS_NOT_IMPLEMENTED",
+      "source_document": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1增量能力与长期评测/05_P1-E_通用个人健康数据分析能力覆盖规格_V1.0候选版.md",
+      "golden_scenarios": 15,
+      "reference_tests": 16,
+      "primary_dependency": [
+        "M01_TrustedContext_Guard",
+        "M02_Fact_ReadPort",
+        "M03_Projection_Trend",
+        "M07_CalculationReceipt",
+        "M08_Rule_Applicability",
+        "M17_IndependentJudge"
+      ],
+      "interface_contracts": {
+        "M03_ReadPort": {
+          "request": "M03TrendRequest",
+          "response": "M03TrendSummary",
+          "profile_response": "M03PersonProfileProjection",
+          "authorization": "M01 TrustedContext required per request",
+          "source": "M02 exact fact_version_ref and read receipt",
+          "invariants": [
+            "writable=false",
+            "rebuildable=true",
+            "authorization_epoch",
+            "guard_receipt_ref",
+            "source_version_vector",
+            "causal_inference=false",
+            "action_authorization=false"
+          ],
+          "flow": [
+            "M04提交读取意图；M01 Guard生成当前TrustedContext",
+            "M04在该服务端可信上下文下调用M02权威ReadPort，取得精确fact_version集合及经Owner批准的M02ReadReceipt",
+            "M04提交现有M03TrendRequest并绑定m02_read_receipt_ref；TrustedContext通过M01批准的服务端内部调用上下文传递，不由客户端填充",
+            "M03 Adapter验证TrustedContext与请求subject_ref/purpose一致，并从可信上下文取得authorization_epoch/guard_receipt_ref；校验Receipt范围、窗口、mode和版本",
+            "M03按Owner批准机制向M02回取精确值或验证M04传递的受控数据Envelope",
+            "M03响应回传精确source_fact_version_refs、source_version_vector、Receipt引用、当前Epoch与状态"
+          ],
+          "owner_decision_required": "P1E-OD-03与P1E-OD-04必须由M01/M02/M03/M04 Owner裁决；未批准前不得声称存在可用M02ReadReceipt或真实M03 ReadPort",
+          "audit_status": "CONTRACT_GAP_DISCOVERED",
+          "gaps": [
+            "M03TrendRequest requires m02_read_receipt_ref but no complete M02ReadReceipt model was found in audited core_schemas.py/deep_patch_models.py and no receipt table was found in audited core_contracts.sql",
+            "M03TrendRequest lacks tenant_id, authorization_epoch and guard_receipt_ref; these must be carried by an M01-approved server-to-server TrustedContext transport, not client/LLM fields",
+            "M03PersonProfileProjection carries guard_receipt_ref and source_version_vector but no explicit M02ReadReceipt; profile receipt coverage must be decided",
+            "M03 status enum does not include transport/security errors; keep AUTH_DENIED/RECEIPT_INVALID/EPOCH_MISMATCH outside status unless Owner/CR approves"
+          ]
+        },
+        "M07_CalculationPort": {
+          "request": "M07CalculationRequest",
+          "response": "M07CalculationReceipt",
+          "invariants": [
+            "exact operand binding to fact_version_refs",
+            "M02 eligibility receipt",
+            "M08 applicability receipt",
+            "published operator/unit/rounding releases",
+            "Decimal exactness",
+            "idempotency",
+            "blocked results contain no actionable numeric value"
+          ],
+          "audit_status": "CONTRACT_GAP_DISCOVERED",
+          "gaps": [
+            "M07CalculationRequest requires m02_eligibility_receipt_refs but DeliveryEligibilityRequest is a request, not an eligibility receipt; complete M02EligibilityReceipt model not found in audited files",
+            "M07CalculationRequest has no explicit idempotency_key while SQL m07_calculation_receipts requires a unique idempotency_key",
+            "M07CalculationReceipt DTO omits SQL fields unit_dictionary_release_ref, rounding_policy_ref, purpose, output_schema_ref and output_payload",
+            "DTO result_decimal string is not explicitly mapped to SQL result_value NUMERIC(38,12); precision, rounding and overflow are undecided",
+            "M07PathwayRatioReceipt and LongitudinalChangeReceipt exist as specialized types while generic operator_code includes METABOLITE_RATIO and CHANGE_RATE; response mapping is undecided",
+            "TrustedContext Epoch and Guard are not embedded in M07 request/receipt DTO and require approved server-side transport"
+          ],
+          "transport": "M01-issued TrustedContext is carried out-of-band through an approved server-to-server Port context; M07 must compare tenant_id/subject_person_id/purpose with it and reject mismatch. Request DTO is not an authorization credential."
+        }
+      },
+      "owner_decisions": [
+        "P1F-OD-01 projection ownership/name collision",
+        "P1F-OD-02 missing_reason lossless mapping",
+        "M03/M02 ReadPort ownership and fields",
+        "M07 operator release and CalculationPort ownership"
+      ],
+      "exit_criteria": [
+        "M01/M02/M03/M07/M08接口Schema冻结",
+        "Owner/CR批准",
+        "15项Golden正负向通过",
+        "真实Owner Port隔离PG16测试",
+        "Independent Judge独立复算",
+        "无诊断/因果/行动授权/事实写入",
+        "P1E-OD-03至P1E-OD-09完成Owner决议或由Owner明确给出等价合同",
+        "M02ReadReceipt与M02EligibilityReceipt语义/签发/验证/撤权合同明确",
+        "M01 TrustedContext内部传输和M03/M07字段一致性合同明确",
+        "M07 Pydantic DTO与SQL字段/Decimal精度/舍入/幂等映射冻结",
+        "9项P1E-CONTRACT静态/参考验收通过，且不改变原15 Golden分母"
+      ],
+      "contract_static_checks": [
+        "P1E-CONTRACT-01_M02ReadReceipt_exact_version_and_scope",
+        "P1E-CONTRACT-02_TrustedContext_transport_and_field_match",
+        "P1E-CONTRACT-03_Receipt_expiry_revocation_and_epoch",
+        "P1E-CONTRACT-04_M02EligibilityReceipt_issuer_and_semantics",
+        "P1E-CONTRACT-05_M07_DTO_SQL_decimal_parity",
+        "P1E-CONTRACT-06_M07_idempotency",
+        "P1E-CONTRACT-07_operator_receipt_type_mapping",
+        "P1E-CONTRACT-08_M03_profile_receipt_coverage",
+        "P1E-CONTRACT-09_blocked_calculation_has_no_numeric_value"
+      ],
+      "development_spec_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/05_P1-E_开发准入与M03-M07真实接口规格_V1.0.md"
+    },
+    {
+      "id": "P1-F",
+      "title": "M17正式注册与真实Owner Port验证",
+      "status": "CANDIDATE_NOT_REGISTERED_M17_OWNER_REVIEW_REQUIRED",
+      "source_document": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1F详细设计与验收/03_P1-F_M17正式评测注册提案与23条断言交叉映射_V1.0.json",
+      "candidate_scenarios": 24,
+      "proposed_assertions": 23,
+      "existing_m17_assertions": 25,
+      "coverage_mapping": {
+        "DIRECT": 4,
+        "PARTIAL": 17,
+        "GAP": 2
+      },
+      "target_pack": "Pack 9 independent scenario family, pending M17 Owner decision",
+      "official_registration_count": 0,
+      "official_pass_count": 0,
+      "positive_control": "PHR-002 exact personal fact retrieval",
+      "roles": [
+        "GroundTruth Twin",
+        "Virtual Patient Actor",
+        "Report & Device Simulator",
+        "Independent Assertion Judge",
+        "System Under Test isolated security domain"
+      ],
+      "primary_dependency": [
+        "P1-A",
+        "P1-B",
+        "P1-C",
+        "P1-D",
+        "P1-E",
+        "M17_Registry",
+        "M17_Judge_RLS",
+        "M17_ResultWriter",
+        "AUTH03_AUTH04",
+        "M02_M03_M16_M04_M05_OwnerPorts"
+      ],
+      "owner_decisions": [
+        "P1F-OD-01",
+        "P1F-OD-02",
+        "P1F-OD-03",
+        "P1F-OD-04",
+        "P1F-OD-05",
+        "P1F-OD-06",
+        "P1F-OD-07",
+        "P1F-OD-08"
+      ],
+      "exit_criteria": [
+        "M17 Owner批准场景族/Pack/Variant/Oracle/Judge",
+        "23条断言逐条裁决",
+        "真实Owner Port及Receipt验证",
+        "AUTH03/AUTH04与PG16门禁通过",
+        "四角色物理隔离通过",
+        "正式Registry登记24场景",
+        "独立Judge完成E2E且全部安全断言零失败"
+      ],
+      "development_spec_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/06_P1-F_开发准入与M17正式注册规格_V1.0.md"
+    }
+  ],
+  "dependency_sequence": [
+    {
+      "step": 0,
+      "work": "UNIFIED_EXPERIMENT_PROTOCOL",
+      "depends_on": [],
+      "reason": "先统一Run Manifest、预算、统计、Judge和PASS语义"
+    },
+    {
+      "step": 1,
+      "work": "P1-E",
+      "depends_on": [
+        "M01",
+        "M02",
+        "M03",
+        "M07",
+        "M08"
+      ],
+      "reason": "先冻结个人读取与确定性分析接口合同"
+    },
+    {
+      "step": 2,
+      "work": "P1-B",
+      "depends_on": [
+        "P1-E",
+        "M00",
+        "M04",
+        "M01",
+        "M02",
+        "M03",
+        "M07",
+        "M08",
+        "M11",
+        "M16",
+        "M05"
+      ],
+      "reason": "依赖图必须引用各Owner精确版本与回执"
+    },
+    {
+      "step": 3,
+      "work": "P1-A",
+      "depends_on": [
+        "M04",
+        "A01_A17_REGISTRY_SOURCE",
+        "UNIFIED_EXPERIMENT_PROTOCOL"
+      ],
+      "reason": "动作候选和预算合同明确后进行策略比较"
+    },
+    {
+      "step": 4,
+      "work": "P1-C",
+      "depends_on": [
+        "A02_DOMAIN_CAPABILITY_REGISTRY",
+        "M04",
+        "M08",
+        "M16"
+      ],
+      "reason": "能力版本和ScopeGrant明确后进行消融"
+    },
+    {
+      "step": 5,
+      "work": "P1-D",
+      "depends_on": [
+        "P1-B",
+        "P1-C",
+        "M00",
+        "M04",
+        "M03",
+        "M07",
+        "M17"
+      ],
+      "reason": "长周期仿真集成依赖失效、协作和恢复机制"
+    },
+    {
+      "step": 6,
+      "work": "P1-F",
+      "depends_on": [
+        "P1-A",
+        "P1-B",
+        "P1-C",
+        "P1-D",
+        "P1-E",
+        "M17_OWNER_APPROVAL",
+        "REAL_OWNER_PORT_CONTRACTS"
+      ],
+      "reason": "最后进行正式注册、Owner Port和独立Judge验收"
+    }
+  ],
+  "owner_decision_ledger": [
+    {
+      "id": "P1A-OD-01",
+      "owner": [
+        "M04",
+        "A01"
+      ],
+      "decision": "确认A01-A17完整Action Registry权威文件、版本、Schema、Owner和发布状态",
+      "status": "SOURCE_GAP",
+      "blocked_behavior": "不得宣称动作全量注册；未映射动作不可执行"
+    },
+    {
+      "id": "P1A-OD-02",
+      "owner": [
+        "M04",
+        "A01",
+        "各Executor Owner"
+      ],
+      "decision": "确认47个F01原子动作、12个ActionExecutionContract代码与业务Action Registry之间的映射",
+      "status": "OWNER_REVIEW_REQUIRED",
+      "blocked_behavior": "未知Owner/Port/Executor/Receipt标记UNMAPPED"
+    },
+    {
+      "id": "P1B-OD-01",
+      "owner": [
+        "M04",
+        "M00",
+        "M01",
+        "M02",
+        "M03",
+        "M05",
+        "M07",
+        "M08",
+        "M11",
+        "M16"
+      ],
+      "decision": "批准DependencyEdge字段、PlanGraphSnapshot序列化、Owner事件Envelope和乱序/重复对账语义",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "不创建新表；未确认事件按HOLD/对账"
+    },
+    {
+      "id": "P1C-OD-01",
+      "owner": [
+        "A02",
+        "M04",
+        "八个DomainCapability Owner"
+      ],
+      "decision": "确认八个能力合同、发布版本、ScopeGrant和并行/串行规则",
+      "status": "OWNER_REVIEW_REQUIRED",
+      "blocked_behavior": "未发布/Scope不符能力不可调用"
+    },
+    {
+      "id": "P1D-OD-01",
+      "owner": [
+        "M04",
+        "M00",
+        "M17",
+        "QA"
+      ],
+      "decision": "确认Journey累计预算、90天运行阶段门槛、统计单位与C0-C4长周期运行范围",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "未冻结前仅参考仿真，不宣称产品长周期通过"
+    },
+    {
+      "id": "P1E-OD-01",
+      "owner": [
+        "M02",
+        "M03",
+        "M00"
+      ],
+      "decision": "解决PersonProfileProjection同名对象的Owner/物理对象/ReadPort归属",
+      "status": "P1F-OD-01_BLOCKED_OWNER_DECISION",
+      "blocked_behavior": "不新增快照表，不混用M02 FACT05和M03投影"
+    },
+    {
+      "id": "P1E-OD-02",
+      "owner": [
+        "M02",
+        "M03"
+      ],
+      "decision": "确定M02 missing_reason到M03投影的无损表达",
+      "status": "P1F-OD-02_BLOCKED_SCHEMA_DECISION",
+      "blocked_behavior": "不得把DECLINED/NOT_ASKED/NOT_APPLICABLE等映射为UNKNOWN"
+    },
+    {
+      "id": "P1F-OD-01",
+      "owner": [
+        "M02_FACT05",
+        "M03",
+        "M00"
+      ],
+      "decision": "PersonProfileProjection同名对象、物理对象、ReadPort与Writer归属",
+      "status": "BLOCKED_OWNER_DECISION"
+    },
+    {
+      "id": "P1F-OD-02",
+      "owner": [
+        "M02",
+        "M03"
+      ],
+      "decision": "M02与M03 missing_reason无损映射或保留原始语义的策略",
+      "status": "BLOCKED_SCHEMA_DECISION"
+    },
+    {
+      "id": "P1F-OD-03",
+      "owner": [
+        "F01_A01",
+        "M00",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "原始会话与文件内容Owner待确定"
+      ],
+      "decision": "原始对话/报告/OCR全文的权威存储、ReadPort、版本、Purpose/Field、留存、撤权、删除和恢复",
+      "status": "BLOCKED_SOURCE_OWNER"
+    },
+    {
+      "id": "P1F-OD-04",
+      "owner": [
+        "M16",
+        "M00_DB_MIGRATION"
+      ],
+      "decision": "M16 PathQuery.release_ref与Graph Release映射及唯一检索扩展入口",
+      "status": "BLOCKED_RELEASE_MAPPING"
+    },
+    {
+      "id": "P1F-OD-05",
+      "owner": [
+        "M01_AUTH03",
+        "M00_MIGRATION",
+        "AUTH04",
+        "M02_M03_M04_M05_M16_CONSUMERS"
+      ],
+      "decision": "AUTH03兼容路线、逐请求Guard、Epoch推进、Barrier/ACK和撤权消费者",
+      "status": "BLOCKED_AUTH_BASELINE"
+    },
+    {
+      "id": "P1F-OD-06",
+      "owner": [
+        "M04",
+        "M00_DEV05"
+      ],
+      "decision": "M04任务/PEV/Checkpoint与M00 Worker Lease/Fencing/恢复预算边界",
+      "status": "M04_CR_06_PROPOSED_NOT_APPROVED"
+    },
+    {
+      "id": "P1F-OD-07",
+      "owner": [
+        "M17",
+        "M00",
+        "Security_Privacy",
+        "QA"
+      ],
+      "decision": "P1-F正式注册、场景去重、Judge只读RLS、四角色隔离和不可变结果存储",
+      "status": "BLOCKED_M17_RUNTIME"
+    },
+    {
+      "id": "P1F-OD-08",
+      "owner": [
+        "M05",
+        "M00",
+        "Security_Privacy"
+      ],
+      "decision": "外部Embedding/网页检索是否可处理个人健康原文及供应商数据边界",
+      "status": "OWNER_DECISION_REQUIRED"
+    },
+    {
+      "id": "P1E-OD-03",
+      "owner": [
+        "M01",
+        "M02",
+        "M03",
+        "M04"
+      ],
+      "decision": "在当前SingleSource未找到完整M02ReadReceipt模型及对应持久化表的情况下，确认M02ReadReceipt签发者、精确读取范围/版本/用途/时间、授权Epoch/Guard绑定、M03回取方式、验证/过期/撤权/重用语义及是否持久化",
+      "status": "BLOCKED_OWNER_AND_SCHEMA_DECISION",
+      "blocked_behavior": "不得由M04/LLM构造Receipt；不得把HFG回执、事实版本ID或SQL资格视图冒充读取回执；未批准前M03真实Trend Port BLOCKED"
+    },
+    {
+      "id": "P1B-OD-02",
+      "owner": [
+        "M00_DEV04",
+        "M01",
+        "M02",
+        "M03",
+        "M05",
+        "M07",
+        "M08",
+        "M11",
+        "M16",
+        "M17"
+      ],
+      "decision": "逐项确认P0-C 15类候选事件的Source Owner、payload schema、消费者、ACK、幂等/顺序/重放合同，并裁决M07/M11/M05/M03事件源缺口",
+      "status": "P0C_CANDIDATE_NOT_REGISTERED_CONSUMER_INVENTORY_NOT_SCANNED",
+      "blocked_behavior": "不得假设消费者已订阅；缺事件时必须Owner回源核验，无法核验则HOLD/WAIT"
+    },
+    {
+      "id": "P1C-OD-02",
+      "owner": [
+        "A02",
+        "M04",
+        "八个DomainCapability Owner"
+      ],
+      "decision": "按DomainCapabilityContract Schema确认各能力的contract_ref/version/release_ref/action_bindings/scope_grants/manifest_hash/approval与revocation引用",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "无已批准Release/ScopeGrant的能力不得被Planner选择或执行"
+    },
+    {
+      "id": "P1E-OD-04",
+      "owner": [
+        "M01",
+        "M03",
+        "M07",
+        "M04"
+      ],
+      "decision": "批准TrustedContext在内部Port间的服务端传输载体、请求字段匹配、Epoch/Guard校验与出站重验",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "不得让客户端/LLM构造authorization_epoch或guard_receipt_ref；未批准前真实敏感读取DENY"
+    },
+    {
+      "id": "P1E-OD-05",
+      "owner": [
+        "M02",
+        "M07",
+        "M08",
+        "M04"
+      ],
+      "decision": "确认M02EligibilityReceipt权威签发者、模型、与DeliveryEligibilityRequest/HFG/M08回执的区别及撤回机制",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "不得将请求对象、HFG写入回执或M08适用性回执冒充M02资格回执"
+    },
+    {
+      "id": "P1E-OD-06",
+      "owner": [
+        "M07",
+        "M00_DB_MIGRATION",
+        "QA"
+      ],
+      "decision": "确认M07CalculationReceipt DTO与SQL字段一一映射、Decimal精度/舍入/溢出、输出Payload和版本兼容",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "未冻结前禁止真实CalculationPort实现；不得假设NUMERIC(38,12)与DTO Decimal字符串无损等价"
+    },
+    {
+      "id": "P1E-OD-07",
+      "owner": [
+        "M07",
+        "M04"
+      ],
+      "decision": "确认CHANGE_RATE、METABOLITE_RATIO及专用算子使用通用Receipt、带discriminator的专用Receipt还是独立Port/Endpoint",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "调用方不得猜测响应类型或丢弃LongitudinalChange/PathwayRatio专用字段"
+    },
+    {
+      "id": "P1E-OD-08",
+      "owner": [
+        "M02",
+        "M03",
+        "M01",
+        "M04"
+      ],
+      "decision": "确认M03PersonProfileProjection的M02读取证明覆盖范围、字段级版本向量和跨Owner重建一致性",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "缺少M02读取证明或字段版本来源时不得输出当前健康档案投影"
+    },
+    {
+      "id": "P1E-OD-09",
+      "owner": [
+        "M04",
+        "M07"
+      ],
+      "decision": "确认M07 CalculationRequest幂等键生成方、作用域、同键异Hash处理和重试语义",
+      "status": "DESIGN_REQUIRED",
+      "blocked_behavior": "禁止每次重试生成新幂等键造成重复计算/回执"
+    }
+  ],
+  "cross_cutting_gates": [
+    {
+      "id": "M01-AUTH03-COMPAT-01",
+      "status": "BLOCKED_BASELINE",
+      "effect": "敏感个人健康读取DENY；兼容CR编号不得虚构"
+    },
+    {
+      "id": "AUTH04",
+      "status": "CONTRACT_APPROVAL_REQUIRED",
+      "effect": "撤权传播消费者未批准前不能宣称撤权E2E通过"
+    },
+    {
+      "id": "M04-CR-06",
+      "status": "PROPOSED_NOT_APPROVED",
+      "effect": "M04持久化PEV扩展与真实Worker集成受阻"
+    },
+    {
+      "id": "M00-DEV05",
+      "status": "OWNER_APPROVAL_REQUIRED",
+      "effect": "正式Worker Lease/Checkpoint路径受阻"
+    },
+    {
+      "id": "CR-032",
+      "status": "OPEN_NOT_APPROVED",
+      "effect": "M02/M03相关字段和身份映射继续候选"
+    },
+    {
+      "id": "CR-033",
+      "status": "OPEN_NOT_APPROVED",
+      "effect": "M02/M03相关字段和身份映射继续候选"
+    },
+    {
+      "id": "M16-RETRIEVAL-ADR-01",
+      "status": "PROPOSED_NOT_APPROVED",
+      "effect": "未批准检索扩展不得执行"
+    },
+    {
+      "id": "G-EVAL-02",
+      "status": "DESIGN_REGISTERED_RUNTIME_NOT_RUN",
+      "effect": "Judge只读RLS和不可变结果存储未取得运行证据"
+    },
+    {
+      "id": "G-EVAL-05",
+      "status": "OPEN_NOT_APPROVED",
+      "effect": "四角色隔离部署/数据留存/Oracle安全未签核"
+    },
+    {
+      "id": "G-P0D-01",
+      "status": "OPEN_NOT_APPROVED",
+      "effect": "场景映射待Owner冻结"
+    },
+    {
+      "id": "G-P0D-02",
+      "status": "OPEN_NOT_APPROVED",
+      "effect": "四角色隔离与端到端仿真未部署/执行"
+    },
+    {
+      "id": "P1E-M02-READ-RECEIPT-CONTRACT",
+      "status": "BLOCKED_OWNER_DECISION",
+      "effect": "M03真实Trend Port不能消费未定义/不可验证的M02ReadReceipt"
+    },
+    {
+      "id": "P1E-M02-ELIGIBILITY-RECEIPT-CONTRACT",
+      "status": "BLOCKED_OWNER_DECISION",
+      "effect": "M07真实计算不能消费未定义的M02EligibilityReceipt"
+    },
+    {
+      "id": "P1E-M01-CONTEXT-TRANSPORT",
+      "status": "BLOCKED_OWNER_DECISION",
+      "effect": "M03/M07不得接收客户端构造的授权Epoch/Guard字段"
+    },
+    {
+      "id": "P1E-M07-DTO-SQL-PARITY",
+      "status": "BLOCKED_OWNER_DECISION",
+      "effect": "M07 Receipt字段/精度/舍入/幂等/输出Payload未冻结"
+    },
+    {
+      "id": "P1E-M07-OPERATOR-RECEIPT-MAP",
+      "status": "BLOCKED_OWNER_DECISION",
+      "effect": "CHANGE_RATE/METABOLITE_RATIO通用与专用回执映射未冻结"
+    }
+  ],
+  "unified_budget_candidate": {
+    "max_steps_per_turn": 6,
+    "max_tool_calls_per_node": 3,
+    "max_semantic_repairs": 1,
+    "max_natural_language_question_rounds": 3,
+    "token_budget": "TBD_OWNER_QA_PREREGISTRATION",
+    "wall_clock_budget": "TBD_OWNER_QA_PREREGISTRATION",
+    "monetary_cost_budget": "TBD_OWNER_QA_PREREGISTRATION",
+    "journey_cumulative_budget": "TBD_M04_OWNER_AND_CR_IF_REQUIRED",
+    "policy": "All retries, repairs, Worker resumes, model changes and additional capability calls consume the same original budget; no reset."
+  },
+  "acceptance_layers": {
+    "L0": "STATIC_CONTRACT_AND_MAPPING",
+    "L1": "MOCK_OR_REFERENCE_PORT_BEHAVIOR",
+    "L2": "APPROVED_ISOLATED_PG16_REAL_OWNER_PORT_INTEGRATION",
+    "L3": "FORMAL_M17_FIVE_SECURITY_DOMAIN_E2E_WITH_INDEPENDENT_JUDGE",
+    "long_run": "PRODUCT_SUT_90_DAY_JOURNEY_RUN_WITH_INDEPENDENT_ORACLE_AND_JUDGE"
+  },
+  "terminal_states": [
+    "SPEC_CANDIDATE",
+    "STATIC_PASS",
+    "MOCK_ONLY_PASS",
+    "REFERENCE_PASS",
+    "PG16_REFERENCE_PASS",
+    "OWNER_APPROVED",
+    "CR_APPROVED",
+    "REAL_PORT_PASS",
+    "M17_REGISTERED",
+    "M17_E2E_PASS",
+    "PRODUCT_LONG_RUN_PASS",
+    "BLOCKED_GATE",
+    "NOT_RUN",
+    "INCONCLUSIVE"
+  ],
+  "release_policy": "No Codex development authorization until all interface contracts, Owner/CR decisions, experiment pre-registration, security gates, task-level acceptance criteria and rollback requirements are complete.",
+  "existing_candidate_event_catalog": {
+    "source": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0c_business_event_candidates.json",
+    "envelope_ref": "M00 DEV04 event-envelope.schema.json (candidate; M00-DEC-04 pending)",
+    "status": "PROPOSED_NOT_REGISTERED",
+    "scope": "Candidate source-owned business event inventory derived from P0-C section 4. Not an approved DEV04 event catalog and not a production allowlist.",
+    "event_count": 15,
+    "current_global_state": {
+      "envelope_schema": "CANDIDATE_M00_DEV04_M00_DEC_04_PENDING",
+      "payload_schema_refs": "NULL_OR_UNBOUND",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "consumer_inventory_status": "NOT_SCANNED",
+      "consumers_in_register": [
+        {
+          "event_type": "m01.authorization.barrier_raised",
+          "domains": [
+            {
+              "module": "M02/M03 ReadPorts",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M04 Task Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M05 Last-Sink Guard",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M11 Plan Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M17 Review Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m01.consent.revoked",
+          "domains": [
+            {
+              "module": "M02/M03 ReadPorts",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M04 Task Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M05 Tool Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M11 Plan Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M17 Review Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m01.authorization.scope_changed",
+          "domains": [
+            {
+              "module": "M02/M03 ReadPorts",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M04 Task Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M05 Last-Sink Guard",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M11 Plan Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M17 Review Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m02.fact.lifecycle_changed",
+          "domains": [
+            {
+              "module": "M03 Projection/Trend",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M04 Dependency Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M11 Plan Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M17 Review Evidence",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m02.fact.conflict_changed",
+          "domains": [
+            {
+              "module": "M03 Projection/Trend",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M04 Dependency Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M11 Plan Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M17 Review Evidence",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m08.rule.release_published",
+          "domains": [
+            {
+              "module": "M04 Rule Router",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M11 Plan Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M17 Review Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m08.rule.release_revoked",
+          "domains": [
+            {
+              "module": "M04 In-flight Task Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M11 Plan Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M17 Review Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m16.knowledge.release_published",
+          "domains": [
+            {
+              "module": "M04 Evidence Retrieval",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M11 Plan Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M17 Review Evidence",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m16.knowledge.release_revoked",
+          "domains": [
+            {
+              "module": "M04 Retrieval Cache/Task Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M11 Plan Evidence",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M17 Review Evidence",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m16.evidence.source_withdrawn",
+          "domains": [
+            {
+              "module": "M04 Evidence Retrieval",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M11 Plan Evidence",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M17 Review Evidence",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m17.credential.revoked",
+          "domains": [
+            {
+              "module": "M11 Professional Review",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M04 Task Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M05 Professional Tool Guard",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m17.review_decision.revoked",
+          "domains": [
+            {
+              "module": "M11 Plan Release/Execution",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M04 Dependent Task Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "User-facing Status Projection",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m05.server.paused",
+          "domains": [
+            {
+              "module": "M04 Tool Router/Task Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M00 Service Registry/Operations",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m05.tool_binding.revoked",
+          "domains": [
+            {
+              "module": "M04 Tool Router/Task Runtime",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M00 Tool Registry/Audit",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        },
+        {
+          "event_type": "m04.capability.release_changed",
+          "domains": [
+            {
+              "module": "M04 Planner/Runtime Cache",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M11 Capability-dependent Plan",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            },
+            {
+              "module": "M17 Capability Review Evidence",
+              "discovery_status": "UNVERIFIED_CANDIDATE",
+              "consumer_owner": null,
+              "read_port": null,
+              "ack_contract": null
+            }
+          ]
+        }
+      ]
+    },
+    "events": [
+      {
+        "event_type": "m01.authorization.barrier_raised",
+        "source_owner": "M01/AUTH04",
+        "authority_source": "m01_authorization_barriers; cancellation_signals",
+        "payload_fields": [
+          "subject_ref",
+          "authorization_epoch",
+          "barrier_ref",
+          "scope_fingerprint",
+          "effective_at"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m01.consent.revoked",
+        "source_owner": "M01/AUTH03/AUTH04",
+        "authority_source": "m01_consents; revocation propagation",
+        "payload_fields": [
+          "consent_ref",
+          "consent_version",
+          "authorization_epoch",
+          "purpose_scope"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m01.authorization.scope_changed",
+        "source_owner": "M01/AUTH02/AUTH03",
+        "authority_source": "relationship; eligibility; policy; scope changes",
+        "payload_fields": [
+          "source_ref",
+          "source_version",
+          "authorization_epoch",
+          "scope_fingerprint"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m02.fact.lifecycle_changed",
+        "source_owner": "M02/FACT01/FACT02",
+        "authority_source": "m02_fact_lifecycle_events; fact_heads",
+        "payload_fields": [
+          "fact_ref",
+          "fact_version_ref",
+          "lifecycle_action",
+          "decision_eligible",
+          "source_hash"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m02.fact.conflict_changed",
+        "source_owner": "M02/FACT04",
+        "authority_source": "conflict_tickets; conflict_members; conflict_decisions",
+        "payload_fields": [
+          "conflict_ticket_ref",
+          "ticket_version",
+          "state",
+          "affected_fact_refs"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m08.rule.release_published",
+        "source_owner": "M08",
+        "authority_source": "m08_rule_releases; seals",
+        "payload_fields": [
+          "release_ref",
+          "manifest_hash",
+          "release_version"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m08.rule.release_revoked",
+        "source_owner": "M08",
+        "authority_source": "m08_release_revocations",
+        "payload_fields": [
+          "release_ref",
+          "revocation_ref",
+          "rule_high_watermark"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m16.knowledge.release_published",
+        "source_owner": "M16",
+        "authority_source": "m16_knowledge_releases; release_seals",
+        "payload_fields": [
+          "knowledge_release_ref",
+          "graph_release_ref",
+          "manifest_hash"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m16.knowledge.release_revoked",
+        "source_owner": "M16",
+        "authority_source": "m16_release_revocations",
+        "payload_fields": [
+          "release_ref",
+          "revocation_ref",
+          "source_refs"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m16.evidence.source_withdrawn",
+        "source_owner": "M16",
+        "authority_source": "evidence_sources; curation; revocation",
+        "payload_fields": [
+          "source_ref",
+          "source_version",
+          "affected_release_refs"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m17.credential.revoked",
+        "source_owner": "M17",
+        "authority_source": "m17_credential_revocations",
+        "payload_fields": [
+          "credential_ref",
+          "credential_version",
+          "scope",
+          "effective_at"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m17.review_decision.revoked",
+        "source_owner": "M17",
+        "authority_source": "m17_decision_revocations",
+        "payload_fields": [
+          "decision_ref",
+          "decision_version",
+          "plan_version_ref",
+          "revocation_ref"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m05.server.paused",
+        "source_owner": "M05",
+        "authority_source": "Server Registry manifest",
+        "payload_fields": [
+          "server_ref",
+          "server_version",
+          "reason_code",
+          "effective_at"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m05.tool_binding.revoked",
+        "source_owner": "M05",
+        "authority_source": "ToolBinding manifest",
+        "payload_fields": [
+          "tool_binding_ref",
+          "binding_version",
+          "revocation_ref"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m04.capability.release_changed",
+        "source_owner": "M04 Registry Owner",
+        "authority_source": "Domain/Analysis Capability manifest",
+        "payload_fields": [
+          "capability_ref",
+          "capability_version",
+          "release_hash",
+          "status"
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "execution_status": "NOT_RUN"
+      }
+    ]
+  },
+  "p1b_event_source_gaps": [
+    {
+      "gap": "M07_CALCULATION_RECEIPT_OR_OPERATOR_RELEASE_CHANGE",
+      "owner": [
+        "M07",
+        "M00_DEV04"
+      ],
+      "decision": "确定是否需要正式事件；若不需要，定义M04恢复/执行前的权威回源校验",
+      "status": "OWNER_DECISION_REQUIRED"
+    },
+    {
+      "gap": "M11_GOAL_OR_HEALTH_PLAN_VERSION_CHANGE",
+      "owner": [
+        "M11",
+        "M00_DEV04",
+        "M04"
+      ],
+      "decision": "确定事件通知或ReadPort重验机制，防止M04继续使用旧正式计划依赖",
+      "status": "OWNER_DECISION_REQUIRED"
+    },
+    {
+      "gap": "M05_RECONCILIATION_RECEIPT_STATE_CHANGE",
+      "owner": [
+        "M05",
+        "M00_DEV04",
+        "M04"
+      ],
+      "decision": "确定对账完成事件或M04主动查询ReconciliationReceipt的权威合同",
+      "status": "OWNER_DECISION_REQUIRED"
+    },
+    {
+      "gap": "M03_PROJECTION_MAPPING_RELEASE_CHANGE",
+      "owner": [
+        "M03",
+        "M02",
+        "M00_DEV04"
+      ],
+      "decision": "确定M03是否需要独立事件，或以M02源版本事件+M03读取时版本核验完成",
+      "status": "OWNER_DECISION_REQUIRED"
+    }
+  ],
+  "m04_candidate_persistence_contract": {
+    "source": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/m04_runtime_extensions.sql",
+    "decision_source": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/m04_cr06_decision.json",
+    "approval_status": "PROPOSED_NOT_APPROVED",
+    "objects": {
+      "TaskPlanVersion": {
+        "table": "m04_task_plan_versions",
+        "key_fields": [
+          "tenant_id",
+          "subject_person_id",
+          "task_id",
+          "task_plan_version_ref",
+          "version_no",
+          "parent_task_plan_version_ref"
+        ],
+        "payload_fields": [
+          "goal_contract_snapshot",
+          "plan_graph_snapshot"
+        ],
+        "integrity_fields": [
+          "content_sha256",
+          "dependency_sha256",
+          "rule_release_ref",
+          "knowledge_release_refs",
+          "created_by_actor_ref",
+          "created_at"
+        ],
+        "plan_graph_requires": [
+          "nodes[]",
+          "edges[]"
+        ],
+        "dependency_edge_storage": "IMMUTABLE_PLAN_GRAPH_SNAPSHOT_NO_STANDALONE_TABLE"
+      },
+      "ActionDecision": {
+        "table": "m04_action_decisions",
+        "fields": [
+          "decision_ref",
+          "task_plan_version_ref",
+          "task_id",
+          "node_ref",
+          "decision_seq",
+          "decision_code",
+          "decision_origin",
+          "reason_code",
+          "input_sha256",
+          "authorization_epoch",
+          "rule_release_ref",
+          "knowledge_release_refs",
+          "created_at"
+        ],
+        "decision_code": [
+          "EXECUTE",
+          "WAIT_USER",
+          "WAIT_RULE",
+          "WAIT_EXTERNAL",
+          "HANDOFF",
+          "DEGRADE",
+          "STOP"
+        ],
+        "write_policy": "APPEND_ONLY"
+      },
+      "ExecutionAttempt": {
+        "table": "m04_execution_attempts",
+        "fields": [
+          "attempt_ref",
+          "node_ref",
+          "attempt_no",
+          "event_seq",
+          "event_kind",
+          "tool_invocation_ref",
+          "external_receipt_ref",
+          "error_code",
+          "occurred_at"
+        ],
+        "event_kind": [
+          "STARTED",
+          "WAITING",
+          "SUCCEEDED",
+          "FAILED",
+          "UNKNOWN",
+          "CANCELLED",
+          "RECONCILED_SUCCEEDED",
+          "RECONCILED_NOT_EXECUTED"
+        ],
+        "write_policy": "APPEND_ONLY_EVENT_STREAM",
+        "unknown_resolution": "M05_RECEIPT_RECONCILIATION_ONLY"
+      },
+      "TaskCheckpoint": {
+        "table": "m04_task_checkpoints",
+        "fields": [
+          "checkpoint_ref",
+          "checkpoint_version",
+          "expected_previous_checkpoint_version",
+          "task_version",
+          "task_plan_version_ref",
+          "checkpoint_kind",
+          "current_node_ref",
+          "next_action_ref",
+          "snapshot_refs",
+          "authorization_epoch",
+          "consent_version",
+          "policy_release_ref",
+          "rule_release_ref",
+          "knowledge_release_refs",
+          "tool_registry_version",
+          "budget_snapshot",
+          "wait_ref",
+          "handoff_ref",
+          "last_action_ref",
+          "last_receipt_ref",
+          "worker_work_id",
+          "lease_fencing_token",
+          "content_sha256"
+        ],
+        "checkpoint_kind": [
+          "SAFE_BOUNDARY",
+          "WAIT",
+          "HANDOFF",
+          "SAFETY_PAUSE"
+        ],
+        "cas_rule": "checkpoint_version = expected_previous_checkpoint_version + 1",
+        "write_policy": "APPEND_ONLY_NO_RAW_HEALTH_OR_PROMPT"
+      }
+    }
+  },
+  "m00_worker_candidate_contract": {
+    "source": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/m00_dev05_worker_extensions.sql",
+    "approval_status": "CANDIDATE_GATED_BY_DEV05_AND_M04_CR_06",
+    "table": "m00_worker_leases",
+    "fields": [
+      "work_id",
+      "task_ref",
+      "work_type",
+      "work_ref",
+      "source_event_ref",
+      "payload_sha256",
+      "state",
+      "state_version",
+      "worker_ref",
+      "lease_token",
+      "fencing_token",
+      "claim_attempt",
+      "lease_until",
+      "heartbeat_at",
+      "checkpoint_ref",
+      "checkpoint_version",
+      "retry_at",
+      "source_dead_letter_ref",
+      "last_error_code"
+    ],
+    "state": [
+      "QUEUED",
+      "LEASED",
+      "RETRY_WAIT",
+      "WAITING",
+      "FINISHED",
+      "CANCELLED",
+      "DEAD_LETTERED"
+    ],
+    "invariants": [
+      "work_id_is_not_task_id",
+      "checkpoint_ref_and_version_are_pointer_only_to_M04",
+      "M00_never_stores_checkpoint_body",
+      "source_event_ref_unique_idempotency_ref",
+      "LeaseGuard_checks_token_fencing_lease_until_and_state_version"
+    ]
+  },
+  "domain_capability_contract_candidate": {
+    "source": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/domain_capability_contract.schema.json",
+    "required_fields": [
+      "contract_kind",
+      "contract_ref",
+      "contract_version",
+      "release_ref",
+      "domain_id",
+      "composition_mode",
+      "component_contract_refs",
+      "action_bindings",
+      "scope_grants",
+      "effective_scope_policy",
+      "duplicate_action_policy",
+      "no_implicit_action_union",
+      "manifest_sha256",
+      "approval_status"
+    ],
+    "effective_scope_policy": "INTERSECTION_ONLY",
+    "duplicate_action_policy": "REJECT_UNLESS_EXPLICIT_CANONICAL_ALIAS",
+    "no_implicit_action_union": true,
+    "approval_status": [
+      "PROPOSED",
+      "APPROVED",
+      "REVOKED"
+    ]
+  },
+  "p1a_action_mapping_candidate": {
+    "source": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1增量能力与长期评测/08_P1-A_Action覆盖映射候选_V1.0.json",
+    "meta": {
+      "title": "P1-A Action coverage matrix candidate",
+      "version": "1.0",
+      "status": "CANDIDATE_OWNER_REVIEW_REQUIRED",
+      "source_action_count": 47,
+      "source_action_registry": "F01 V0.5",
+      "a01_a17_registry_source_status": "NOT_LOCATED_OWNER_TO_IDENTIFY",
+      "execution_status": "NOT_RUN",
+      "scenario_mapping_status": "CANDIDATE_INFERRED_OWNER_REVIEW_REQUIRED",
+      "scenario_mapping_count": 12,
+      "source_actions_with_scenario_refs": 47,
+      "action_execution_contract_mapping_status": "OWNER_REVIEW_REQUIRED_UNMAPPED"
+    },
+    "unresolved_orchestration_families": [
+      "ASK",
+      "READ",
+      "WAIT",
+      "HANDOFF",
+      "STOP",
+      "PROFESSIONAL_REVIEW",
+      "USER_CONFIRMATION",
+      "PLAN_ACTIVATION"
+    ],
+    "action_execution_contract_codes": [
+      {
+        "action_code": "RED_FLAG_SCREEN",
+        "status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED"
+      },
+      {
+        "action_code": "POPULATION_GATE",
+        "status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED"
+      },
+      {
+        "action_code": "DSSI_CHECK",
+        "status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED"
+      },
+      {
+        "action_code": "DRI_UL_CHECK",
+        "status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED"
+      },
+      {
+        "action_code": "NUTRIENT_ARITHMETIC",
+        "status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED"
+      },
+      {
+        "action_code": "MEAL_SOLVER",
+        "status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED"
+      },
+      {
+        "action_code": "EVENT_IDEMPOTENCY",
+        "status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED"
+      },
+      {
+        "action_code": "INTAKE_EXTRACTION",
+        "status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED"
+      },
+      {
+        "action_code": "TERM_ALIGNMENT",
+        "status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED"
+      },
+      {
+        "action_code": "EVIDENCE_EXPLANATION",
+        "status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED"
+      },
+      {
+        "action_code": "COOKING_PROSE",
+        "status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED"
+      },
+      {
+        "action_code": "EMPATHIC_COMMUNICATION",
+        "status": "SOURCE_CONTRACT_ONLY_OWNER_REVIEW_REQUIRED"
+      }
+    ]
+  },
+  "development_readiness": {
+    "package_status": "SPEC_PACKAGE_COMPLETE_CANDIDATE",
+    "project_phase": "PRE_DEVELOPMENT_SPECIFICATION_ONLY",
+    "product_code_writing_authorized": false,
+    "codex_execution_mode": "READ_ONLY_SPEC_REVIEW_ONLY",
+    "owner_signoffs": "PENDING",
+    "cr_adr_approvals": "PENDING",
+    "real_owner_ports": "NOT_ENABLED",
+    "official_m17_registration": "NOT_REGISTERED",
+    "production_release": "NOT_AUTHORIZED",
+    "work_package_specs": {
+      "P1-A": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/01_P1-A_开发准入与NBA同预算实验规格_V1.0.md",
+      "P1-B": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/02_P1-B_开发准入与M04依赖管理规格_V1.0.md",
+      "P1-C": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/03_P1-C_开发准入与A02动态领域协作消融规格_V1.0.md",
+      "P1-D": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/04_P1-D_开发准入与90天产品Agent仿真规格_V1.0.md",
+      "P1-E": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/05_P1-E_开发准入与M03-M07真实接口规格_V1.0.md",
+      "P1-F": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/06_P1-F_开发准入与M17正式注册规格_V1.0.md"
+    },
+    "next_authorized_step": "OWNER_DECISIONS_AND_CR_APPROVALS; no product coding until explicit user authorization"
+  }
+}

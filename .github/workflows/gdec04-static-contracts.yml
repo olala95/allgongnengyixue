@@ -42,6 +42,22 @@ jobs:
           python -m unittest discover \
             -s "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests" \
             -p "test_gdec04_contracts.py" -v 2>&1 | tee gdec04-static-evidence/contract-tests.log
+      - name: Install candidate model validation dependency on hosted runners
+        if: runner.environment != 'self-hosted'
+        run: python -m pip install --disable-pip-version-check pydantic==2.14.1
+      - name: Validate candidate model parity and import compatibility
+        run: |
+          set -o pipefail
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests" \
+            -p "test_gdec04_candidate_models.py" -v 2>&1 | tee gdec04-static-evidence/model-tests.log
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests" \
+            -p "test_gdec04_import_compatibility.py" -v 2>&1 | tee gdec04-static-evidence/import-compatibility-tests.log
+      - name: Preserve physical mapping audit with pending reference decisions
+        run: |
+          python "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/audit_gdec04_field_crosswalk.py" \
+            --output gdec04-static-evidence/physical-mapping-audit.json > gdec04-static-evidence/physical-mapping-audit.log
       - name: Upload static contract test evidence
         if: always()
         uses: actions/upload-artifact@v4

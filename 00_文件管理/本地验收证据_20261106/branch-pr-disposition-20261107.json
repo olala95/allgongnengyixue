@@ -1,0 +1,472 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-11-07",
+  "repository": "olala95/allgongnengyixue",
+  "snapshot_head": "93116738af54e9c7b4e73528cebbaae527546640",
+  "open_prs": [
+    {
+      "number": 34,
+      "head": "codex/local-main-readiness-20261106",
+      "sha": "93116738af54e9c7b4e73528cebbaae527546640",
+      "base": "cleanup/20261105-singlesource-physical-consolidation",
+      "status": "INTEGRATION_REVIEW"
+    },
+    {
+      "number": 32,
+      "head": "impl/m17-receipt-review-constraints-20261106-v2",
+      "sha": "4e4adc312f3f47362bb13af93f685f6d1b74f878",
+      "base": "cleanup/20261105-singlesource-physical-consolidation",
+      "status": "CONTENT_REVIEWED_IN_INTEGRATION_CANDIDATE"
+    },
+    {
+      "number": 30,
+      "head": "impl/r03-cr01-observation-groups-20261106-rebased",
+      "sha": "7dd9c92a83acabc33aed352c4e6beeefad451e36",
+      "base": "fix/issue-26-minimal-outbox-checks",
+      "status": "CONTENT_REVIEWED_IN_INTEGRATION_CANDIDATE"
+    },
+    {
+      "number": 33,
+      "head": "ci/self-hosted-runner-20261106",
+      "sha": "fd2eba4b11da7990916a7d813b30c59ef8071f8e",
+      "base": "cleanup/20261105-singlesource-physical-consolidation",
+      "status": "CONTENT_REVIEWED_IN_INTEGRATION_CANDIDATE"
+    },
+    {
+      "number": 17,
+      "head": "cleanup/20261105-singlesource-physical-consolidation",
+      "sha": "8e683124f89e0360d65a73b2d3424db863117880",
+      "base": "main",
+      "status": "BASE_LAYOUT_CANDIDATE"
+    },
+    {
+      "number": 21,
+      "head": "engineering/20261105-m02-m04-m16-m17-contracts",
+      "sha": "a9b28b4a4be39594fc104df8fef23c9910b11f52",
+      "base": "cleanup/20261105-singlesource-physical-consolidation",
+      "status": "CONTENT_REVIEWED_IN_INTEGRATION_CANDIDATE"
+    },
+    {
+      "number": 28,
+      "head": "fix/issue-26-outbox-check-minimal-v2",
+      "sha": "2809345fc4e911017ac29e464fee8c2567e274d0",
+      "base": "cleanup/20261105-singlesource-physical-consolidation",
+      "status": "CONTENT_REVIEWED_IN_INTEGRATION_CANDIDATE"
+    },
+    {
+      "number": 27,
+      "head": "fix/issue-26-minimal-outbox-checks",
+      "sha": "30a73ad60b8fb54057dd3fdc09fe3876e13c7ff6",
+      "base": "cleanup/20261105-singlesource-physical-consolidation",
+      "status": "CONTENT_REVIEWED_IN_INTEGRATION_CANDIDATE"
+    },
+    {
+      "number": 16,
+      "head": "research/m03-m04-memory-runtime-v1",
+      "sha": "ada43c77ff2cef7c5222c844f9066c49a5dc3a5d",
+      "base": "cleanup/20261105-singlesource-physical-consolidation",
+      "status": "CONTENT_REVIEWED_IN_INTEGRATION_CANDIDATE"
+    },
+    {
+      "number": 24,
+      "head": "research/pr3-crosswalk-cleanup-20261106",
+      "sha": "294e1537d13677fe404940f13a726e7613ecadec",
+      "base": "cleanup/20261105-singlesource-physical-consolidation",
+      "status": "CONTENT_REVIEWED_IN_INTEGRATION_CANDIDATE"
+    },
+    {
+      "number": 23,
+      "head": "gdec04/pr9-remediation-20261106",
+      "sha": "e29b062da69309815ef320a12cee6723c3bd8818",
+      "base": "cleanup/20261105-singlesource-physical-consolidation",
+      "status": "CONTENT_REVIEWED_IN_INTEGRATION_CANDIDATE"
+    },
+    {
+      "number": 22,
+      "head": "research/pr3-crosswalk-20261106",
+      "sha": "b99cc55c70816368658de1d6ab0ec49e165a5894",
+      "base": "cleanup/20261105-singlesource-physical-consolidation",
+      "status": "CONTENT_REVIEWED_IN_INTEGRATION_CANDIDATE"
+    },
+    {
+      "number": 3,
+      "head": "research/20261104-seven-directions-v1",
+      "sha": "7722318f7f71d80d6e184d64a443c525b1755250",
+      "base": "main",
+      "status": "CONTENT_REVIEWED_IN_INTEGRATION_CANDIDATE"
+    },
+    {
+      "number": 2,
+      "head": "research/full-agent-technology-transfer-v1",
+      "sha": "7e8aad8796aa05c9e7a7d6ca6744069016e91f35",
+      "base": "main",
+      "status": "CONTENT_REVIEWED_IN_INTEGRATION_CANDIDATE"
+    },
+    {
+      "number": 9,
+      "head": "audit/20261104-global-architecture-v1-rebased",
+      "sha": "e59d9c7f35ef5c9631f7567f4af00b5dfc83f7d1",
+      "base": "main",
+      "status": "CONTENT_REVIEWED_IN_INTEGRATION_CANDIDATE"
+    }
+  ],
+  "branches": [
+    {
+      "name": "architecture/a02-evidence-mcp-integration",
+      "head": "58df840c20a1d10f13d179ececb81180e0182fe4",
+      "tip_blob_count": 1060,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "audit/20261104-global-architecture-v1-rebased",
+      "head": "e59d9c7f35ef5c9631f7567f4af00b5dfc83f7d1",
+      "tip_blob_count": 507,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "audit/20261104-global-architecture-v1",
+      "head": "1b5d816568e842dbb674d66305ddf85d111a9a62",
+      "tip_blob_count": 1063,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "ci/self-hosted-runner-20261106",
+      "head": "fd2eba4b11da7990916a7d813b30c59ef8071f8e",
+      "tip_blob_count": 494,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "cleanup/repo-organization-20261104",
+      "head": "3ac3a37ebf6c44f9aa5a6d3476efc56feccba1e0",
+      "tip_blob_count": 473,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "cleanup/second-round-governance-20261104",
+      "head": "962a7d758f84028972709e356df0b6fab2c54232",
+      "tip_blob_count": 478,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "cleanup/20261105-singlesource-physical-consolidation",
+      "head": "8e683124f89e0360d65a73b2d3424db863117880",
+      "tip_blob_count": 492,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "codex/local-main-readiness-20261106",
+      "head": "93116738af54e9c7b4e73528cebbaae527546640",
+      "tip_blob_count": 736,
+      "additional_public_files_imported": 0,
+      "disposition": "INTEGRATION_BRANCH",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "codex/simplify-project-navigation",
+      "head": "d1202bbbc110a2a2e5cd1aa9bfcfd15f1f138b87",
+      "tip_blob_count": 486,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "engineering/20261105-m02-m04-m16-m17-contracts",
+      "head": "a9b28b4a4be39594fc104df8fef23c9910b11f52",
+      "tip_blob_count": 492,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "fix/issue-26-minimal-outbox-checks",
+      "head": "30a73ad60b8fb54057dd3fdc09fe3876e13c7ff6",
+      "tip_blob_count": 494,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "fix/issue-26-outbox-check-minimal",
+      "head": "7ba6c30f93879e91afa411dfafe44fd0d7006bbc",
+      "tip_blob_count": 491,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "fix/issue-26-outbox-check-minimal-v2",
+      "head": "2809345fc4e911017ac29e464fee8c2567e274d0",
+      "tip_blob_count": 494,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "fix/issue-26-outbox-checks-20261106",
+      "head": "f34daa8569ba13821fccc00d51f6f4b9b2f5194f",
+      "tip_blob_count": 492,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "gdec04/pr9-remediation-20261106",
+      "head": "e29b062da69309815ef320a12cee6723c3bd8818",
+      "tip_blob_count": 522,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "governance/github-pr-disposition-v1-20261105",
+      "head": "32395658179a27abfdd6e138f5c970c2af4e19bf",
+      "tip_blob_count": 487,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "governance/repo-navigation-consolidation-20261105",
+      "head": "81601275ccf266c5293052becbe2b61822853a5e",
+      "tip_blob_count": 486,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "impl/m17-receipt-review-constraints-20261106-v2",
+      "head": "4e4adc312f3f47362bb13af93f685f6d1b74f878",
+      "tip_blob_count": 492,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "impl/m17-receipt-review-constraints-20261106",
+      "head": "49e03b19affba1096847ac17e4c666162e2c0e87",
+      "tip_blob_count": 491,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "impl/r03-cr01-observation-groups-20261106-rebased",
+      "head": "7dd9c92a83acabc33aed352c4e6beeefad451e36",
+      "tip_blob_count": 494,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "impl/r03-cr01-observation-groups-20261106-v2",
+      "head": "62a8fb63e79c24e66af266052fef5ab0080f9fcd",
+      "tip_blob_count": 494,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "impl/r03-cr01-observation-groups-20261106-v3",
+      "head": "34aabc954401022d92814336ff5dbba6ee4f0273",
+      "tip_blob_count": 494,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "impl/r03-cr01-observation-groups-20261106",
+      "head": "2e0e685b10072d202984f35de1e232540385fd98",
+      "tip_blob_count": 494,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "impl/r03-cr01-observation-groups-phase2-20261106",
+      "head": "c6d9f27d828ae4e685f4f428b01893f25ff4cd7b",
+      "tip_blob_count": 494,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "implementation/pr21-module-db-approval-20261106",
+      "head": "47433af0c0d7610f1176c55b8cd6d9ec4d6df024",
+      "tip_blob_count": 491,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "main",
+      "head": "57900bd6883c0caadf1981cecc101187e69f9a8d",
+      "tip_blob_count": 486,
+      "additional_public_files_imported": 0,
+      "disposition": "TARGET_BRANCH_UNCHANGED",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "p0/judge-isolation-runbook-20261104",
+      "head": "6f4336899e075765242b3297e2b06552c48a43d8",
+      "tip_blob_count": 486,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "p0/judge-pr-ref-audit-20261104",
+      "head": "09a9f2cc6128b666921dd9cbddba153e15f53c82",
+      "tip_blob_count": 491,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "p1/review-remediation-20261104",
+      "head": "1039f30c5334d8f4ff007133f01d92362f3a7087",
+      "tip_blob_count": 1216,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "p1/runtime-ports-implementation-v1",
+      "head": "c4aa61ebcbb942d3cfcb5910fb24e844ffe49ffa",
+      "tip_blob_count": 1185,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "p1/unified-specifications-v1",
+      "head": "59c59cd32d0764b7ae3bfee35a4bdd8dd20a9c39",
+      "tip_blob_count": 1208,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "p1/unified-specifications-v2",
+      "head": "1bc005c9494bf657a8e31a165a178dc315b320f8",
+      "tip_blob_count": 1200,
+      "additional_public_files_imported": 4,
+      "disposition": "PUBLIC_CONTENT_IMPORTED_WITH_REVIEW",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "p1/v1.2-remediation-20261105",
+      "head": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+      "tip_blob_count": 1229,
+      "additional_public_files_imported": 36,
+      "disposition": "PUBLIC_CONTENT_IMPORTED_WITH_REVIEW",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "qa/pr3-v03-wps-roundtrip-20261106",
+      "head": "7e8ff1533faa7f6996f73ea6af54cd9aae7cfae2",
+      "tip_blob_count": 491,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "research/adr-001-medical-agent-20261103",
+      "head": "6bde7783dd8ba3cde091b1f61c8e15c0217ff55d",
+      "tip_blob_count": 1057,
+      "additional_public_files_imported": 1,
+      "disposition": "PUBLIC_CONTENT_IMPORTED_WITH_REVIEW",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "research/full-agent-technology-transfer-v1",
+      "head": "7e8aad8796aa05c9e7a7d6ca6744069016e91f35",
+      "tip_blob_count": 1190,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "research/m03-m04-memory-runtime-v1",
+      "head": "ada43c77ff2cef7c5222c844f9066c49a5dc3a5d",
+      "tip_blob_count": 493,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "research/pr3-crosswalk-20261106",
+      "head": "b99cc55c70816368658de1d6ab0ec49e165a5894",
+      "tip_blob_count": 496,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "research/pr3-crosswalk-cleanup-20261106",
+      "head": "294e1537d13677fe404940f13a726e7613ecadec",
+      "tip_blob_count": 507,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "research/20261104-seven-directions-v1",
+      "head": "7722318f7f71d80d6e184d64a443c525b1755250",
+      "tip_blob_count": 1081,
+      "additional_public_files_imported": 0,
+      "disposition": "ACTIVE_CODE_AND_PUBLIC_DOCS_REVIEWED_NO_DIRECT_HISTORY_MERGE_ARCHIVE_PRIVACY_REQUIRES_PRIVATE_EXECUTOR",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "research/20261105-r03-system-biology-v0.1",
+      "head": "41c2cd16c518a708bf15de5f1fe0cc5d90f88f00",
+      "tip_blob_count": 1083,
+      "additional_public_files_imported": 2,
+      "disposition": "PUBLIC_CONTENT_IMPORTED_WITH_REVIEW",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    },
+    {
+      "name": "work/gdec04-r01-r03-20261106",
+      "head": "cd075969ac43e72b538022a1532846ada5870321",
+      "tip_blob_count": 526,
+      "additional_public_files_imported": 7,
+      "disposition": "PUBLIC_CONTENT_IMPORTED_WITH_REVIEW",
+      "historical_privacy_scan": "NOT_RUN_PRIVATE_EXECUTOR_REQUIRED"
+    }
+  ],
+  "core_contract_review": {
+    "distinct_sql_variants": 9,
+    "current_named_objects": 122,
+    "missing_named_objects_from_any_reviewed_variant": 0,
+    "limitation": "Object-name coverage is not semantic equivalence, Owner approval or a full historical scan"
+  },
+  "public_imported_files": 50,
+  "private_assets": {
+    "hidden_payloads_requested": false,
+    "hidden_asset_classes_excluded": 2,
+    "controller_input_files_excluded": 1,
+    "fingerprint_references_redacted": 2,
+    "history_coverage_expansion_required": true
+  },
+  "source_authorization": {
+    "local_edit": true,
+    "github_upload": true,
+    "merge_when_ready": true,
+    "history_force_push_blanket_authorized": false
+  },
+  "main_merge_gate": "HOLD_HISTORY_AND_INDEPENDENT_IDENTITY_AND_EXPLICIT_CR_DECISIONS"
+}
