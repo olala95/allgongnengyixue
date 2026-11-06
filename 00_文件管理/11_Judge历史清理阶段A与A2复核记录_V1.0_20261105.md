@@ -16,7 +16,7 @@
 
 ## 0. 公开场景输入与私有指纹边界
 
-- 主工程仓库当前可见性为 **Public**。`controller_input/agent_visible.json` 是公开的合成场景输入：10个案例、300个日级节点，不含Oracle、隐藏真值或预期判分结果。
+- 2026-11-05记录时主工程仓库元数据为 **Public**；2026-11-06重新读取GitHub仓库元数据为 **Private**。可见性切换的精确时间尚未取得审计日志证据。`controller_input/agent_visible.json` 是独立合成场景输入：10个案例、300个日级节点，不含Oracle、隐藏真值或预期判分结果。
 - `Scenario Controller only` 是运行时角色边界，不是GitHub ACL。该完整场景表公开可读，不能被当作保密留出测试集；业务Agent仍只能收到当前病例/当前日的最小`PatientTurn`投影。
 - 原始混合ZIP、含隐藏真值的DOCX、Oracle及其派生文件属于Judge-private资产。原始源SHA-256、Oracle SHA-256、私有源Git Blob SHA和受限派生文件Blob指纹均属于受限完整性元数据，只保存在私有仓库`manifest.judge.json`及受限本地证据中。
 - 公开工程仓库允许发布公开`agent_visible.json`自身的SHA-256；不得发布原始混合ZIP/DOCX/Oracle的SHA、受限派生Blob指纹或能直接关联私有资产的指纹。当前分支tip脱敏不代表旧Git历史中的指纹已清除。
@@ -112,3 +112,19 @@ Stage B必须由Owner对具体快照、changed-refs、First Changed Commit(s)、
 - ACL、Judge Runner ALLOW、Codex/业务Agent DENY、M17四角色隔离和独立PG16 Judge：NOT_RUN。
 
 **P0继续OPEN / HOLD。不得因21/21分支tip树级清洁或Stage A直接路径检查通过而关闭P0。**
+
+
+## 9. 2026-11-06 最新refs与可见性补充（替代此前“最新”快照）
+
+本节为2026-11-06重新读取GitHub refs后的当前状态；本文件第1—8节中的21/18等数字保留为2026-11-05历史快照，不再作为当前refs数量。
+
+- 仓库当前元数据：`Private`。此前记录为`Public`；具体可见性切换时间、历史公开起止时间尚未通过审计日志核实。
+- 当前refs：24个分支、0个标签、19个GitHub PR refs。
+- 24/24个分支tip递归Tree均未发现已知7类受限Judge路径；19个PR refs递归Tree均未截断。
+- 仍含受限路径的PR refs为6个：`refs/pull/1/head`、`refs/pull/10/head`、`refs/pull/2/merge`、`refs/pull/3/merge`、`refs/pull/7/head`、`refs/pull/8/head`。其余13个PR refs当前Tree未发现上述路径。
+- PR #17 head和merge preview当前Tree均未发现上述受限路径；PR #17当前仍为Draft / OPEN / not merged。
+- 本次扫描仅验证各refs当前tip Tree，不验证历史commit、可达/不可达Git对象、归档分块、LFS、缓存、fork或GitHub内部保留对象。
+- Stage A2仍为`NOT_RUN`；Stage B远端历史改写仍为`OWNER_APPROVAL_REQUIRED`。不得force-push，不得把PR refs当作普通分支推送。
+- 当前仓库Private不消除此前可能发生的公开暴露，也不替代GitHub Support缓存处理、旧clone处置和真实ACL验证。
+
+**结论不变：P0 OPEN / HOLD。** 以上refs Tree扫描不能关闭Issue #11，也不能作为历史清理PASS。

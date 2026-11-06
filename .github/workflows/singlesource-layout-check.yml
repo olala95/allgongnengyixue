@@ -1,4 +1,4 @@
-name: SingleSource layout and links (static only)
+name: SingleSource layout, manifest and safety checks
 
 on:
   pull_request:
@@ -6,7 +6,9 @@ on:
       - '00_权威合同_SingleSource/**'
       - '04_方案编写工作区/**'
       - '03_模块方案/M02_健康事实与HFG/**'
+      - '03_模块方案/M16_循证知识库与功能医学通路/**'
       - '00_文件管理/03_全量文件索引.md'
+      - '00_文件管理/08_Judge真值隔离实施方案与迁移Runbook_20261104.md'
       - '.github/workflows/singlesource-layout-check.yml'
   workflow_dispatch:
 
@@ -14,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  static-layout:
+  static-layout-manifest-security:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout candidate
@@ -23,33 +25,189 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify one physical contract source, script syntax and direct links
+      - name: Verify SingleSource, manifest, JSON, Python, SQL structure, public metadata and links
         shell: bash
         run: |
           python - <<'PY'
           import ast
+          import hashlib
+          import json
           import re
-          from pathlib import Path
+          from pathlib import Path, PurePosixPath
           from urllib.parse import unquote
 
-          root = Path.cwd()
+          root = Path.cwd().resolve()
           ss = root / "00_权威合同_SingleSource"
           workspace = root / "04_方案编写工作区" / "20261102_架构优化升级与模块补齐"
           old = workspace / "00_统一代码契约_SingleSource"
+
           assert ss.is_dir(), "canonical SingleSource missing"
           assert not old.exists(), "old nested SingleSource reintroduced"
-          for name in ("core_contracts.sql", "core_schemas.py", "core_contracts.schema.json",
-                       "contract_manifest.json", "ownership_registry.json"):
-              assert (ss / name).is_file(), name
-          code = list(workspace.rglob("*.py")) + list(ss.rglob("*.py"))
+          assert not any(p.is_dir() and p.name == "00_统一代码契约_SingleSource"
+                         for p in root.rglob("*")), "nested SingleSource directory exists"
+
+          # One authoritative physical location for the core machine contracts.
+          for name in (
+              "contract_manifest.json",
+              "core_contracts.sql",
+              "core_schemas.py",
+              "core_contracts.schema.json",
+              "ownership_registry.json",
+          ):
+              matches = sorted(p.resolve() for p in root.rglob(name) if p.is_file())
+              expected = (ss / name).resolve()
+              assert matches == [expected], f"duplicate or misplaced authoritative file: {name}"
+
+          # Manifest path, byte-count and SHA-256 integrity.
+          manifest_path = ss / "contract_manifest.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          entries = manifest.get("files")
+          assert isinstance(entries, list) and entries, "manifest.files missing"
+          declared = [entry["path"] for entry in entries]
+          assert len(declared) == len(set(declared)), "duplicate manifest path"
+          for rel in declared:
+              posix = PurePosixPath(rel)
+              assert not posix.is_absolute() and ".." not in posix.parts, f"unsafe manifest path: {rel}"
+          for entry in entries:
+              rel = entry["path"]
+              target = (ss / rel).resolve()
+              assert ss.resolve() in target.parents, f"manifest path escapes SingleSource: {rel}"
+              assert target.is_file(), f"manifest target missing: {rel}"
+              raw = target.read_bytes()
+              assert len(raw) == entry["bytes"], f"manifest byte count mismatch: {rel}"
+              assert hashlib.sha256(raw).hexdigest() == entry["sha256"], f"manifest SHA256 mismatch: {rel}"
+
+          actual = sorted(
+              p.relative_to(ss).as_posix()
+              for p in ss.rglob("*")
+              if p.is_file() and p.name != "contract_manifest.json"
+          )
+          assert sorted(declared) == actual, "manifest file set differs from actual SingleSource files"
+
+          # All explicit manifest references resolve relative to the manifest directory.
+          for key in (
+              "field_mapping",
+              "ownership",
+              "deep_patch_models",
+              "deep_patch_reference",
+              "deep_patch_validation",
+              "pack00_gate_registration",
+              "pack00_f01_mapping",
+          ):
+              value = manifest.get(key)
+              assert isinstance(value, str) and value, f"manifest reference missing: {key}"
+              target = (ss / value).resolve()
+              assert root in target.parents and target.is_file(), f"manifest reference invalid: {key} -> {value}"
+
+          # Parse every JSON file in SingleSource; parse all Python source files in the
+          # active workspace and SingleSource without executing them.
+          json_files = list(ss.rglob("*.json"))
+          for file in json_files:
+              json.loads(file.read_text(encoding="utf-8"))
+          code = sorted(set(workspace.rglob("*.py")) | set(ss.rglob("*.py")))
           for file in code:
+              ast.parse(file.read_text(encoding="utf-8"), filename=str(file))
+
+          # Lightweight SQL structural checks only; this is not a PostgreSQL execution.
+          sql_files = list(ss.rglob("*.sql"))
+          for file in sql_files:
               raw = file.read_text(encoding="utf-8")
-              ast.parse(raw, filename=str(file))
-              assert "00_统一代码契约_SingleSource" not in raw, str(file)
+              assert raw.strip(), f"empty SQL file: {file}"
+              assert raw.count("$$") % 2 == 0, f"unbalanced dollar-quoted SQL block: {file}"
+
+          # The M02 wrapper must include the root SingleSource SQL, not a second DDL.
           wrapper = workspace / "02_M02健康事实双时态与假设分表_DDL.sql"
           match = re.search(r"(?m)^\\ir\s+([^\s]+)", wrapper.read_text(encoding="utf-8"))
           assert match, "psql wrapper include missing"
-          assert (wrapper.parent / match.group(1)).resolve() == (ss / "core_contracts.sql").resolve(), "psql wrapper points elsewhere"
+          included = (wrapper.parent / match.group(1)).resolve()
+          assert included == (ss / "core_contracts.sql").resolve(), "psql wrapper points outside canonical SQL"
+
+          # Public M17 metadata may expose only the public controller-input hash.
+          controller_manifest_path = (
+              workspace / "m17_eval_交付支持" / "controller_input" / "manifest.agent.json"
+          )
+          inventory_path = workspace / "m17_eval_交付支持" / "source_inventory.json"
+          result_path = workspace / "m17_eval_验证结果.json"
+          controller_manifest = json.loads(controller_manifest_path.read_text(encoding="utf-8"))
+          inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+          result = json.loads(result_path.read_text(encoding="utf-8"))
+          assert controller_manifest.get("oracle_included") is False, "public controller manifest claims Oracle inclusion"
+          private_fingerprints = controller_manifest.get("private_source_fingerprints")
+          assert isinstance(private_fingerprints, str) and "WITHHELD" in private_fingerprints.upper(), \
+              "private source fingerprints are not withheld"
+          public_hash = controller_manifest.get("agent_visible_sha256")
+          assert isinstance(public_hash, str) and re.fullmatch(r"[0-9a-f]{64}", public_hash), \
+              "public controller input hash missing or malformed"
+
+          for row in inventory:
+              visibility = str(row.get("fingerprint_visibility") or "").upper()
+              if "WITHHELD" in visibility:
+                  assert row.get("sha256") is None, "withheld Judge-derived SHA256 is populated"
+                  assert row.get("git_blob_sha") is None, "withheld Judge-derived Git Blob SHA is populated"
+
+          judge = result.get("judge_isolation") or {}
+          assert judge.get("oracle_sha256") == "WITHHELD_FROM_ENGINEERING_REPOSITORY", \
+              "public validation result exposes Oracle fingerprint"
+          assert (judge.get("source_archive") or {}).get("sha256") is None, \
+              "public validation result exposes original archive fingerprint"
+          assert (judge.get("source_hidden_truth_docx") or {}).get("sha256") is None, \
+              "public validation result exposes hidden-truth DOCX fingerprint"
+          for item in judge.get("derived_private_copies") or []:
+              assert item.get("git_blob_sha") is None, "public validation result exposes private derived Blob fingerprint"
+
+          controller_path = root / "04_方案编写工作区" / "20261102_架构优化升级与模块补齐" / \
+              "m17_eval_交付支持" / "controller_input" / "agent_visible.json"
+          assert controller_path.is_file(), "public controller input missing"
+          actual_public_hash = hashlib.sha256(controller_path.read_bytes()).hexdigest()
+          assert actual_public_hash == public_hash, "public controller input SHA256 mismatch"
+          assert (judge.get("controller_input") or {}).get("sha256") == public_hash, \
+              "public controller hash differs across public manifests"
+
+          forbidden_basenames = {
+              "oracle_private.json",
+              "archive_oracle_private.json.txt",
+              "健康管理Agent_10人30天虚拟测试资料包_V0.1.zip",
+              "健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx",
+              "健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt",
+              "健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt",
+          }
+          found_forbidden = [str(p.relative_to(root)) for p in root.rglob("*")
+                             if p.is_file() and p.name in forbidden_basenames]
+          assert not found_forbidden, f"restricted Judge payload remains in public engineering tree: {found_forbidden}"
+
+          # The full file index must cover every tracked file except itself,
+          # and every recorded byte size must match the checked-out file.
+          index_file = root / "00_文件管理" / "03_全量文件索引.md"
+          index_text = index_file.read_text(encoding="utf-8")
+          index_rows = re.findall(
+              r"(?m)^\|\s*\[([^\]]+)\]\(([^)]+)\)\s*\|\s*([\d,]+)\s*\|$",
+              index_text,
+          )
+          assert index_rows, "full file index has no file rows"
+          indexed_paths = set()
+          for label, href, size_text in index_rows:
+              target_text = unquote(href.split("#", 1)[0])
+              assert target_text and not re.match(r"^[a-z][a-z0-9+.-]*://", target_text, re.I), \
+                  f"unexpected external target in full file index: {href}"
+              target = (index_file.parent / target_text).resolve()
+              assert root in target.parents and target.is_file(), \
+                  f"full file index target missing or outside repository: {href}"
+              assert target.stat().st_size == int(size_text.replace(",", "")), \
+                  f"full file index byte count mismatch: {href}"
+              indexed_paths.add(target.relative_to(root).as_posix())
+          assert len(indexed_paths) == len(index_rows), "duplicate file path in full file index"
+          actual_files = {
+              file.relative_to(root).as_posix()
+              for file in root.rglob("*")
+              if file.is_file() and ".git" not in file.parts and file.resolve() != index_file.resolve()
+          }
+          assert indexed_paths == actual_files, (
+              f"full file index coverage mismatch: missing={sorted(actual_files - indexed_paths)}, "
+              f"stale={sorted(indexed_paths - actual_files)}"
+          )
+          index_count = len(indexed_paths)
+
+          # Local links in the maintained entry points and delivery notes.
           docs = [
               ss / "README_契约使用与隔离运行.md",
               root / "03_模块方案/M02_健康事实与HFG/README_当前版本与状态.md",
@@ -62,13 +220,68 @@ jobs:
           ]
           checked = 0
           for file in docs:
-              for target in re.findall(r"\]\(([^)]+)\)", file.read_text(encoding="utf-8")):
-                  target = unquote(target.split("#", 1)[0])
-                  if not target or re.match(r"^[a-z]+://", target) or target.startswith("mailto:"):
+              assert file.is_file(), f"required navigation file missing: {file}"
+              for raw_target in re.findall(r"\]\(([^)]+)\)", file.read_text(encoding="utf-8")):
+                  target = unquote(raw_target.split("#", 1)[0].split("?", 1)[0])
+                  if not target or re.match(r"^[a-z][a-z0-9+.-]*://", target, re.I) or target.startswith("mailto:"):
                       continue
-                  dest = file.parent / target
-                  assert dest.exists(), f"broken link in {file}: {target}"
+                  dest = (root / target.lstrip("/")) if target.startswith("/") else (file.parent / target)
+                  assert dest.exists(), f"broken local link in {file.relative_to(root)}: {raw_target}"
                   checked += 1
-          print(f"STATIC_PASS: {len(code)} Python files parsed, {checked} local links checked")
-          print("No unit, PG16, M17, permission or production approval is implied.")
+
+          print(
+              f"STATIC_PASS: {len(entries)} manifest files, {len(json_files)} SingleSource JSON files, "
+              f"{len(code)} Python files, {len(sql_files)} SQL files, "
+              f"{index_count} indexed files, {checked} local links"
+          )
+          print("No PG16 execution, full Git-history scan, ACL test or M17 four-role runtime test is implied.")
+          PY
+      - name: Run synthetic Python contract tests
+        shell: bash
+        run: |
+          python -m pip install --disable-pip-version-check -r 00_权威合同_SingleSource/requirements-candidate.txt
+          python -m unittest discover -s 04_方案编写工作区/20261102_架构优化升级与模块补齐/tests -p 'test_*.py' -v
+
+  m16-production-gate-invariant:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+      - name: Keep m16_release_active production-only until Issue 20 CR approval
+        shell: bash
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          sql = Path("00_权威合同_SingleSource/core_contracts.sql").read_text(encoding="utf-8")
+          matches = re.findall(
+              r"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.m16_release_active\s*\([^)]*\)[\s\S]*?AS \$\$([\s\S]*?)\$\$;",
+              sql,
+              flags=re.IGNORECASE,
+          )
+          assert len(matches) == 1, "expected exactly one m16_release_active definition"
+          body = matches[0].lower()
+          required = (
+              "environment_scope='production'",
+              "approval_status='approved'",
+              "k.enabled",
+              "m16_release_seals",
+              "m16_release_revocations",
+          )
+          for token in required:
+              assert token in body, f"production Release predicate missing: {token}"
+          forbidden = (
+              "synthetic_dev_sandbox_only",
+              "synthetic_test_fixture",
+              "synthetic_path_query",
+              "pg_has_role",
+          )
+          for token in forbidden:
+              assert token not in body, (
+                  "BLOCKED: m16_release_active contains a synthetic branch. "
+                  "Issue #20 is CR_NOT_APPROVED; preserve the production gate and "
+                  "wait for an approved separate m16_release_queryable design."
+              )
+          print("M16_PRODUCTION_GATE_PASS")
           PY

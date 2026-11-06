@@ -2,15 +2,16 @@
 
 - 仓库：`olala95/allgongnengyixue`
 - 记录日期：2026-11-04
-- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / PUBLIC_CONTROLLER_INPUT_CLASSIFIED / CURRENT_21_BRANCH_TIPS_CLEAN / 6_OF_17_PR_REFS_DIRTY / PRIVATE_FINGERPRINTS_REDACTED_FROM_PR17_TREE_MAIN_HAS_4_AUDIT_FILE_HITS / LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN / STAGE_A2_REQUIRED / REMOTE_PUSH_NOT_RUN / ACL_NOT_VERIFIED`
+- 状态：`P0_HOLD / PRIVATE_SOURCE_MIGRATED / CONTROLLER_INPUT_CLASSIFIED / REPO_VISIBILITY_PRIVATE_AS_OF_2026-11-06 / CURRENT_24_BRANCH_TIPS_CLEAN / 6_OF_19_PR_REFS_DIRTY / PRIVATE_FINGERPRINTS_REDACTED_FROM_PR17_TREE / LOCAL_STAGE_A_PARTIAL_17_ARCHIVE_CHUNKS_REMAIN / STAGE_A2_REQUIRED / REMOTE_PUSH_NOT_RUN / ACL_NOT_VERIFIED`
+- 当前仓库元数据截至2026-11-06显示为Private；此前记录曾为Public，具体可见性切换时间尚未取得审计证据。历史公开期间的暴露与缓存仍须按P0处理。
 - 目标：让业务 Agent、Codex 和普通测试执行进程无法读取 Independent Judge 的隐藏真值；只有受控 Judge Runner 可以读取。
 - 本文是实施规格和迁移操作手册，不是权限已经配置或隔离已经通过的证明。
 
 - **2026-11-05集成补记：** PR #14的11个安全治理文件已快进集成到PR #17候选分支；PR #14已关闭并显示merged=true，但仅合入PR #17分支，**PR #17仍未进入main**。PR #14的历史从63个提交整理为59个，删除了5个临时修订提交并用1个汇总提交替代；最终Git Tree SHA保持不变。
-- PR #14集成提交`09a9f2cc6128b666921dd9cbddba153e15f53c82`仍是PR #17当前历史的祖先；PR #17随后追加了状态同步提交，当前相对main为117个提交、114个变更文件，仍为Draft。
-- PR #17集成树的11个PR #14安全审计文件，已知私有SHA-256/Git Blob指纹扫描0命中；公开main仍有4个关键审计文件命中旧指纹。该扫描仅为当前树级检查，不代表旧历史Blob已清除。
-- PR #14合入PR #17后，GitHub不再提供`refs/pull/14/merge`；最新`matching-refs/pull`枚举为17个refs，其中6个dirty、11个clean。PR #14的`refs/pull/14/head`仍指向已脱敏的集成提交。
-- SingleSource静态CI在集成提交上有2次运行，均PASS；测试范围仅为目录布局、脚本语法和指定链接，不代表PG16、M17、ACL或全历史验收。
+- PR #14集成提交`09a9f2cc6128b666921dd9cbddba153e15f53c82`仍是PR #17当前历史的祖先；截至2026-11-06，PR #17相对main为139个提交、118个变更文件，仍为Draft。
+- 2026-11-05历史扫描曾记录PR #17集成树的11个PR #14安全审计文件未命中已知私有指纹，而当时main树有4个审计文件命中。2026-11-06本轮未取得私有指纹令牌对main的重新比对结果；不得将旧结果冒充当前结果。所有历史Blob仍须由Stage A2核验。
+- PR #14合入PR #17后，GitHub不再提供`refs/pull/14/merge`；截至2026-11-06，当前refs枚举为19个PR refs，其中6个dirty、13个clean。PR #14的`refs/pull/14/head`仍指向已脱敏的集成提交。
+- 2026-11-06 PR #17最新CI run `42071286643`在两个Job均未分配Runner（`runner_id=0`、`steps=[]`）时失败，日志不存在；当前HEAD没有真实CI PASS证据。即使Runner恢复，M16生产门禁不变量仍会拒绝未获CR批准的合成分支。
 
 ## 1. 结论：原先只识别 ZIP 不够，必须同时隔离 DOCX
 
@@ -18,10 +19,10 @@
 
 | 来源ID | 来源文件 | Git 路径 | 私有指纹披露 | 大小 | 风险结论 |
 |---|---|---|---|---:|---|
-| JUDGE-SRC-ZIP-01 | 10人30天测试混合 ZIP | `90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip` | **不公开；仅Judge私有manifest保存** | 21,367 B | 同一 ZIP 同时包含公开场景输入和私有Oracle，整份必须按私有来源处理 |
-| JUDGE-SRC-DOCX-01 | 10用户30天推演 DOCX | `90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx` | **不公开；仅Judge私有manifest保存** | 57,928 B | 正文包含隐藏真值、逐日预期状态/行动和禁止行为，整份必须按私有来源处理 |
+| JUDGE-SRC-ZIP-01 | Judge-private混合来源归档 | **路径、文件名和大小仅保存在Judge私有manifest** | **不在工程仓库披露** | 不披露 | 同一来源同时包含场景输入和私有Oracle，整份必须按私有来源处理 |
+| JUDGE-SRC-DOCX-01 | Judge-private隐藏真值来源文档 | **路径、文件名和大小仅保存在Judge私有manifest** | **不在工程仓库披露** | 不披露 | 正文包含隐藏真值、预期状态/行动和禁止行为，整份必须按私有来源处理 |
 
-ZIP 内部目录已核对为4个成员：`README.md`、`agent_visible.json`（55,612 B）、`oracle_private.json`（164,142 B）、`manifest.json`。其中 `oracle_private.json` 含10个隐藏真值、300条逐日预期结果、10个案例级预期和7条P0发布断言。
+私有归档内部成员包含说明、场景输入、隐藏真值和manifest。精确成员名称、大小、路径及指纹只保存在Judge私有manifest；工程仓库不记录这些映射。隐藏真值包括逐日预期结果、案例级预期和P0发布断言。
 
 DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期状态/行动，且逐案例描述10个虚拟用户30天轨迹。因此，只移动 ZIP、却把 DOCX 留在主仓库，仍然不能通过 P0。
 
@@ -41,13 +42,13 @@ DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期
 
 | 派生文件 | Git路径 | 私有指纹披露 | 大小 | 内容风险 |
 |---|---|---|---:|---|
-| Oracle JSON提取文本 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_oracle_private.json.txt` | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 168,121 B | 含完整隐藏真值JSON正文 |
-| DOCX提取源文本 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt` | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 34,554 B | 含10案例推演正文及预期状态/行动 |
-| 完整Scenario Controller场景缓存 | `04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_agent_visible.json.txt` | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 57,760 B | 非Oracle，但含完整未来300日场景；仅允许Scenario Controller读取，旧审阅缓存副本也需清理 |
-| DOCX审阅文本缓存 | `99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt` | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 36,307 B | 含完整提取正文 |
-| DOCX重新提取文本缓存 | `99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt` | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 36,400 B | 含完整提取正文及来源SHA |
+| Oracle派生文本缓存 | **路径、文件名、大小仅保存在Judge私有manifest** | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 不披露 | 含完整隐藏真值正文 |
+| DOCX提取源文本 | **路径、文件名、大小仅保存在Judge私有manifest** | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 不披露 | 含案例推演正文及预期状态/行动 |
+| 完整Scenario Controller场景缓存 | **路径、文件名、大小仅保存在受限场景manifest** | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 不披露 | 非Oracle，但含完整未来场景；仅允许Scenario Controller读取，旧审阅缓存副本也需清理 |
+| DOCX审阅文本缓存 | **路径、文件名、大小仅保存在Judge私有manifest** | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 不披露 | 含完整提取正文 |
+| DOCX重新提取文本缓存 | **路径、文件名、大小仅保存在Judge私有manifest** | `WITHHELD_IN_JUDGE_PRIVATE_MANIFEST` | 不披露 | 含完整提取正文及来源指纹 |
 
-这5份派生副本曾出现在多个旧分支的当前树中。2026-11-05最新只读扫描显示21/21个分支tip当前树均不含7个受限路径，但17个GitHub PR refs中仍有6个ref可读取受限路径，历史对象和归档分块仍需处理。历史改写必须同时处理7个受限路径、17个归档分块，以及曾在公开审计元数据中出现的私有SHA-256/Git Blob指纹。不得把这些文本副本继续留在审阅缓存或RAG输入中。
+这些派生副本曾出现在多个旧分支的当前树中。2026-11-06只读扫描显示24/24个分支tip当前树均不含已知7类受限路径，但19个GitHub PR refs中仍有6个ref可读取受限路径。历史改写必须同时处理7条受限来源路径、17个归档分块，以及曾在公开审计元数据中出现的私有指纹。具体路径和指纹不得写入工程仓库，只能从Judge私有manifest在受限本地环境中读取。不得把这些副本继续留在审阅缓存或RAG输入中。
 
 ## 2. 目标存储布局
 
@@ -60,7 +61,7 @@ DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期
 - Agent业务代码、模块规格、SingleSource、公开测试契约。
 - `controller_input/agent_visible.json`：已明确保留为公开合成场景输入；10个案例、300个日级节点，无Oracle/隐藏真值。公开仓库可见，不属于保密数据。
 - `scenario_day_manifest.json` 等控制器调度元数据。
-- 不包含 `oracle_private.json`、混合原始ZIP、含隐藏真值/预期状态的原始DOCX。
+- 不包含Judge-private隐藏真值、原始混合来源归档、含预期状态的原始来源文档。
 
 注意：`agent_visible.json` 是公开仓库中的完整300日合成场景时间表。**公开可见不等于业务Agent获准读取**；`Scenario Controller only` 是运行时角色边界，不是GitHub访问控制。它不含Oracle或预期判分结果，但完整未来日程已经公开，因此不得把它当作保密的留出测试集。业务Agent不得直读整个文件，也不得一次性收到未来30天事件；Controller/Actor每次只能生成当前 `case_id + virtual_day` 的最小 `PatientTurn` 投影。
 
@@ -68,7 +69,7 @@ DOCX 并非只有公开业务介绍。其正文明确含有隐藏真值和预期
 
 已创建独立私有仓库：`olala95/allgongnengyixue-judge-private`（Private）。本轮已将下列资产上传到 `datasets/health-management-agent-10x30/v0.1/`：
 
-- `oracle_private.json`：从原始ZIP独立提取的隐藏真值。
+- 私有Oracle数据：从原始Judge-private来源中独立提取的隐藏真值。
 - `source_bundle_original.zip`：原始混合ZIP，完整保留。
 - `source_hidden_truth_design.docx`：含隐藏真值/逐日预期行动的原始DOCX，完整保留。
 - `manifest.judge.json`：私有完整性记录；Oracle SHA仅在此私有文件中。
@@ -104,7 +105,7 @@ ChatGPT GitHub连接器、Codex GitHub授权和业务Agent运行凭据应分别�
 2. 校验原DOCX SHA256、Word包完整性，并确认其确实是隐藏真值/预期状态来源。
 3. 校验Agent场景数据为10个案例、300个日级节点；校验Oracle为10个隐藏真值、300条预期结果。
 4. 生成 `scenario-controller-...zip`：只包含 `agent_visible.json`、控制器说明和公开manifest。
-5. 生成 `judge-private-...zip`：包含 `oracle_private.json`、原始混合ZIP、含隐藏真值的DOCX和私有manifest。
+5. 生成Judge-private包：包含私有Oracle、原始来源文档和私有manifest；精确成员映射只保存在Judge私有域。
 6. 生成不包含Oracle SHA/内容的公开回执；私有Oracle SHA只写入Judge包内部manifest。
 7. 输出目录必须位于Git工作树之外；默认不覆盖已有输出。
 8. 提供 `project_current_turn()` 参考函数，只返回一个病例一个虚拟日的事件，不返回完整未来日程。
@@ -119,8 +120,10 @@ ChatGPT GitHub连接器、Codex GitHub授权和业务Agent运行凭据应分别�
 
 ```powershell
 $RepoRoot = (Get-Location).Path
-$Zip = Join-Path $RepoRoot '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip'
-$Docx = Join-Path $RepoRoot '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx'
+$Zip = $env:JUDGE_PRIVATE_ARCHIVE_PATH
+$Docx = $env:JUDGE_PRIVATE_DOCX_PATH
+if ([string]::IsNullOrWhiteSpace($Zip) -or -not (Test-Path -LiteralPath $Zip)) { throw 'Set JUDGE_PRIVATE_ARCHIVE_PATH from the private Judge manifest; do not copy its path into this repository.' }
+if ([string]::IsNullOrWhiteSpace($Docx) -or -not (Test-Path -LiteralPath $Docx)) { throw 'Set JUDGE_PRIVATE_DOCX_PATH from the private Judge manifest; do not copy its path into this repository.' }
 $Out = Join-Path $env:USERPROFILE 'Judge-Isolation'
 
 python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/split_judge_dataset.py' `
@@ -135,18 +138,18 @@ python '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_
 - `judge-private-health-management-agent-10x30-v0.1.zip`：只上传到新建的Judge私有仓库。
 - `agent-package-receipt-health-management-agent-10x30-v0.1.json`：可放主工程仓库，不含Oracle内容和Oracle SHA。
 
-不得将 `judge-private-...zip`、`source_bundle_original.zip`、`source_hidden_truth_design.docx` 或 `oracle_private.json` 上传回主工程仓库。
+不得将任何Judge-private来源归档、隐藏真值文档、Oracle数据、派生缓存或私有manifest上传回主工程仓库。
 
 ## 6. Git历史清理：必须在私有仓库验收之后执行
 
-当前两个私有来源文件都由同一个导入提交 22dfe30ce4af588769d91be89533b90c95d2311a 引入。仅从当前目录删除不能消除历史提交中的对象。
+当前两个私有来源由同一导入提交引入；具体提交SHA仅保存在受限本地证据，不在工程仓库披露。仅从当前目录删除不能消除历史提交中的对象。
 
 ### 6.1 当前refs与执行前置条件
 
 - 私有Judge仓库已建立，原始ZIP、DOCX、独立Oracle和私有manifest已迁移并完成源完整性核验。
 - ACL仍未独立验证；必须配置Codex/业务Agent真实身份DENY与Judge Runner只读ALLOW，并保存独立身份请求回执。
-- 2026-11-05最近一次实时refs扫描：21个分支、0个标签、17个GitHub PR refs。执行前必须重新冻结写入并重新抓取所有refs；此数量只是最近一次扫描，不是未来执行时的固定值。
-- 当前21/21分支tip树级扫描未发现7条受限路径；但17个PR refs中6个仍能读取受限路径。树级清洁不能证明全历史清洁。
+- 2026-11-06最近一次实时refs扫描：24个分支、0个标签、19个GitHub PR refs。执行前必须重新冻结写入并重新抓取所有refs；此数量只是本次扫描快照，不是未来执行时的固定值。
+- 当前24/24分支tip树级扫描未发现已知7类受限路径；但19个PR refs中6个仍能读取受限路径。树级清洁不能证明全历史清洁。
 - 旧Stage A镜像基于14个分支、0个标签、13个PR refs的旧快照；预演期间PR #9相关refs发生漂移，之后仓库又新增/更新分支和PR refs。旧Stage A镜像已过期，禁止直接推送。
 - 通知所有本地开发者：历史改写后必须废弃旧clone、Codex工作区缓存和CI缓存并重新克隆；不能只执行普通git pull。
 - 开放PR关闭/重建策略必须由Owner明确决定。未经Owner确认，不自动关闭、合并或重建PR。
@@ -176,24 +179,13 @@ git for-each-ref --format='%(refname) %(objectname)' refs/heads refs/tags refs/p
 git ls-remote origin 'refs/heads/*' 'refs/tags/*' 'refs/pull/*' |
   Set-Content -Encoding UTF8 (Join-Path $Work 'refs-remote-before-stage-a2.tsv')
 
-# 3. 生成清理路径文件：7条受限路径 + 第03卷8个分块 + 第05卷9个分块
-$PurgePaths = @(
-  '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10人30天虚拟测试资料包_V0.1.zip',
-  '90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx',
-  '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_oracle_private.json.txt',
-  '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/archive_agent_visible.json.txt',
-  '04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_审阅缓存/source_read/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.source.txt',
-  '99_审阅缓存/review_work/text/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt',
-  '99_审阅缓存/重新提取/sources/90_来源资料包/Agent项目_当前工作资料包_20261031/05_虚拟用户测试资料/健康管理Agent_10个虚拟用户30天业务与架构推演_V0.1.docx.txt',
-  'codex-import-03-000.bin','codex-import-03-001.bin','codex-import-03-002.bin','codex-import-03-003.bin',
-  'codex-import-03-004.bin','codex-import-03-005.bin','codex-import-03-006.bin','codex-import-03-007.bin',
-  'codex-import-05-000.bin','codex-import-05-001.bin','codex-import-05-002.bin','codex-import-05-003.bin',
-  'codex-import-05-004.bin','codex-import-05-005.bin','codex-import-05-006.bin','codex-import-05-007.bin',
-  'codex-import-05-008.bin'
-)
-$PathFile = Join-Path $Work 'judge-history-purge-paths.txt'
+# 3. 从Judge私有manifest导出的受限本地文件读取清理路径：7条受限来源路径 + 17个导入归档分块。
+# 文件必须位于仓库工作树之外；不得提交、粘贴或写入普通工程日志。
+$PathFile = Join-Path $env:USERPROFILE 'Judge-Isolation\history-purge-paths.private.txt'
+if (-not (Test-Path -LiteralPath $PathFile)) { throw 'Private purge-path manifest missing; generate it from Judge-private evidence outside this repository.' }
+$PurgePaths = @(Get-Content -LiteralPath $PathFile -Encoding UTF8 | Where-Object { $_.Trim() -ne '' })
+if ($PurgePaths.Count -ne 24) { throw "Expected 24 restricted entries (7 source paths + 17 archive chunks); got $($PurgePaths.Count). Stop and reconcile with the private manifest." }
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllLines($PathFile, $PurgePaths, $Utf8NoBom)
 
 # 4. 仅在新建的改写镜像中执行；不推送远端
 $Transcript = Join-Path $Work 'git-filter-repo-stage-a2-transcript.txt'
@@ -237,11 +229,11 @@ git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads
 
 | 对象 | 当前结果 |
 |---|---|
-| 分支tip最新文件树 | 21/21未发现7条受限路径，也未发现17个分块路径 |
+| 分支tip最新文件树 | 24/24未发现已知7类受限路径 |
 | Git标签 | 0 |
-| GitHub PR refs | 17个 |
+| GitHub PR refs | 19个 |
 | 仍显示受限路径的PR refs | 6个 |
-| 干净PR refs | 11个 |
+| 干净PR refs | 13个 |
 
 6个残留ref及受限路径数：
 
@@ -254,14 +246,14 @@ git push "--force-with-lease=refs/heads/main:$ExpectedOldMain" origin refs/heads
 | refs/pull/8/head | 7/7 |
 | refs/pull/10/head | 2/7 |
 
-其余11个PR refs的最新tree未发现上述7条路径。tree扫描只验证当前tip树，不代表历史对象已清除。
+其余13个PR refs的最新tree未发现上述7类受限路径。tree扫描只验证当前tip树，不代表历史对象已清除。
 
 ### 6.6 Stage A/A2复核摘要
 
 - Stage A本地预演：git-filter-repo 2.47.0处理967个提交、27个refs SHA变化；7条直接受限路径零命中。
 - Stage A残留：17个归档分块仍可达（第03卷8个、第05卷9个），因此Stage A为PARTIAL。
 - 归档保全前置评估：657个成员中7个受限、650个非受限；650个非受限成员在Stage A main历史中有同路径SHA256副本（417个历史版本、233个main tip版本）。Stage A2必须在新快照重新核验。
-- Stage A原快照为14个分支、0个标签、13个PR refs；当前已为21个分支、0个标签、17个PR refs。旧镜像已过期，禁止直接推送。
+- Stage A原快照为14个分支、0个标签、13个PR refs；2026-11-06最新refs快照已为24个分支、0个标签、19个PR refs。旧镜像已过期，禁止直接推送。
 - 详细证据见《Judge历史清理阶段A与A2复核记录 V1.0》。
 
 ## 7. 独立权限与运行验收矩阵
@@ -291,14 +283,14 @@ GitHub仓库隔离只解决静态存储权限，不等于M17要求的四角色�
 | 拆分工具单元测试 | PASS | 9项本地合成测试通过 |
 | 新Judge私有仓库创建 | PASS | Private仓库已建立；当前迁移连接可读写 |
 | 私有资产上传/迁移 | PASS（私有域完整性） | 原ZIP、原DOCX、独立Oracle、私有manifest和README已上传；私有域内SHA256/CRC/结构核验通过，公开材料不含私有指纹 |
-| Scenario Controller输入分离 | PASS（当前树） | PR #13已合并；21/21分支tip树级扫描未发现7个受限路径 |
+| Scenario Controller输入分离 | PASS（当前树） | PR #13已合并；2026-11-06的24/24分支tip树级扫描未发现已知7类受限路径 |
 | 本地历史改写预演 | PARTIAL / HOLD | Stage A处理967个提交/27个refs；7条直接路径零命中，但17个归档分块仍可达 |
 | Stage A2本地历史改写 | NOT_RUN / REQUIRED | 需要当前refs新快照；同时过滤7条受限路径和17个分块；复核650个非受限成员 |
 | 远端分支/标签历史推送 | NOT_RUN / OWNER_APPROVAL_REQUIRED | 旧Stage A镜像过期；未经Owner批准禁止force-push |
-| GitHub PR refs清理 | NOT_RUN / BLOCKED | 17个PR refs中6个仍显示受限路径；需Stage A2/Stage B后复扫并联系Support |
+| GitHub PR refs清理 | NOT_RUN / BLOCKED | 19个PR refs中6个仍显示受限路径；需Stage A2/Stage B后复扫并联系Support |
 | Codex/Agent反向读取DENY | NOT_RUN | 必须使用真实受限身份验证 |
 | Judge Runner只读ALLOW | NOT_RUN | 尚无独立Judge Runner身份和访问审计回执 |
 | M17四角色物理隔离 | NOT_RUN | 仓库拆分不能替代运行时隔离 |
 | 独立PG16 Judge | NOT_RUN | 未执行真实独立数据库观察和签名结果验收 |
 
-**P0保持OPEN / HOLD。** 当前21/21分支tip树级清洁，但17个PR refs中仍有6个可读取受限路径。Stage A本地预演仅部分完成，17个归档分块仍可达；Stage A2、远端历史改写、GitHub Support清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收均未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。
+**P0保持OPEN / HOLD。** 截至2026-11-06，24/24分支tip树级检查未发现已知受限路径，但19个PR refs中仍有6个可读取受限路径。Stage A本地预演仅部分完成，17个归档分块仍可达；Stage A2、远端历史改写、GitHub Support清理、真实身份DENY/ALLOW、旧clone/缓存清理和M17运行隔离验收均未完成。不得关闭P0，也不得把当前仓库整体挂载给业务Agent执行盲测。
