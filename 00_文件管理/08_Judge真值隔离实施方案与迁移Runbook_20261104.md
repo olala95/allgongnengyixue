@@ -447,7 +447,7 @@ foreach ($fp in $extraFingerprints) {
 $fingerprints = @($fingerprints + $extraFingerprints | Sort-Object -Unique)
 if ($fingerprints.Count -lt 5) { throw 'STOP: fewer than five private fingerprints found; reconcile the private manifest.' }
 
-$rules = @($fingerprints | ForEach-Object { "$($_)==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST" })
+$rules = @($fingerprints | ForEach-Object { "$($_)==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST"; "$($_.ToUpperInvariant())==>WITHHELD_IN_JUDGE_PRIVATE_MANIFEST" } | Sort-Object -Unique)
 Write-PrivateLines -FilePath $RulesFile -Lines $rules
 
 $freeze = Read-Host 'Confirm all remote writes/merges are frozen. Type REFS_FROZEN'
@@ -532,7 +532,7 @@ def read_rules(path):
         value = line.split("==>", 1)[0].encode("ascii")
         if not re.fullmatch(rb"(?:[0-9a-f]{40}|[0-9a-f]{64})", value, re.I):
             raise RuntimeError("invalid fingerprint rule")
-        values.append(value.lower())
+        values.append(value)
     values = list(dict.fromkeys(values))
     if len(values) < 5:
         raise RuntimeError("insufficient fingerprints")
@@ -563,7 +563,8 @@ def scan_all_objects(repo, needles):
                 p.kill()
                 raise RuntimeError("truncated cat-file object")
             combined = tail + chunk
-            if not hit and any(n in combined for n in needles):
+            lowered = combined.lower()
+            if not hit and any(n.lower() in lowered for n in needles):
                 hit = True
             tail = combined[-(max_len - 1):] if max_len > 1 else b""
             remaining -= len(chunk)
@@ -635,8 +636,9 @@ def compare_trees(before, after, rules, purge_file):
             if new_oid not in new_cache:
                 new_cache[new_oid] = blob(after, new_oid)
             old_data, new_data = old_cache[old_oid], new_cache[new_oid]
-            old_hit = any(n in old_data for n in rules)
-            new_hit = any(n in new_data for n in rules)
+            old_lower, new_lower = old_data.lower(), new_data.lower()
+            old_hit = any(n.lower() in old_lower for n in rules)
+            new_hit = any(n.lower() in new_lower for n in rules)
             expected_data = old_data
             for needle in rules:
                 expected_data = expected_data.replace(needle, MARKER)
