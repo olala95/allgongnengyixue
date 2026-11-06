@@ -7789,7 +7789,8 @@
         "blocking_path": {
           "anyOf": [
             {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             },
             {
               "type": "null"
@@ -8443,7 +8444,8 @@
           },
           "minItems": 1,
           "title": "Required Roles",
-          "type": "array"
+          "type": "array",
+          "uniqueItems": true
         },
         "domain_scope": {
           "items": {
@@ -8461,7 +8463,8 @@
           },
           "minItems": 1,
           "title": "Domain Scope",
-          "type": "array"
+          "type": "array",
+          "uniqueItems": true
         },
         "requesting_organization_ref": {
           "maxLength": 128,
@@ -8495,6 +8498,12 @@
           ],
           "default": null,
           "title": "Credential Verification Ref"
+        },
+        "tech_status": {
+          "const": "PASS",
+          "default": "PASS",
+          "title": "Tech Status",
+          "type": "string"
         }
       },
       "required": [
@@ -8510,7 +8519,20 @@
         "requesting_organization_ref"
       ],
       "title": "ReviewWorkItem",
-      "type": "object"
+      "type": "object",
+      "allOf": [{
+        "if": {
+          "properties": {"state": {"enum": ["ASSIGNED","IN_REVIEW","WAITING_FOR_INFO","PAUSED"]}},
+          "required": ["state"]
+        },
+        "then": {
+          "required": ["assigned_actor_ref","credential_verification_ref"],
+          "properties": {
+            "assigned_actor_ref": {"$ref": "#/$defs/ActorRef"},
+            "credential_verification_ref": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^\\S+$"}
+          }
+        }
+      }]
     },
     "RouterInput": {
       "additionalProperties": false,
@@ -9482,8 +9504,10 @@
             ],
             "type": "string"
           },
+          "minItems": 1,
           "title": "Domain Coverage",
-          "type": "array"
+          "type": "array",
+          "uniqueItems": true
         },
         "m07_recalculation_receipt_ref": {
           "anyOf": [
@@ -10259,6 +10283,6 @@
     }
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:functional-medicine:contracts:1.4.0-candidate.2",
+  "$id": "urn:functional-medicine:contracts:1.4.0-candidate.4",
   "title": "Functional medicine agent candidate core contracts"
 }
