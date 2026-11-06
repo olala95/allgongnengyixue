@@ -1289,7 +1289,8 @@ E. 只有权威源变更、CI、PG16 证据和 M17 独立 Judge 全部满足准�
 | R03-CR-04 / Issue #19 | M16、M04、M05、M00、DB | CONFIRMED | PENDING | NOT_APPROVED | NOT_RUN |
 | R03-CR-07 / Issue #20 | M16、M00/DB、M04、M17、Security | CONFIRMED | PENDING | NOT_APPROVED | NOT_RUN |
 | M17 P0 / Issue #11 | M17、安全负责人、仓库Owner | HOLD_ACKNOWLEDGED | PENDING | NOT_APPROVED | NOT_RUN |
-| M17-CR-01 / Issue #5 | M17、M11、DB/Security、合格专业审核角色 | PENDING（需单独确认） | PENDING | NOT_APPROVED | NOT_RUN |
+| M17-CR-01 / Issue #25 | M17、M11、DB/Security | PENDING（需单独确认） | PENDING | NOT_APPROVED | NOT_RUN |
+| Issue #5 / 专业审核签核 | 临床、营养、药学、循证、医疗安全及隐私专业审核角色 | NOT_CONFIRMED | PENDING | NOT_APPROVED | NOT_RUN |
 
 说明：当前尚未登记真实模块Owner姓名/账号及授权凭据。不得把项目负责人方向确认自动复制为所有模块Owner批准。若项目现阶段由单人兼任多个Owner角色，必须由项目负责人明确角色兼任授权，并在决议记录中逐项声明；独立技术验证仍须由可复核自动化证据/Judge完成。
 
@@ -1308,7 +1309,7 @@ E. 只有权威源变更、CI、PG16 证据和 M17 独立 Judge 全部满足准�
 
 ### 13.5 下一交付物
 
-R03-CR-01、R03-CR-04、R03-CR-07已分别在对应Issue评论形成独立Owner决议包；本文件统一维护字段交叉核对与总签核登记。M17专业审核资质/技术回执差异另列M17-CR-01候选单元，需在Issue #5完成独立决议。下一步只补齐各单元签核与精确Patch Plan，不复制新的规格文件。
+R03-CR-01、R03-CR-04、R03-CR-07已分别在对应Issue评论形成独立Owner决议包；本文件统一维护字段交叉核对与总签核登记。M17专业审核资质/技术回执差异单独跟踪为M17-CR-01 / Issue #25；Issue #5只负责真实合格专业审核人签核。下一步只补齐各单元签核与精确Patch Plan，不复制新的规格文件。
 - cleanup基线与逐字段Before/After；
 - 精确修改文件、对象、字段、函数、约束及权限清单；
 - Schema/Ownership Registry/Manifest增量；
@@ -1404,38 +1405,13 @@ R03-CR-01、R03-CR-04、R03-CR-07已分别在对应Issue评论形成独立Owner�
 签核：项目负责人方向 CONFIRMED；M16/M00/DB/M04/M17/Security PENDING；正式 CR NOT_APPROVED；SingleSource 修改 NOT_AUTHORIZED；PG16 NOT_RUN。
 
 
-### 14.4 M17-CR-01 / Issue #5：专业审核资质校验与技术回执合同
+### 14.4 Issue #5：专业审核与合格审核人前置条件（不另建重复技术 CR）
 
-**建议决议：** M17在写入ProfessionalReviewDecision时完成资质实时校验；M11计划激活时保留第二道重验。同步修正Python/Schema与SQL的Literal、数组、Hash和断言结构。该技术CR不等于Issue #5要求的真实合格专业人员医学审查已完成。
+Issue #5继续负责真实合格专业人员对医疗安全、循证、营养、药学、康复及专业审核流程的审查。AI审查、项目负责人审查或自动化测试均不能替代具备相应资质的审核人签核。
 
-| 范围 | cleanup Before | After 候选 | 待决议 |
-|---|---|---|---|
-| ReviewWorkItem.tech_status | SQL固定PASS并参与复合FK；Python/Schema缺字段 | Python Literal["PASS"]，Schema const PASS | 模型可见性及版本兼容 |
-| ProfessionalReviewDecision.tech_status | SQL固定PASS；Python/Schema缺字段 | Python Literal["PASS"]，Schema const PASS | 与技术回执复合引用一致 |
-| WorkItem assignment guard | m17_work_item_guard未要求进行中状态必须有assigned_actor_ref及credential_verification_ref | ASSIGNED/IN_REVIEW/WAITING_FOR_INFO/PAUSED等审核状态必须绑定当前审核人及资质引用 | 状态枚举及无需专业审核的例外 |
-| Decision credential guard | m17_decision_guard检查IN_REVIEW、reviewer=assigned、credential ref一致、CAS、reviewer不等于verifier/planner、plan/dependency SHA匹配；未完整核验资质本体 | 决议写入时校验credential.actor_ref=reviewer、有效期、无撤销、qualified_roles/domain_scope/action_scope_codes/jurisdiction覆盖当前review/action | 资质数据Owner、撤销竞态及范围判定 |
-| M11 activation guard | 后续m11_activation_guard已有资质与撤销二次检查 | 保留第二道重验，不以M17写入检查替代 | M17/M11资质版本与撤销快照语义 |
-| Credential scope | action_scope_codes text[]无非空CHECK | 非空且受控枚举；Python/Schema minItems=1 | 历史空数组处置 |
-| Tech receipt coverage | domain_coverage text[]无非空/枚举CHECK | 非空受控枚举；Python Field(min_length=1) | 覆盖域枚举Owner |
-| Receipt Hash | plan_content_sha256/dependency_sha256为text，SQL无64位小写hex CHECK | 增加64位小写hex CHECK，与Python/Schema一致 | 迁移前扫描非法历史值，不静默改写 |
-| Assertions | 仅CHECK jsonb_typeof='array' | 必需assertion_code、唯一assertion_code、status与reason/blocking字段一致 | 必需断言目录版本 |
-| ReadPort / Judge | M17业务审核角色与Independent Judge未形成完整身份隔离合同 | M17ReviewReadPort与M17JudgeReadPort分离；Judge独立SUT只读、Eval只追加 | 字段白名单、RLS、撤权和审计；Oracle ACL仍由Issue #11控制 |
+M17技术字段、资质实时校验、ReviewReadPort/JudgeReadPort、Eval append-only和权限合同已单独登记为 **M17-CR-01 / Issue #25**，不得在Issue #5重复建立第二份技术CR。Issue #25负责技术合同；Issue #5负责真实专业审查人员的身份/资质核验、专业范围意见、风险结论和最终专业签核。两者相互依赖，但不能相互替代。
 
-迁移原则：
-1. 历史缺失tech_status按显式兼容版本处理；SQL现有PASS不等于资质字段已验证。
-2. 空domain_coverage、空action_scope_codes、非法Hash或结构不完整assertions先盘点并标记REVIEW_REQUIRED；不得静默补造或升级历史决议。
-3. M17决议写入时资质校验失败应拒绝写入或进入明确REVIEW_REQUIRED流程；不能先写入不合格决定再寄希望于M11拦截。
-4. M11 activation guard继续重新校验资质有效期、撤销和范围覆盖。
-5. 本CR不授权私有Oracle读取、Stage A2远端历史清理或放宽Judge ACL。
-
-必须测试：
-- 正向：actor与reviewer一致、资质有效且未撤销、role/domain/action/jurisdiction均匹配；技术回执必需断言完整且Hash合法。
-- 负向：actor不匹配、资质过期/未生效/撤销、scope不覆盖、空scope/coverage、非法SHA、重复/缺失assertion_code均拒绝或进入REVIEW_REQUIRED。
-- 并发：资质撤销与decision insert竞争、有效期边界、work_item_version/decision_version CAS、credential版本替换。
-- 回归：M11仍执行二次复核；reviewer不得等于planner/verifier；plan/dependency SHA绑定不回退。
-- 权限：M17业务审核服务只读授权Review对象；Judge不得写SUT；Codex/业务Agent/普通CI不得读取私有Oracle（真实身份测试由Issue #11验收）。
-
-**签核：** 项目负责人尚未对本CR全部字段级实现细节作单独确认；M17/M11 Owner、DB/Security及合格专业审核角色PENDING；Issue #5仍QUALIFIED_REVIEWER_REQUIRED / NOT_APPROVED；M17-CR-01 NOT_APPROVED；SingleSource修改NOT_AUTHORIZED；PG16 NOT_RUN。
+当前状态：Issue #5 = QUALIFIED_REVIEWER_REQUIRED / NOT_APPROVED；M17-CR-01见[Issue #25](https://github.com/olala95/allgongnengyixue/issues/25)，仍为CR_NOT_APPROVED。未取得专业人员签核前，不得宣称临床/营养/药学安全审查完成或开放生产审核能力。
 
 ### 14.5 Issue #11：独立安全阻断，不属于功能 CR
 
@@ -1468,7 +1444,7 @@ Issue #11：P0_HOLD / NOT_RUN / NO_REMOTE_WRITE_AUTHORIZATION。
 **本节状态：** 三项R03 CR与一项M17专业审核技术CR的决议包已形成；项目负责人仅确认方向；Owner/DB/Security 正式批准、权威源变更和 PG16 真实验收均未完成。
 
 
-### 14.6 M17剩余核心合同：单独跟踪 M17-CR-01 / Issue #25
+### 14.7 M17剩余核心合同：单独跟踪 M17-CR-01 / Issue #25
 
 第5节已发现M17字段/约束、资质当前有效性、Owner ReadPort和Judge/Eval权限边界缺口。它们**不属于**R03-CR-01/04/07的批准范围，也不能混入Issue #11的Stage A2历史清理。为避免把M17缺口误判为已由三个功能CR覆盖，单独建立：
 
