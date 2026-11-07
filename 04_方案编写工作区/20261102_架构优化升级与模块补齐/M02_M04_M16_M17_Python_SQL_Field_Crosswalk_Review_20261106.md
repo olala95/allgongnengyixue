@@ -1484,7 +1484,7 @@ PR #16（当前HEAD `ada43c77ff2cef7c5222c844f9066c49a5dc3a5d`）已提出M03/M0
 
 | 接口/对象 | Owner与当前Before | PR #21需要的After响应合同 | 未满足时的M17状态 |
 |---|---|---|---|
-| M03MemoryViewReadPort | M03候选Owner；当前PR #21 M17 ReadPort矩阵未登记该Port | 经M17SUTReadPort代理；RunScope/M01 Guard绑定；固定query/field allowlist/max_rows；返回read_receipt_ref、query/result Hash、snapshot_ref、view_hash、source_version_vector、authorization_epoch、guard_receipt_ref、freshness_state、expires_at | M17 Judge消费端合同已获临时Owner范围内批准；M03源Owner/M01 Guard/DB Security及Owner Adapter未批准或未实现、授权/来源版本不一致：BLOCKED |
+| M03MemoryViewReadPort | M03候选Owner；PR #34 M17规格第14.11节已登记消费端合同 | 经M17SUTReadPort代理；RunScope/M01 Guard绑定；固定query/field allowlist/max_rows；返回read_receipt_ref、query/result Hash、snapshot_ref、view_hash、source_version_vector、authorization_epoch、guard_receipt_ref、freshness_state、expires_at | M17消费端合同已获临时Owner范围内批准；M03源Owner/M01 Guard/DB Security/Privacy及Owner Adapter未批准或未实现、授权/来源版本不一致：BLOCKED |
 | M04RuntimeReadPort | cleanup当前m04_tasks只有基础Task/PEV字段及checkpoint_ref/hash | 基础字段可BASE_AVAILABLE；Checkpoint规范化只读快照、版本/CAS、Plan/DAG、source_version_vector、预算/deadline/wait/stop及Store Receipt仅在DEC-M04-05 + M04-CR-06 + DEV05获批归位后返回 | 只有ref/hash：Checkpoint完整性断言BLOCKED |
 | M04InvocationReadPort | cleanup当前m04_tool_invocations只有基础Invocation身份/args hash/node_call/external_state/receipt_ref；idempotency_key无UNIQUE | 基础字段可BASE_AVAILABLE；Attempt引用、attempt_no、append-only事件序列仅在M04-CR-06获批归位后返回；幂等语义由DEC-M04-06/M05 Receipt合同证明 | Attempt未归位或幂等未批准：Attempt级/一次性副作用断言BLOCKED |
 | CheckpointStorePort | M04候选Owner；M00拥有Worker Lease/Fencing/WorkAvailable；M04/M00共同批准事务边界 | 单一Owner Port提供版本CAS与规范化Checkpoint快照；不建立第二M00 Checkpoint表或M04 Attempt账本 | DEC-M04-05未批准：不得宣称恢复验收通过 |
