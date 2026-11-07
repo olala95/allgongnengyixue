@@ -28,6 +28,13 @@ BEGIN
     RAISE EXCEPTION 'I26: expected 8 Outbox-native CHECK constraints (5 scalar + 3 payload), got %',n;
   END IF;
 
+  SELECT coalesce(string_agg(pg_get_constraintdef(oid),' '),'') INTO def
+  FROM pg_constraint
+  WHERE conrelid='fm_v14.m00_outbox'::regclass AND contype='c';
+  IF def ~* '(metric_code|ingestion_method|observation_granularity|fact_type|aggregation_receipt_ref|lab_ref_low|lab_ref_high|functional_opt_low|functional_opt_high|normalized_unit|assay_method_code|structured_payload_json|source_tier|tier2b_confirmation|source_check_state|effective_time_precision)' THEN
+    RAISE EXCEPTION 'I26: M02-only CHECK reference remains on M00 Outbox';
+  END IF;
+
   SELECT count(*) INTO n FROM pg_constraint
   WHERE conrelid='fm_v14.m02_health_facts'::regclass AND contype='c';
   IF n < 12 THEN RAISE EXCEPTION 'I26: M02 health-fact CHECK constraints missing; found %',n; END IF;
@@ -76,7 +83,78 @@ BEGIN
      OR NOT has_function_privilege('fm_v14_m02','fm_v14.emit_local_event(uuid,uuid,bigint,text,text,text,text)','EXECUTE')
      OR has_function_privilege('fm_v14_m00','fm_v14.emit_local_event(uuid,uuid,bigint,text,text,text,text)','EXECUTE')
   THEN RAISE EXCEPTION 'I26: M00/M02 least-privilege matrix mismatch'; END IF;
-END $$;
+END $;
+
+-- M02 preservation probe: all three non-finite normalized values must still be rejected by the M02-specific CHECK.
+DO $i26_m02_nonfinite$
+DECLARE
+  v_tenant uuid := '00000000-0000-4000-8000-000000000081';
+  v_subject uuid := '00000000-0000-4000-8000-000000000082';
+  v_label text;
+  v_value numeric;
+  v_fact uuid;
+  v_fact_version uuid;
+  v_decision uuid;
+  v_constraint text;
+  v_definition text;
+BEGIN
+  INSERT INTO fm_v14.m01_subjects(tenant_id,subject_person_id,subject_ref,subject_version)
+  VALUES(v_tenant,v_subject,'issue26-m02-check-probe',1);
+
+  FOR v_label, v_value IN
+    SELECT label, value FROM (VALUES
+      ('NaN','NaN'::numeric),
+      ('Infinity','Infinity'::numeric),
+      ('-Infinity','-Infinity'::numeric)
+    ) AS cases(label,value)
+  LOOP
+    v_fact := gen_random_uuid();
+    v_fact_version := gen_random_uuid();
+    v_decision := gen_random_uuid();
+
+    INSERT INTO fm_v14.m02_fact_heads(tenant_id,subject_person_id,fact_id,current_version_no)
+    VALUES(v_tenant,v_subject,v_fact,0);
+
+    INSERT INTO fm_v14.m02_hfg_decisions(
+      tenant_id,decision_id,subject_person_id,proposal_ref,idempotency_key,
+      request_hash,outcome,submitted_by_actor_ref
+    ) VALUES(
+      v_tenant,v_decision,v_subject,gen_random_uuid(),
+      'issue26-m02-'||v_decision::text,repeat('a',64),'ACCEPTED','synthetic-qa'
+    );
+
+    BEGIN
+      INSERT INTO fm_v14.m02_health_facts(
+        tenant_id,subject_person_id,fact_id,fact_version_id,version_no,expected_version,
+        fact_type,metric_code,source_ref,source_context_ref,source_tier,
+        source_origin,ingestion_method,source_check_state,
+        asserted_by_actor_ref,recorded_by_actor_ref,submitted_by_actor_ref,
+        effective_time_precision,normalized_value,normalized_unit,unit_dictionary_version,
+        hfg_decision_ref,payload_schema_ref,payload
+      ) VALUES(
+        v_tenant,v_subject,v_fact,v_fact_version,1,0,
+        'LAB_RESULT','SYNTHETIC_LAB_VALUE','synthetic-source','synthetic-context',
+        'TIER_4_USER_SELF_REPORTED','SYNTHETIC','MANUAL','USER_ASSERTED',
+        'synthetic-qa','synthetic-qa','synthetic-qa',
+        'UNKNOWN',v_value,'mg/dL','synthetic-units-v1',
+        v_decision,'synthetic.fact.v1',jsonb_build_object('record_kind','FACT')
+      );
+      RAISE EXCEPTION 'I26: M02 accepted non-finite normalized_value %',v_label;
+    EXCEPTION WHEN check_violation THEN
+      GET STACKED DIAGNOSTICS v_constraint = CONSTRAINT_NAME;
+      SELECT pg_get_constraintdef(oid) INTO v_definition
+      FROM pg_constraint
+      WHERE conrelid='fm_v14.m02_health_facts'::regclass AND conname=v_constraint;
+      IF v_definition IS NULL
+         OR v_definition NOT ILIKE '%normalized_value%'
+         OR v_definition NOT ILIKE '%NaN%'
+         OR v_definition NOT ILIKE '%Infinity%' THEN
+        RAISE EXCEPTION 'I26: expected normalized_value finite-value CHECK for %, got constraint %: %',
+          v_label,v_constraint,v_definition;
+      END IF;
+    END;
+  END LOOP;
+END $i26_m02_nonfinite$;
 
 CREATE FUNCTION fm_v14.i26_assert_outbox_rejected(
   p_label text, p_aggregate_version bigint, p_event_type text,
