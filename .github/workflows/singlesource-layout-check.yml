@@ -6,14 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       validation_suite:
-        description: 'Run on the dedicated fm-ci Runner; smoke first, then static or pg16'
+        description: 'Run on the dedicated fm-ci Runner; smoke first, then static'
         required: true
         default: smoke
         type: choice
         options:
           - smoke
           - static
-          - pg16
 
 permissions:
   contents: read
@@ -372,17 +371,6 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check -r 00_权威合同_SingleSource/requirements-candidate.txt
           python -m unittest discover -s 04_方案编写工作区/20261102_架构优化升级与模块补齐/tests -p 'test_*.py' -v
-
-  pg16-self-hosted:
-    name: Synthetic PG16 acceptance on the dedicated Runner
-    needs: runner-smoke
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && inputs.validation_suite == 'pg16') ||
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/self-hosted-runner-20261106' && github.event.pull_request.user.login == github.repository_owner &&
-       contains(github.event.pull_request.labels.*.name, 'runner:pg16'))
-    uses: ./.github/workflows/pg16-issue-26-acceptance.yml
-    with:
-      runner_target: self-hosted
 
   m16-production-gate-invariant:
     # The original PR-base invariant remains unchanged; dispatch is not M16 approval.
