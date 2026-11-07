@@ -1637,3 +1637,105 @@ M17只批准消费端合同；M01 Guard、M03 MemoryView、M04 Runtime/Checkpoin
 3. GDEC-04当前Crosswalk为219字段：49项根级权威SQL映射、100项候选DDL映射、69项NOT_MAPPED、1项FACT03 RESERVED；14项ActorRef/opaque_ref转换均为PENDING。
 4. PR #34整合提交`166e6ea7d1bf2142ff02a534b7d801f78d21b110`的五个工作流曾全部成功并在Runner 21执行；该提交对应的PG16/GDEC证据只覆盖其声明范围。随后本文件及其他规格的文档修订没有重新运行CI，不能把旧提交的PASS转移到新HEAD。
 5. PR #34仍受Issue #11历史安全清理、独立Judge真实身份/ACL及其他Owner/CR门禁约束；本补充不改变main合并HOLD，也不授权生产部署。
+
+
+---
+
+## 8. M03 / M04 / M16 跨模块缺口收敛与最小修订清单（2026-11-07）
+
+> **性质：REVIEW_ONLY / NON-AUTHORITATIVE / CR_NOT_APPROVED。**
+> 本节只收敛现有候选规格与SingleSource字段差异，不批准新增表、列、枚举、事件、权限或生产行为。当前PR #34分支上的SingleSource为1.4.0-candidate.5，整体状态仍为PROPOSED_NOT_APPROVED。M04-CR-06、M00-DEV05-ADR-01及M16-RETRIEVAL-ADR-01仍未批准。M16 CR20仅批准指定两文件的开发/合成环境变更，不构成生产、临床或独立Judge放行。
+
+### 8.1 核对基线与不变量
+
+本节以PR #34候选分支 `codex/local-main-readiness-20261106` 当前可见的 `core_contracts.sql`、`core_schemas.py`、`core_contracts.schema.json`、`ownership_registry.json`、`contract_manifest.json`、M04 V1.2、M16 V1.0及PR #16的M03/M04统一整改规格为交叉核对材料。PR #16统一整改规格仍是独立Draft分支上的候选文件，不因被本节引用而进入SingleSource或获得批准。
+
+必须保持以下不变量：
+
+1. M02是健康事实唯一权威；M03只提供可重建的记忆/档案派生视图，不保存第二份事实或偏好主库。
+2. M04是AgentTask、TaskPlanVersion、DAG、ActionDecision、ExecutionAttempt、TaskCheckpoint、预算和恢复的唯一业务状态Owner；M00只拥有通用Worker Lease/Fencing/调度状态。
+3. M16只拥有通用医学知识、来源、知识/图谱Release及策展对象；患者特定假设归M04，安全门禁归M08，专业决定归M17。
+4. M05是通用工具执行回执与UNKNOWN对账Owner；M04的 `m04_tool_invocations` 是调用身份/幂等账本，不得被第二套Receipt表替代。
+5. M01每次读取、恢复、工具调用、回写和出站前重新授权；事件通知和缓存清理不能代替同步授权检查。
+6. 所有未执行的PG16、Worker、并发、恢复和Judge测试均保持NOT_RUN；文档或Python单测不能替代SQL真实验收。
+
+### 8.2 P0：M04 HIGH证据门禁必须改为来源派生
+
+**已确认问题：** 当前 `M04PathwayHypothesisProposal.independent_observation_groups` 是调用方/Python DTO提供的整数，Python仅检查它与 `evidence_version_refs` 数量关系，SQL仅检查大于0。两端都不能证明组来自不同标本、采集事件或已核验来源。当前HIGH判断只看计数和SIGNIFICANT，存在调用方自报数量抬高证据独立性的风险。
+
+**最小修订：**
+
+- Draft Proposal不得接收或信任 `independent_observation_groups`、`observation_group_refs`、观察组验证状态、M16 Release、路径索引或Receipt作为已验证事实。
+- Final Proposal由M04受控服务重建；观察组引用必须来自M02受控ReadPort，且绑定subject、grouping_rule_version、grouping_rule_sha256和验证状态。
+- `independent_observation_groups` 若为兼容输出，只能由M02已验证的distinct ObservationGroup关系派生；允许输出0。UNKNOWN/UNVERIFIED/NOT_EVALUATED不得计入HIGH。
+- HIGH至少要求：观察组VERIFIED且distinct组数达到既有门槛；异常等级由M08有效回执提供；支持证据、反证检索和替代解释完整；M16知识Release与图谱Release分别有效；路径完整且Hash/Receipt一致；其他既有M04/M08/M17门禁全部通过。
+- 不新增第二套ObservationGroup权威；继续由M02拥有分组与Member关系。是否新增M02表/列按M02既有CR与Owner批准处理。
+
+**验收：** 伪造计数、同标本多指标拆组、重复报告、UNKNOWN来源、规则版本不一致、跨subject组引用、Release撤回、路径TRUNCATED/TIMEOUT、反证未完成均不得HIGH；由M02独立重算观察组数量。
+
+### 8.3 P0：M04 Python模型与现有SQL对象对齐
+
+**已确认问题：** 当前SQL已有 `m04_tasks` 与 `m04_tool_invocations`，但 `core_schemas.py` 缺少对应的严格M04Task/M04ToolInvocation模型。M04-CR-06候选又提出ExecutionAttempt与TaskCheckpoint扩展，不能把候选扩展误认为当前已批准物理表。
+
+**最小修订：**
+
+- 为现有 `m04_tasks`、`m04_tool_invocations` 补齐逐字段Python/JSON Schema映射，覆盖状态枚举、预算、authorization_epoch、CAS版本、幂等键、Receipt引用和UNKNOWN状态。
+- 先解决当前SQL未对 `idempotency_key` 建立唯一约束所暴露的并发重复调用风险；具体约束/Port变更必须提交CR并由M04/M05 Owner确认，不能仅在Python层声称幂等。
+- ExecutionAttempt与TaskCheckpoint仅按M04-CR-06候选合同处理：M04拥有内容；M00 Lease仅保存checkpoint_ref/version及fencing信息；Worker不得直接写M04 Repository。
+- 不创建第二套AgentTask、调用账本、Checkpoint或Receipt表。M04-CR-06及M00 DEV05前置门禁批准前，不执行扩展DDL。
+
+**验收：** SQL/Python/JSON Schema黄金向量；非法状态和预算拒绝；同幂等键并发；异参数同键拒绝；CAS冲突；Worker过期fencing拒绝；UNKNOWN必须先由M05对账；重启后预算不归零。
+
+### 8.4 P0：M04通路评估绑定精确双Release与可验证路径
+
+**已确认问题：** 当前路径评估候选中，知识Release与图谱Release容易被单一Release引用混用；旧 `graph_path_edge_refs uuid[]` 无法证明边属于同一图谱Release、路径顺序和节点连续性。M16领域检索结果引用也不能与M05通用ToolExecutionReceipt混为一谈。
+
+**最小修订：**
+
+- Final Assessment分别绑定 `knowledge_release_ref`、`graph_release_ref`、`path_query_invocation_id`、M16领域结果引用及M05通用Receipt引用。
+- 每个路径边必须绑定 `graph_release_ref`、`path_index`、`edge_position`、`edge_id`；由受控Port验证节点连续性、边顺序、tenant和Release复合关系。
+- M16 RetrievalReceipt显式核对knowledge_release_ref与graph_release_ref；TRUNCATED、TIMEOUT、WAIT_RELEASE、NOT_FOUND及Hash不匹配不能作为完整路径证据或HIGH依据。
+- 继续使用现有M16图谱和M05 Receipt权威，不复制边正文，不新建第二套Receipt Archive或图数据库。
+- 路径关联表/字段属于候选变更，必须经M04、M16、M05 Owner和CR批准后才可落地。
+
+### 8.5 P0：M03 MemoryView只作为派生投影，不虚构长期记忆主库
+
+**已确认问题：** 当前Ownership Registry只把 `m03_person_profile_base` 与 `m03_current_trend_points` 登记为 `READ_PROJECTION_NO_SECOND_AUTHORITY`，由Owner ReadPorts重建；没有M03权威MemoryItem/MemoryRelation持久化对象。PR #16统一整改规格已提出六类记忆、MemoryCandidate、MemoryView和DecisionContext，但仍标记PROPOSED_NOT_APPROVED / NO_DDL。
+
+**最小修订：**
+
+- 六类记忆仅作为逻辑分类；MemoryItem/MemoryRelation不得自动映射为M03新表。
+- MemoryCandidate必须按类型路由至源Owner；M02事实、M04假设/任务、M11目标/计划、M17决定、M10/M12事件均由各自Owner核验并返回Receipt。
+- M03 MemoryView只组装授权允许的最小字段、源对象引用、精确版本、有效期、核验/冲突/撤回状态和用途限制；必须可重建、只读、带source_version_vector与view_hash。
+- M04 DecisionContext引用MemoryView，不复制完整病史或Checkpoint正文；每次高影响动作仍回源重验M01授权、M02事实、M08规则、M16知识和M17决定。
+- 长期偏好当前Owner未决时只允许任务内临时上下文，不得由M03持久化；不新增第二份用户偏好主库。
+- M03/M04统一整改规格先作为候选逻辑合同完成字段与Port映射；新增Schema、事件或存储对象必须另走CR。
+
+**验收：** 无来源/无版本/用途不符/过期/冲突/撤回/授权变化的条目不能进入高影响DecisionContext；缓存不能延长授权；源Owner纠错后旧投影失效并可重建；撤权事件延迟时同步Guard仍拒绝读取。
+
+### 8.6 P1：M16由“路径检索”补成可验证的通路瓶颈分析能力
+
+**已确认边界：** 当前M16的有界FIFO BFS解决的是给定Release、起点、方向和关系白名单下的可追溯路径枚举。它本身不等同于多指标联合推理、上游瓶颈定位、最小割/Steiner Tree、通量估计或个体根因诊断。六大通路拓扑也不能自动证明某患者存在相应通路阻断。
+
+**最小修订：**
+
+- 保留现有BFS作为基础路径服务，不重建第二个图执行器。
+- 将通路瓶颈分析定义为M04调用M16/M07/M02的任务级分析能力：输入为已核验FactVersion、M07计算回执、M16知识/图谱双Release及任务范围；输出为候选路径/瓶颈、支持边、反证边、替代解释、证据适用范围和不确定性。
+- 对上游候选、最小割或Steiner Tree等算法分别给出数学定义、输入约束、边权来源、缺失数据处理、复杂度预算、稳定排序和反例测试；不得用LLM自由生成权重或把图距离解释成生物学因果强度。
+- 算法结果只能写入M04假设/评估对象；M16不保存患者数值或个体根因结论。M08仍决定安全门禁，M17负责专业审核。
+- 将算法消融与对照列为合成验收：基础BFS、双向寻路、候选瓶颈排序、竞争性假设/反证加入后，对同一组虚拟档案比较可追溯性、稳定性、错误根因率和资源预算。
+
+**验收：** 单指标不得凭路径邻接升级HIGH；输入事实版本或Release变化必须使依赖节点失效；边权缺失/冲突不得默认0；路径截断不得声称完整；合成反例中已知非瓶颈节点不得被稳定误选为根因。
+
+### 8.7 执行顺序与禁止事项
+
+| 顺序 | 工作 | 可做范围 | 放行前置 |
+|---|---|---|---|
+| 1 | M04 HIGH与M02观察组可信来源 | 完成字段差异、算法和测试设计 | M02/M04 Owner与相关CR |
+| 2 | M04 Task/Invocation DTO映射 | 对齐现有SQL，不增加第二套对象 | M04/M05 Owner；幂等CR |
+| 3 | M04路径双Release与边关系 | 完成候选映射和黄金向量 | M04/M16/M05 Owner与CR |
+| 4 | M03 MemoryView/DecisionContext | 完成逻辑DTO、ReadPort与字段白名单 | M03/M02/M04/M01 Owner |
+| 5 | M16通路瓶颈分析 | 完成算法规格、合成夹具与消融 | M04/M16/M07/M08/M17评审 |
+| 6 | PG16与端到端验收 | 只在独立合成数据库运行 | 前置CR、DEV03/04、M00/M05门禁全部通过 |
+
+本节不授权修改 `main`、合并PR、执行生产DDL、连接生产数据库、启动真实Worker、注册生产事件或接入真实患者数据。任何未取得真实执行日志的验收项必须保持NOT_RUN。不得通过新增文档副本、重复Schema、第二套记忆库、第二套Receipt或第二个图数据库解决本节问题。
