@@ -68,9 +68,9 @@ M17独立Judge原始资产已迁入[私有Judge仓库](https://github.com/olala9
 3. 安装脚本提示时，在日常浏览器打开本仓库 Settings → Actions → Runners → New self-hosted runner，选择 Linux / x64，仅把配置命令里的短时注册令牌粘贴到本机隐藏输入。不要把令牌发到聊天、提交文件或日志；不要用 PAT 代替。脚本不登录 Owner 账号、不保存 Owner Token，也不安装 Runner 常驻服务。
 4. 保持前台终端运行。Runner 标签为 `self-hosted, Linux, X64, fm-ci`。退出后可运行 `bash .github/runner/setup-linux.sh start`，仅复用本仓库的既有注册。
 5. 安装分支 `ci/self-hosted-runner-20261106` 的同仓库 Owner PR 首次只运行 `runner-smoke`：记录实际执行身份，检查本地 Docker、Python、PostgreSQL 客户端，并执行一个无网络、无挂载的 PostgreSQL 16 一次性容器。只有取得 `RUNNER_SMOKE_PASS` 日志，才能记为连通验证通过。
-6. 首轮通过后，给该 PR 添加 `runner:static` 标签执行原有静态检查及原有 M16 PR-base 不变性检查；添加 `runner:pg16` 标签则复用现有 Issue #26 PG16 工作流执行 DDL、角色、事务、幂等和并发验收。重新添加标签或推送经审查的修订可以触发新运行。普通其他 PR 保持原有托管 Runner 路由，不自动交给自托管机。
+6. 首轮通过后，给该 PR 添加 `runner:static` 标签执行原有静态检查及原有 M16 PR-base 不变性检查。**不要在 PR #33 上添加 `runner:pg16`**：PR #33 以 cleanup 为基线，不包含 PR #28 新增的 Issue #26 两个测试文件。PG16 必须在 Runner smoke PASS 后，单独把经过审查的自托管 Runner 路由补丁应用到 PR #28，并限定仅允许仓库 Owner 触发 PR #28 分支的自托管 Job，再对 PR #28 执行真实验收。普通其他 PR 保持原有托管 Runner 路由，不自动交给自托管机。
 
-工作流尚未进入默认分支时，不能依赖 `workflow_dispatch` 按钮/API 启动新工作流。此阶段使用上述 PR 事件；手动输入 `smoke / static / pg16` 留作默认分支正式纳入后的入口。复用的 PG16 工作流仅把执行机器改为自托管模式，全部原有 SQL/并发测试及原始证据输出保留。连接目标仍是工作流创建的 `fm_v14_synthetic_i26` 服务容器。
+工作流尚未进入默认分支时，不能依赖 `workflow_dispatch` 按钮/API 启动新工作流。此阶段使用上述 PR 事件；手动输入 `smoke / static` 留作默认分支正式纳入后的入口；PG16 在PR #28独立验收分支执行，不在Runner安装PR上执行。复用的 PG16 工作流仅把执行机器改为自托管模式，全部原有 SQL/并发测试及原始证据输出保留。连接目标仍是工作流创建的 `fm_v14_synthetic_i26` 服务容器。
 
 **执行边界：** Runner 安装、在线状态、最小连通、静态检查、真实 PG16 分别验收；失败保留真实日志，不降级为通过。Stage A2 的私有输入和历史改写继续按独立 Runbook 执行，不放入普通 CI；本接入不修改 SingleSource、M16 权威合同、main 或 PR 合并状态。
 
