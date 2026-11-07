@@ -2,14 +2,69 @@ name: SingleSource layout, manifest and safety checks
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
+    inputs:
+      validation_suite:
+        description: 'Run on the dedicated fm-ci Runner; smoke first, then static'
+        required: true
+        default: smoke
+        type: choice
+        options:
+          - smoke
+          - static
 
 permissions:
   contents: read
 
+# Manual dispatch uses the self-hosted label only. PR checks keep their hosted route.
+# Before this workflow reaches the default branch, use the dedicated same-repository PR.
+# Its initial run is smoke only; runner:static and runner:pg16 labels opt into later suites.
+concurrency:
+  group: fm-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  runner-smoke:
+    name: Dedicated Linux Runner connectivity and prerequisites
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner) ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/self-hosted-runner-20261106' && github.event.pull_request.user.login == github.repository_owner)
+    runs-on: [self-hosted, Linux, X64, fm-ci]
+    timeout-minutes: 5
+    steps:
+      - name: Record real execution identity and verify tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'run_id=%s\nrun_attempt=%s\ncommit=%s\nrunner=%s\nos=%s\narch=%s\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" "$RUNNER_NAME" "$RUNNER_OS" "$RUNNER_ARCH"
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = X64
+          git --version
+          python3 --version
+          psql --version
+          pg_isready --version
+          test "$(docker info --format '{{.OSType}}')" = linux
+          docker version --format 'DockerClient={{.Client.Version}} DockerServer={{.Server.Version}}'
+      - name: Execute a disposable PostgreSQL 16 binary in a container
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(docker run --rm --network none postgres:16 postgres --version)"
+          printf '%s\n' "$version"
+          [[ "$version" == 'postgres (PostgreSQL) 16.'* ]]
+          printf 'RUNNER_SMOKE_PASS\n' | tee -a "$GITHUB_STEP_SUMMARY"
+          printf 'Scope: Runner/tool/container execution only; no DDL, Stage A2, M16 or M17 acceptance.\n' >> "$GITHUB_STEP_SUMMARY"
+
   static-layout-manifest-security:
-    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'pull_request' &&
+       (!(github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/self-hosted-runner-20261106' && github.event.pull_request.user.login == github.repository_owner) ||
+        contains(github.event.pull_request.labels.*.name, 'runner:static'))) ||
+      (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && inputs.validation_suite == 'static')
+    runs-on: ${{ fromJSON((github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/self-hosted-runner-20261106' && github.event.pull_request.user.login == github.repository_owner)) && '["self-hosted","Linux","X64","fm-ci"]' || '"ubuntu-latest"') }}
+    timeout-minutes: 20
     steps:
       - name: Checkout candidate
         uses: actions/checkout@v4
@@ -318,7 +373,12 @@ jobs:
           python -m unittest discover -s 04_方案编写工作区/20261102_架构优化升级与模块补齐/tests -p 'test_*.py' -v
 
   m16-production-gate-invariant:
-    runs-on: ubuntu-latest
+    # The original PR-base invariant remains unchanged; dispatch is not M16 approval.
+    if: >-
+      github.event_name == 'pull_request' &&
+      (!(github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/self-hosted-runner-20261106' && github.event.pull_request.user.login == github.repository_owner) ||
+       contains(github.event.pull_request.labels.*.name, 'runner:static'))
+    runs-on: ${{ fromJSON((github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/self-hosted-runner-20261106' && github.event.pull_request.user.login == github.repository_owner)) && '["self-hosted","Linux","X64","fm-ci"]' || '"ubuntu-latest"') }}
     steps:
       - name: Checkout candidate
         uses: actions/checkout@v4
@@ -381,3 +441,4 @@ jobs:
           )
           print("M16_ACTIVE_UNCHANGED_FROM_BASE_PASS")
           PY
+

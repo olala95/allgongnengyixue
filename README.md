@@ -59,6 +59,21 @@ M17独立Judge原始资产已迁入[私有Judge仓库](https://github.com/olala9
 
 证据与操作边界：[Stage A / A2复核记录](00_文件管理/11_Judge历史清理阶段A与A2复核记录_V1.0_20261105.md) · [Issue #11](https://github.com/olala95/allgongnengyixue/issues/11)。
 
+## 自托管 Runner：安装与首轮执行
+
+此接入是 CI 基础设施候选，尚未注册运行器、尚无真实 Job 日志，不代表 Stage A2、PG16、M16 或 M17 验收通过。
+
+1. 使用独立的 Ubuntu 22.04/24.04 x64 测试虚拟机及专用非 root 用户。普通 Runner 不得持有 Owner 的 GitHub CLI 登录、个人 Token、Judge 私有输入或生产数据库凭据。Windows 用户可先运行[只读宿主预检](.github/runner/preflight-windows.ps1)；该脚本不安装 WSL 或修改系统设置。
+2. 在测试虚拟机内，从此 PR 检出的仓库运行 `bash .github/runner/setup-linux.sh check`。检查通过或确认缺少的依赖后，运行 `bash .github/runner/setup-linux.sh install`。安装模式通过 Ubuntu 软件源安装依赖、核验官方 Runner 归档 SHA256；为测试用户增加 Docker 组权限前，会明确提示其等价于该虚拟机内 root 权限并要求本机确认。
+3. 安装脚本提示时，在日常浏览器打开本仓库 Settings → Actions → Runners → New self-hosted runner，选择 Linux / x64，仅把配置命令里的短时注册令牌粘贴到本机隐藏输入。不要把令牌发到聊天、提交文件或日志；不要用 PAT 代替。脚本不登录 Owner 账号、不保存 Owner Token，也不安装 Runner 常驻服务。
+4. 保持前台终端运行。Runner 标签为 `self-hosted, Linux, X64, fm-ci`。退出后可运行 `bash .github/runner/setup-linux.sh start`，仅复用本仓库的既有注册。
+5. 安装分支 `ci/self-hosted-runner-20261106` 的同仓库 Owner PR 首次只运行 `runner-smoke`：记录实际执行身份，检查本地 Docker、Python、PostgreSQL 客户端，并执行一个无网络、无挂载的 PostgreSQL 16 一次性容器。只有取得 `RUNNER_SMOKE_PASS` 日志，才能记为连通验证通过。
+6. 首轮通过后，给该 PR 添加 `runner:static` 标签执行原有静态检查及原有 M16 PR-base 不变性检查。**不要在 PR #33 上添加 `runner:pg16`**：PR #33 以 cleanup 为基线，不包含 PR #28 新增的 Issue #26 两个测试文件。PG16 必须在 Runner smoke PASS 后，单独把经过审查的自托管 Runner 路由补丁应用到 PR #28，并限定仅允许仓库 Owner 触发 PR #28 分支的自托管 Job，再对 PR #28 执行真实验收。普通其他 PR 保持原有托管 Runner 路由，不自动交给自托管机。
+
+工作流尚未进入默认分支时，不能依赖 `workflow_dispatch` 按钮/API 启动新工作流。此阶段使用上述 PR 事件；手动输入 `smoke / static` 留作默认分支正式纳入后的入口；PG16 在PR #28独立验收分支执行，不在Runner安装PR上执行。复用的 PG16 工作流仅把执行机器改为自托管模式，全部原有 SQL/并发测试及原始证据输出保留。连接目标仍是工作流创建的 `fm_v14_synthetic_i26` 服务容器。
+
+**执行边界：** Runner 安装、在线状态、最小连通、静态检查、真实 PG16 分别验收；失败保留真实日志，不降级为通过。Stage A2 的私有输入和历史改写继续按独立 Runbook 执行，不放入普通 CI；本接入不修改 SingleSource、M16 权威合同、main 或 PR 合并状态。
+
 ## 文件管理规则
 
 - **只改现有权威Markdown与SingleSource中的对应SQL/Python/Schema**；未经明确要求，停止批量生成新DOCX、XLSX、截图JSON和重复“总方案”。
@@ -67,3 +82,4 @@ M17独立Judge原始资产已迁入[私有Judge仓库](https://github.com/olala9
 - 具体文件追溯：[全量文件索引](00_文件管理/03_全量文件索引.md)；此前清理记录：[2026-11-04整理](00_文件管理/05_全库整理与清理记录_20261104.md)。
 
 > 本页只是项目阅读与整理规则，不修改模块职责、CR审批、医学规则或任何运行/验收结论。
+
