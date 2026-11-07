@@ -96,7 +96,7 @@ BEGIN
      OR NOT has_function_privilege('fm_v14_m02','fm_v14.emit_local_event(uuid,uuid,bigint,text,text,text,text)','EXECUTE')
      OR has_function_privilege('fm_v14_m00','fm_v14.emit_local_event(uuid,uuid,bigint,text,text,text,text)','EXECUTE')
   THEN RAISE EXCEPTION 'I26: M00/M01/M02/M04/reader least-privilege matrix mismatch'; END IF;
-END $;
+END $$;
 
 -- M02 preservation probe: all three non-finite normalized values must still be rejected by the M02-specific CHECK.
 DO $i26_m02_nonfinite$
