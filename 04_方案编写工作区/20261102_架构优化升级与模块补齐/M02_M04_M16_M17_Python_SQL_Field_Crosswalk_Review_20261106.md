@@ -1202,9 +1202,9 @@ MedRAGChecker思想必须落实到任务级原子主张、证据片段定位、�
 
 
 
-### 11.11 PR #21 当前 head 的 CI 证据
+### 11.11 PR #21 在2026-11-06记录的 head 历史CI证据
 
-- 当前 PR #21 head：b7ac424365ac0b306c4d9b73e69a68d0c55c236f；cleanup base：47433af0c0d7610f1176c55b8cd6d9ec4d6df024；compare ahead 68 / behind 0；PR 仍 Draft。
+- 2026-11-06记录的 PR #21 head：b7ac424365ac0b306c4d9b73e69a68d0c55c236f；当时cleanup base：47433af0c0d7610f1176c55b8cd6d9ec4d6df024；compare ahead 68 / behind 0；当时PR为Draft。该记录仅描述当时快照，不代表PR #34整合分支的当前状态。
 - 当前 head 对应 workflow run #183。首次执行与一次 rerun均显示两个Job FAILURE：static-layout-manifest-security、m16-production-gate-invariant。GitHub Jobs API显示两个Job均runner_id=0、runner_name为空、steps=[]，开始后约3秒结束；没有分配Runner、没有执行任何步骤。Job log endpoint返回404。因此这不是已执行测试的失败结果，不能归因于代码断言。
 - 早期workflow的唯一源扫描曾把metadata_before/contract_manifest.json误判为第二份权威源；最新cleanup workflow已加入metadata_before历史快照排除。该旧问题已在base修正。
 - 已独立复核并通过的静态输入：Manifest 25/25文件路径与实际SingleSource文件集合一致；25个文件的字节数和SHA-256逐一一致；全量文件索引491个路径无缺失/陈旧/字节数不匹配；受限Judge文件名扫描无命中；public controller input SHA-256与manifest一致；WITHHELD source_inventory行的sha256为null且git_blob_sha未提供，按Python dict.get语义均为None。
