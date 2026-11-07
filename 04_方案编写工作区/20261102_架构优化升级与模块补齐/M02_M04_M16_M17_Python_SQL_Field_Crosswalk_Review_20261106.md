@@ -1625,6 +1625,15 @@ M17只批准消费端合同；M01 Guard、M03 MemoryView、M04 Runtime/Checkpoin
 5. 回滚以cleanup Blob SHA为精确恢复点；新增append-only事实/回执不删除、不重写；新路径失败时关闭新HIGH/新queryable，保留旧历史只读且标记LEGACY_UNVERIFIED。
 6. 目标Blob SHA、migration SHA、测试日志Hash、PG16版本/数据库名/角色/SQLSTATE、并发结果及回滚证据必须在执行后回填；不得预填PASS。
 
-**当前运行环境核验：** 当前执行容器无`psql`、`postgres`、`pg_ctl`、Docker或Podman二进制/服务；PR最新GitHub Actions Job亦未分配Runner（runner_id=0/null、steps为空、日志404）。因此本轮不能声称PG16真实验收或CI通过。PG16状态继续NOT_RUN，直至提供可运行的独立PG16实例或恢复真实Runner。
+**2026-11-06运行环境核验快照：** 当时执行容器无`psql`、`postgres`、`pg_ctl`、Docker或Podman二进制/服务；当时PR最新GitHub Actions Job未分配Runner（runner_id=0/null、steps为空、日志404）。该结论仅代表2026-11-06检查时点，不覆盖PR #34后续整合提交的Runner/PG16证据。
 
 **本节最终状态：** 四项CR范围内技术决议已记录；精确Patch Plan已列出；跨Owner签核仍PENDING；SingleSource目标Blob未生成；没有执行权威源修改或数据库迁移。
+
+
+### 14.11 2026-11-07 PR #34整合候选状态补充
+
+1. PR #34整合候选已将`m04_runtime_extensions.sql`与`m00_dev05_worker_extensions.sql`纳入根级SingleSource及Manifest。该项关闭候选文件物理归位问题；M04-CR-06、M00 DEV05及跨边界Owner批准仍未完成，不能据此声称扩展DDL已正式部署。
+2. PR #34整合候选中的M17规格第14.11节已登记M03MemoryViewReadPort消费端合同，M17消费端为范围内PARTIAL_OWNER_APPROVED；M03源Owner Adapter、M01 Guard、DB/Security/Privacy审批及真实Scope/撤权/版本回执测试仍待完成。
+3. GDEC-04当前Crosswalk为219字段：49项根级权威SQL映射、100项候选DDL映射、69项NOT_MAPPED、1项FACT03 RESERVED；14项ActorRef/opaque_ref转换均为PENDING。
+4. PR #34整合提交`166e6ea7d1bf2142ff02a534b7d801f78d21b110`的五个工作流曾全部成功并在Runner 21执行；该提交对应的PG16/GDEC证据只覆盖其声明范围。随后本文件及其他规格的文档修订没有重新运行CI，不能把旧提交的PASS转移到新HEAD。
+5. PR #34仍受Issue #11历史安全清理、独立Judge真实身份/ACL及其他Owner/CR门禁约束；本补充不改变main合并HOLD，也不授权生产部署。
