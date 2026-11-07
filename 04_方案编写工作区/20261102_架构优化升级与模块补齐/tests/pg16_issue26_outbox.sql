@@ -9,6 +9,7 @@ DO $$
 DECLARE
   n integer;
   def text;
+  v_relation text;
 BEGIN
   IF current_database() !~ '^fm_v14_synthetic_[a-z0-9_]+$' THEN
     RAISE EXCEPTION 'I26: synthetic database name required';
@@ -52,13 +53,18 @@ BEGIN
     ) THEN RAISE EXCEPTION 'I26: expected M02 constraint signature absent: %',def; END IF;
   END LOOP;
 
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_class
-    WHERE oid='fm_v14.m00_outbox'::regclass AND relrowsecurity AND relforcerowsecurity
-  ) OR NOT EXISTS (
-    SELECT 1 FROM pg_class
-    WHERE oid='fm_v14.m00_outbox_default'::regclass AND relrowsecurity AND relforcerowsecurity
-  ) THEN RAISE EXCEPTION 'I26: Outbox parent/default partition FORCE RLS missing'; END IF;
+  FOREACH v_relation IN ARRAY ARRAY[
+    'm00_event_identity','m00_outbox','m00_outbox_default',
+    'm00_inbox','m00_audit_log','m00_audit_log_default'
+  ] LOOP
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_class
+      WHERE oid=to_regclass('fm_v14.'||v_relation)
+        AND relrowsecurity AND relforcerowsecurity
+    ) THEN
+      RAISE EXCEPTION 'I26: FORCE RLS missing on %',v_relation;
+    END IF;
+  END LOOP;
 
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint
@@ -74,15 +80,22 @@ BEGIN
   IF NOT has_table_privilege('fm_v14_m00','fm_v14.m00_outbox','INSERT')
      OR NOT has_table_privilege('fm_v14_m00','fm_v14.m00_outbox','SELECT')
      OR NOT has_table_privilege('fm_v14_m00','fm_v14.m00_outbox','UPDATE')
-     OR NOT has_table_privilege('fm_v14_m00','fm_v14.m00_inbox','INSERT')
+     OR has_table_privilege('fm_v14_m00','fm_v14.m00_outbox','DELETE')
+     OR NOT has_table_privilege('fm_v14_m01','fm_v14.m00_outbox','INSERT')
+     OR has_table_privilege('fm_v14_m01','fm_v14.m00_outbox','UPDATE')
      OR NOT has_table_privilege('fm_v14_m02','fm_v14.m00_outbox','INSERT')
      OR has_table_privilege('fm_v14_m02','fm_v14.m00_outbox','SELECT')
      OR has_table_privilege('fm_v14_m02','fm_v14.m00_outbox','UPDATE')
+     OR has_table_privilege('fm_v14_m02','fm_v14.m00_outbox','DELETE')
+     OR NOT has_table_privilege('fm_v14_m04','fm_v14.m00_outbox','INSERT')
+     OR has_table_privilege('fm_v14_m04','fm_v14.m00_outbox','UPDATE')
+     OR has_table_privilege('fm_v14_reader','fm_v14.m00_outbox','SELECT')
+     OR NOT has_table_privilege('fm_v14_m00','fm_v14.m00_inbox','INSERT')
      OR has_table_privilege('fm_v14_m00','fm_v14.m02_health_facts','SELECT')
      OR NOT has_table_privilege('fm_v14_m02','fm_v14.m02_health_facts','INSERT')
      OR NOT has_function_privilege('fm_v14_m02','fm_v14.emit_local_event(uuid,uuid,bigint,text,text,text,text)','EXECUTE')
      OR has_function_privilege('fm_v14_m00','fm_v14.emit_local_event(uuid,uuid,bigint,text,text,text,text)','EXECUTE')
-  THEN RAISE EXCEPTION 'I26: M00/M02 least-privilege matrix mismatch'; END IF;
+  THEN RAISE EXCEPTION 'I26: M00/M01/M02/M04/reader least-privilege matrix mismatch'; END IF;
 END $;
 
 -- M02 preservation probe: all three non-finite normalized values must still be rejected by the M02-specific CHECK.
