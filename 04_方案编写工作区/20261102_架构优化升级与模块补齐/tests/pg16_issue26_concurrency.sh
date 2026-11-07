@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "\${PGHOST:?PGHOST required}"
-: "\${PGPORT:?PGPORT required}"
-: "\${PGUSER:?PGUSER required}"
-: "\${PGPASSWORD:?PGPASSWORD required}"
-: "\${PGDATABASE:?PGDATABASE required}"
+: "${PGHOST:?PGHOST required}"
+: "${PGPORT:?PGPORT required}"
+: "${PGUSER:?PGUSER required}"
+: "${PGPASSWORD:?PGPASSWORD required}"
+: "${PGDATABASE:?PGDATABASE required}"
 
 if [[ ! "$PGDATABASE" =~ ^fm_v14_synthetic_[a-z0-9_]+$ ]]; then
   echo "Refusing non-synthetic database: $PGDATABASE" >&2
@@ -34,7 +34,7 @@ run_session() {
     printf "SELECT set_config('fm_v14.tenant_id','%s',true);\\n" "$tenant"
     printf "SET LOCAL ROLE fm_v14_m00;\\n"
     printf "%s\\n" "$statement"
-    printf "SELECT pg_sleep(3);\\nCOMMIT;\\n"
+    printf "SELECT 'I26_SESSION_READY';\\nSELECT pg_sleep(3);\\nCOMMIT;\\n"
   } | PGAPPNAME="$app_name" psql -X -qAt -v ON_ERROR_STOP=1 >"$log" 2>&1
 }
 
@@ -44,14 +44,25 @@ race_idempotent() {
   local statement="$3"
   local log_a="$tmp/$name-a.log"
   local log_b="$tmp/$name-b.log"
-  local app_a="i26_\${name}_a"
-  local app_b="i26_\${name}_b"
+  local app_a="i26_${name}_a"
+  local app_b="i26_${name}_b"
   local pid_a pid_b status_a=0 status_b=0 blocked=0
   local waiters result_a result_b
 
   run_session "$tenant" "$app_a" "$statement" "$log_a" &
   pid_a=$!
-  sleep 0.4
+  local ready=0
+  for attempt in $(seq 1 100); do
+    if grep -q '^I26_SESSION_READY$' "$log_a"; then ready=1; break; fi
+    if ! kill -0 "$pid_a" 2>/dev/null; then break; fi
+    sleep 0.05
+  done
+  if [[ "$ready" -ne 1 ]]; then
+    wait "$pid_a" || true
+    cat "$log_a" >&2
+    echo "I26 first session never reached its uncommitted insert: $name" >&2
+    return 1
+  fi
   run_session "$tenant" "$app_b" "$statement" "$log_b" &
   pid_b=$!
 
