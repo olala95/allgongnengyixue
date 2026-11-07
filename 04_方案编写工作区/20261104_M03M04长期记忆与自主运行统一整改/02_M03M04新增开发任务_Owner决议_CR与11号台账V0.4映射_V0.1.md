@@ -325,7 +325,7 @@ P09-06是“长期自主运行准备度”门禁。它不阻止此前不依赖�
 | DEC-M11-01 | PlanVersion变化后旧审核/确认如何失效 | M11/M17 | 新版本重新技术验证、专业审核和用户确认 | PROPOSED |
 | DEC-M17-01 | 90天Judge隔离、专业盲审与发布门禁 | M17/EVAL | Judge独立于业务Agent；专业意见绑定合成案例版本 | OPEN |
 | DEC-M03-03 | MemoryCandidate抽取、可信度剖面、用户纠正与生命周期状态是否采用分离合同 | M03/M02/M01 | 工作流状态、核验状态、纠正状态分离；可信度不采用LLM自评分 | PROPOSED |
-| DEC-M17-02 | M17是否增加M03MemoryViewReadPort以独立验证派生记忆读取 | M03/M17 | 只读、subject/purpose scoped、带read receipt与source version vector；不建立第二记忆库 | PROPOSED |
+| DEC-M17-02 | M17是否消费M03MemoryView以独立验证派生记忆读取 | M03/M17 | 只读、subject/purpose scoped、经M17SUTReadPort调用、带read receipt与source version vector；不建立第二记忆库 | M17消费端PARTIAL_OWNER_APPROVED；M03源Owner/M01 Guard/DB Security/Privacy仍PENDING |
 | DEC-M17-03 | M17如何独立读取并验证M04 Checkpoint/Attempt真实状态 | M04/M00/M17 | 复用M04RuntimeReadPort/M04InvocationReadPort；明确当前SQL可见字段与M04-CR-06扩展字段；缺正文/Attempt事件时BLOCKED，不建第二账本 | PROPOSED |
 | DEC-M00-03 | 事件投递/任务唤醒失败的重放、DLQ与对账责任边界 | M00/M04/M05 | M00负责可靠投递，M04负责逐任务唤醒，M05负责外部副作用UNKNOWN对账 | PROPOSED |
 | DEC-M04-04 | M04超时、重试、Attempt与Checkpoint如何继承PR #21合同 | M04/M00/M05 | 复用m04_tool_invocations与M04-CR-06候选；不建第二调用账本 | PROPOSED |
