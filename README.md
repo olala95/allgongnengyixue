@@ -63,7 +63,7 @@ M17独立Judge原始资产仍在私有仓库；公开工程候选不得携带Ora
 - 专用CI虚拟机：Ubuntu 24.04.5，Runner ID 21，名称 fm-ci-fm-ci-ubuntu2404；运行用户为非root专用账号，无Windows共享挂载、Owner Token或生产凭据。
 - Runner仅用于同仓库、经授权的PR候选工作流；不访问Judge私有payload，不连接生产数据库。宿主机/VM关机、休眠或暂停时，Runner会离线。
 - PR #34整合基线提交166e6ea7d1bf2142ff02a534b7d801f78d21b110记录747项本地测试和五个工作流证据，见[16号复核记录](00_文件管理/16_分支PR全量复核与工程补充_20261107.md)。
-- 后续文档修订在提交5f2ced07b716003bbb3f86d3061f695b0f1fec42触发的SingleSource布局检查发现全量索引字节数陈旧；已在3c9137d80fc3614529ee82167e757ab815050976刷新索引。必须等待并核对最新HEAD的工作流，不得把旧提交PASS转移到新提交。
+- 后续文档修订在提交5f2ced07b716003bbb3f86d3061f695b0f1fec42触发的SingleSource布局检查发现全量索引字节数陈旧；已修正。随后又同步了M16唯一可编辑源的SHA/修订号及全量索引。当前最新文档HEAD仍须重新取得CI证据；不得把旧提交PASS转移到新提交。
 - Runner部署和操作说明见[专用CI部署记录](00_文件管理/14_专用CI虚拟机实际部署与GitHub验收记录_20261106.md)及[Runner使用说明](.github/runner/README.zh-CN.md)。
 
 ## 文件管理规则
