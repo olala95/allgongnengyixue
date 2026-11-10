@@ -29,6 +29,11 @@ V1.2 Markdown是当前唯一持续维护的M02升级规格正文。对应DOCX排
 在CR/Owner批准、隔离数据库、真实PG16回归、RLS/并发/撤权验证及独立审查完成前，不得把候选SQL应用到现有业务数据库。合成Python检查、静态SQL检查和文件完整性校验不能替代真实PG16验收。
 
 
-## 2026-11-05工程补充状态
+## 2026-11-10 主规格第16节对账（仅同步现有状态）
 
-主规格第16节补齐SampleGroup/PanelGroup边界、样本身份与结果HMAC、规则版本锁、密钥轮换、重复/更正/冲突判定、SQL触发器合同及SG-001至SG-022验收。当前仍为候选设计；SampleGroup DDL尚未进入core_contracts.sql，KMS适配和PG16并发验收均为NOT_RUN，CR/Owner签核未完成。
+- **当前候选定义：** M02 V1.2 Markdown第16节已按R03-CR-01（Issue #18）统一采用 `ObservationGroup` / `ObservationGroupMember` 作为观察来源组与事实版本关系的候选命名；不再并行建设此前第16节拟议的 `SampleGroup` 物理主表和重复指纹账本。旧版SampleGroup设计仅作为历史候选追溯，不得再被当成当前实施合同。
+- **与PanelGroup的边界：** `PanelGroup`表示复合面板/动态曲线；`ObservationGroup`表示可核验的标本或采集事件等观察来源。重复报告、OCR重跑、同一标本多指标不得增加已验证组数；无法核验来源身份时保持 `UNVERIFIED`，不得据此放行M04的HIGH。
+- **当前物理基线：** `m02_health_facts.source_context_ref`尚为OpaqueValue；应先通过Owner/CR判断能否复用已存在的来源上下文，再决定是否需要新增 `m02_observation_groups` 表。`source_context_kind`、Member关系、分组规则版本/HMAC字节合同与M04/M17最小读取Port均是候选增量，不能以文字对账冒充SQL已实现。HMAC和原始标本身份不对M04/M17开放。
+- **批准与验证：** Issue #18仍为 `CR_NOT_APPROVED`；未获批前不修改SingleSource SQL/Python/Schema/Manifest，不迁移数据库，也不将本项PG16并发、KMS适配或独立验证标为PASS。原SG-001至SG-022属于旧版SampleGroup候选验收目录；当前以第16.8节OGR-01至OGR-13及后续经批准的测试为审查依据。
+
+本次仅修正README与主规格不一致的旧描述；没有批准或落实新合同。
