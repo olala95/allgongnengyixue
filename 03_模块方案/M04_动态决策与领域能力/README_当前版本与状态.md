@@ -30,6 +30,12 @@ M04 V1.2 Markdown是当前唯一持续维护的主规格正文。V1.1的旧候�
 M04 V1.2及A02 V0.2均为候选规格。它们不证明Agent运行时、Worker、真实工具、生产MCP或完整端到端业务流程已经实现。任何公共DTO、事件、字段、表、权限或跨模块接口变更仍须按CR和Owner流程批准。
 
 
-## 2026-11-05工程补充状态
+## 2026-11-10 主规格与新增候选对账（仅同步现有状态）
 
-主规格第13节补齐HIGH门禁、EvidenceGroupManifest重算、延迟/截止时间、M05 Receipt与M00审计交叉校验、调用账本状态机及HIGH/EGR/LAT/LED测试矩阵。当前仍为候选设计；新增表/字段/触发器尚未进入core_contracts.sql，CR/Owner签核、PG16并发及M05真实Receipt适配均为NOT_RUN。
+- **当前章节入口：** M04 V1.2主规格第16节（16.1—16.11）集中描述HIGH门禁、M02观察来源组、EvidenceGroupManifest、M16路径评估、M05通用Receipt、延迟与预算、调用账本及验收要求。此前README所称的“第13节”已过时，不得据此寻找或恢复旧规格。
+- **当前机器合同：** 根级SingleSource的 `core_contracts.sql` 已有 `m04_tasks`、`m04_tool_invocations` 基础表；`core_schemas.py` 目前缺少对应的 `M04Task`、`M04ToolInvocation` 类型模型。`m04_tool_invocations.idempotency_key` 现有非空约束，但没有独立的幂等键唯一约束；不能声称所有重放/并发副作用已受控。
+- **新增但未批准：** [PR #35](https://github.com/olala95/allgongnengyixue/pull/35)提出上述DTO逐字段映射、幂等键最小约束、M02 VERIFIED ObservationGroup驱动的HIGH fail-closed过渡策略及分层验收矩阵。它与主规格第16.11节存在重叠，是待审核的细化候选，不是已落入SingleSource的第二份权威合同。
+- **执行与边界：** M04不得由LLM/调用方自报独立组数放行HIGH；`UNKNOWN` 外部状态未可信对账前不得盲目重试。Checkpoint/ExecutionAttempt、延迟预算、M05 Receipt适配等跨模块增量仍按M04/M00/M05/M02的对应CR审批和实测证据处理。
+- **验证状态：** 本项新DTO、幂等唯一约束、M02来源组集成、HIGH重算及对应PG16并发/独立Judge验证尚不得标记为已通过。PR #34既有其他合成测试记录不自动证明PR #35候选功能已实现；生产及高风险医疗动作均未获授权。
+
+本次仅修正README与当前主规格/候选PR的关系，不修改主规格、数据库、权限或审批状态。
