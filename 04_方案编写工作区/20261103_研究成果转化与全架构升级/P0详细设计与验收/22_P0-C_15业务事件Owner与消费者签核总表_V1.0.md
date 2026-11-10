@@ -124,3 +124,17 @@ PG16 Run #170 中，P0-C候选事件机制测试15/15通过，验证候选目录
 - 文档只描述通用Outbox/Inbox、ConsumerGuard、DEV04 Handler边界、撤权事件与ACK的审批前置条件；未形成15个事件的正式业务合同或真实订阅注册。
 - DEV04候选目录只包含m00.test.echo和m00.test.audit-consumer。
 - 因此机器登记的selected-spec scan为PARTIAL_SELECTED_SPEC_SCAN_COMPLETE；full_repository_port_handler_scan仍NOT_RUN。未扫描的生成代码、运行时Handler、配置、部署文件不能被推定为不存在。
+
+## 10. 候选目录与签核登记的静态交叉检查（2026-11-10）
+
+本轮对 `p0c_business_event_candidates.json` 与 `p0c_event_owner_consumer_signoff_register.json` 的15个event_type按**精确名称**逐项比较，未发现漏行、额外事件或`source_owner`、`authority_source`不一致。这只说明两个现有候选机器清单彼此对应，不证明DEV04正式注册或消费者已实现。
+
+| 静态核对项 | 当前结果 | 后续阻断 |
+| --- | ---: | --- |
+| 事件候选/签核清单 | 15 / 15对齐 | 源Owner须逐项批准Envelope、Payload、顺序和最小权限 |
+| 未提交正式Payload Schema和版本引用 | 15 / 15 | 正式event_schema_ref与schema_version由源Owner及M00 DEV04签核，不得先推生产目录 |
+| 源Owner签核 / M00 DEV04签核 | 15 / 15均PENDING | 仅角色候选不代表责任人签字 |
+| 未分配正式业务CR / 未注册生产事件 | 15 / 15 | 原有七组CR可分批审议；不得将测试事件作为生产业务事件使用 |
+| 候选消费者扫描目标 | 51 / 51均UNVERIFIED_CANDIDATE | 需按真实Owner Port/Handler/配置证据逐项识别、确认或记录NO_CONSUMER_FOUND；全仓扫描仍NOT_RUN |
+
+**建议仅用于排序的风险先后：** 撤权/授权变更(#1—#3)、专业资格/审核撤回(#11—#12)、事实冲突/撤回(#4—#5)、规则与循证撤回(#6—#10)、工具绑定/服务与能力变更(#13—#15)。这不是将所有事件立即加入DEV04目录，也不是绕过M01/M17/M08等源Owner与消费者审批；原第5节七批次分组和唯一机器签核表不变。每次只允许已批准的最小业务事件及真实消费者注册，其他仍标NOT_REGISTERED。
