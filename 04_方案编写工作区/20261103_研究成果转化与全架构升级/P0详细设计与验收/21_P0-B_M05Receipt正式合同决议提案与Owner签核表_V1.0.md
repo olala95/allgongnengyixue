@@ -58,6 +58,19 @@ PG16 Run #137与Run #138均在一次性PostgreSQL 16.15合成数据库执行，P
 9. 多租户RLS、跨主体拒绝、租户迁移、备份恢复与删除例外。
 10. 40项现有PG16测试以外的故障注入：Receipt写入中断、进程崩溃、外部服务已执行后断网、对账API超时、重复回调、供应商状态反转。
 
+### 4.1 P0B-05与M04-CR候选唯一键的跨层差异（2026-11-10对账）
+
+**已核实的两种候选作用域不是等价表达：** 本文件P0B-05拟采用 `authorization_ref + authorization_epoch + tool_binding_ref + scope_fingerprint + idempotency_key`，是M05外部执行/副作用重放候选策略；[PR #35的M04-CR候选](https://github.com/olala95/allgongnengyixue/pull/35)第3.1节拟采用SQL `UNIQUE(tenant_id, task_id, turn_id, idempotency_key)`，约束的是M04任务内Invocation身份。当前根级SingleSource的`m04_tool_invocations`并不存在后一个独立UNIQUE。一个键的唯一性不能代替另一层的授权、Receipt/外部去重或UNKNOWN对账。
+
+| 待决合同层 | 必须回答的最小问题 | 批准前安全默认 |
+| --- | --- | --- |
+| M04调用身份 | 相同tenant/task/turn/key是否严格指向同一tool_binding/tool/version/canonical_args_hash？冲突如何分类？历史键是否重复？ | 同键异参/工具为冲突，不启动下一次外部调用；既有SQL组合UNIQUE不冒充P0B-05约束 |
+| M05外部操作身份 | M04稳定Invocation与M05幂等键之间是一对一还是派生关系？授权epoch发生变化时只允许查询旧Receipt还是可受控再次执行？ | 撤权或epoch变化先DENY新动作；原UNKNOWN只能可信查询/对账，不能以新epoch产生重复外部副作用 |
+| Receipt映射与跨模块校验 | `invocation_id`、`receipt_ref`、`external_operation_ref`、`canonical_args_hash`与M04 SQL列的tenant/task/turn主体如何绑定？M05如何保证同键异参拒绝？ | 任何hash/subject/tool不匹配均HOLD，不能把SQL唯一索引冲突当成已签发或已核实的Receipt |
+| 物理实现与保留 | 唯一索引是M04基础表、M05外部去重存储，还是两级各自必要？Receipt Archive谁写、如何put-once、回收、保留及恢复？ | 不新增第二个Invocation/Receipt权威库；Owner确定精确Before/After、DDL/Schema、迁移、负向/并发测试后才能实施 |
+
+**建议的设计收敛次序（非批准）：** 先冻结同一业务意图的M04 Invocation身份与键稳定性，再冻结M05外部operation/Receipt去重映射；将当前M01 Guard作为每次执行前置判断，不允许权限epoch变化自动生成新的外部副作用；最后按Owner批准的两级约束做同键并发、异参、UNKNOWN、撤权、外部已执行但Receipt写入失败的合成验收。P0B-05、P0B-10、P0B-12与M04-CR-06/DEC-M04-06必须共同裁决，12项机器签核仍保持PENDING。
+
 ## 5. 已有测试与未覆盖项
 
 | 测试组 | 当前结果 | 说明 |
