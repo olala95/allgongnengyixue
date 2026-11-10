@@ -5,7 +5,7 @@
 
 ## 1. 结论
 
-15个业务事件的源Owner候选已明确，但“源Owner”不等于已签字；消费者清单也不能仅凭模块名称推断为正式订阅。当前机器目录中的consumer_candidates为空、consumer_inventory_status=NOT_SCANNED、event_approval_status=PENDING_CR。此状态必须保留，不能为了让目录完整而伪造消费者或签核。
+15个业务事件的源Owner候选已明确，但“源Owner”不等于已签字；消费者清单也不能仅凭模块名称推断为正式订阅。初始候选事件目录中的consumer_candidates为空、consumer_inventory_status=NOT_SCANNED、event_approval_status=PENDING_CR；后续机器签核登记已完成DEV04现有候选目录与六份选定规格扫描，识别51个**可能消费域扫描目标**，但这些目标全部仍UNVERIFIED_CANDIDATE，full_repository_port_handler_scan继续NOT_RUN，15个业务事件仍全部NOT_REGISTERED。早期NOT_SCANNED只是初始快照，不能误写为“全仓尚未进行任何扫描”，也不得把候选消费域说成已有正式订阅。
 
 本文件新增的是逐事件签核模板与消费者发现任务。潜在消费模块仅作为代码/接口扫描范围，全部标记UNVERIFIED，不代表已订阅。
 
@@ -76,6 +76,17 @@ M00 DEV04只能批准公共事件基础设施，不能代替业务源Owner批准
 必须由真实责任人完成：源Owner签字、正式CR编号与批准、真实消费者Owner确认、DEV04正式注册、消费者部署与ACK验收。
 
 在所有签核前：不更新DEV04生产allowlist、不发布正式业务事件、不把15个事件状态从PENDING_CR改成APPROVED。
+
+### 6.1 七个源Owner批次的最小签核顺序（2026-11-10对账）
+
+本文件第5节已按源Owner划分七个业务CR批次和一个DEV04公共投递合同，**不必另建一套事件总目录或第二套新CR台账**。下列是对已存在机器登记的推进顺序，不构成批准或注册：
+
+1. **冻结源语义：** 逐批为event_type明确source_owner、不可变aggregate/version/sequence域、合法变更时点、最小无敏感字段Payload及与源事务/Outbox的原子边界；未获批准的event_type不进入正式DEV04目录。
+2. **证明消费者，而非推测：** 对51个候选消费域逐项查找Owner Port/Handler/配置/订阅证据；查不到按机器合同记NO_CONSUMER_FOUND并保留扫描范围，不能因清单预想了M03/M04/M11等就直接签为生产消费者。已完成的是DEV04目录扫描与选定六份规格扫描，不是全仓Handler/配置扫描。
+3. **先定义HOLD影响，再谈唤醒：** M01撤权、M02事实撤回/冲突、M08禁用、M16证据撤回、M17审核撤回等必须指定受影响业务Owner、源端当前状态ReadPort、决策Sink最后一次Guard及HOLD动作；M00只负责可靠送达，不替业务Owner裁决医学业务状态。
+4. **分别签核与实现：** source Owner、每位真实consumer Owner、M00 DEV04、Security/Privacy及QA在既有p0c_event_owner_consumer_signoff_register.json中逐事件保留签核和批准引用；只将获批事件及获批消费者原子纳入当前唯一Event Catalog与订阅登记。未批准的其余事件保持NOT_REGISTERED，不批量升格。
+
+静态结论：**15/15 NOT_REGISTERED；51项候选消费域均未核实为正式订阅；全仓Port/Handler扫描NOT_RUN。** 候选合成机制测试不能替代真实消费、ACK、失效安全门禁或正式批准。
 
 ## 7. 2026-11-04合成事件运行证据
 
