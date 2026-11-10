@@ -35,6 +35,7 @@ M04 V1.2及A02 V0.2均为候选规格。它们不证明Agent运行时、Worker�
 - **当前章节入口：** M04 V1.2主规格第16节（16.1—16.11）集中描述HIGH门禁、M02观察来源组、EvidenceGroupManifest、M16路径评估、M05通用Receipt、延迟与预算、调用账本及验收要求。此前README所称的“第13节”已过时，不得据此寻找或恢复旧规格。
 - **当前机器合同：** 根级SingleSource的 `core_contracts.sql` 已有 `m04_tasks`、`m04_tool_invocations` 基础表；`core_schemas.py` 目前缺少对应的 `M04Task`、`M04ToolInvocation` 类型模型。`m04_tool_invocations.idempotency_key` 现有非空约束，但没有独立的幂等键唯一约束；不能声称所有重放/并发副作用已受控。
 - **新增但未批准：** [PR #35](https://github.com/olala95/allgongnengyixue/pull/35)提出上述DTO逐字段映射、幂等键最小约束、M02 VERIFIED ObservationGroup驱动的HIGH fail-closed过渡策略及分层验收矩阵。它与主规格第16.11节存在重叠，是待审核的细化候选，不是已落入SingleSource的第二份权威合同。
+- **已获范围内决议，不等于整体CR：** [Issue #18](https://github.com/olala95/allgongnengyixue/issues/18)的临时模块Owner已批准M04不接受自报组数、0/1组不得升级HIGH，并对VERIFIED、两来源组及M17重算作有条件批准；[Issue #19](https://github.com/olala95/allgongnengyixue/issues/19)已记录M04/M16/M17对双Release与路径引用的 `PARTIAL_OWNER_APPROVED`。但DB/M00/M05/Security/Privacy、M04-CR-06、正式数据关系及独立验证尚未完全批准，PR #35 DTO/幂等唯一键也只是增量候选。
 - **执行与边界：** M04不得由LLM/调用方自报独立组数放行HIGH；`UNKNOWN` 外部状态未可信对账前不得盲目重试。Checkpoint/ExecutionAttempt、延迟预算、M05 Receipt适配等跨模块增量仍按M04/M00/M05/M02的对应CR审批和实测证据处理。
 - **验证状态：** 本项新DTO、幂等唯一约束、M02来源组集成、HIGH重算及对应PG16并发/独立Judge验证尚不得标记为已通过。PR #34既有其他合成测试记录不自动证明PR #35候选功能已实现；生产及高风险医疗动作均未获授权。
 
