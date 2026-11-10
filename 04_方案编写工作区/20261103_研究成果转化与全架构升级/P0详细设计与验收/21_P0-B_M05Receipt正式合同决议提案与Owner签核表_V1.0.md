@@ -71,6 +71,19 @@ PG16 Run #137与Run #138均在一次性PostgreSQL 16.15合成数据库执行，P
 
 **建议的设计收敛次序（非批准）：** 先冻结同一业务意图的M04 Invocation身份与键稳定性，再冻结M05外部operation/Receipt去重映射；将当前M01 Guard作为每次执行前置判断，不允许权限epoch变化自动生成新的外部副作用；最后按Owner批准的两级约束做同键并发、异参、UNKNOWN、撤权、外部已执行但Receipt写入失败的合成验收。P0B-05、P0B-10、P0B-12与M04-CR-06/DEC-M04-06必须共同裁决，12项机器签核仍保持PENDING。
 
+### 4.2 两份候选Receipt JSON Schema与根级SQL的实际差异（2026-11-10静态核对）
+
+本次逐项读取 `p0b_m05_tool_execution_receipt.schema.candidate.json` 与 `p0b_m05_tool_reconciliation_receipt.schema.candidate.json`，并与PR #34根级`core_contracts.sql`的`m04_tool_invocations`比较。下表仅列可复核的**Schema/业务语义差异**，不是新增已批准字段；两份Schema都仍是P0-B隔离候选。
+
+| 差异位置 | 现有合同表现 | 必须通过P0B决议明确的最小After/验证 |
+| --- | --- | --- |
+| 租户身份与复合主键 | 两份M05候选Schema均无显式tenant_id/tenant_ref字段；ExecutionReceipt含可空subject_ref，ReconciliationReceipt不含subject_ref。M04 invocation的SQL主键实际为 `(tenant_id, invocation_id)`，`invocation_id`并非单独全库唯一保证 | P0B-02/10/12须决定是增加受信tenant绑定字段还是用不可伪造的Owner受控查询上下文关联；无论哪种，原回执、Invocation和每次对账都必须同tenant/subject/task，跨租户或无唯一匹配立即DENY；不能仅凭自由文本invocation_id跨库查询 |
+| 已成功调用的结束时间 | ExecutionReceipt的`allOf`中`tool_status=SUCCEEDED`仅在`then.properties.ended_at`约束类型/格式，**没有把`ended_at`加入该分支`required`**；所以省略ended_at仍可能通过Schema结构验证，与本文件P0B-06“SUCCEEDED要求结束时间”不一致 | P0B-06确认成功终态结束时间的必填性，并同步Schema/生成器/黄金向量和成功缺失ended_at负向测试；在批准前不能声称Schema已强制此不变量 |
+| Actor/Service身份不能为空 | ExecutionReceipt的anyOf要求actor_ref或service_ref为字符串，但两者属性仅有类型与maxLength，没有非空minLength，因此空字符串可通过该类型检查；仅凭Schema无法证明是可信注册身份 | P0B-03/04冻结非空身份、M01注册/授权、delegation与PUBLIC场景；拒绝空身份、伪造service及不受信代表行为，最终由认证端口校验，不将hash当签名 |
+| Hash规范跨合同不一致 | ExecutionReceipt的receipt_sha256/canonical_args_hash、ReconciliationReceipt的response_hash均接受大小写hex（`[a-fA-F0-9]`）；M04 SQL的canonical_args_hash CHECK只接受小写hex（`[0-9a-f]`） | P0B-05/11先裁定共同规范化字节、大小写、签发算法、版本及兼容输入；SQL/Python/JSON Schema做同输入黄金向量与大小写负向测试，不能由字符串小写转换伪造有效签发 |
+| 跨文档和事件顺序 | 两份Schema只能做单对象结构与部分状态轴判别；不能验证`original_receipt_ref`与Invocation属于同租户/主体，或对账attempt_no连续、supersedes链不分叉、UNKNOWN未重发 | P0B-07/08/09/12决定受控Owner Port、唯一键和追加式事务/幂等规则；故障注入覆盖副作用已执行但回执未入档、重启后重放、错租户旧Receipt和并发对账竞争 |
+
+**实现范围门禁：** 这里不修改候选JSON Schema或SingleSource。先由P0B-02/03/05/06/07/08/09/10/11/12 Owner逐项确认After和受信Port，再统一处理同一套候选Schema与测试；P0B机器签核文件中12项`approval_status=PENDING`不变。历史PG16合成测试不能证明上述新增Schema边界、真实供应商操作或生产身份认证已通过。
 ## 5. 已有测试与未覆盖项
 
 | 测试组 | 当前结果 | 说明 |
