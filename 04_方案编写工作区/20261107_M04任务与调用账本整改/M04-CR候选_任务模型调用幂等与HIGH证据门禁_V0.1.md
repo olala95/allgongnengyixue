@@ -111,14 +111,14 @@ ALTER TABLE fm_v14.m04_tool_invocations
 
 - 本节3.1的`UNIQUE(tenant_id, task_id, turn_id, idempotency_key)`只约束M04任务/轮次内Invocation身份，不证明M05外部副作用已执行、未执行或已去重。
 - M04 `idempotency_key`同键同内容应返回原Invocation；同键异主体、工具、版本或参数Hash必须返回冲突，不启动M05调用。不同task/turn可以拥有独立本地key；但同一外部业务意图跨task/turn恢复时，必须携带相同的稳定operation intent身份。
-- M05应有独立的稳定`external_operation_key`。推荐由tenant、稳定Provider/Tool Binding命名空间及`operation_intent_ref`派生；`authorization_ref`、`authorization_epoch`、动态`scope_fingerprint`是每次调用的授权证据，不得参与外部操作身份重生成。M05候选Receipt现有`idempotency_key`命名须由P0B-05决议明确为外部键或拆分字段，不能与M04同名字段默认视为同一作用域。
+- M05应有独立的稳定`external_operation_key`。推荐由tenant、subject、稳定且版本无关的`provider_operation_namespace`及`operation_intent_ref`确定；`authorization_ref`、`authorization_epoch`、动态`scope_fingerprint`是每次调用的授权证据，不得参与外部操作身份重生成。M05候选Receipt现有`idempotency_key`命名须由P0B-05决议明确为外部键或拆分字段，不能与M04同名字段默认视为同一作用域。
 - 当前M04 SQL/DTO未证明已有跨task/turn的`operation_intent_ref`。M04/M05 Owner须决定复用可跨task/turn沿用的稳定意图键，或在既有Invocation/Task逻辑DTO中增加opaque `operation_intent_ref`；这不授权新增第二Invocation表。决议前，前序UNKNOWN未对账时不得用新task/new key重做同一潜在副作用，必须HOLD并回查原Receipt。
 - authorization_epoch变化时，M01重新Guard并拒绝未经许可的新副作用；原UNKNOWN只能在单独获批的只读Reconciliation purpose/Port下查询，且始终沿用原external_operation_key。无法保证Provider幂等或可靠查询的不可逆工具不得自动重试。
 
 新增合成验收：同一operation_intent_ref跨task/turn与Worker重启保持相同外部键；同键异hash拒绝；新epoch不生成新外部键；原UNKNOWN只对账不重发；明确的新用户意图才分配新operation_intent_ref。上述均未执行，状态NOT_RUN。
 ## 3.3 M03/M04/M05跨模块上下文与稳定业务操作身份
 
-本节与PR #34的[M03跨模块合同第10节](../../03_模块方案/M03_纵向患者状态与个人档案/06_M03纵向患者状态模型与个人档案读投影工程规格_V1.0候选版.md)、[M05主规格第9.1.2—9.1.3节](../../03_模块方案/M05_工具治理与MCP接入/01_M05统一工具治理与MCP接入工程规格_V0.1.md)及[P0-B签核提案第4.1.1节](../20261103_研究成果转化与全架构升级/P0详细设计与验收/21_P0-B_M05Receipt正式合同决议提案与Owner签核表_V1.0.md)对齐。以下均为联合候选合同，不代表Owner批准。
+本节与PR #34中的M03/M05/P0-B跨模块合同修订，以及本PR #35的M04任务/调用账本候选保持一致（参见[PR #34](https://github.com/olala95/allgongnengyixue/pull/34)和[PR #35](https://github.com/olala95/allgongnengyixue/pull/35)）。以下均为联合候选合同，不代表Owner批准。
 
 ### A. M03输入边界
 
