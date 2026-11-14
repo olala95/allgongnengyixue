@@ -4,7 +4,7 @@
 状态：PROPOSED_NOT_APPROVED｜REVIEW_ONLY｜NO_DDL｜NO_PRODUCTION  
 目标分支：`codex/m04-task-invocation-contract-20261107`  
 父基线：PR #34 候选分支 `codex/local-main-readiness-20261106`  
-父基线提交：`334c6bb38f8a35b36941d538f30f7dde27ad407e`
+父基线提交：`334c6bb38f8a35b36941d538f30f7dde27ad407e`（本候选创建时快照；PR #34当前HEAD已推进至`7c2cd604db0536c55e69d3096b49fd5be6661aed`。本候选引用的5个SingleSource文件Blob SHA已逐项与当前PR #34分支复核一致；其他依赖仍须按当前HEAD重新核对。）
 
 > 本候选只提交给 M04、M02、M05 Owner 审查。它不代表 Owner 已签核，不授权修改 main、生产 DDL、生产 Worker 或真实患者数据。任何实现必须在批准后另行提交可审计代码变更。
 
@@ -99,12 +99,23 @@ ALTER TABLE fm_v14.m04_tool_invocations
 
 - 同参数、同工具重复调用：由现有 canonical args 唯一约束阻止重复账本记录。
 - 同一幂等键被改用于不同工具或不同参数：由新增约束阻止。
-- 不同 task 或 turn 可使用独立幂等键作用域。
+- 不同 task 或 turn 可有独立的M04本地调用键作用域；但如果它们是在重试同一笔外部业务意图，必须沿用同一稳定operation intent身份，不能因新task/turn而自动产生新外部副作用。
 - 发生唯一冲突时，Repository 必须读取原记录并逐项比较 task/turn/tool/version/args hash；完全相同才返回原 invocation，任何差异都返回 IDEMPOTENCY_KEY_REUSE_CONFLICT。
 - 不能把唯一约束冲突当成成功回执；外部副作用仍必须由 M05 Receipt 与 UNKNOWN 对账决定。
 
 批准前须由 M04 与 M05 Owner 确认幂等键的真实作用域、重放行为及现有调用方兼容性。
 
+### 3.2 M04本地幂等与M05外部副作用幂等必须分层
+
+本节与PR #34的[P0-B签核提案第4.1.1节](../20261103_研究成果转化与全架构升级/P0详细设计与验收/21_P0-B_M05Receipt正式合同决议提案与Owner签核表_V1.0.md)及M05主规格第9.1.2节对齐；两层合同均为PROPOSED_NOT_APPROVED。
+
+- 本节3.1的`UNIQUE(tenant_id, task_id, turn_id, idempotency_key)`只约束M04任务/轮次内Invocation身份，不证明M05外部副作用已执行、未执行或已去重。
+- M04 `idempotency_key`同键同内容应返回原Invocation；同键异主体、工具、版本或参数Hash必须返回冲突，不启动M05调用。不同task/turn可以拥有独立本地key；但同一外部业务意图跨task/turn恢复时，必须携带相同的稳定operation intent身份。
+- M05应有独立的稳定`external_operation_key`。推荐由tenant、稳定Provider/Tool Binding命名空间及`operation_intent_ref`派生；`authorization_ref`、`authorization_epoch`、动态`scope_fingerprint`是每次调用的授权证据，不得参与外部操作身份重生成。M05候选Receipt现有`idempotency_key`命名须由P0B-05决议明确为外部键或拆分字段，不能与M04同名字段默认视为同一作用域。
+- 当前M04 SQL/DTO未证明已有跨task/turn的`operation_intent_ref`。M04/M05 Owner须决定复用可跨task/turn沿用的稳定意图键，或在既有Invocation/Task逻辑DTO中增加opaque `operation_intent_ref`；这不授权新增第二Invocation表。决议前，前序UNKNOWN未对账时不得用新task/new key重做同一潜在副作用，必须HOLD并回查原Receipt。
+- authorization_epoch变化时，M01重新Guard并拒绝未经许可的新副作用；原UNKNOWN只能在单独获批的只读Reconciliation purpose/Port下查询，且始终沿用原external_operation_key。无法保证Provider幂等或可靠查询的不可逆工具不得自动重试。
+
+新增合成验收：同一operation_intent_ref跨task/turn与Worker重启保持相同外部键；同键异hash拒绝；新epoch不生成新外部键；原UNKNOWN只对账不重发；明确的新用户意图才分配新operation_intent_ref。上述均未执行，状态NOT_RUN。
 ## 4. 变更 C：HIGH 观察组计数不得由调用方自报
 
 ### 4.1 当前缺陷
