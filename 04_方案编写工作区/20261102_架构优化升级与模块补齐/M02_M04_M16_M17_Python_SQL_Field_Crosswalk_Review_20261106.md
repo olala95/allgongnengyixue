@@ -1638,7 +1638,7 @@ M17只批准消费端合同；M01 Guard、M03 MemoryView、M04 Runtime/Checkpoin
 
 | 决议 | 唯一Owner/边界 | PR #21字段与工程影响 | 当前基线缺口 |
 |---|---|---|---|
-| M03/M02对象权属 | M02唯一持有健康事实及健康相关偏好；M03只持有经确认、获授权的非临床沟通/交互/服务语义偏好，并构建可重建MemoryView | 候选m03_semantic_memory_items版本对象；MemoryView仍保留M02 FactVersion引用和source_version_vector；不建立MemoryRelation权威表 | cleanup没有M03非临床语义源对象；ownership_registry需待CR补登记 |
+| M03/M02对象权属 | M02唯一持有健康事实及健康决策偏好；M03只持有经确认、获授权的非临床沟通/交互/服务/生活方式/口味偏好，并构建可重建MemoryView | 候选m03_semantic_memory_items版本对象；MemoryView仍保留M02 FactVersion引用和source_version_vector；不建立MemoryRelation权威表 | cleanup没有M03非临床语义源对象；ownership_registry需待CR补登记 |
 | M04业务意图身份 | M04拥有BusinessIntent；M11仍拥有正式GoalVersion | 候选m04_business_intents；m04_tasks增加intent_id/intent_version及tenant/subject复合FK；task_id、turn_id、intent_id各自独立 | 当前m04_tasks没有intent_id；没有m04_business_intents |
 | M05外部操作键/Receipt | M05唯一拥有外部操作身份、provider幂等键、ExecutionReceipt、UNKNOWN和ReconciliationReceipt | m05_external_operations + 单一追加式m05_receipts；M04本地UNIQUE(tenant,task,operation_slot_ref,idempotency_key)，不把turn_id纳入逻辑幂等键；M05外部UNIQUE(tenant,provider_account,operation_code,operation_scope_hash,idempotency_key)；同Key异Hash拒绝 | cleanup没有M05权威Operation/Receipt表；m04_tool_invocations.idempotency_key无UNIQUE |
 | M01执行/只读对账授权 | M01分别签发ExecutionAuthorization与operation-bound ReconciliationReadAuthorization | TOOL_EXECUTE/EXTERNAL_SIDE_EFFECT_EXECUTE与EXTERNAL_OPERATION_RECONCILIATION_READ必须分离；只读对账不能调用执行端点；撤权后无独立政策依据则RECONCILIATION_BLOCKED | 当前Consent scope/Guard没有完整operation-bound只读对账合同；直接UPDATE Consent的权限边界仍需收紧 |
@@ -1731,7 +1731,7 @@ provider_operation_id及provider_idempotency_key必须在provider/account范围�
 2. M03只新增一个范围受限的非临床语义偏好源对象候选m03_semantic_memory_items，仍位于同一fm_v14数据库/Schema；首批白名单限于沟通方式、交互方式、界面/通知偏好、非临床服务偏好及明确非医疗原因的生活方式/口味偏好。任何过敏、不耐受、症状、诊断、药物、治疗禁忌或医疗限制均拒绝写入M03。
 3. m03_semantic_memory_items候选字段：tenant_id、subject_person_id、memory_item_id、item_version、memory_code、structured_value、source_message_ref、source_span_ref、confirmation_ref、purpose、consent_ref、consent_version、authorization_epoch、valid_from、valid_until、lifecycle_state、supersedes_ref、content_hash、recorded_at。只保存最小结构化值和来源引用，不保存整段聊天正文。
 4. 每个memory_item版本追加写入；更正、替代、撤回均新增版本，不原地覆盖。表需FORCE RLS、主体隔离、M03独占INSERT、M01显式MEMORY_READ/MEMORY_WRITE授权和append-only保护。不得建立m03_memory_relations表。
-5. m03_projection_field_map不把M03源对象伪装成M03PersonProfileProjection字段；将原unresolved项改为“由独立M03SemanticMemoryReadPort读取，非档案投影字段”。M03ProjectedField.source_owner仍只表示档案投影真实来源，不因新增记忆对象而把M03加入健康事实字段来源。
+5. m03_projection_field_map不把M03源对象伪装成M03PersonProfileProjection字段；将原unresolved项从unresolved_fields移除，并新增non_projection_sources登记{object_name:m03_semantic_memory_items, owner:M03, read_port:M03SemanticMemoryReadPort, projection_included:false}。M03ProjectedField.source_owner仍只表示档案投影真实来源，不因新增记忆对象而把M03加入健康事实字段来源。
 6. ownership_registry新增m03_semantic_memory_items，Owner=M03，formal_slice=M03_SEMANTIC_MEMORY，authoritative_write_owner=M03/SEMANTIC_MEMORY，approval_status=NOT_APPROVED；manifest新增M03SemanticMemoryItem并把M03 authority候选改为READ_PROJECTION_PLUS_LIMITED_NONCLINICAL_SEMANTIC_MEMORY，仍保持S1_NOT_APPROVED。
 
 ##### 14.12.2 M04业务意图身份持久化
