@@ -1640,20 +1640,22 @@ M17只批准消费端合同；M01 Guard、M03 MemoryView、M04 Runtime/Checkpoin
 |---|---|---|---|
 | M03/M02对象权属 | M02唯一持有健康事实及健康相关偏好；M03只持有经确认、获授权的非临床沟通/交互/服务语义偏好，并构建可重建MemoryView | 候选m03_semantic_memory_items版本对象；MemoryView仍保留M02 FactVersion引用和source_version_vector；不建立MemoryRelation权威表 | cleanup没有M03非临床语义源对象；ownership_registry需待CR补登记 |
 | M04业务意图身份 | M04拥有BusinessIntent；M11仍拥有正式GoalVersion | 候选m04_business_intents；m04_tasks增加intent_id/intent_version及tenant/subject复合FK；task_id、turn_id、intent_id各自独立 | 当前m04_tasks没有intent_id；没有m04_business_intents |
-| M05外部操作键/Receipt | M05唯一拥有外部操作身份、provider幂等键、ExecutionReceipt、UNKNOWN和ReconciliationReceipt | m05_external_operations + 单一追加式m05_receipts；M04本地UNIQUE(tenant,task,turn,idempotency_key)，M05外部UNIQUE(tenant,provider_account,operation_code,operation_scope_hash,idempotency_key)；同Key异Hash拒绝 | cleanup没有M05权威Operation/Receipt表；m04_tool_invocations.idempotency_key无UNIQUE |
+| M05外部操作键/Receipt | M05唯一拥有外部操作身份、provider幂等键、ExecutionReceipt、UNKNOWN和ReconciliationReceipt | m05_external_operations + 单一追加式m05_receipts；M04本地UNIQUE(tenant,task,operation_slot_ref,idempotency_key)，不把turn_id纳入逻辑幂等键；M05外部UNIQUE(tenant,provider_account,operation_code,operation_scope_hash,idempotency_key)；同Key异Hash拒绝 | cleanup没有M05权威Operation/Receipt表；m04_tool_invocations.idempotency_key无UNIQUE |
 | M01执行/只读对账授权 | M01分别签发ExecutionAuthorization与operation-bound ReconciliationReadAuthorization | TOOL_EXECUTE/EXTERNAL_SIDE_EFFECT_EXECUTE与EXTERNAL_OPERATION_RECONCILIATION_READ必须分离；只读对账不能调用执行端点；撤权后无独立政策依据则RECONCILIATION_BLOCKED | 当前Consent scope/Guard没有完整operation-bound只读对账合同；直接UPDATE Consent的权限边界仍需收紧 |
 | M00事件失效/恢复 | M00拥有EventIdentity/Outbox/Inbox/投递/DLQ/Lease/Fencing；M04拥有Task/Checkpoint；M03拥有投影失效；M05拥有外部副作用对账 | 源Owner事务+Outbox；Inbox按(tenant,consumer,event_id)幂等；M03按source_version_vector回源；M04重新评估依赖；M00只恢复投递/租约 | 当前生产事件目录/订阅、事件不可变保护、Inbox/TaskWakeup/WorkAvailable原子恢复仍需Owner CR与真实验收 |
 
 #### 14.11.1 M04-C02幂等缺口的最终分层
 
-PR #21现有两组m04_tool_invocations UNIQUE仍然保留，分别用于当前调用身份和节点调用次数；它们不代表外部操作幂等。
+当前SQL的两组UNIQUE分别约束同一turn内的工具参数身份和节点调用次数；它们均不等于稳定的业务动作幂等键。尤其不能把turn_id当作逻辑幂等边界，否则同一业务意图跨turn恢复会绕过本地去重。
 
 After候选分两层：
 
-1. M04本地Invocation：UNIQUE(tenant_id, task_id, turn_id, idempotency_key)，防止同一任务轮次重复创建同一逻辑调用。
-2. M05外部Operation：UNIQUE(tenant_id, provider_account_ref, operation_code, operation_scope_hash, idempotency_key)，防止跨Task/Turn恢复时重复创建外部操作。
+1. M04本地Invocation：增加operation_slot_ref，并建立UNIQUE(tenant_id, task_id, operation_slot_ref, idempotency_key)。turn_id只记录调用来源，不进入逻辑幂等唯一键；同一key同一request hash返回既有Invocation，同一key不同request hash拒绝。
+2. M05外部Operation：UNIQUE(tenant_id, provider_account_ref, operation_code, operation_scope_hash, idempotency_key)，跨Task/Turn维持同一外部操作身份。
 
-request_hash必须独立于idempotency_key。相同Key、相同Hash返回原Operation/Receipt；相同Key、不同Hash拒绝。provider_operation_id及provider_idempotency_key必须在provider/account范围内防止重复绑定。UNKNOWN只能走M05只读对账；不能由M04 Invocation或M00 Inbox Receipt代替M05 Receipt。
+建议保留UNIQUE(tenant_id,task_id,turn_id,node_ref,node_call_number)作为节点调用次数约束；现有UNIQUE(tenant_id,task_id,turn_id,tool_name,tool_version,canonical_args_hash)应由M04 Owner审查后替换为operation_slot幂等约束，不能继续把参数Hash唯一误认为幂等键唯一。canonical_args_hash仍保留为内容完整性字段；M05另算provider规范化request_hash。
+
+provider_operation_id及provider_idempotency_key必须在provider/account范围内防止重复绑定。UNKNOWN只能走M05只读对账；不能由M04 Invocation或M00 Inbox Receipt代替M05 Receipt。
 
 #### 14.11.2 M04 Task与BusinessIntent字段映射
 
@@ -1693,3 +1695,137 @@ request_hash必须独立于idempotency_key。相同Key、相同Hash返回原Oper
 - M00/M04/M03/M05：事件投递、投影失效、TaskWakeup、Checkpoint、Lease/Fencing和外部副作用恢复边界。
 
 所有正向、负向、并发、RLS、撤权和回滚测试当前均NOT_RUN。PR #21不得把候选合同、静态检查或PR #16文档内容记为PG16/权限验收PASS。
+
+
+#### 14.12 基于cleanup唯一基线的逐字段Before/After Patch Plan（2026-11-14）
+
+本节是五项合同进入SingleSource修改前的工程变更计划。**只形成字段、对象、约束和权限的候选Patch Plan；本节不修改cleanup分支SQL/Python/Schema/Registry/Manifest，不构成CR批准，不代表PG16验收。**
+
+##### 14.12.0 基线与证据
+
+唯一基线为PR #17所用分支 cleanup/20261105-singlesource-physical-consolidation，核对时分支HEAD为8e683124f89e0360d65a73b2d3424db863117880。PR #16和PR #21分支中的以下权威文件Blob SHA与该cleanup分支一致，未发现基线漂移：
+
+| SingleSource文件 | cleanup Blob SHA | 核对结果 |
+|---|---|---|
+| core_contracts.sql | 9780e05fb799fe2633c1335a1864c13984c9d669 | MATCH |
+| core_schemas.py | 476dbdf8fbb4c967eb50750eeb5a0d6594300052 | MATCH |
+| ownership_registry.json | fa192869c6358d1cf28e81db3a54b6f4dbd9c4e7 | MATCH |
+| m03_projection_field_map.json | 5d8920494bbe69e496758de35b3744a78cf6c3fb | MATCH |
+| contract_manifest.json | 35bc3c5645f771d68e813037d102cc3c54d28f32 | MATCH |
+
+当前manifest仍为1.4.0-candidate.2 / PROPOSED_NOT_APPROVED；SQL只用于新建合成fm_v14数据库。PR #17仍是Draft，故本计划不把候选SQL描述成生产基线或已批准合同。
+
+##### 14.12.1 M03/M02对象权属与偏好分流
+
+**Before（已核实）：**
+
+- m02_health_facts.fact_type已经包含PREFERENCE，且受M02 HFG决策、事实版本和生命周期合同管理；当前没有独立的M02 Preference表。
+- M03 ownership_registry仅登记m03_person_profile_base、m03_current_trend_points，二者均为READ_PROJECTION_NO_SECOND_AUTHORITY，没有M03权威记忆写入对象。
+- m03_projection_field_map.json仍把“M03 communication preferences dictionary”列为unresolved_fields。
+- core_schemas.py的M03ProjectedField.source_owner目前仅允许M01/M02/M11；不存在M03SemanticMemoryItem模型。
+- contract_manifest的M03 authority仍为READ_PROJECTION_ONLY；SQL中也没有fm_v14_m03角色。
+
+**After（候选）：**
+
+1. M02不新增第二张偏好表。健康决策偏好使用既有m02_health_facts，fact_type=PREFERENCE，并由HFG写入、版本和冲突治理。Python/Schema须增加PREFERENCE专属payload校验，明确preference_domain=HEALTH_DECISION或HEALTH_CONSTRAINT；过敏、症状、不耐受、诊断、用药及医生明确限制仍按各自事实类型保存，不能为了方便全部改写成PREFERENCE。
+2. M03只新增一个范围受限的非临床语义偏好源对象候选m03_semantic_memory_items，仍位于同一fm_v14数据库/Schema；首批白名单限于沟通方式、交互方式、界面/通知偏好、非临床服务偏好及明确非医疗原因的生活方式/口味偏好。任何过敏、不耐受、症状、诊断、药物、治疗禁忌或医疗限制均拒绝写入M03。
+3. m03_semantic_memory_items候选字段：tenant_id、subject_person_id、memory_item_id、item_version、memory_code、structured_value、source_message_ref、source_span_ref、confirmation_ref、purpose、consent_ref、consent_version、authorization_epoch、valid_from、valid_until、lifecycle_state、supersedes_ref、content_hash、recorded_at。只保存最小结构化值和来源引用，不保存整段聊天正文。
+4. 每个memory_item版本追加写入；更正、替代、撤回均新增版本，不原地覆盖。表需FORCE RLS、主体隔离、M03独占INSERT、M01显式MEMORY_READ/MEMORY_WRITE授权和append-only保护。不得建立m03_memory_relations表。
+5. m03_projection_field_map不把M03源对象伪装成M03PersonProfileProjection字段；将原unresolved项改为“由独立M03SemanticMemoryReadPort读取，非档案投影字段”。M03ProjectedField.source_owner仍只表示档案投影真实来源，不因新增记忆对象而把M03加入健康事实字段来源。
+6. ownership_registry新增m03_semantic_memory_items，Owner=M03，formal_slice=M03_SEMANTIC_MEMORY，authoritative_write_owner=M03/SEMANTIC_MEMORY，approval_status=NOT_APPROVED；manifest新增M03SemanticMemoryItem并把M03 authority候选改为READ_PROJECTION_PLUS_LIMITED_NONCLINICAL_SEMANTIC_MEMORY，仍保持S1_NOT_APPROVED。
+
+##### 14.12.2 M04业务意图身份持久化
+
+**Before（已核实）：**
+
+- m04_tasks只有task_id、task_version、turn_id、runtime_state、authorization_epoch、checkpoint_ref/hash，没有intent_id或intent_version。
+- core_schemas.py的PublicIntent仅代表PUBLIC_T0的GREETING/GENERAL_EDUCATION；RouterInput.intent是路由分类枚举。二者都不是可跨turn恢复的业务意图身份。
+- 当前Python模型和manifest均没有M04BusinessIntent。
+
+**After（候选）：**
+
+1. 新增m04_business_intents版本表，字段至少包括tenant_id、subject_person_id、intent_id、intent_version、intent_kind、normalized_intent、intent_hash、origin_turn_id、source_message_ref、purpose、authorization_epoch、intent_state、supersedes_ref、recorded_at。
+2. 主键(tenant_id,intent_id,intent_version)，另建包含subject_person_id的复合UNIQUE供外键引用；版本追加式、不可原地覆盖。新业务请求产生新intent_id；同一业务请求实质变化产生新intent_version。
+3. m04_tasks增加intent_id、intent_version及复合FK(tenant_id,subject_person_id,intent_id,intent_version)。一个intent可关联多个task；task_id是执行实例身份，turn_id是对话轮次身份，均不得替代intent_id。
+4. normalized_intent仅保留路由、规划、恢复必需的规范化字段；原始聊天内容留在消息源，M04仅持有source_message_ref及Hash。M04任务级GoalContract不取代M11正式GoalVersion/HealthPlanVersion。
+5. core_schemas.py新增冻结的M04BusinessIntent模型和TaskIntentRef；manifest.models、ownership_registry增加M04唯一Owner登记。M03只读经授权的最小摘要。
+
+##### 14.12.3 M05外部操作键与Receipt唯一性
+
+**Before（已核实）：**
+
+- cleanup SQL没有M05角色、m05_external_operations或m05_receipts表；ownership_registry也没有M05 Operation/Receipt对象。
+- m04_tool_invocations有idempotency_key列，但没有针对该列的UNIQUE；当前两组UNIQUE分别是(tenant,task,turn,tool_name,tool_version,canonical_args_hash)和(tenant,task,turn,node_ref,node_call_number)。
+- m04_tool_invocations当前只有receipt_ref，缺少M05 Receipt外键、receipt hash和独立对账Receipt引用。
+
+**After（候选）：**
+
+1. M05新增m05_external_operations，唯一键为(tenant_id,provider_account_ref,operation_code,operation_scope_hash,idempotency_key)。operation_scope_hash绑定subject、purpose、business_intent_ref、operation_slot_ref、provider/account、operation_code和目标资源；request_hash独立绑定规范化出站请求。
+2. M05固定provider可用的external_idempotency_key，并建立provider/account范围唯一约束；非空provider_operation_id也必须在同provider/account范围唯一。provider不支持幂等且不能查询时，不得声称Exactly-once。
+3. M05新增单一追加式m05_receipts，receipt_kind区分EXECUTION/RECONCILIATION；唯一键至少为(tenant_id,operation_id,receipt_kind,receipt_sequence)。可用provider_receipt_ref另加provider/account范围唯一约束。ReconciliationReceipt引用原operation及所核对的ExecutionReceipt，不覆盖原回执。
+4. M04本地Invocation新增operation_slot_ref，建立UNIQUE(tenant_id,task_id,operation_slot_ref,idempotency_key)；turn_id不进入逻辑幂等键。保留node_call_number唯一约束；现有canonical_args_hash唯一约束需经M04 Owner确认后替换，不能把参数Hash唯一误当作idempotency_key唯一。
+5. M04只保留m05_operation_ref、m05_execution_receipt_ref、m05_reconciliation_receipt_ref、receipt_payload_sha256和reconciliation_outcome等引用/校验字段，不复制Receipt正文。按M04现有规格另行决定m04_tool_invocation_attempts与m04_tool_invocation_events的最小落库范围；Attempt账本属于M04，外部Receipt仍只属于M05。
+6. 同Key同request_hash返回原Operation/Receipt；同Key异request_hash拒绝并记录IDEMPOTENCY_CONFLICT。UNKNOWN必须先通过M01只读授权向M05对账；只有M05证明CONFIRMED_NOT_EXECUTED且M04重新核验授权、安全规则和预算后，才允许在同一逻辑Invocation下增加Attempt。
+
+##### 14.12.4 M01执行授权与只读对账授权分离
+
+**Before（已核实）：**
+
+- m01_consents已有consent_scope、consent_version、status、purpose和有效期；m01_authorization_barriers已有authorization_epoch。
+- has_scope(t,s,required_scope)只做通用scope布尔检查，没有operation_ref/provider/query_profile绑定。
+- core_schemas.py没有ExecutionAuthorization或ReconciliationReadAuthorization模型。
+- SQL给fm_v14_m01对m01_consents及m01_authorization_barriers直接INSERT/UPDATE；虽然已有revoke_consent()事务函数，应用角色仍可绕过该函数直接UPDATE。
+
+**After（候选）：**
+
+1. Consent继续作为长期授权授予源；M01分别提供authorize_execution和authorize_reconciliation_read两个不可互换Port，并返回两种不同冻结DTO。
+2. ExecutionAuthorization绑定tenant、subject、actor、purpose、consent_id/version、authorization_epoch、policy/eligibility版本、task_id、intent_id/version、invocation_id、operation_slot_ref、action_code、request_hash和短有效期；scope为具体执行动作，不能用于对账。
+3. ReconciliationReadAuthorization必须绑定既有operation_ref、provider/account、READ_STATUS查询类型、最小allowed_fields、purpose、当前consent/version、authorization_epoch和短有效期；只允许查询状态，不允许创建、重发、修改、取消或退款。
+4. M05每次执行和每次对账分别向M01申请对应类型授权；不接受把TASK_RUN或TOOL_EXECUTE降级解释成只读对账。撤权后没有独立当前政策依据时，M05进入RECONCILIATION_BLOCKED并保持UNKNOWN。
+5. Python/Schema新增两种不同DTO；M05只保存授权decision_ref/hash供审计，不复制Consent或建立第二授权库。M01授权决定可通过M00 AuditPort记录最小审计引用。
+6. 撤销fm_v14_m01对m01_consents、m01_authorization_barriers的直接UPDATE权；Consent/epoch变更只能通过受控M01事务函数。revoke_consent须改为受限SECURITY DEFINER函数，固定search_path、严格校验调用上下文，并仅授予M01 EXECUTE；其他Consent状态迁移也走同类受控函数。Consent当前状态仍在m01_consents，consent_version递增；CancellationSignal与Outbox事件同事务追加。
+
+##### 14.12.5 M00事件失效与恢复边界
+
+**Before（已核实）：**
+
+- m00_event_identity、m00_outbox、m00_inbox已存在；event_identity有append_only触发器。
+- m00_outbox建表语句混入metric_code、fact_type、lab_ref_low等仅属于m02_health_facts的CHECK，引用Outbox不存在字段，构成完整DDL的P0候选阻断。
+- m00_inbox唯一键(tenant_id,consumer,event_id)已存在，但FK只绑定(tenant_id,event_id)，没有强制inbox.payload_hash等于event_identity.payload_hash。
+- fm_v14_m00当前对m00_outbox和m00_inbox均有全列UPDATE权；outbox缺少事件正文不可变保护，inbox缺少append-only保护。
+- 当前outbox只有delivery_state，尚无完整重试时间/尝试次数/错误码/租约字段；SingleSource没有M04 TaskWakeup或M00 Worker Lease/Fencing持久化对象。
+
+**After（候选）：**
+
+1. 首先从m00_outbox删除误复制的健康事实CHECK，原约束只保留在m02_health_facts。这是DDL P0修复，不扩张为M02重设计。
+2. event_identity增加可供复合FK引用的(tenant_id,event_id,payload_hash)唯一键；m00_inbox改用同三字段FK，确保同event_id异payload_hash直接拒绝。相同event_id/相同hash重复消费为no-op；异hash进入完整性隔离。
+3. m00_event_identity和m00_inbox均append-only；m00_outbox事件Envelope字段不可变，只允许M00通过受控函数更新delivery_state、attempt_count、next_attempt_at、last_error_code、lease_token/lease_until、delivered_at等投递元数据。撤销M00对Inbox的UPDATE权；Outbox仅授予投递字段级UPDATE。
+4. 重试状态为PENDING→IN_FLIGHT→DELIVERED；失败按有界退避进入RETRY_WAIT；超过策略进入DEAD_LETTER。修复后沿用原event_id和payload_hash重放，不创建新业务事件。
+5. 源Owner业务变更与Outbox写入同事务；Inbox Receipt、M04 TaskWakeup和WorkAvailable Outbox在批准的同一事务边界提交，任一步失败整体回滚。TaskWakeup由M04拥有并按(tenant_id,task_id,event_id)幂等；M00只负责可靠传递。
+6. M03收到来源事件只标记投影STALE，读取时核验source_version_vector并从Owner ReadPort重建；M04收到事件只标记依赖待重评估，恢复时重读M02/M08/M11/M16/M17版本和M01授权；M05处理外部UNKNOWN；M01撤权与M08红旗通过同步Guard立即生效，不等待事件。
+7. M04拥有Task/Checkpoint；M00拥有事件投递与DEV05 Worker Lease/Fencing基础设施；M05拥有外部Operation/Receipt。旧Worker凭过期lease或旧fencing token不得覆盖Checkpoint。DEV05只形成合同，不启动Runner或在线Worker验收。
+
+##### 14.12.6 文件级Before/After与CR拆分
+
+| 文件 | Before | After候选 | 审批/顺序 |
+|---|---|---|---|
+| core_contracts.sql | 缺M03/M04/M05对象；M01授权宽；M00 Outbox有误CHECK | 五项新增对象/约束/权限；先修Outbox误CHECK | 按五个独立CR，不一次性大补丁 |
+| core_schemas.py | 无M03SemanticMemoryItem、M04BusinessIntent、M05Operation/Receipt、M01两类Authorization、M00事件/回执DTO | 增加冻结模型与跨字段校验 | Python源先于Schema |
+| core_contracts.schema.json | 由现有Python生成 | 只运行generate_contracts.py生成，不手工编辑 | Python/SQL映射审查后生成 |
+| ownership_registry.json | 无M03语义源对象、M04Intent、M05账本Owner | 登记M03/M04/M05唯一写入者；保持M02/M04/M00/M01既有Owner不漂移 | Owner签核后 |
+| m03_projection_field_map.json | communication preferences dictionary未决 | 明确转为独立M03SemanticMemoryReadPort，不伪装成档案字段 | M03/M02/M01确认后 |
+| contract_manifest.json | 无新增模型/表 | 同步models、module_additions、SQL/Python/Schema bytes与SHA | 所有源文件完成后最后更新 |
+
+CR依赖顺序：CR-A M03/M02偏好分类和对象Owner → CR-B M04 BusinessIntent及Task FK → CR-C M05 Operation/Receipt与M04 Invocation幂等 → CR-D M01执行/只读授权及撤权权限 → CR-E M00 Outbox/Inbox/TaskWakeup/恢复边界。M01授权合同须在M05外部调用实现前签核；M00的P0误CHECK可作为独立最小修复，不等待整套DEV05。
+
+##### 14.12.7 验收矩阵与当前状态
+
+| 范围 | 必须PASS的正向/负向/并发断言 | 当前状态 |
+|---|---|---|
+| M03/M02 | PREFERENCE按健康/非临床分流；M03拒绝临床事实；未确认/未授权不得跨任务保存；撤回后旧版本不再当前 | NOT_RUN |
+| M04 Intent | 一Intent多Task；意图版本追加；跨tenant/subject FK拒绝；turn_id变化不产生新intent身份 | NOT_RUN |
+| M05 | 同Key同Hash复用；同Key异Hash拒绝；并发仅一Operation；provider ID/Receipt唯一；UNKNOWN先对账 | NOT_RUN |
+| M01 | 执行授权与只读授权分别通过；对账授权调用执行端点DENY；执行授权不能读取任意状态；旧Epoch拒绝 | NOT_RUN |
+| M00 | Outbox DDL可创建；Inbox hash匹配；异hash隔离；Inbox append-only；Outbox正文不可变；事务失败整体回滚；DLQ原event_id重放 | NOT_RUN |
+
+所有测试仅使用合成用户、合成健康档案和Mock Provider。先做Python/schema/registry静态一致性，再在隔离PG16验证DDL、RLS、事务和并发。当前不启动GitHub Actions Runner、不连接生产数据库、不使用真实外部副作用。任何一项未取得Owner/CR批准时，SingleSource保持不变；所有PG16、并发、真实Port和Worker测试继续标记NOT_RUN。
