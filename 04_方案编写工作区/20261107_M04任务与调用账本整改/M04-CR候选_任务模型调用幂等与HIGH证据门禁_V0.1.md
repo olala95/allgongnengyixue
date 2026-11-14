@@ -4,7 +4,7 @@
 状态：PROPOSED_NOT_APPROVED｜REVIEW_ONLY｜NO_DDL｜NO_PRODUCTION  
 目标分支：`codex/m04-task-invocation-contract-20261107`  
 父基线：PR #34 候选分支 `codex/local-main-readiness-20261106`  
-父基线提交：`334c6bb38f8a35b36941d538f30f7dde27ad407e`（本候选创建时快照；PR #34当前HEAD已推进至`7c2cd604db0536c55e69d3096b49fd5be6661aed`。本候选引用的5个SingleSource文件Blob SHA已逐项与当前PR #34分支复核一致；其他依赖仍须按当前HEAD重新核对。）
+父基线提交：`334c6bb38f8a35b36941d538f30f7dde27ad407e`（本候选创建时快照；PR #34当前HEAD已推进至`404d77e97ef63585175ce2b543a0637b26de3e1f`；两分支比较为ahead 3 / behind 63（diverged）。本候选引用的5个SingleSource文件Blob SHA已逐项与当前PR #34分支复核一致；其他依赖仍须按当前HEAD重新核对。）
 
 > 本候选只提交给 M04、M02、M05 Owner 审查。它不代表 Owner 已签核，不授权修改 main、生产 DDL、生产 Worker 或真实患者数据。任何实现必须在批准后另行提交可审计代码变更。
 
