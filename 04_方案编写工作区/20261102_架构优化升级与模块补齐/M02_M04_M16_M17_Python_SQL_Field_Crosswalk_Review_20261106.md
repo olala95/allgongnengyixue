@@ -1818,7 +1818,7 @@ provider_operation_id及provider_idempotency_key必须在provider/account范围�
 | m03_projection_field_map.json | communication preferences dictionary未决 | 明确转为独立M03SemanticMemoryReadPort，不伪装成档案字段 | M03/M02/M01确认后 |
 | contract_manifest.json | 无新增模型/表 | 同步models、module_additions、SQL/Python/Schema bytes与SHA | 所有源文件完成后最后更新 |
 
-CR依赖顺序：CR-A M03/M02偏好分类和对象Owner → CR-B M04 BusinessIntent及Task FK → CR-D M01执行/只读授权及撤权权限（须在外部执行/对账实现前签核）→ CR-C M05 Operation/Receipt与M04 Invocation幂等 → CR-E M00 Outbox/Inbox/TaskWakeup/恢复边界。Issue #26的M00 Outbox 12项误CHECK最小删除已由PR #28单独实现，保持独立验收；CR-E只处理剩余事件完整性/恢复边界，并以PR #28修复后的SQL为前置。
+CR依赖顺序：CR-A M03/M02偏好分类和对象Owner → CR-B M04 BusinessIntent及Task FK → CR-C M05 Operation/Receipt身份与M04 Invocation幂等模型 → CR-D M01执行/只读授权并绑定CR-C的operation_ref → CR-E M00 Outbox/Inbox/TaskWakeup/恢复边界。M05外部执行/对账适配器只能在CR-D授权Port签核后实施。Issue #26的M00 Outbox 12项误CHECK最小删除已由PR #28单独实现，保持独立验收；CR-E只处理剩余事件完整性/恢复边界，并以PR #28修复后的SQL为前置。
 
 ##### 14.12.7 验收矩阵与当前状态
 
