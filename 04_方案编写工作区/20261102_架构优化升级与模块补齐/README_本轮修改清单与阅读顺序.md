@@ -114,7 +114,7 @@ V0.1手册与台账、M08/M16历史种子、旧模块Word及审查来源均按�
 
 1. [M03/M04统一架构整改规格第14节](../20261104_M03M04长期记忆与自主运行统一整改/01_M03长期记忆与M04自主运行统一架构整改规格_V1.0候选版.md)：五项技术裁决、对象字段候选、状态机、故障恢复边界和Owner/CR门禁。
 2. [M03/M04开发任务映射第13节](../20261104_M03M04长期记忆与自主运行统一整改/02_M03M04新增开发任务_Owner决议_CR与11号台账V0.4映射_V0.1.md)：五项候选工作包、依赖顺序和分层验收要求。
-3. [PR #21 Python/SQL交叉核对第14.11节](https://github.com/olala95/allgongnengyixue/pull/21)：同步M04 BusinessIntent、M05幂等/Receipt、M01授权和M00事件边界的字段映射。
+3. [PR #21 Python/SQL交叉核对第14.11—14.12节](https://github.com/olala95/allgongnengyixue/pull/21)：同步五项字段映射，并提供基于cleanup唯一基线的逐字段Before/After Patch Plan。
 
 **状态：** PR #16/PR #21均保持Draft；本轮只更新候选Markdown与全量索引。没有修改SingleSource SQL/Python/Schema/Ownership Registry，没有修改main，没有生成V0.4工作簿，也没有执行PG16、Runner或真实并发测试。所有新增对象和权限仍需对应Owner/CR签核。
 
