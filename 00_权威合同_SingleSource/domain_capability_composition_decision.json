@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "decision_id": "P0-A-05-DEC-01",
+  "status": "PROPOSED_NOT_APPROVED",
+  "composition_root_ref": "CAP-MEDICAL-COLLABORATION-COMPOSITE",
+  "component_contract_refs": [
+    "DOM-MEDINFO",
+    "DOM-CARE"
+  ],
+  "composition_mode": "COMPOSITE",
+  "action_binding_policy": "EXPLICIT_SINGLE_COMPONENT_PER_ACTION",
+  "scope_combination": "INTERSECTION_ONLY",
+  "duplicate_action_policy": "REJECT_UNLESS_EXPLICIT_CANONICAL_ALIAS",
+  "no_implicit_action_union": true,
+  "m11_contract_shape": "M11DomainSection keeps one capability_contract_ref pointing to the versioned composition root; action_refs must exactly match the released root's action bindings.",
+  "rules": [
+    "Every action_ref is bound to exactly one component_contract_ref, owner_module and one or more named ScopeGrant constraints.",
+    "No silent concatenation of component actions. Duplicate action_ref is rejected unless an approved canonical alias record names the surviving action and preserves both source refs.",
+    "Effective permission is the intersection of task scope, tenant/subject/resource scope, purpose, component grant, policy release and validity window; unknown or conflicting constraints deny or WAIT_RULE.",
+    "Component contract version, release ref, manifest hash, approval ref and revocation status are pinned in the composition root.",
+    "A component may contribute no action; presence of a component does not imply it is executable.",
+    "First release is a versioned configuration artifact loaded and hash-verified by M04; no new PostgreSQL tables."
+  ],
+  "owner_signatures": [],
+  "approval_gate": [
+    "M04 Owner",
+    "M11 Owner",
+    "A02 capability registry Owner",
+    "M08 policy Owner",
+    "DOM-MEDINFO Owner",
+    "DOM-CARE Owner"
+  ]
+}

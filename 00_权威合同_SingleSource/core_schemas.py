@@ -18,7 +18,7 @@ from pydantic import (
     field_validator, model_validator,
 )
 
-CONTRACT_VERSION = "1.4.0-candidate.2"
+CONTRACT_VERSION = "1.4.0-candidate.5"
 BASELINE_RELEASE = "ARCH-20261102-V1.4-CANDIDATE"
 
 
@@ -144,6 +144,7 @@ class FactVersion(Contract):
     metric_code: OpaqueValue
     source_ref: OpaqueValue
     source_context_ref: OpaqueValue
+    source_context_kind: Literal["REPORT_FIELD", "SPECIMEN", "COLLECTION_EVENT", "DEVICE_SESSION", "SELF_REPORTED_EVENT", "OTHER_VERIFIED", "UNKNOWN"] = "UNKNOWN"
     source_tier: SourceTier
     source_origin: OpaqueValue
     ingestion_method: OpaqueValue
@@ -1705,7 +1706,7 @@ class HealthPlanVersion(Contract):
 class M17TechAssertion(Contract):
     assertion_code: OpaqueValue
     status: Literal['PASS','FAIL','NOT_APPLICABLE']
-    blocking_path: str | None = None
+    blocking_path: Annotated[str, Field(min_length=1)] | None = None
     policy_release_ref: OpaqueValue
     reason_code: OpaqueValue | None = None
 
@@ -1726,7 +1727,7 @@ class TechVerificationReceipt(Contract):
     planner_actor_ref: ActorRef
     implementation_release_ref: OpaqueValue
     independent_validation_evidence_ref: OpaqueValue
-    domain_coverage: tuple[HealthDomain, ...]
+    domain_coverage: tuple[HealthDomain, ...] = Field(min_length=1, json_schema_extra={'uniqueItems': True})
     m07_recalculation_receipt_ref: UUID | None = None
     m08_rule_eval_receipt_ref: OpaqueValue
     assertions: tuple[M17TechAssertion, ...] = Field(min_length=1)
@@ -1737,6 +1738,7 @@ class TechVerificationReceipt(Contract):
     @model_validator(mode='after')
     def independent_verification(self):
         if self.verifier_actor_ref==self.planner_actor_ref or self.valid_until<=self.verified_at:raise ValueError('independence or lifetime violation')
+        if len(set(self.domain_coverage))!=len(self.domain_coverage):raise ValueError('duplicate domain coverage')
         if self.status=='PASS' and any(a.status=='FAIL' for a in self.assertions):raise ValueError('PASS cannot hide a failed assertion')
         if self.status=='PASS' and not set(M17_REQUIRED_ASSERTIONS)<={a.assertion_code for a in self.assertions if a.status=='PASS'}:raise ValueError('PASS requires every mandatory verification assertion')
         if len({a.assertion_code for a in self.assertions})!=len(self.assertions):raise ValueError('duplicate verification assertion')
@@ -1745,23 +1747,47 @@ class TechVerificationReceipt(Contract):
 
 
 class ReviewWorkItem(Contract):
+    model_config = ConfigDict(json_schema_extra={
+        'allOf': [{
+            'if': {'properties': {'state': {'enum': ['ASSIGNED','IN_REVIEW','WAITING_FOR_INFO','PAUSED']}}, 'required': ['state']},
+            'then': {
+                'required': ['assigned_actor_ref','credential_verification_ref'],
+                'properties': {
+                    'assigned_actor_ref': {'not': {'type': 'null'}},
+                    'credential_verification_ref': {'type': 'string', 'minLength': 1, 'maxLength': 128, 'pattern': r'^\S+$'}
+                }
+            }
+        }, {
+            'if': {'required': ['assigned_actor_ref'], 'properties': {'assigned_actor_ref': {'not': {'type': 'null'}}}},
+            'then': {'required': ['credential_verification_ref'], 'properties': {'credential_verification_ref': {'not': {'type': 'null'}}}}
+        }, {
+            'if': {'required': ['credential_verification_ref'], 'properties': {'credential_verification_ref': {'not': {'type': 'null'}}}},
+            'then': {'required': ['assigned_actor_ref'], 'properties': {'assigned_actor_ref': {'not': {'type': 'null'}}}}
+        }]
+    })
     contract_kind: Literal['M17_REVIEW_WORK_ITEM'] = 'M17_REVIEW_WORK_ITEM'
     work_item_ref: UUID
     tenant_id: UUID
     subject_person_id: UUID
     plan_version_ref: UUID
     tech_verification_receipt_ref: UUID
+    tech_status: Literal['PASS'] = 'PASS'
     state: Literal['QUEUED','ASSIGNED','IN_REVIEW','WAITING_FOR_INFO','PAUSED','CLOSED','CANCELLED']
     work_item_version: Annotated[int, Field(ge=1)]
-    required_roles: tuple[OpaqueValue, ...] = Field(min_length=1)
-    domain_scope: tuple[HealthDomain, ...] = Field(min_length=1)
+    required_roles: tuple[OpaqueValue, ...] = Field(min_length=1, json_schema_extra={'uniqueItems': True})
+    domain_scope: tuple[HealthDomain, ...] = Field(min_length=1, json_schema_extra={'uniqueItems': True})
     requesting_organization_ref: OpaqueValue
     assigned_actor_ref: ActorRef | None = None
     credential_verification_ref: OpaqueValue | None = None
 
     @model_validator(mode='after')
     def assigned_identity(self):
-        if self.state in ('ASSIGNED','IN_REVIEW','WAITING_FOR_INFO','PAUSED') and (not self.assigned_actor_ref or not self.credential_verification_ref):raise ValueError('assigned review requires an actor and credential')
+        has_actor=bool(self.assigned_actor_ref)
+        has_credential=bool(self.credential_verification_ref)
+        if has_actor!=has_credential:raise ValueError('assignment actor and credential must be supplied together')
+        if len(set(self.required_roles))!=len(self.required_roles):raise ValueError('duplicate required role')
+        if len(set(self.domain_scope))!=len(self.domain_scope):raise ValueError('duplicate review domain')
+        if self.state in ('ASSIGNED','IN_REVIEW','WAITING_FOR_INFO','PAUSED') and not (has_actor and has_credential):raise ValueError('assigned review requires an actor and credential')
         return self
 
 

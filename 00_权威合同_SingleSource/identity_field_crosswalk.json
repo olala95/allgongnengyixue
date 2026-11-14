@@ -1,5 +1,5 @@
 {
-  "status": "SOURCE_BACKED_PROPOSED_MAPPING",
+  "status": "SOURCE_BACKED_PROPOSED_MAPPING_WITH_EXPLICIT_RECONCILIATION",
   "source_cr": "CR-M01-033",
   "cr_status": "OPEN_NOT_APPROVED",
   "mappings": [
@@ -8,154 +8,385 @@
       "owner": "M01 Subject Registry",
       "python_type": "SubjectRef",
       "sql_or_boundary": "m01_subjects.subject_ref",
-      "constraint": "对外opaque；不得当客户端授权凭据"
+      "constraint": "对外opaque；不得当客户端授权凭据",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "M01.SubjectRegistryPort",
+      "trust_rule": "Only server-resolved opaque SubjectRef; client value is intent only.",
+      "test_id": "CR033-AT-004;CR033-AT-009",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "subject_person_id",
       "owner": "M01 Subject Registry",
       "python_type": "UUID",
       "sql_or_boundary": "m01_subjects.subject_person_id",
-      "constraint": "内部解析键；旧subject_id逐表映射，编码方案仍待CR033"
+      "constraint": "内部解析键；旧subject_id逐表映射，编码方案仍待CR033",
+      "disposition": "INTERNAL_PRIMARY_KEY",
+      "source_port": "M01.SubjectRegistryPort",
+      "trust_rule": "Internal UUID/FK only; never accept as client authorization credential.",
+      "test_id": "CR033-AT-004;CR033-AT-009;CR033-AT-010",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "tenant_id",
       "owner": "M01 ResourceOwner lookup",
       "python_type": "UUID",
       "sql_or_boundary": "all authority tables.tenant_id",
-      "constraint": "数据权威分区，不等于请求机构"
+      "constraint": "数据权威分区，不等于请求机构",
+      "disposition": "ADDITIONAL_TRUSTED_CONTEXT",
+      "source_port": "M00.TenantContextPort",
+      "trust_rule": "Server-derived data authority partition; never infer from requesting organization.",
+      "test_id": "CR033-AT-022",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "requesting_organization_ref",
       "owner": "M01 AUTH02",
       "python_type": "opaque ref",
       "sql_or_boundary": "trusted request context only",
-      "constraint": "机构角色和资格不等于健康访问许可"
+      "constraint": "机构角色和资格不等于健康访问许可",
+      "disposition": "ADDITIONAL_TRUSTED_CONTEXT",
+      "source_port": "AUTH02.EligibilityPort",
+      "trust_rule": "Server-derived organization context; role/eligibility never equals health-data ALLOW.",
+      "test_id": "CR033-AT-012;AUTH03-AT-040",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "account_ref",
       "owner": "M01 AUTH01",
       "python_type": "AccountRef",
       "sql_or_boundary": "m01_accounts.account_ref / account_id；现库仍需先盘点",
-      "constraint": "Account不等于Subject"
+      "constraint": "Account不等于Subject",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH01.AccountRegistryPort",
+      "trust_rule": "Server-derived AccountRef; Account is not Subject or payer.",
+      "test_id": "CR033-AT-003;CR033-AT-010",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "actor_ref",
       "owner": "M01 Actor Mapping",
       "python_type": "ActorRef",
       "sql_or_boundary": "consent.grantee_actor_ref / provenance",
-      "constraint": "Actor不默认等于Account；Registry待签核"
+      "constraint": "Actor不默认等于Account；Registry待签核",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH01.ActorMappingPort",
+      "trust_rule": "Derived from verified Principal under approved actor mapping; never assume ActorRef equals AccountRef.",
+      "test_id": "CR033-AT-002;CR033-AT-008;CR033-AT-009",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "principal_ref",
       "owner": "AUTH01 Provider Verifier",
       "python_type": "PrincipalRef",
       "sql_or_boundary": "runtime context only",
-      "constraint": "必须认证验签；Schema校验不构成认证"
+      "constraint": "必须认证验签；Schema校验不构成认证",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH01.ProviderVerifierPort",
+      "trust_rule": "Created only after issuer, audience, expiry, signature and nonce verification.",
+      "test_id": "CR033-AT-001;CR033-AT-005",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "session_ref",
       "owner": "AUTH01 Session Port",
       "python_type": "opaque ref",
       "sql_or_boundary": "human identity only",
-      "constraint": "短期可撤销；服务路径无伪人类Session"
+      "constraint": "短期可撤销；服务路径无伪人类Session",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH01.SessionPort",
+      "trust_rule": "Short-lived revocable human session; service identity cannot impersonate a human session.",
+      "test_id": "CR033-AT-001;CR033-AT-007",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "service_ref",
       "owner": "AUTH01 workload identity",
       "python_type": "opaque ref",
       "sql_or_boundary": "service identity only",
-      "constraint": "生产服务认证Schema待批准"
+      "constraint": "生产服务认证Schema待批准",
+      "disposition": "ADDITIONAL_TRUSTED_CONTEXT",
+      "source_port": "AUTH01.ServicePrincipalPort",
+      "trust_rule": "Only registered workload identity; no synthetic human account/session.",
+      "test_id": "CR033-AT-007",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "asserted_by_actor_ref",
       "owner": "source owner and M01",
       "python_type": "ActorRef",
       "sql_or_boundary": "m02_health_facts.asserted_by_actor_ref",
-      "constraint": "陈述/观察者与录入者分离"
+      "constraint": "陈述/观察者与录入者分离",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH01.TrustedContextPort",
+      "trust_rule": "Trusted actor who made the original statement; distinct from recorder and reviewer.",
+      "test_id": "CR033-AT-026",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "recorded_by_actor_ref",
       "owner": "source trusted adapter",
       "python_type": "ActorRef",
       "sql_or_boundary": "m02_health_facts.recorded_by_actor_ref",
-      "constraint": "记录来源不证明专业核验"
+      "constraint": "记录来源不证明专业核验",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH01.TrustedContextPort",
+      "trust_rule": "Trusted server-side actor who recorded the item; does not imply professional verification.",
+      "test_id": "CR033-AT-026",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "submitted_by_actor_ref",
       "owner": "FACT02 HFG adapter",
       "python_type": "ActorRef",
       "sql_or_boundary": "m02_health_facts.submitted_by_actor_ref",
-      "constraint": "模型不可自由填写可信提交者"
+      "constraint": "模型不可自由填写可信提交者",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "M02.HFGTrustedAdapter",
+      "trust_rule": "Derived by trusted HFG adapter; model cannot self-assert trusted submitter.",
+      "test_id": "CR033-AT-026",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "consent_version",
       "owner": "AUTH03",
       "python_type": "positive integer",
       "sql_or_boundary": "m01_consents.consent_version",
-      "constraint": "只在同一Consent版本域比较"
+      "constraint": "只在同一Consent版本域比较",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH03.ConsentPort",
+      "trust_rule": "Compared only inside the same Consent version domain; never reused as cross-source ordering.",
+      "test_id": "CR033-AT-024;CR033-AT-023",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "authorization_epoch",
       "owner": "M01 AUTH04 barrier",
       "python_type": "positive integer",
       "sql_or_boundary": "m01_authorization_barriers.authorization_epoch",
-      "constraint": "当前上下文绑定版本；非跨来源版本大小比较"
+      "constraint": "当前上下文绑定版本；非跨来源版本大小比较",
+      "disposition": "ADDITIONAL_TRUSTED_CONTEXT",
+      "source_port": "AUTH04.AuthorizationBarrierPort",
+      "trust_rule": "Subject-scoped revocation epoch; checked at execution sink; not comparable with other source versions.",
+      "test_id": "CR033-AT-023;CR033-AT-024",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "policy_release_ref",
       "owner": "AUTH03 policy registry",
       "python_type": "opaque ref",
       "sql_or_boundary": "m01_consents.policy_release_ref",
-      "constraint": "已发布策略引用；未审批不可用"
+      "constraint": "已发布策略引用；未审批不可用",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH03.PolicyReleasePort",
+      "trust_rule": "Only an approved, signed, active PolicyRelease; client/model values are ignored.",
+      "test_id": "CR033-AT-022;CR033-AT-023",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "eligibility_ref",
       "owner": "AUTH02 Eligibility Port",
       "python_type": "opaque ref",
       "sql_or_boundary": "m01_consents.eligibility_ref",
-      "constraint": "只读资格证据，资格不是ALLOW"
+      "constraint": "只读资格证据，资格不是ALLOW",
+      "disposition": "ADDITIONAL_TRUSTED_CONTEXT",
+      "source_port": "AUTH02.EligibilityPort",
+      "trust_rule": "Reference to current eligibility evidence; qualification is not permission.",
+      "test_id": "CR033-AT-012;CR033-AT-023",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "resource_version",
       "owner": "resource owner",
       "python_type": "positive integer",
       "sql_or_boundary": "trusted context / owner version",
-      "constraint": "提交点重验"
+      "constraint": "提交点重验",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "M02.ResourceOwnerPort",
+      "trust_rule": "Resolved from authoritative resource owner; rechecked at the sink.",
+      "test_id": "CR033-AT-014;CR033-AT-023",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "source_tier",
       "owner": "M02/HFG",
       "python_type": "SourceTier enum",
       "sql_or_boundary": "m02_health_facts.source_tier",
-      "constraint": "四级排序来源，不替代独立核验轴"
+      "constraint": "四级排序来源，不替代独立核验轴",
+      "disposition": "ADDITIONAL_M02_FACT_CONTEXT",
+      "source_port": "M02.HFGFactPort",
+      "trust_rule": "Set by approved source classification; never inferred from a user-entered label.",
+      "test_id": "M02-FACT01-V13-AT-002",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "effective_time",
       "owner": "source event",
       "python_type": "aware datetime or precision-safe null",
       "sql_or_boundary": "m02_health_facts.effective_time",
-      "constraint": "不以入库时间或伪造午夜代替"
+      "constraint": "不以入库时间或伪造午夜代替",
+      "disposition": "ADDITIONAL_M02_FACT_CONTEXT",
+      "source_port": "M02.SourceEventPort",
+      "trust_rule": "Preserve source precision and timezone; null when unknown, never invent midnight.",
+      "test_id": "M02-FACT01-V13-AT-002",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "recorded_time",
       "owner": "database clock",
       "python_type": "aware datetime",
       "sql_or_boundary": "m02_health_facts.recorded_time",
-      "constraint": "由数据库生成的系统时间"
+      "constraint": "由数据库生成的系统时间",
+      "disposition": "ADDITIONAL_M02_FACT_CONTEXT",
+      "source_port": "M00.DatabaseClockPort",
+      "trust_rule": "Database-generated timestamp; not user-supplied.",
+      "test_id": "M02-FACT01-V13-AT-002",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "valid_from / valid_until",
       "owner": "approved M02 freshness policy",
       "python_type": "purpose-specific interval",
       "sql_or_boundary": "m02_health_facts.valid_from / valid_until",
-      "constraint": "不等同生理状态持续时间或系统历史区间"
+      "constraint": "不等同生理状态持续时间或系统历史区间",
+      "disposition": "ADDITIONAL_M02_POLICY_CONTEXT",
+      "source_port": "M02.FreshnessPolicyPort",
+      "trust_rule": "Purpose-specific approved interval; not physiological duration or system history.",
+      "test_id": "M02-FACT01-V13-AT-002",
+      "cr_status": "OPEN_NOT_APPROVED"
     },
     {
       "field": "subject_alias",
       "owner": "M01 outbound gateway",
       "python_type": "task UUID pseudonym",
       "sql_or_boundary": "external prompt only",
-      "constraint": "内部subject_person_id不外发；UUID不是匿名化证明"
+      "constraint": "内部subject_person_id不外发；UUID不是匿名化证明",
+      "disposition": "ADDITIONAL_PSEUDONYMIZED_OUTPUT",
+      "source_port": "M01.OutboundPseudonymPort",
+      "trust_rule": "Task-scoped pseudonym only; UUID is not an anonymity guarantee; never export subject_person_id.",
+      "test_id": "CR033-AT-006",
+      "cr_status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "field": "account_id",
+      "owner": "M01 AUTH01",
+      "python_type": "UUID",
+      "sql_or_boundary": "m01_accounts.account_id (internal only)",
+      "constraint": "AUTH01 internal primary key; not API credential",
+      "disposition": "INTERNAL_PRIMARY_KEY",
+      "source_port": "M01.AccountRepository",
+      "trust_rule": "Internal AUTH01 primary key only; API uses opaque account_ref.",
+      "test_id": "CR033-AT-003;CR033-AT-010",
+      "cr_status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "field": "resource_owner_subject_ref",
+      "owner": "M02 Resource Owner",
+      "python_type": "ResourceOwnerSubjectRef",
+      "sql_or_boundary": "M02 resource owner lookup",
+      "constraint": "Health-specific SubjectRef; server-side resolution only",
+      "disposition": "HEALTH_RESOURCE_OWNER",
+      "source_port": "M02.ResourceOwnerPort",
+      "trust_rule": "For health resources only; resolved server-side from resource_ref; body value cannot override owner.",
+      "test_id": "CR033-AT-014;CR033-AT-004",
+      "cr_status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "field": "resource_owner_ref",
+      "owner": "Resource Owner module",
+      "python_type": "ResourceOwnerRef",
+      "sql_or_boundary": "ResourceOwnerPort",
+      "constraint": "Generic owner reference; never silently cast to SubjectRef",
+      "disposition": "GENERIC_RESOURCE_OWNER",
+      "source_port": "ResourceOwnerPort(resource_kind)",
+      "trust_rule": "Generic typed owner reference with an explicit resource-kind discriminator; never silently alias to SubjectRef.",
+      "test_id": "CR033-AT-014;CR033-AT-022",
+      "cr_status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "field": "provider_code",
+      "owner": "M01 AUTH01",
+      "python_type": "ProviderCode",
+      "sql_or_boundary": "m01_account_identities.provider_code candidate",
+      "constraint": "Server allowlist only",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH01.ProviderRegistryPort",
+      "trust_rule": "Only allowlisted provider identifier from server configuration.",
+      "test_id": "CR033-AT-016;CR033-AT-017",
+      "cr_status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "field": "provider_subject_digest",
+      "owner": "M01 AUTH01",
+      "python_type": "HmacDigest",
+      "sql_or_boundary": "m01_account_identities.provider_subject_digest candidate",
+      "constraint": "Never store raw provider subject/token",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH01.IdentityBindingPort",
+      "trust_rule": "HMAC digest only; never persist raw Provider Subject ID or token.",
+      "test_id": "CR033-AT-016;CR033-AT-017",
+      "cr_status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "field": "provider_key_version",
+      "owner": "M01 AUTH01",
+      "python_type": "KeyVersion",
+      "sql_or_boundary": "m01_account_identities.provider_key_version candidate",
+      "constraint": "SecretProvider-managed key rotation",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH01.SecretProviderPort",
+      "trust_rule": "Versioned HMAC key metadata; rotation must preserve uniqueness and conflict isolation.",
+      "test_id": "CR033-AT-017",
+      "cr_status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "field": "guardian_account_ref",
+      "owner": "M01 AUTH02",
+      "python_type": "AccountRef",
+      "sql_or_boundary": "EligibilityEvidence / GuardianQualification",
+      "constraint": "Qualification is separate from authorization",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH02.GuardianQualificationPort",
+      "trust_rule": "Identity reference only; requires current verified qualification and Consent before access.",
+      "test_id": "CR033-AT-012;CR033-AT-018",
+      "cr_status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "field": "claimant_account_ref",
+      "owner": "M01 AUTH02",
+      "python_type": "AccountRef",
+      "sql_or_boundary": "RelationshipClaim",
+      "constraint": "Claim provenance only",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH02.RelationshipClaimPort",
+      "trust_rule": "Claimant provenance only; does not create ownership, guardianship or access permission.",
+      "test_id": "CR033-AT-012",
+      "cr_status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "field": "created_by_account_id",
+      "owner": "M01 AUTH01",
+      "python_type": "UUID",
+      "sql_or_boundary": "m01_subjects.created_by_account_id candidate",
+      "constraint": "Not resource ownership or access permission",
+      "disposition": "SOURCE_EXACT",
+      "source_port": "AUTH01.SubjectRegistryPort",
+      "trust_rule": "Creation provenance only; must never be mapped to resource owner, guardian or grant.",
+      "test_id": "CR033-AT-011",
+      "cr_status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "field": "eligibility_version",
+      "owner": "M01 AUTH02",
+      "python_type": "SourceVersion",
+      "sql_or_boundary": "EligibilityEvidence source version",
+      "constraint": "Only comparable within AUTH02 source domain",
+      "disposition": "SOURCE_VERSION",
+      "source_port": "AUTH02.EligibilityPort",
+      "trust_rule": "Monotonic only within the Eligibility source domain; distinct from eligibility_ref.",
+      "test_id": "CR033-AT-019;CR033-AT-023",
+      "cr_status": "OPEN_NOT_APPROVED"
     }
-  ]
+  ],
+  "reconciliation_ref": "cr033_reconciliation.json"
 }

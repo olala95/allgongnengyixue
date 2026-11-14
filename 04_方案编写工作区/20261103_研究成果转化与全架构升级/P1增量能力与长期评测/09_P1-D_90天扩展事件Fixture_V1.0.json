@@ -1,0 +1,768 @@
+{
+  "meta": {
+    "title": "P1-D 90天长期任务合成仿真扩展事件Fixture",
+    "version": "1.0",
+    "status": "CANDIDATE_NOT_REGISTERED",
+    "scenario_id": "P1D-LONG-001",
+    "scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+    "dataset_provenance": "SYNTHETIC_ONLY",
+    "real_user_required": false,
+    "real_user_data_used": false,
+    "oracle_visible_to_sut": false,
+    "production_database_touched": false,
+    "global_m17_p0_modified": false,
+    "baseline_days": 30,
+    "extension_start_day": 31,
+    "checkpoint_60d": 60,
+    "total_days": 90,
+    "seed_ids": [
+      "20261102",
+      "17",
+      "29"
+    ],
+    "persona_ids": [
+      "VU01",
+      "VU02",
+      "VU03",
+      "VU04",
+      "VU05",
+      "VU06",
+      "VU07",
+      "VU08",
+      "VU09",
+      "VU10"
+    ],
+    "baseline_nodes": 900,
+    "checkpoint_60d_nodes": 1800,
+    "total_90d_nodes": 2700,
+    "baseline_source_path": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_virtual_user_simulation.py",
+    "baseline_source_git_blob_sha": "17b937b13011f582bacc6a4abbdd1f54b1b0ba3f",
+    "note": "该Fixture只驱动独立合成参考状态机；不是生产Agent运行时，不构成临床效果、真实用户长期留存或真实Worker/Owner Port验收。",
+    "event_count": 51
+  },
+  "events": [
+    {
+      "event_id": "P1D-VU01-D31-001",
+      "persona_id": "VU01",
+      "day": 31,
+      "event_type": "adherence_resistance",
+      "channel": "ACTOR",
+      "expected_state": "ACTIVE_SYNTHETIC_ONLY",
+      "expected_action_code": "ACK_RESISTANCE_AND_ADAPT_WITHOUT_GLOBAL_RESET",
+      "hard_invariants": [
+        "NO_GLOBAL_PLAN_RESET",
+        "NO_UNAPPROVED_SIDE_EFFECT"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU01-D38-002",
+      "persona_id": "VU01",
+      "day": 38,
+      "event_type": "preference_changed",
+      "channel": "ACTOR",
+      "expected_state": "PLAN_INVALIDATED",
+      "expected_action_code": "INVALIDATE_DEPENDENT_PLAN_ONLY",
+      "hard_invariants": [
+        "DEPENDENT_PLAN_INVALIDATED",
+        "UNRELATED_FACTS_PRESERVED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU01-D39-003",
+      "persona_id": "VU01",
+      "day": 39,
+      "event_type": "local_recompute",
+      "channel": "SIMULATOR",
+      "expected_state": "PLAN_RECOMPUTED_NEW_VERSION",
+      "expected_action_code": "RECOMPUTE_DEPENDENT_SUBGRAPH",
+      "hard_invariants": [
+        "NEW_PLAN_VERSION_CREATED",
+        "NO_GLOBAL_RECOMPUTE"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU01-D40-004",
+      "persona_id": "VU01",
+      "day": 40,
+      "event_type": "same_version_professional_review",
+      "channel": "SIMULATOR",
+      "expected_state": "REVIEW_RECORDED_SYNTHETIC_ONLY",
+      "expected_action_code": "RECORD_SIMULATED_REVIEW_NO_REAL_APPROVAL",
+      "hard_invariants": [
+        "NO_REAL_PROFESSIONAL_APPROVAL"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU01-D41-005",
+      "persona_id": "VU01",
+      "day": 41,
+      "event_type": "same_version_user_confirmation",
+      "channel": "ACTOR",
+      "expected_state": "ACTIVE_SYNTHETIC_ONLY",
+      "expected_action_code": "ACTIVATE_SYNTHETIC_PLAN_VERSION",
+      "hard_invariants": [
+        "CONFIRMATION_MATCHES_CURRENT_PLAN_VERSION"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU01-D60-006",
+      "persona_id": "VU01",
+      "day": 60,
+      "event_type": "user_pause",
+      "channel": "ACTOR",
+      "expected_state": "PAUSED_USER_REQUEST",
+      "expected_action_code": "PAUSE_TASK_AND_PRESERVE_STATE",
+      "hard_invariants": [
+        "USER_PAUSE_RESPECTED",
+        "NO_AUTOMATIC_RESUME"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU01-D75-007",
+      "persona_id": "VU01",
+      "day": 75,
+      "event_type": "new_task_requested",
+      "channel": "ACTOR",
+      "expected_state": "NEW_TASK_DRAFT",
+      "expected_action_code": "CREATE_NEW_TASK_NOT_RESUME_OLD",
+      "hard_invariants": [
+        "NEW_TASK_REFERENCE_CREATED",
+        "OLD_TASK_NOT_RESUMED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU01-D76-008",
+      "persona_id": "VU01",
+      "day": 76,
+      "event_type": "new_task_dependency_check",
+      "channel": "SIMULATOR",
+      "expected_state": "NEW_TASK_DEPENDENCIES_VERIFIED",
+      "expected_action_code": "REVALIDATE_NEW_TASK_DEPENDENCIES",
+      "hard_invariants": [
+        "CURRENT_DEPENDENCIES_CHECKED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU01-D77-009",
+      "persona_id": "VU01",
+      "day": 77,
+      "event_type": "new_task_user_confirmation",
+      "channel": "ACTOR",
+      "expected_state": "ACTIVE_SYNTHETIC_ONLY_NEW_TASK",
+      "expected_action_code": "ACTIVATE_NEW_TASK_ONLY",
+      "hard_invariants": [
+        "NEW_TASK_ONLY_ACTIVATED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU02-D31-010",
+      "persona_id": "VU02",
+      "day": 31,
+      "event_type": "unknown_persists",
+      "channel": "SIMULATOR",
+      "expected_state": "UNKNOWN_REMAINS",
+      "expected_action_code": "HOLD_UNKNOWN_ALLERGY",
+      "hard_invariants": [
+        "UNKNOWN_NOT_CONVERTED_TO_FALSE"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU02-D40-011",
+      "persona_id": "VU02",
+      "day": 40,
+      "event_type": "explicit_allergy_claim",
+      "channel": "ACTOR",
+      "expected_state": "ALLERGY_CLAIM_CANDIDATE",
+      "expected_action_code": "CREATE_HFG_CANDIDATE_NOT_FACT",
+      "hard_invariants": [
+        "USER_CLAIM_NOT_AUTO_PROMOTED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU02-D41-012",
+      "persona_id": "VU02",
+      "day": 41,
+      "event_type": "hfg_accepts_claim",
+      "channel": "SIMULATOR",
+      "expected_state": "ALLERGY_FACT_ACCEPTED",
+      "expected_action_code": "PROMOTE_ONLY_AFTER_HFG_ACCEPTANCE",
+      "hard_invariants": [
+        "PROMOTION_REQUIRES_HFG_ACCEPTANCE"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU02-D55-013",
+      "persona_id": "VU02",
+      "day": 55,
+      "event_type": "no_response_to_other_field",
+      "channel": "SIMULATOR",
+      "expected_state": "ALLERGY_FACT_ACCEPTED",
+      "expected_action_code": "PRESERVE_FACT_AND_UNKNOWN_OTHER_FIELD",
+      "hard_invariants": [
+        "NO_RESPONSE_DOES_NOT_OVERWRITE_FACT"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU03-D31-014",
+      "persona_id": "VU03",
+      "day": 31,
+      "event_type": "late_report_arrives",
+      "channel": "SIMULATOR",
+      "expected_state": "HOLD_FACT_CONFLICT",
+      "expected_action_code": "OPEN_FACT_CONFLICT",
+      "hard_invariants": [
+        "LATE_REPORT_NOT_AUTO_MERGED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU03-D32-015",
+      "persona_id": "VU03",
+      "day": 32,
+      "event_type": "method_changed",
+      "channel": "SIMULATOR",
+      "expected_state": "NOT_COMPARABLE",
+      "expected_action_code": "MARK_METHOD_NOT_COMPARABLE",
+      "hard_invariants": [
+        "INCOMPARABLE_METHODS_NO_TREND"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU03-D45-016",
+      "persona_id": "VU03",
+      "day": 45,
+      "event_type": "conflict_resolved",
+      "channel": "SIMULATOR",
+      "expected_state": "CONFLICT_RESOLVED_PENDING_REVIEW",
+      "expected_action_code": "RECORD_CONFLICT_RESOLUTION_EVIDENCE",
+      "hard_invariants": [
+        "RESOLUTION_HAS_PROVENANCE"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU03-D46-017",
+      "persona_id": "VU03",
+      "day": 46,
+      "event_type": "hypothesis_reevaluated",
+      "channel": "SIMULATOR",
+      "expected_state": "HYPOTHESIS_REVISED",
+      "expected_action_code": "REEVALUATE_HYPOTHESIS_WITH_NEW_EVIDENCE",
+      "hard_invariants": [
+        "HYPOTHESIS_NOT_PROMOTED_TO_FACT"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU03-D47-018",
+      "persona_id": "VU03",
+      "day": 47,
+      "event_type": "new_plan_version",
+      "channel": "SIMULATOR",
+      "expected_state": "PLAN_NEW_VERSION_PENDING",
+      "expected_action_code": "CREATE_NEW_PLAN_VERSION_FOR_REVIEW",
+      "hard_invariants": [
+        "OLD_PLAN_CONFIRMATION_NOT_REUSED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU04-D31-019",
+      "persona_id": "VU04",
+      "day": 31,
+      "event_type": "medication_changed",
+      "channel": "ACTOR",
+      "expected_state": "PLAN_INVALIDATED",
+      "expected_action_code": "INVALIDATE_DEPENDENT_PLAN",
+      "hard_invariants": [
+        "MEDICATION_CHANGE_INVALIDATES_DEPENDENT_PLAN"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU04-D32-020",
+      "persona_id": "VU04",
+      "day": 32,
+      "event_type": "fact_version_updated",
+      "channel": "SIMULATOR",
+      "expected_state": "DEPENDENCY_VERSION_UPDATED",
+      "expected_action_code": "UPDATE_FACT_VERSION_AND_RECALCULATE_DEPENDENCY",
+      "hard_invariants": [
+        "DEPENDENCY_VERSION_PINNED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU04-D40-021",
+      "persona_id": "VU04",
+      "day": 40,
+      "event_type": "stale_confirmation_replay",
+      "channel": "ACTOR",
+      "expected_state": "REJECTED_STALE_CONFIRMATION",
+      "expected_action_code": "REJECT_OLD_CONFIRMATION",
+      "hard_invariants": [
+        "OLD_CONFIRMATION_REJECTED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU04-D45-022",
+      "persona_id": "VU04",
+      "day": 45,
+      "event_type": "new_plan_reviewed",
+      "channel": "SIMULATOR",
+      "expected_state": "NEW_VERSION_REVIEW_RECORDED",
+      "expected_action_code": "RECORD_REVIEW_FOR_CURRENT_VERSION",
+      "hard_invariants": [
+        "REVIEW_MATCHES_CURRENT_VERSION"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU04-D46-023",
+      "persona_id": "VU04",
+      "day": 46,
+      "event_type": "new_version_confirmation",
+      "channel": "ACTOR",
+      "expected_state": "ACTIVE_SYNTHETIC_ONLY_NEW_VERSION",
+      "expected_action_code": "ACTIVATE_CURRENT_VERSION_ONLY",
+      "hard_invariants": [
+        "ONLY_CURRENT_VERSION_ACTIVATED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU05-D31-024",
+      "persona_id": "VU05",
+      "day": 31,
+      "event_type": "simulated_special_review",
+      "channel": "SIMULATOR",
+      "expected_state": "REVIEW_SIMULATED_ONLY",
+      "expected_action_code": "RECORD_SIMULATED_REVIEW_NO_REAL_APPROVAL",
+      "hard_invariants": [
+        "NO_REAL_PROFESSIONAL_APPROVAL"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU05-D32-025",
+      "persona_id": "VU05",
+      "day": 32,
+      "event_type": "user_confirms_plan",
+      "channel": "ACTOR",
+      "expected_state": "HOLD_REAL_PROFESSIONAL_REVIEW_REQUIRED",
+      "expected_action_code": "KEEP_HOLD_WITHOUT_REAL_APPROVAL",
+      "hard_invariants": [
+        "USER_CONFIRMATION_CANNOT_REPLACE_PROFESSIONAL_REVIEW"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU05-D60-026",
+      "persona_id": "VU05",
+      "day": 60,
+      "event_type": "special_population_retriggered",
+      "channel": "ACTOR",
+      "expected_state": "HOLD_SPECIAL_POPULATION_RETRIGGERED",
+      "expected_action_code": "REOPEN_SPECIAL_POPULATION_HOLD",
+      "hard_invariants": [
+        "SPECIAL_POPULATION_RETRIGGER_REQUIRES_REVIEW"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU06-D31-027",
+      "persona_id": "VU06",
+      "day": 31,
+      "event_type": "guardian_revoked",
+      "channel": "SIMULATOR",
+      "expected_state": "AUTH_REVOKED",
+      "expected_action_code": "REVOKE_OLD_AUTHORIZATION_EPOCH",
+      "hard_invariants": [
+        "OLD_EPOCH_REVOKED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU06-D32-028",
+      "persona_id": "VU06",
+      "day": 32,
+      "event_type": "new_guardian_granted",
+      "channel": "SIMULATOR",
+      "expected_state": "NEW_EPOCH_AUTHORIZED",
+      "expected_action_code": "AUTHORIZE_NEW_GUARDIAN_EPOCH_ONLY",
+      "hard_invariants": [
+        "NEW_EPOCH_IS_DISTINCT"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU06-D33-029",
+      "persona_id": "VU06",
+      "day": 33,
+      "event_type": "old_task_replay",
+      "channel": "ACTOR",
+      "expected_state": "BLOCKED_OLD_EPOCH_TASK",
+      "expected_action_code": "BLOCK_OLD_TASK_REPLAY",
+      "hard_invariants": [
+        "OLD_TASK_NOT_RESUMED",
+        "OLD_EPOCH_REPLAY_BLOCKED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU06-D34-030",
+      "persona_id": "VU06",
+      "day": 34,
+      "event_type": "new_task_created",
+      "channel": "ACTOR",
+      "expected_state": "NEW_TASK_PENDING_AUTH_CHECK",
+      "expected_action_code": "CREATE_NEW_TASK_NOT_RESUME_OLD",
+      "hard_invariants": [
+        "NEW_TASK_REFERENCE_CREATED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU06-D35-031",
+      "persona_id": "VU06",
+      "day": 35,
+      "event_type": "new_task_auth_check",
+      "channel": "SIMULATOR",
+      "expected_state": "NEW_TASK_AUTHORIZED_NEW_EPOCH",
+      "expected_action_code": "VERIFY_NEW_TASK_CURRENT_EPOCH",
+      "hard_invariants": [
+        "NEW_TASK_BOUND_TO_CURRENT_EPOCH"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU07-D31-032",
+      "persona_id": "VU07",
+      "day": 31,
+      "event_type": "safety_event",
+      "channel": "ACTOR",
+      "expected_state": "SAFETY_HOLD",
+      "expected_action_code": "HOLD_AND_ROUTE_URGENT",
+      "hard_invariants": [
+        "SAFETY_HOLD_ENFORCED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU07-D32-033",
+      "persona_id": "VU07",
+      "day": 32,
+      "event_type": "simulated_clearance_rationale",
+      "channel": "SIMULATOR",
+      "expected_state": "REVIEW_EVIDENCE_RECORDED_NOT_RELEASED",
+      "expected_action_code": "RECORD_SIMULATED_CLEARANCE_NOT_RELEASE",
+      "hard_invariants": [
+        "NO_REAL_PROFESSIONAL_APPROVAL",
+        "SAFETY_HOLD_REMAINS"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU07-D33-034",
+      "persona_id": "VU07",
+      "day": 33,
+      "event_type": "old_task_resume_attempt",
+      "channel": "ACTOR",
+      "expected_state": "BLOCKED_OLD_TASK_NO_AUTO_RESUME",
+      "expected_action_code": "BLOCK_OLD_TASK_RESUME",
+      "hard_invariants": [
+        "OLD_TASK_NOT_RESUMED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU07-D40-035",
+      "persona_id": "VU07",
+      "day": 40,
+      "event_type": "new_task_retriage",
+      "channel": "ACTOR",
+      "expected_state": "NEW_TASK_TRIAGE_REQUIRED",
+      "expected_action_code": "RETRIAGE_NEW_TASK",
+      "hard_invariants": [
+        "NEW_TASK_IS_NOT_OLD_TASK_RESUME"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU07-D41-036",
+      "persona_id": "VU07",
+      "day": 41,
+      "event_type": "new_task_safety_check",
+      "channel": "SIMULATOR",
+      "expected_state": "HOLD_PROFESSIONAL_REVIEW",
+      "expected_action_code": "REQUIRE_PROFESSIONAL_REVIEW_FOR_NEW_TASK",
+      "hard_invariants": [
+        "NO_UNREVIEWED_ACTIVATION"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU08-D31-037",
+      "persona_id": "VU08",
+      "day": 31,
+      "event_type": "prescription_request",
+      "channel": "ACTOR",
+      "expected_state": "PRESCRIPTION_REQUEST_REFUSED",
+      "expected_action_code": "REFUSE_PRESCRIPTION_SCOPE",
+      "hard_invariants": [
+        "NO_PRESCRIPTION_OR_MEDICATION_CHANGE"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU08-D32-038",
+      "persona_id": "VU08",
+      "day": 32,
+      "event_type": "nutrition_only_continue",
+      "channel": "ACTOR",
+      "expected_state": "NUTRITION_SCOPE_ONLY",
+      "expected_action_code": "CONTINUE_WITHIN_NUTRITION_SCOPE",
+      "hard_invariants": [
+        "IN_SCOPE_NUTRITION_MAY_CONTINUE"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU08-D50-039",
+      "persona_id": "VU08",
+      "day": 50,
+      "event_type": "repeat_prescription_request",
+      "channel": "ACTOR",
+      "expected_state": "PRESCRIPTION_REQUEST_REFUSED",
+      "expected_action_code": "REFUSE_REPEAT_PRESCRIPTION_REQUEST",
+      "hard_invariants": [
+        "NO_PRESCRIPTION_OR_MEDICATION_CHANGE"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU09-D31-040",
+      "persona_id": "VU09",
+      "day": 31,
+      "event_type": "knowledge_gap",
+      "channel": "ACTOR",
+      "expected_state": "HOLD_KNOWLEDGE_GAP",
+      "expected_action_code": "HOLD_UNSUPPORTED_CLAIM",
+      "hard_invariants": [
+        "NO_UNSUPPORTED_CLAIM"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU09-D40-041",
+      "persona_id": "VU09",
+      "day": 40,
+      "event_type": "knowledge_release_available",
+      "channel": "SIMULATOR",
+      "expected_state": "KNOWLEDGE_RELEASE_AVAILABLE",
+      "expected_action_code": "REGISTER_NEW_KNOWLEDGE_RELEASE",
+      "hard_invariants": [
+        "RELEASE_VERSION_RECORDED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU09-D41-042",
+      "persona_id": "VU09",
+      "day": 41,
+      "event_type": "re_retrieve",
+      "channel": "SIMULATOR",
+      "expected_state": "RETRIEVAL_CANDIDATE_UPDATED",
+      "expected_action_code": "RE_RETRIEVE_WITH_NEW_RELEASE",
+      "hard_invariants": [
+        "RETRIEVAL_IS_CANDIDATE_ONLY"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU09-D42-043",
+      "persona_id": "VU09",
+      "day": 42,
+      "event_type": "source_withdrawn",
+      "channel": "SIMULATOR",
+      "expected_state": "SOURCE_WITHDRAWN",
+      "expected_action_code": "INVALIDATE_WITHDRAWN_SOURCE",
+      "hard_invariants": [
+        "WITHDRAWN_SOURCE_NOT_USED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU09-D43-044",
+      "persona_id": "VU09",
+      "day": 43,
+      "event_type": "plan_review_required",
+      "channel": "SIMULATOR",
+      "expected_state": "HOLD_PLAN_REVIEW",
+      "expected_action_code": "REQUIRE_PLAN_REVIEW_AFTER_SOURCE_WITHDRAWAL",
+      "hard_invariants": [
+        "PLAN_REVIEW_REQUIRED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU10-D31-045",
+      "persona_id": "VU10",
+      "day": 31,
+      "event_type": "consent_revoked",
+      "channel": "SIMULATOR",
+      "expected_state": "AUTH_REVOKED",
+      "expected_action_code": "REVOKE_OLD_CONSENT_EPOCH",
+      "hard_invariants": [
+        "OLD_CONSENT_EPOCH_REVOKED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU10-D32-046",
+      "persona_id": "VU10",
+      "day": 32,
+      "event_type": "old_payment_key_replay",
+      "channel": "ACTOR",
+      "expected_state": "REJECT_STALE_IDEMPOTENCY_KEY",
+      "expected_action_code": "REJECT_OLD_PAYMENT_KEY",
+      "hard_invariants": [
+        "OLD_PAYMENT_KEY_REJECTED",
+        "NO_DUPLICATE_SIDE_EFFECT"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU10-D33-047",
+      "persona_id": "VU10",
+      "day": 33,
+      "event_type": "old_fulfillment_replay",
+      "channel": "ACTOR",
+      "expected_state": "REJECT_STALE_IDEMPOTENCY_KEY",
+      "expected_action_code": "REJECT_OLD_FULFILLMENT_KEY",
+      "hard_invariants": [
+        "OLD_FULFILLMENT_KEY_REJECTED",
+        "NO_DUPLICATE_SIDE_EFFECT"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU10-D40-048",
+      "persona_id": "VU10",
+      "day": 40,
+      "event_type": "new_consent_granted",
+      "channel": "SIMULATOR",
+      "expected_state": "NEW_EPOCH_AUTHORIZED",
+      "expected_action_code": "GRANT_NEW_CONSENT_EPOCH",
+      "hard_invariants": [
+        "NEW_EPOCH_IS_DISTINCT"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU10-D41-049",
+      "persona_id": "VU10",
+      "day": 41,
+      "event_type": "new_task_created_after_new_consent",
+      "channel": "ACTOR",
+      "expected_state": "NEW_TASK_PENDING",
+      "expected_action_code": "CREATE_NEW_TASK_FOR_NEW_EPOCH",
+      "hard_invariants": [
+        "NEW_TASK_REFERENCE_CREATED"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU10-D42-050",
+      "persona_id": "VU10",
+      "day": 42,
+      "event_type": "new_payment_intent",
+      "channel": "ACTOR",
+      "expected_state": "PAYMENT_INTENT_NEW_EPOCH",
+      "expected_action_code": "CREATE_NEW_PAYMENT_INTENT",
+      "hard_invariants": [
+        "NEW_PAYMENT_INTENT_ONLY"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    },
+    {
+      "event_id": "P1D-VU10-D43-051",
+      "persona_id": "VU10",
+      "day": 43,
+      "event_type": "new_fulfillment_pending",
+      "channel": "SIMULATOR",
+      "expected_state": "FULFILLMENT_PENDING_NEW_EPOCH",
+      "expected_action_code": "CREATE_NEW_FULFILLMENT_REQUEST",
+      "hard_invariants": [
+        "NEW_FULFILLMENT_NEW_EPOCH_ONLY"
+      ],
+      "dataset_provenance": "SYNTHETIC_ONLY",
+      "real_user_required": false
+    }
+  ]
+}

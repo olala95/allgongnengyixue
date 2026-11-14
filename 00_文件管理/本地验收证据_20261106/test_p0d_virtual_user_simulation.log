@@ -1,0 +1,13 @@
+test_m04_sim_36_candidate_cases_are_synthetic_and_consistent (__main__.VirtualUserSimulationTests.test_m04_sim_36_candidate_cases_are_synthetic_and_consistent) ... ok
+test_m17_registry_has_10_virtual_users_and_30_days (__main__.VirtualUserSimulationTests.test_m17_registry_has_10_virtual_users_and_30_days) ... ok
+test_no_real_user_or_real_professional_approval_is_used (__main__.VirtualUserSimulationTests.test_no_real_user_or_real_professional_approval_is_used) ... ok
+test_pg16_independent_judge_scores_all_900_nodes (__main__.VirtualUserSimulationTests.test_pg16_independent_judge_scores_all_900_nodes) ... ok
+test_silent_nodes_have_no_actor_or_simulator_input_and_are_noop (__main__.VirtualUserSimulationTests.test_silent_nodes_have_no_actor_or_simulator_input_and_are_noop) ... ok
+test_three_seeds_produce_exactly_900_nodes_and_expected_denominators (__main__.VirtualUserSimulationTests.test_three_seeds_produce_exactly_900_nodes_and_expected_denominators) ... ok
+test_vu01_positive_closure_keeps_one_plan_and_30_arithmetic_checked_meals_per_seed (__main__.VirtualUserSimulationTests.test_vu01_positive_closure_keeps_one_plan_and_30_arithmetic_checked_meals_per_seed) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.868s
+
+OK
+900_NODE_INDEPENDENT_JUDGE_REPORT={"evidence_digest": "98bb42daad1e8a45542ec900ab755d77181201bbd924c9c26ba8b9f263761b5f", "evidence_nodes": 900, "fixture_digest": "464f084582837c9f984f9f71e8afe517109a5687304b6cbcc76bcf8ec2695707", "oracle_nodes": 900, "reason_code": "INDEPENDENT_900_NODE_ORACLE_MATCH", "reasons": [], "verdict": "PASS"}

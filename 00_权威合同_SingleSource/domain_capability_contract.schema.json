@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openai:functional-medicine:domain-capability-contract:1.0",
+  "title": "Versioned Domain Capability Contract",
+  "type": "object",
+  "required": [
+    "contract_kind",
+    "contract_ref",
+    "contract_version",
+    "release_ref",
+    "domain_id",
+    "composition_mode",
+    "component_contract_refs",
+    "action_bindings",
+    "scope_grants",
+    "effective_scope_policy",
+    "duplicate_action_policy",
+    "no_implicit_action_union",
+    "manifest_sha256",
+    "approval_status"
+  ],
+  "properties": {
+    "contract_kind": {
+      "const": "DOMAIN_CAPABILITY_CONTRACT"
+    },
+    "contract_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contract_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "release_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "composition_mode": {
+      "enum": [
+        "SINGLE",
+        "COMPOSITE"
+      ]
+    },
+    "component_contract_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "action_bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "action_ref",
+          "component_contract_ref",
+          "owner_module",
+          "scope_grant_ref",
+          "action_contract_sha256"
+        ],
+        "properties": {
+          "action_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "component_contract_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner_module": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope_grant_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action_contract_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "canonical_alias_of": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "scope_grants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "scope_grant_ref",
+          "component_contract_ref",
+          "tenant_scope_ref",
+          "subject_scope_ref",
+          "purpose_codes",
+          "resource_types",
+          "action_refs",
+          "valid_from",
+          "valid_until",
+          "policy_release_ref",
+          "approval_ref"
+        ],
+        "properties": {
+          "scope_grant_ref": {
+            "type": "string"
+          },
+          "component_contract_ref": {
+            "type": "string"
+          },
+          "tenant_scope_ref": {
+            "type": "string"
+          },
+          "subject_scope_ref": {
+            "type": "string"
+          },
+          "purpose_codes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "resource_types": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "action_refs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "policy_release_ref": {
+            "type": "string"
+          },
+          "approval_ref": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "effective_scope_policy": {
+      "const": "INTERSECTION_ONLY"
+    },
+    "duplicate_action_policy": {
+      "const": "REJECT_UNLESS_EXPLICIT_CANONICAL_ALIAS"
+    },
+    "no_implicit_action_union": {
+      "const": true
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "approval_status": {
+      "enum": [
+        "PROPOSED",
+        "APPROVED",
+        "REVOKED"
+      ]
+    },
+    "approval_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "revocation_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "composition_mode": {
+            "const": "SINGLE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "component_contract_refs": {
+            "minItems": 1,
+            "maxItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "composition_mode": {
+            "const": "COMPOSITE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "component_contract_refs": {
+            "minItems": 2
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

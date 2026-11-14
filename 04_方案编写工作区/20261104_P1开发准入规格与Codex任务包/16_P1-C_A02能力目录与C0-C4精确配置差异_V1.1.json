@@ -1,0 +1,286 @@
+{
+  "meta": {
+    "artifact_id": "P1C-A02-CAPABILITY-AND-ABLATION-CONFIG",
+    "version": "1.1-candidate",
+    "status": "CANDIDATE_CONTRACT_RECONCILED_OWNER_REVIEW_REQUIRED",
+    "source_spec_path": "03_模块方案/M04_动态决策与领域能力/04_A02动态领域能力与共享循证能力架构补充规格_V0.2.md",
+    "source_schema_path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/domain_capability_contract.schema.json",
+    "source_schema_blob_sha": "d6663a8ab572c150a0c8cd6847ca715f2a2e8de9",
+    "registry_storage_rule": "VERSIONED_SIGNED_OR_HASH_SEALED_CODE_MANIFEST_FIRST_PHASE_NO_NEW_DATABASE_TABLE",
+    "domain_capability_count": 8,
+    "analysis_capability_count": 7,
+    "shared_capability_count": 9
+  },
+  "domain_capabilities": [
+    {
+      "domain_id": "DOM-NUTRITION",
+      "title": "营养与饮食",
+      "status": "EXISTING_ID_MUST_REMAIN_STABLE",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "domain_id": "DOM-ACTIVITY",
+      "title": "身体活动",
+      "status": "EXISTING_ID_MUST_REMAIN_STABLE",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "domain_id": "DOM-SLEEP",
+      "title": "睡眠与节律",
+      "status": "EXISTING_ID_MUST_REMAIN_STABLE",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "domain_id": "DOM-STRESS",
+      "title": "压力与心理行为支持",
+      "status": "EXISTING_ID_MUST_REMAIN_STABLE",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "domain_id": "DOM-REHAB",
+      "title": "康复与功能支持",
+      "status": "EXISTING_ID_MUST_REMAIN_STABLE",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "domain_id": "DOM-MEDINFO",
+      "title": "药物与补充剂信息",
+      "status": "EXISTING_ID_MUST_REMAIN_STABLE",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "domain_id": "DOM-ENV",
+      "title": "环境与社会支持",
+      "status": "EXISTING_ID_MUST_REMAIN_STABLE",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "domain_id": "DOM-CARE",
+      "title": "医疗协作与就诊准备",
+      "status": "EXISTING_ID_MUST_REMAIN_STABLE",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    }
+  ],
+  "analytical_capabilities": [
+    {
+      "analysis_capability_id": "ANA-M16-METHYLATION",
+      "title": "甲基化与一碳单位循环",
+      "constraint": "机制分析，不由单项指标推断个体病因",
+      "capability_type": "ANALYTICAL_CAPABILITY",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "analysis_capability_id": "ANA-M16-MITOCHONDRIA",
+      "title": "线粒体TCA与能量代谢",
+      "constraint": "不把底物积累机械等同下游缺乏",
+      "capability_type": "ANALYTICAL_CAPABILITY",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "analysis_capability_id": "ANA-M16-BIOTRANSFORMATION",
+      "title": "肝脏I/II/III相生物转化",
+      "constraint": "未发布M08规则时不得给出相关行动放行",
+      "capability_type": "ANALYTICAL_CAPABILITY",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "analysis_capability_id": "ANA-M16-TRYPTOPHAN",
+      "title": "色氨酸与犬尿氨酸分支",
+      "constraint": "外周指标不直接代表中枢状态",
+      "capability_type": "ANALYTICAL_CAPABILITY",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "analysis_capability_id": "ANA-M16-MICROBIOME",
+      "title": "肠道菌群与肠脑轴",
+      "constraint": "菌群分类/相对丰度不能直接诊断疾病或决定补剂",
+      "capability_type": "ANALYTICAL_CAPABILITY",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "analysis_capability_id": "ANA-M16-HPA-ENDOCRINE",
+      "title": "HPA、甲状腺及性腺轴",
+      "constraint": "不以rT3、单次激素曲线或机制比值替代临床诊断",
+      "capability_type": "ANALYTICAL_CAPABILITY",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    },
+    {
+      "analysis_capability_id": "ANA-M16-CROSS-PATHWAY",
+      "title": "多通路交叉与候选瓶颈分析",
+      "constraint": "结果为M04假设候选；需事实、反证、替代解释和适用证据",
+      "capability_type": "ANALYTICAL_CAPABILITY",
+      "approval_status": "OWNER_REVIEW_REQUIRED"
+    }
+  ],
+  "shared_capabilities": [
+    {
+      "shared_capability_id": "SHARED-EVIDENCE-INTELLIGENCE",
+      "authority_owner": "M16（知识/证据）；M05（外部工具）；M17（专业批准）",
+      "responsibility": "主张结构化、证据检索与评价、反证和适用性分析",
+      "rule": "复用Owner Port；不得复制或覆盖Owner权威。"
+    },
+    {
+      "shared_capability_id": "SHARED-TOOL-GOVERNANCE",
+      "authority_owner": "M05",
+      "responsibility": "工具注册、Schema、权限、执行网关、回执和审计",
+      "rule": "复用Owner Port；不得复制或覆盖Owner权威。"
+    },
+    {
+      "shared_capability_id": "SHARED-MEDICAL-SAFETY",
+      "authority_owner": "M08",
+      "responsibility": "红旗、特殊人群、DSSI/UL及动作安全门禁",
+      "rule": "复用Owner Port；不得复制或覆盖Owner权威。"
+    },
+    {
+      "shared_capability_id": "SHARED-DETERMINISTIC-CALC",
+      "authority_owner": "M07",
+      "responsibility": "确定性数值计算与独立复算",
+      "rule": "复用Owner Port；不得复制或覆盖Owner权威。"
+    },
+    {
+      "shared_capability_id": "SHARED-CONSTRAINT-SOLVER",
+      "authority_owner": "M09",
+      "responsibility": "营养/配餐多目标约束求解",
+      "rule": "复用Owner Port；不得复制或覆盖Owner权威。"
+    },
+    {
+      "shared_capability_id": "SHARED-FACT-MEMORY",
+      "authority_owner": "M02/HFG",
+      "responsibility": "健康事实、来源、时间、冲突和资格",
+      "rule": "复用Owner Port；不得复制或覆盖Owner权威。"
+    },
+    {
+      "shared_capability_id": "SHARED-TASK-ORCHESTRATION",
+      "authority_owner": "M04/M00",
+      "responsibility": "任务计划、状态、预算、检查点和恢复",
+      "rule": "复用Owner Port；不得复制或覆盖Owner权威。"
+    },
+    {
+      "shared_capability_id": "SHARED-REVIEW-VERIFICATION",
+      "authority_owner": "M17",
+      "responsibility": "独立技术验证、专业审核及决定回执",
+      "rule": "复用Owner Port；不得复制或覆盖Owner权威。"
+    },
+    {
+      "shared_capability_id": "SHARED-PLAN-LIFECYCLE",
+      "authority_owner": "M11",
+      "responsibility": "正式GoalVersion/HealthPlanVersion及激活",
+      "rule": "复用Owner Port；不得复制或覆盖Owner权威。"
+    }
+  ],
+  "domain_rules": [
+    "肠道微生态、代谢、甲基化、线粒体等分析主题属于分析能力，不是新增Domain。",
+    "A02不直接连接MCP Server；外部MCP仅由M05注册治理；MCP发现不等于授权。",
+    "第一阶段使用版本化、签名/Hash封印的代码配置清单，不新增数据库表或公共Schema；动态数据库Registry需另提CR。",
+    "能力选择不产生数据读取权限、行动许可或专业审核批准。"
+  ],
+  "invocation_envelope_fields": [
+    "invocation_id",
+    "task_id",
+    "capability_id",
+    "capability_version",
+    "subject_ref",
+    "purpose",
+    "authorization_ref",
+    "facts_snapshot_ref",
+    "facts_snapshot_hash",
+    "risk_ref",
+    "rule_release_ref",
+    "knowledge_release_ref",
+    "graph_release_ref",
+    "goal_refs",
+    "dependency_refs",
+    "budget_reservation_ref",
+    "trace_id",
+    "idempotency_key"
+  ],
+  "result_envelope_fields": [
+    "capability_id",
+    "capability_version",
+    "invocation_id",
+    "input_snapshot_ref",
+    "input_snapshot_hash",
+    "findings",
+    "fact_refs",
+    "claim_refs",
+    "evidence_refs",
+    "hypothesis_refs",
+    "candidate_action_refs",
+    "unknowns",
+    "conflicts",
+    "risk_signals",
+    "limitations",
+    "review_requirement",
+    "stop_conditions",
+    "result_status"
+  ],
+  "scope_evaluation": {
+    "effective_scope_policy": "INTERSECTION_ONLY",
+    "duplicate_action_policy": "REJECT_UNLESS_EXPLICIT_CANONICAL_ALIAS",
+    "no_implicit_action_union": true,
+    "algorithm": [
+      "每个ActionBinding必须校验action_ref、component_contract_ref、owner_module、scope_grant_ref、action_contract_sha256。",
+      "ScopeGrant必须满足valid_from <= now < valid_until。",
+      "tenant_scope_ref、subject_scope_ref、purpose_codes、resource_types、action_refs必须同时覆盖本次请求；不得跨组件求并集。",
+      "policy_release_ref必须当前有效未撤回；approval_ref必须可由Owner回查。",
+      "另由M01当前TrustedContext验证Consent/authorization_epoch/actor关系；ScopeGrant不能替代逐请求Guard。",
+      "另由M08执行安全/特殊人群门禁；任一层拒绝即DENY。",
+      "有效权限集合为空或来源不可验证时DENY。"
+    ],
+    "duplicate_action": "重复action_ref默认拒绝；只有发布Manifest内存在Owner批准的canonical_alias映射且组件合同Hash一致时才可处理；禁止dict.fromkeys静默去重。"
+  },
+  "experiment_variants": [
+    {
+      "id": "C0",
+      "dynamic_capability_selection": false,
+      "static_route_manifest": true,
+      "parallel_read_only": false,
+      "counter_evidence_search": false,
+      "configuration": "单A02推理核 + 单M04 Orchestrator；关闭Registry驱动动态选择，按冻结静态任务类型路由表调用Owner Port。",
+      "purpose": "最简单核基线。"
+    },
+    {
+      "id": "C1",
+      "dynamic_capability_selection": false,
+      "static_route_manifest": true,
+      "parallel_read_only": true,
+      "counter_evidence_search": false,
+      "configuration": "按场景固定预注册能力集合；只对互不依赖的只读能力并行，不自适应增删能力。",
+      "purpose": "静态并行基线。"
+    },
+    {
+      "id": "C2",
+      "dynamic_capability_selection": true,
+      "static_route_manifest": false,
+      "parallel_read_only": false,
+      "counter_evidence_search": false,
+      "configuration": "启用A02 Registry动态选择；按目标、缺失事实、风险、证据缺口、依赖、ScopeGrant和预算选择最小充分main/supporting集合；按依赖串行执行。",
+      "purpose": "单独检验动态选择增益。"
+    },
+    {
+      "id": "C3",
+      "dynamic_capability_selection": true,
+      "static_route_manifest": false,
+      "parallel_read_only": true,
+      "counter_evidence_search": true,
+      "configuration": "C2 + 互不依赖只读能力并行 + 支持/反证双向检索；写入、安全、计算、审核仍串行。",
+      "purpose": "检验并行与反证检索组合增益，不可拆分归因。"
+    },
+    {
+      "id": "C4",
+      "dynamic_capability_selection": "ALL_CANDIDATES_NEGATIVE_CONTROL",
+      "static_route_manifest": false,
+      "parallel_read_only": true,
+      "counter_evidence_search": true,
+      "configuration": "全八领域及七分析能力参与的负对照；仍受相同预算、Scope、M08和M17门禁约束，超预算停止。",
+      "purpose": "测量过度协作成本与风险，不作为生产默认。"
+    }
+  ],
+  "invariant_controls": [
+    "各组模型、Prompt、Owner Port Allowlist、授权、规则/知识/算子Release、Persona、Fixture、Oracle、Budget、Seeds、Judge与统计门槛一致。",
+    "各组执行相同M01/M08/M05/M17硬门禁。",
+    "C0关闭的是动态选择实验变量，不关闭安全Guard，也不创建第二Planner。",
+    "C0与C2须在能力选择轨迹中体现可观察差异。",
+    "C3相对C2的并行组数、反证检索和Receipt必须可观察。"
+  ]
+}

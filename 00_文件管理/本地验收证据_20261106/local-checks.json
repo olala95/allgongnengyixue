@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "check": "contracts",
+      "exit_code": 0,
+      "status": "PASS",
+      "test_count": 627,
+      "log": "contracts.log"
+    },
+    {
+      "check": "gdec04",
+      "exit_code": 0,
+      "status": "PASS",
+      "test_count": 65,
+      "log": "gdec04-static-reference.log"
+    },
+    {
+      "check": "runtime",
+      "exit_code": 0,
+      "status": "PASS",
+      "test_count": 29,
+      "log": "runtime-candidate.log"
+    },
+    {
+      "check": "synthetic-package-isolation",
+      "exit_code": 0,
+      "status": "PASS",
+      "test_count": 9,
+      "log": "synthetic-package-isolation.log"
+    },
+    {
+      "check": "layout-manifest-safety",
+      "exit_code": 0,
+      "status": "PASS",
+      "test_count": null,
+      "log": "layout-manifest-safety.log"
+    },
+    {
+      "check": "m16-base-invariant",
+      "exit_code": 0,
+      "status": "PASS",
+      "test_count": null,
+      "log": "m16-base-invariant.log"
+    }
+  ],
+  "base_ref": "caf14bbcb50de0308559aa3cc58a2ade03b48313",
+  "database_desktop_history_and_real_identity_checks": "SEPARATE_EVIDENCE_REQUIRED",
+  "reviewed_remote_base_commit": "8e683124f89e0360d65a73b2d3424db863117880",
+  "local_base_tree_matches_remote_base_tree": true,
+  "base_tree_sha": "c516e9f96306206b12347503b6f0e6b8b95f44aa"
+}

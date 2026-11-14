@@ -1,0 +1,417 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:functional-medicine-agent:p0b:m05-tool-execution-receipt:candidate:v0.1",
+  "title": "M05ToolExecutionReceipt Candidate V0.1",
+  "$comment": "CANDIDATE ONLY. Not SingleSource, not CR-approved, not a production contract. Final fields, identity rules, status semantics and storage require M05/M04/M01/M00/Security Owner approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_kind",
+    "receipt_ref",
+    "invocation_id",
+    "task_ref",
+    "server_ref",
+    "tool_binding_ref",
+    "server_version",
+    "protocol_version",
+    "adapter_version",
+    "tool_version",
+    "purpose",
+    "authorization_ref",
+    "authorization_epoch",
+    "policy_ref",
+    "scope_fingerprint",
+    "input_schema_version",
+    "canonical_args_hash",
+    "idempotency_key",
+    "started_at",
+    "deadline_at",
+    "transport_status",
+    "protocol_status",
+    "tool_status",
+    "sanitization_status",
+    "schema_validation_status",
+    "side_effect_status",
+    "reconciliation_status",
+    "retry_count",
+    "audit_ref",
+    "trace_id",
+    "issuer_service_ref",
+    "issued_at",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "contract_kind": {
+      "const": "M05_TOOL_EXECUTION_RECEIPT"
+    },
+    "receipt_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^\\S+$"
+    },
+    "invocation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^\\S+$",
+      "description": "Must exactly match the M04-preallocated invocation identity."
+    },
+    "task_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^\\S+$"
+    },
+    "turn_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "node_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "server_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "tool_binding_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "server_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "protocol_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "adapter_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "tool_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "actor_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "service_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "subject_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "authorization_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "authorization_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "policy_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "scope_fingerprint": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "input_schema_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "canonical_args_hash": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ended_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "deadline_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "budget_consumption": {
+      "type": "number",
+      "minimum": 0
+    },
+    "transport_status": {
+      "enum": [
+        "NOT_STARTED",
+        "CONNECTED",
+        "FAILED",
+        "TIMEOUT",
+        "CANCELLED",
+        "UNKNOWN"
+      ]
+    },
+    "protocol_status": {
+      "enum": [
+        "NOT_APPLICABLE",
+        "VALID",
+        "INVALID",
+        "UNKNOWN"
+      ]
+    },
+    "tool_status": {
+      "enum": [
+        "NOT_STARTED",
+        "SUCCEEDED",
+        "FAILED",
+        "UNKNOWN"
+      ]
+    },
+    "result_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "result_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "sanitization_status": {
+      "enum": [
+        "NOT_RUN",
+        "PASSED",
+        "REDACTED",
+        "REJECTED"
+      ]
+    },
+    "schema_validation_status": {
+      "enum": [
+        "NOT_RUN",
+        "PASSED",
+        "FAILED"
+      ]
+    },
+    "side_effect_status": {
+      "enum": [
+        "NOT_APPLICABLE",
+        "CONFIRMED",
+        "NOT_EXECUTED",
+        "UNKNOWN"
+      ]
+    },
+    "external_operation_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "reconciliation_status": {
+      "enum": [
+        "NOT_REQUIRED",
+        "PENDING",
+        "UNRESOLVED"
+      ]
+    },
+    "error_code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128,
+      "pattern": "^[A-Z0-9_.-]+$"
+    },
+    "retry_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "audit_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "trace_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "issuer_service_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "receipt_sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$",
+      "description": "Canonical content hash only; not a digital signature or identity proof."
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "actor_ref"
+      ],
+      "properties": {
+        "actor_ref": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "required": [
+        "service_ref"
+      ],
+      "properties": {
+        "service_ref": {
+          "type": "string"
+        }
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "tool_status": {
+            "const": "SUCCEEDED"
+          }
+        },
+        "required": [
+          "tool_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "transport_status": {
+            "const": "CONNECTED"
+          },
+          "protocol_status": {
+            "enum": [
+              "VALID",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "sanitization_status": {
+            "enum": [
+              "PASSED",
+              "REDACTED"
+            ]
+          },
+          "schema_validation_status": {
+            "const": "PASSED"
+          },
+          "side_effect_status": {
+            "enum": [
+              "NOT_APPLICABLE",
+              "CONFIRMED"
+            ]
+          },
+          "reconciliation_status": {
+            "const": "NOT_REQUIRED"
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "side_effect_status": {
+            "const": "UNKNOWN"
+          }
+        },
+        "required": [
+          "side_effect_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reconciliation_status": {
+            "enum": [
+              "PENDING",
+              "UNRESOLVED"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "side_effect_status": {
+            "const": "CONFIRMED"
+          }
+        },
+        "required": [
+          "side_effect_status"
+        ]
+      },
+      "then": {
+        "required": [
+          "external_operation_ref"
+        ],
+        "properties": {
+          "external_operation_ref": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}

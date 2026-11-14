@@ -1,0 +1,11 @@
+test_authorized_subject_reads_only_own_synthetic_facts (__main__.P1FSyntheticPg16ReferenceTests.test_authorized_subject_reads_only_own_synthetic_facts) ... ok
+test_cross_subject_and_cross_tenant_queries_return_zero_rows (__main__.P1FSyntheticPg16ReferenceTests.test_cross_subject_and_cross_tenant_queries_return_zero_rows) ... ok
+test_epoch_barrier_revocation_blocks_next_read_and_last_sink_check (__main__.P1FSyntheticPg16ReferenceTests.test_epoch_barrier_revocation_blocks_next_read_and_last_sink_check) ... ok
+test_principal_context_is_bound_to_database_session_user (__main__.P1FSyntheticPg16ReferenceTests.test_principal_context_is_bound_to_database_session_user) ... ok
+test_synthetic_read_port_role_cannot_write_or_read_principal_map (__main__.P1FSyntheticPg16ReferenceTests.test_synthetic_read_port_role_cannot_write_or_read_principal_map) ... ok
+test_unmapped_and_stale_epoch_principals_fail_closed (__main__.P1FSyntheticPg16ReferenceTests.test_unmapped_and_stale_epoch_principals_fail_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.042s
+
+OK

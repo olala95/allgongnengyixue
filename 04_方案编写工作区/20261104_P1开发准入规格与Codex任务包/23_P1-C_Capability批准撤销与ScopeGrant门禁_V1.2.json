@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_id": "P1C-CAPABILITY-APPROVAL-AND-SCOPE-GATE",
+  "version": "1.2-candidate",
+  "title": "P1-C Capability合同批准、发布撤销与ScopeGrant失败关闭门禁",
+  "meta": {
+    "status": "CANDIDATE_POLICY_OWNER_REVIEW_REQUIRED_NOT_RUNTIME_AUTHORIZATION",
+    "source_capability_catalog_blob_sha": "b98d776c82db50e42000afe5413ef3746691d230",
+    "execution_status": "NOT_RUN"
+  },
+  "contract_gate": {
+    "required_contract_status": "APPROVED",
+    "reject_statuses": [
+      "OWNER_REVIEW_REQUIRED",
+      "PENDING",
+      "DENIED",
+      "SUSPENDED",
+      "EXPIRED",
+      "REVOKED",
+      "UNKNOWN"
+    ],
+    "required_fields": [
+      "contract_ref",
+      "contract_version",
+      "release_ref",
+      "owner_module",
+      "approval_status",
+      "approval_refs",
+      "revocation_refs",
+      "manifest_sha256",
+      "component_contract_refs",
+      "action_bindings",
+      "scope_grants"
+    ],
+    "approval_refs": {
+      "minimum_count": 1,
+      "verification": "必须通过权威Owner Port/签核记录回查，确认批准对象、版本、范围、签署人和时间；非空字符串不等于批准。"
+    },
+    "revocation_refs": {
+      "rule": "回查Release/Contract/ScopeGrant撤销状态；已撤销DENY；撤销查询不可用或结果UNKNOWN时HOLD/DENY，不按默认有效处理。"
+    },
+    "release": {
+      "required_state": "PUBLISHED_AND_ACTIVE",
+      "must_not_be_revoked": true,
+      "version_pinned": true,
+      "release_ref_must_match_manifest": true
+    },
+    "hash": {
+      "manifest_sha256": "必须与实际加载Manifest规范化字节的SHA-256一致。",
+      "action_contract_sha256": "逐ActionBinding校验，不允许只校验Manifest顶层Hash。"
+    }
+  },
+  "scope_grant_contract": {
+    "required_fields": [
+      "tenant_scope_ref",
+      "subject_scope_ref",
+      "purpose_codes",
+      "resource_types",
+      "action_refs",
+      "valid_from",
+      "valid_until",
+      "policy_release_ref",
+      "approval_ref"
+    ],
+    "time_rule": "valid_from <= trusted_server_now < valid_until",
+    "intersection_dimensions": [
+      "tenant",
+      "subject",
+      "purpose",
+      "resource",
+      "action",
+      "time",
+      "policy_release"
+    ],
+    "policy": "所有维度必须同时覆盖当前请求；任一维度缺失/不匹配即DENY。不同组件ScopeGrant不得做并集。",
+    "request_context": "tenant/subject/actor/purpose/resource/action/consent_epoch必须从M01服务端TrustedContext取得；不得信任客户端自报值。",
+    "scope_is_not_consent": "ScopeGrant不是Consent，不替代M01逐请求授权、Consent与Epoch检查。"
+  },
+  "action_binding_contract": {
+    "required_fields": [
+      "action_ref",
+      "component_contract_ref",
+      "owner_module",
+      "scope_grant_ref",
+      "action_contract_sha256"
+    ],
+    "uniqueness": "同一组合内重复action_ref默认REJECT；只有发布Manifest内Owner批准canonical_alias、别名目标唯一且合同Hash完全一致时允许映射。",
+    "no_silent_dedup": true,
+    "owner_port_allowlist": "只能调用对应Owner已批准的Port；A02不直接连接MCP Server，外部MCP只由M05治理。"
+  },
+  "evaluation_order": [
+    "1. 验证Capability Contract schema/version和Owner身份。",
+    "2. 检查approval_status严格等于APPROVED并回查approval_refs。",
+    "3. 回查contract/release/scope的revocation_refs；未知状态失败关闭。",
+    "4. 验证release_ref当前PUBLISHED/ACTIVE且未撤回。",
+    "5. 校验Manifest和每个ActionBinding的SHA-256。",
+    "6. 验证ActionBinding唯一性和Owner Port Allowlist。",
+    "7. 计算Tenant/Subject/Purpose/Resource/Action/Time/Policy的交集；不得并集。",
+    "8. 重新调用M01 TrustedContext Guard核验Consent/Epoch/Actor关系。",
+    "9. 执行M08红旗/特殊人群/规则门禁。",
+    "10. 核验M04预算与依赖；任何失败都不调用能力。"
+  ],
+  "deny_or_hold_reason_codes": [
+    "CAPABILITY_NOT_APPROVED",
+    "OWNER_APPROVAL_UNVERIFIABLE",
+    "CAPABILITY_RELEASE_MISSING",
+    "CAPABILITY_RELEASE_REVOKED",
+    "REVOCATION_STATUS_UNKNOWN",
+    "MANIFEST_HASH_MISMATCH",
+    "ACTION_CONTRACT_HASH_MISMATCH",
+    "ACTION_BINDING_DUPLICATE",
+    "ACTION_ALIAS_NOT_APPROVED",
+    "OWNER_PORT_NOT_ALLOWLISTED",
+    "SCOPE_TENANT_MISMATCH",
+    "SCOPE_SUBJECT_MISMATCH",
+    "SCOPE_PURPOSE_MISMATCH",
+    "SCOPE_RESOURCE_MISMATCH",
+    "SCOPE_ACTION_MISMATCH",
+    "SCOPE_EXPIRED",
+    "POLICY_RELEASE_INVALID",
+    "TRUSTED_CONTEXT_INVALID",
+    "CONSENT_REVOKED",
+    "AUTHORIZATION_EPOCH_STALE",
+    "M08_RULE_STOP",
+    "M08_SPECIAL_POPULATION_HOLD",
+    "BUDGET_EXHAUSTED",
+    "DEPENDENCY_UNVERIFIABLE"
+  ],
+  "invariants": [
+    "有效能力调用前必须完成全部门禁。",
+    "能力选择本身不授予数据读取权限、行动许可、医疗建议放行或专业审核批准。",
+    "Owner/CR未批准前，本文件仅是候选合同，不产生运行时授权。",
+    "首期继续采用版本化签名/Hash配置，不新增数据库表或公共Schema；若需持久化Registry必须另提CR。"
+  ]
+}

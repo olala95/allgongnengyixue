@@ -1,0 +1,16 @@
+test_all_15_candidate_payloads_pass_synthetic_field_contract (__main__.P0CCandidateEventTests.test_all_15_candidate_payloads_pass_synthetic_field_contract) ... ok
+test_all_15_events_have_source_owner_and_candidate_payload_fields (__main__.P0CCandidateEventTests.test_all_15_events_have_source_owner_and_candidate_payload_fields) ... ok
+test_candidate_catalog_is_not_promoted_to_production (__main__.P0CCandidateEventTests.test_candidate_catalog_is_not_promoted_to_production) ... ok
+test_candidate_event_handlers_never_call_external_network (__main__.P0CCandidateEventTests.test_candidate_event_handlers_never_call_external_network) ... ok
+test_consumer_idempotency_uses_consumer_and_event_id (__main__.P0CCandidateEventTests.test_consumer_idempotency_uses_consumer_and_event_id) ... ok
+test_event_sequence_is_scoped_to_aggregate (__main__.P0CCandidateEventTests.test_event_sequence_is_scoped_to_aggregate) ... ok
+test_out_of_order_event_is_sent_to_dlq (__main__.P0CCandidateEventTests.test_out_of_order_event_is_sent_to_dlq) ... ok
+test_payload_with_phi_or_secret_key_is_rejected (__main__.P0CCandidateEventTests.test_payload_with_phi_or_secret_key_is_rejected) ... ok
+test_source_change_and_outbox_are_atomic_in_synthetic_runtime (__main__.P0CCandidateEventTests.test_source_change_and_outbox_are_atomic_in_synthetic_runtime) ... ok
+test_stale_notification_rereads_authoritative_source (__main__.P0CCandidateEventTests.test_stale_notification_rereads_authoritative_source) ... ok
+test_unknown_event_type_is_blocked_not_registered (__main__.P0CCandidateEventTests.test_unknown_event_type_is_blocked_not_registered) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.003s
+
+OK

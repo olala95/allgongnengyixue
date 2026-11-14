@@ -1,0 +1,451 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "FM_AGENT_SEVEN_WORKSTREAM_RELEASE_READINESS",
+  "updated_at": "2026-11-04",
+  "branch": "research/full-agent-technology-transfer-v1",
+  "pull_request": 2,
+  "overall_status": "NOT_READY_TO_MERGE",
+  "production_release_allowed": false,
+  "real_user_data_used": false,
+  "main_modified": false,
+  "workstreams": [
+    {
+      "id": "W1_P0D_ISOLATION",
+      "status": "PASS_RUN_146",
+      "latest_rerun": "RUN_146_SUCCESS",
+      "evidence": {
+        "run_id": 41829704466,
+        "run_number": 146,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41829704466",
+        "artifact_id": 13321078457,
+        "artifact_digest": "sha256:030ca3278364bf16be010ea2340a51e93c936af3eab8cee7e07dca84ac4597de",
+        "report_sha256": "18f45449ded063615dac6e93a27d84e88ad505628f35f73c070d8a34cecfdd84",
+        "services": 12,
+        "role_probes": 7,
+        "external_egress": "DENY",
+        "containers_volumes_networks_teardown": "PASS",
+        "head_sha": "56426b9e49a59e6faa0f773fd3d8fc59ef5e4180"
+      }
+    },
+    {
+      "id": "W2_P0A_OWNER_CR",
+      "status": "BLOCKED_OWNER_CR",
+      "diagnostics": {
+        "findings": 39,
+        "pass": 22,
+        "blocked_cr": 8,
+        "blocked_owner": 7,
+        "not_run": 2,
+        "fail": 0
+      },
+      "tracking_issue": 4,
+      "owner_signatures": [],
+      "cr_approvals": []
+    },
+    {
+      "id": "W3_P0B_RECEIPT",
+      "status": "TECHNICAL_PROPOSAL_READY_APPROVAL_PENDING",
+      "technical_decisions": 12,
+      "core_pg16_test_group": 40,
+      "additional_recovery_tests": 2,
+      "owner_signatures": [],
+      "formal_cr_approved": false
+    },
+    {
+      "id": "W4_P0C_EVENTS",
+      "status": "RUNTIME_MECHANISM_PASS_OWNER_CONSUMER_PENDING",
+      "event_count": 15,
+      "synthetic_event_tests": 15,
+      "candidate_consumer_scan_targets": 51,
+      "verified_consumers": 0,
+      "source_owner_signatures": 0,
+      "consumer_owner_signatures": 0,
+      "production_registered": false,
+      "dev04_catalog_scan": {
+        "status": "COMPLETE",
+        "domain_events_registered": 0,
+        "test_events_registered": 1,
+        "test_consumers_registered": 1,
+        "production_consumers_registered": 0,
+        "full_repository_port_handler_scan": "NOT_RUN"
+      }
+    },
+    {
+      "id": "W5_P1F_RUNTIME",
+      "status": "L1_MOCK_21_PASS_3_BLOCKED_L2_REFERENCE_6_PASS",
+      "manifest_scenarios": 24,
+      "l1_mock_pass": 21,
+      "l1_blocked": 3,
+      "l2_pg16_reference_tests": 6,
+      "official_m17_scenarios_registered": 0,
+      "real_owner_ports_integrated": false,
+      "pg16_reference_evidence": {
+        "status": "REFERENCE_PASS_NOT_OFFICIAL_M17_ACCEPTANCE",
+        "tests_passed": 6,
+        "scenarios_reference_pass": [
+          "P1F-PHR-013",
+          "P1F-PHR-014",
+          "P1F-PHR-015"
+        ],
+        "official_scenario_status": "NOT_RUN"
+      },
+      "reference_coverage": {
+        "total_scenarios": 24,
+        "l1_mock_reference_pass": 21,
+        "l2_pg16_reference_pass": 3,
+        "official_m17_registered": 0,
+        "official_scenario_pass": 0,
+        "real_owner_ports_integrated": false
+      },
+      "latest_l1_run": {
+        "run_id": 41821482229,
+        "run_number": 478,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41821482229",
+        "head_sha": "e068cf263808125d77fbc39843a8683d804893c4",
+        "l0_static_tests": 18,
+        "l1_mock_pass": 21,
+        "l1_blocked": 3,
+        "l1_mock_tests": 23,
+        "mock_artifact_id": 13317425663,
+        "mock_artifact_sha256": "2e44869d96b72df69e1100a6a0ed46392bd85fe1768e9be725b1a73aaeb46b13"
+      }
+    },
+    {
+      "id": "W6_M16_CONSENT_M04_DEV05",
+      "status": "SYNTHETIC_REFERENCE_PASS_REAL_GATE_PENDING",
+      "additional_pg16_tests": 18,
+      "consent_fail_closed_tests": 2,
+      "m16_reference_tests": 6,
+      "m04_dev05_reference_tests": 8,
+      "m05_recovery_tests": 2,
+      "legacy_consent_baseline": "NOT_RUN",
+      "m16_candidate_ddl_executed": false,
+      "m04_dev05_candidate_ddl_executed": false,
+      "m16_real_extension_acceptance": {
+        "status": "TEST_MATRIX_READY_OWNER_CR_AND_PROFILE_PENDING",
+        "test_matrix": "../14_M16真实检索扩展PG16验收矩阵_V1.0.md",
+        "test_cases": 20,
+        "executed": 0,
+        "passed": 0,
+        "blocked": 20,
+        "blockers": [
+          "M16 Owner and M00 database/migration Owner signatures pending",
+          "M16-RETRIEVAL-ADR-01 remains PROPOSED_NOT_APPROVED",
+          "pgvector and pg_search/ParadeDB exact versions and image digest unpinned",
+          "Chinese tokenizer release/configuration unpinned",
+          "Embedding model release, dimension and checksum unpinned",
+          "Hybrid fusion policy and benchmark thresholds require Owner/QA/evidence review"
+        ],
+        "candidate_ddl_executed": false,
+        "real_retrieval_acceptance": "NOT_RUN"
+      }
+    },
+    {
+      "id": "W7_RELEASE_READINESS",
+      "status": "CHECKLIST_CREATED_RELEASE_BLOCKED",
+      "merge_allowed": false,
+      "production_release_allowed": false
+    },
+    {
+      "id": "W8_P1AE_STATIC_ASSETS",
+      "status": "PASS_STATIC_ASSET_AND_CROSSWALK_VALIDATION_OWNER_REVIEW_OPEN",
+      "scenario_count": 48,
+      "f01_action_count": 47,
+      "validator_tests": 8,
+      "evidence": {
+        "run_id": 41823427222,
+        "run_number": 485,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41823427222",
+        "head_sha": "c0c11734ef6b9873a6490a9875273d24dcdecdd5"
+      },
+      "remaining": [
+        "P1-A/B/C/E runtime/reference scenarios not run",
+        "P1-D 60-day 1800-node and 90-day 2700-node simulations not run",
+        "A01-A17 registry source not located; M04 Owner must identify",
+        "Owner/CR review and M17 official registration pending"
+      ]
+    },
+    {
+      "id": "W9_MEDICAL_SAFETY_PROFESSIONAL_REVIEW",
+      "status": "REVIEW_PACKAGE_READY_QUALIFIED_REVIEWER_REQUIRED",
+      "review_package": "13_功能医学医学安全与循证专业审查包_V1.0.md",
+      "tracking_issue": 5,
+      "qualified_reviewers_required": [
+        "Clinical Medicine",
+        "Clinical Nutrition",
+        "Clinical Pharmacy",
+        "Evidence-Based Medicine",
+        "Medical Safety/Quality",
+        "Security/Privacy"
+      ],
+      "signed_reviews": 0,
+      "critical_high_findings_closed": false,
+      "medical_review_approved": false,
+      "production_release_allowed": false
+    },
+    {
+      "id": "W10_P1D_LONG_HORIZON",
+      "status": "PASS_REFERENCE_ONLY_PRODUCT_RUNTIME_AND_ARCHITECTURE_ABLATION_NOT_RUN",
+      "evidence": {
+        "run_id": 41825509780,
+        "run_number": 495,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41825509780",
+        "head_sha": "8dd4ac5972def9b1f382c297b21daaf1073a26c0",
+        "baseline_30d_nodes": 900,
+        "checkpoint_60d_nodes": 1800,
+        "checkpoint_90d_nodes": 2700,
+        "checkpoint_60d_explicit_nodes": 423,
+        "checkpoint_60d_silent_nodes": 1377,
+        "checkpoint_90d_explicit_nodes": 432,
+        "checkpoint_90d_silent_nodes": 2268,
+        "extension_event_count": 51,
+        "unit_tests": 14,
+        "baseline_prefix_equal": true,
+        "oracle_mismatches": 0,
+        "observed_dataset_sha256": "503c8ba7fe223c23c132cf901a6bf58712247c839af96d1333869215b9f65fe3",
+        "oracle_dataset_sha256": "a9bb3579f71a13a47c93a26bc8aac1661589d62ee74a9d44205db09661e9e04c",
+        "artifact_id": 13318706898,
+        "artifact_name": "p1d-60-90-day-reference-report",
+        "artifact_digest": "sha256:e5f5a6da0ed9a48b72bd12ef39bbd1f48b262bf8492719b337b1a3b771ce4de3",
+        "artifact_expires_at": "2026-12-04T12:00:24Z",
+        "revalidated_by_run_id": 41827576880,
+        "revalidated_by_run_number": 527,
+        "revalidated_by_run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41827576880",
+        "latest_artifact_id": 13319179380,
+        "latest_artifact_digest": "sha256:4256b7fc9559e7a4205ca52ce1b9d2ea85b0f6e36f2b0c459743ab7a82c7b768"
+      },
+      "remaining": [
+        "P1-D 60/90-day results are reference state-machine simulation only, not product Agent runtime",
+        "Physical independent Judge/Oracle isolation for the 90-day extension not yet executed",
+        "90-day architecture ablation across fixed-tool, dynamic PEV, and versioned-memory architectures not run",
+        "Real Worker/Owner-Port/database integration not run",
+        "Official M17 Owner registration and approval remain pending"
+      ]
+    },
+    {
+      "id": "W11_P1F_M17_OFFICIAL_REGISTRATION",
+      "status": "CANDIDATE_PROPOSAL_READY_M17_OWNER_REVIEW_REQUIRED",
+      "proposal": "../P1F详细设计与验收/03_P1-F_M17正式评测注册提案与23条断言交叉映射_V1.0.json",
+      "tracking_issue": 6,
+      "candidate_scenarios": 24,
+      "proposed_assertions": 23,
+      "existing_assertion_coverage": {
+        "direct": 4,
+        "partial": 17,
+        "gap": 2
+      },
+      "official_registered_scenarios": 0,
+      "official_passed_scenarios": 0,
+      "execution_status": "NOT_RUN",
+      "real_user_data_used": false,
+      "m17_owner_approved": false,
+      "formal_cr_approved": false,
+      "official_registry_modified": false,
+      "blocking_dependencies": [
+        "M17 Owner written decision and CR",
+        "M02/M03 Owner ReadPort and positive-control gold fixture",
+        "AUTH03/AUTH04 formal approval",
+        "M16 approved retrieval/release profile",
+        "M17 Judge RLS and immutable result store"
+      ]
+    },
+    {
+      "id": "W12_P1_ABC_E_REFERENCE_AND_ACTION_CROSSWALK",
+      "status": "PASS_REFERENCE_ONLY_OWNER_REVIEW_AND_PRODUCT_RUNTIME_NOT_RUN",
+      "evidence": {
+        "run_id": 41827576880,
+        "run_number": 527,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41827576880",
+        "head_sha": "ae5f5da2dc81dbc06432c1bd4cb78fb818a2b7b4",
+        "p1a_candidate_scenarios": 12,
+        "p1a_f01_actions": 47,
+        "p1a_action_coverage_tests": 12,
+        "p1a_scenario_mapping": "47_F01_ACTIONS_TO_12_CANDIDATE_SCENARIOS",
+        "p1a_007_scope": "CROSS_MODULE_M07_EXECUTION_CONTRACT",
+        "p1a_action_execution_contract_codes_mapped": 0,
+        "p1b_scenarios": 10,
+        "p1b_reference_tests": 14,
+        "p1c_scenarios": 10,
+        "p1c_reference_tests": 15,
+        "p1e_scenarios": 15,
+        "p1e_reference_tests": 16,
+        "all_reference_suites": "PASS_REFERENCE_ONLY",
+        "artifact_id": 13320211753,
+        "artifact_name": "p1-bce-reference-reports",
+        "artifact_digest": "sha256:9a2514cca971e814b7087d006a2447192eba5f8ad06947a5e7315636e3d48a2a",
+        "artifact_expires_at": "2026-12-04T12:14:52Z"
+      },
+      "remaining": [
+        "P1-A inferred semantic mapping requires M04/A01 Owner review; complete A01-A17 source registry remains unlocated",
+        "12 ActionExecutionContract-to-F01 executor/Owner-Port mappings remain intentionally unmapped",
+        "P1-B actual M04 dependency index, event consumer, M11 plan invalidation and physical Judge integration not run",
+        "P1-C C0-C4 same-model/same-budget architecture ablation and independent Judge not run",
+        "P1-E real M03/M07 Owner Port, current authorization/RLS, physical independent recalculation and performance tests not run",
+        "Official M17 scenario registration and Owner approval remain pending",
+        "P1-A NBA B0-B4 same-budget runtime comparison and calibrated net-benefit thresholds not run"
+      ],
+      "latest_rerun": {
+        "run_id": 41829704432,
+        "run_number": 543,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41829704432",
+        "head_sha": "56426b9e49a59e6faa0f773fd3d8fc59ef5e4180",
+        "p1ae_static_tests": 12,
+        "p1a_scenarios": 12,
+        "p1a_f01_actions_mapped": 47,
+        "p1b_scenarios": 10,
+        "p1b_tests": 14,
+        "p1c_scenarios": 10,
+        "p1c_tests": 15,
+        "p1e_scenarios": 15,
+        "p1e_tests": 16,
+        "p1d_tests": 14,
+        "p1d_60d_nodes": 1800,
+        "p1d_90d_nodes": 2700,
+        "p1f_static_tests": 18,
+        "p1f_mock_tests": 23,
+        "overall": "SUCCESS_REFERENCE_ONLY"
+      }
+    },
+    {
+      "id": "W13_P1D_60_90_DAY_LONGITUDINAL_REFERENCE",
+      "status": "PASS_REFERENCE_ONLY_PRODUCT_RUNTIME_AND_ARCH_ABLATION_NOT_RUN",
+      "evidence": {
+        "run_id": 41829704432,
+        "run_number": 543,
+        "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41829704432",
+        "head_sha": "56426b9e49a59e6faa0f773fd3d8fc59ef5e4180",
+        "persona_count": 10,
+        "seed_count": 3,
+        "event_fixture_count": 51,
+        "baseline_30d_nodes": 900,
+        "checkpoint_60d": {
+          "expected": 1800,
+          "observed": 1800,
+          "oracle": 1800,
+          "explicit": 423,
+          "silent": 1377,
+          "verdict": "PASS"
+        },
+        "checkpoint_90d": {
+          "expected": 2700,
+          "observed": 2700,
+          "oracle": 2700,
+          "explicit": 432,
+          "silent": 2268,
+          "verdict": "PASS"
+        },
+        "baseline_prefix_equal": true,
+        "mismatch_count": 0,
+        "observed_sha256": "503c8ba7fe223c23c132cf901a6bf58712247c839af96d1333869215b9f65fe3",
+        "oracle_sha256": "a9bb3579f71a13a47c93a26bc8aac1661589d62ee74a9d44205db09661e9e04c",
+        "report_artifact_id": 13323081079,
+        "report_artifact_digest": "sha256:914ba92f18e2ae70be0bec312d415d7cf65fa9acd619319dcffad861ff099928",
+        "tests": 14,
+        "verdict": "PASS_REFERENCE_ONLY"
+      },
+      "remaining": [
+        "Production/product Agent runtime not executed",
+        "Four-role physical isolation is separate and latest run #146 still in progress",
+        "P1-D architecture ablation not executed",
+        "Official M17 P1-D registration and Owner approval pending"
+      ]
+    }
+  ],
+  "pg16_run": {
+    "run_id": 41829704405,
+    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41829704405",
+    "run_number": 215,
+    "head_sha": "56426b9e49a59e6faa0f773fd3d8fc59ef5e4180",
+    "pg_version": "16.15",
+    "total_tests": 97,
+    "groups": {
+      "core_pg16": 40,
+      "release_gate": 18,
+      "p1f_reference": 6,
+      "p0c_events": 15,
+      "synthetic_activation": 11,
+      "virtual_users_and_judge": 7
+    },
+    "evidence_nodes": 900,
+    "oracle_nodes": 900,
+    "judge_verdict": "PASS",
+    "judge_reason_code": "INDEPENDENT_900_NODE_ORACLE_MATCH",
+    "artifact_id": 13321047847,
+    "artifact_sha256": "a447ba63c3fe81d9094190ca042554e6c3fbed7c855d382e191f247bec81d13b"
+  },
+  "singlesource_run": {
+    "run_id": 41829704432,
+    "run_number": 543,
+    "url": "https://github.com/olala95/allgongnengyixue/actions/runs/41829704432",
+    "head_sha": "56426b9e49a59e6faa0f773fd3d8fc59ef5e4180",
+    "p1ae_static_tests": 12,
+    "p1a_scenarios": 12,
+    "p1a_f01_actions": 47,
+    "p1b_reference_scenarios": 10,
+    "p1b_reference_tests": 14,
+    "p1c_reference_scenarios": 10,
+    "p1c_reference_tests": 15,
+    "p1d_reference_tests": 14,
+    "p1d_60d_nodes": 1800,
+    "p1d_90d_nodes": 2700,
+    "p1e_reference_scenarios": 15,
+    "p1e_reference_tests": 16,
+    "p1bce_reference_status": "PASS_REFERENCE_ONLY",
+    "p1d_reference_status": "PASS_REFERENCE_ONLY_PRODUCT_RUNTIME_NOT_RUN",
+    "p1d_report_artifact_id": 13323081079,
+    "p1d_report_artifact_digest": "sha256:914ba92f18e2ae70be0bec312d415d7cf65fa9acd619319dcffad861ff099928",
+    "p1bce_report_artifact_id": 13323066022,
+    "p1bce_report_artifact_digest": "sha256:f3d5457ac39b73e409e271f75d278f81c42a17dd5e20a687eaa09e8476ba4f8f",
+    "p1f_static_tests": 18,
+    "p1f_l1_mock_pass": 21,
+    "p1f_l1_blocked": 3,
+    "p1f_mock_regression_tests": 23,
+    "p0a_diagnostic_status": "BLOCKED_CR"
+  },
+  "blockers": [
+    "P0-A Owner signatures and formal CR approvals",
+    "P0-B formal Receipt contract approval",
+    "P0-C source Owner and real consumer Owner signoffs plus DEV04 registration",
+    "P1-F three PG16/M17-gated scenarios: synthetic PG16 reference PASS exists, but official Owner-Port/AUTH03/AUTH04/M17 acceptance remains blocked",
+    "AUTH03 legacy database read-only Schema/Alembic baseline",
+    "M16 real extension/tokenizer/embedding/RLS/retrieval benchmark approval and execution",
+    "M04/DEV05 formal Owner/CR approval and approved candidate DDL migration/rollback test",
+    "Functional-medicine professional evidence/safety review and Security/Privacy/QA final approval",
+    "P1-A/B/C/E product Agent runtime and Owner-Port integration, P1-C architecture ablation, P1-E physical independent Judge (reference suites passed only)",
+    "P1-A official A01-A17 Action Registry source/Owner identification",
+    "P1-A/B/C/E Owner review and official M17 registration; A01-A17 Action Registry source remains unlocated; 12 ActionExecutionContract executor mappings remain pending"
+  ],
+  "safety_boundary": {
+    "consent_sensitive_access": "DENY_ALL_UNTIL_APPROVED",
+    "m16_candidate_ddl": "NOT_EXECUTED",
+    "m04_dev05_candidate_ddl": "NOT_EXECUTED",
+    "legacy_database_access": "NOT_CONNECTED",
+    "real_patient_data": "NOT_USED",
+    "real_user_testing": "NOT_USED",
+    "merge_main": "PROHIBITED_UNTIL_GATES_CLOSED"
+  },
+  "tracking_issue_url": "https://github.com/olala95/allgongnengyixue/issues/4",
+  "signoff_registers": {
+    "p0a": "p0a_owner_cr_signoff_register.json",
+    "p0b": "p0b_m05_receipt_owner_signoff_register.json",
+    "p0c": "p0c_event_owner_consumer_signoff_register.json",
+    "p1f_pg16_reference": "p1f_pg16_reference_evidence.json",
+    "p1f_combined_reference_coverage": "p1f_combined_reference_coverage.json"
+  },
+  "medical_safety_review": {
+    "status": "NOT_APPROVED",
+    "package": "13_功能医学医学安全与循证专业审查包_V1.0.md",
+    "issue_url": "https://github.com/olala95/allgongnengyixue/issues/5",
+    "ai_pre_review_is_not_professional_signoff": true,
+    "real_user_or_patient_testing_used": false
+  },
+  "external_hard_gates": {
+    "owner_cr_signoffs": "PENDING",
+    "auth03_legacy_database_read_only_baseline": "NOT_RUN_AUTHORIZED_READ_ONLY_ACCOUNT_REQUIRED",
+    "p1f_official_m17_registration": "0_OF_24",
+    "p1f_real_owner_ports_integrated": false,
+    "m16_real_extension_pg16_acceptance": "NOT_RUN",
+    "medical_professional_signoff": "NOT_APPROVED",
+    "p1f_m17_registration_proposal": "CANDIDATE_READY_ISSUE_6_OPEN"
+  }
+}

@@ -1,0 +1,14 @@
+test_current_turn_projection_excludes_future_days (test_split_judge_dataset.SplitJudgeDatasetTests.test_current_turn_projection_excludes_future_days) ... ok
+test_refuses_existing_output_without_overwrite (test_split_judge_dataset.SplitJudgeDatasetTests.test_refuses_existing_output_without_overwrite) ... ok
+test_refuses_output_inside_git_worktree (test_split_judge_dataset.SplitJudgeDatasetTests.test_refuses_output_inside_git_worktree) ... ok
+test_rejects_judge_like_keys_in_agent_visible_json (test_split_judge_dataset.SplitJudgeDatasetTests.test_rejects_judge_like_keys_in_agent_visible_json) ... ok
+test_rejects_path_traversal (test_split_judge_dataset.SplitJudgeDatasetTests.test_rejects_path_traversal) ... ok
+test_rejects_private_docx_sha_mismatch (test_split_judge_dataset.SplitJudgeDatasetTests.test_rejects_private_docx_sha_mismatch) ... ok
+test_rejects_source_archive_sha_mismatch (test_split_judge_dataset.SplitJudgeDatasetTests.test_rejects_source_archive_sha_mismatch) ... ok
+test_rejects_unexpected_source_member (test_split_judge_dataset.SplitJudgeDatasetTests.test_rejects_unexpected_source_member) ... ok
+test_split_creates_disjoint_packages_and_receipt_does_not_publish_oracle_hash (test_split_judge_dataset.SplitJudgeDatasetTests.test_split_creates_disjoint_packages_and_receipt_does_not_publish_oracle_hash) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.018s
+
+OK

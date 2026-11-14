@@ -1,0 +1,30 @@
+{
+  "scope": "CURRENT_PUBLIC_METADATA_ONLY",
+  "restricted_payloads_opened": 0,
+  "private_manifest_read": false,
+  "files_redacted": [
+    "00_文件管理/06_清理删除清单_20261104.csv",
+    "00_文件管理/07_第二轮版本与目录治理审查_20261104.md",
+    "00_文件管理/10_GitHub_Issues与PullRequests逐项处置清单_V1.0_20261105.md",
+    "00_文件管理/11_Judge历史清理阶段A与A2复核记录_V1.0_20261105.md",
+    "00_文件管理/全量上传文件清单.json",
+    "00_文件管理/全量文件索引.csv",
+    "00_文件管理/原路径与新路径对照.csv",
+    "00_文件管理/整理前清单与移动计划.json",
+    "00_文件管理/文件索引.csv",
+    "99_审阅缓存/github_upload_manifest.json",
+    "99_审阅缓存/github_upload_receipt.json",
+    "99_审阅缓存/review_work/manifest.json",
+    "99_审阅缓存/架构优化升级_20261102/protected_originals.json",
+    "90_来源资料包/Agent项目_当前工作资料包_20261031/00_先看这里/README_文件使用说明.md",
+    "90_来源资料包/Agent项目_当前工作资料包_20261031/00_先看这里/文件索引.csv",
+    "90_归档与历史/20261102_一次性生成与渲染脚本/m17_eval_交付支持/build_eval_design_data.py",
+    "90_归档与历史/20261102_一次性生成与渲染脚本/m17_eval_交付支持/build_m17_eval_documents.py",
+    "04_方案编写工作区/20261102_架构优化升级与模块补齐/存量方案逐文件缺陷定位与修改对照总表.md",
+    "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/scenario_day_manifest.json",
+    "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_m17_eval_design.py"
+  ],
+  "private_fingerprints_withheld": 14,
+  "opaque_source_ids": 10,
+  "full_history_and_real_identity_acl": "NOT_RUN"
+}

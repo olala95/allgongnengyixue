@@ -1,0 +1,7 @@
+I26 concurrency PASS: event_identity; lock wait observed; winner=1 loser=0
+00000000-0000-4000-8000-000000000027
+00000000-0000-4000-8000-000000000026
+I26 concurrency PASS: outbox; lock wait observed; winner=1 loser=0
+00000000-0000-4000-8000-000000000026
+I26 concurrency PASS: inbox; lock wait observed; winner=1 loser=0
+I26_CONCURRENCY_PASS: concurrent EventIdentity, Outbox and Inbox idempotency verified; lock waits observed; tenant-scoped event UUID uniqueness verified.

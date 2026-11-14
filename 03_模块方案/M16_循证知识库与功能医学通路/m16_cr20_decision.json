@@ -1,0 +1,38 @@
+{
+  "decision": "R03-CR-07-DEVELOPMENT-ONLY",
+  "status": "OWNER_APPROVED_APPLIED_DEVELOPMENT_SYNTHETIC_ONLY",
+  "scope": "Separate production-only active from graph-only synthetic queryable; read-only test Port; transaction-marker and session reset",
+  "production_authorized": false,
+  "high_enabled": false,
+  "new_storage_tables": false,
+  "path_result_archive_authorized": false,
+  "changes": [
+    {
+      "path": "00_权威合同_SingleSource/core_contracts.sql",
+      "before_blob": "6b4a09657676fa16da4bd6286e239f83fcf756be",
+      "after_blob": "885acc69cf1a899c0455556804a91be925217a1b",
+      "after_sha256": "6b645807a79eed6fcd535b15fa6575de48d8331e6bfac3a7e2226d575850e2e2"
+    },
+    {
+      "path": "00_权威合同_SingleSource/m16_recursive_path_contract.sql",
+      "before_blob": "24632aa2173701be3b61edb22212a73a9c0a2919",
+      "after_blob": "e16ced3a04c170d1f0b49523089082f6a637eaee",
+      "after_sha256": "34de7e8cf5fba9120aeaa8c739d2df7fc06a22c58e691995b9dac59260db38a0"
+    }
+  ],
+  "unchanged_embedding_source": {
+    "path": "00_权威合同_SingleSource/m16_retrieval_extensions.sql",
+    "blob": "c59d47607984ffd8b39435d7324e841fb69d31da"
+  },
+  "pg16_candidate_tests": 19,
+  "pg16_candidate_result": "PASS",
+  "limitation": "Embedding guard and policy were tested on a probe table; vector/search extensions are not claimed tested",
+  "source_authorization_evidence": "Explicit response to the exact two-file cr20.patch review package in the current conversation",
+  "id": "M16-CR20-20261107-DEV",
+  "approved_on": "2026-11-07",
+  "authority": "PROJECT_OWNER_CURRENT_CONVERSATION",
+  "approval_text": "批准 CR20，仅开发/合成环境",
+  "clinical_signoff": false,
+  "independent_judge_accepted": false,
+  "issue11_history_gate_waived": false
+}

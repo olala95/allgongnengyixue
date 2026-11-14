@@ -1,0 +1,20 @@
+test_active_safety_hold_holds (__main__.SyntheticActivationAdapterTests.test_active_safety_hold_holds) ... ok
+test_receipt_fixture_mismatch_holds (__main__.SyntheticActivationAdapterTests.test_receipt_fixture_mismatch_holds) ... ok
+test_simulated_professional_cannot_claim_real_approval (__main__.SyntheticActivationAdapterTests.test_simulated_professional_cannot_claim_real_approval) ... ok
+test_syn_act_01_vu01_positive_same_version_receipts (__main__.SyntheticActivationAdapterTests.test_syn_act_01_vu01_positive_same_version_receipts) ... ok
+test_syn_act_02_real_production_m11_guard_still_rejects_synthetic_release (__main__.SyntheticActivationAdapterTests.test_syn_act_02_real_production_m11_guard_still_rejects_synthetic_release) ... ok
+test_syn_act_03_plan_content_hash_mismatch_holds (__main__.SyntheticActivationAdapterTests.test_syn_act_03_plan_content_hash_mismatch_holds) ... ok
+test_syn_act_04_dependency_hash_mismatch_holds (__main__.SyntheticActivationAdapterTests.test_syn_act_04_dependency_hash_mismatch_holds) ... ok
+test_syn_act_05_revoked_credential_holds (__main__.SyntheticActivationAdapterTests.test_syn_act_05_revoked_credential_holds) ... ok
+test_syn_act_06_revoked_review_decision_holds (__main__.SyntheticActivationAdapterTests.test_syn_act_06_revoked_review_decision_holds) ... ok
+test_syn_act_07_missing_or_stale_user_confirmation_holds (__main__.SyntheticActivationAdapterTests.test_syn_act_07_missing_or_stale_user_confirmation_holds) ... ok
+test_syn_act_08_stale_authorization_epoch_holds (__main__.SyntheticActivationAdapterTests.test_syn_act_08_stale_authorization_epoch_holds) ... ok
+test_syn_act_09_production_m11_write_attempt_is_blocked (__main__.SyntheticActivationAdapterTests.test_syn_act_09_production_m11_write_attempt_is_blocked) ... ok
+test_syn_act_10_production_usable_true_is_blocked (__main__.SyntheticActivationAdapterTests.test_syn_act_10_production_usable_true_is_blocked) ... ok
+test_syn_act_11_guc_cannot_forge_synthetic_mode (__main__.SyntheticActivationAdapterTests.test_syn_act_11_guc_cannot_forge_synthetic_mode) ... ok
+test_unresolved_dependency_holds (__main__.SyntheticActivationAdapterTests.test_unresolved_dependency_holds) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.003s
+
+OK

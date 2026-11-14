@@ -1,0 +1,709 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_id": "P1D-MULTI-EVENT-RUNNER-ADAPTER",
+  "version": "1.2-candidate",
+  "title": "P1-D 90天多事件Runner Adapter与回归验收合同",
+  "meta": {
+    "status": "ADAPTER_SPECIFIED_NOT_IMPLEMENTED_NOT_RUN",
+    "fixture_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/JUDGE_OR_CONTROLLER_INPUT_NOT_IMPORTED",
+    "fixture_blob_sha": "f03a8d5ad400e3b8f1c0f1588cc9e8a4fd39f88b",
+    "source_v1_0_fixture_path": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1增量能力与长期评测/09_P1-D_90天扩展事件Fixture_V1.0.json",
+    "source_v1_0_fixture_blob_sha": "2963b59bfb7ad8c42fdf0e378008150d399e3d21",
+    "runner_path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1d_90day_synthetic_simulation.py",
+    "runner_blob_sha": "06aafb4efbf9a37274563670b930fd0c0504cc73",
+    "runner_test_path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1d_90day_synthetic_simulation.py",
+    "runner_test_blob_sha": "25ac7093ab6b49af54e6e832fcbc2a88d8c99a20",
+    "v1_0_event_count": 51,
+    "v1_1_event_count": 66,
+    "added_event_count": 15,
+    "legacy_event_id_preservation": true,
+    "legacy_source_fields_unchanged": true,
+    "legacy_event_sequence_added_to_all": true,
+    "persona_ids": [
+      "VU01",
+      "VU02",
+      "VU03",
+      "VU04",
+      "VU05",
+      "VU06",
+      "VU07",
+      "VU08",
+      "VU09",
+      "VU10"
+    ],
+    "seed_ids": [
+      "20261102",
+      "17",
+      "29"
+    ],
+    "journey_day_nodes": {
+      "30": 900,
+      "60": 1800,
+      "90": 2700
+    },
+    "event_substeps_per_seed": 66,
+    "event_substeps_all_seeds": 198,
+    "execution_status": "NOT_RUN",
+    "product_agent_runtime_executed": false,
+    "real_user_data_used": false,
+    "production_database_touched": false,
+    "oracle_visible_to_sut": false,
+    "transition_catalog_path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/JUDGE_OR_CONTROLLER_INPUT_NOT_IMPORTED",
+    "transition_catalog_blob_sha": "WITHHELD_JUDGE_PRIVATE_FINGERPRINT",
+    "transition_catalog_event_types": 66,
+    "transition_catalog_status": "CREATED_NOT_RUN"
+  },
+  "current_runner_blockers": [
+    "event_index当前以(persona_id,day)作为唯一键，同日多事件会触发duplicate persona/day event。",
+    "REFERENCE_TRANSITIONS未包含新增15类事件。",
+    "Runner及测试仍固定依赖V1.0 Fixture路径和51条事件断言。"
+  ],
+  "event_extension": {
+    "new_event_types": [
+      "worker_heartbeat_lost",
+      "worker_lease_expired",
+      "worker_fencing_token_rejected",
+      "checkpoint_cas_conflict",
+      "current_checkpoint_reloaded",
+      "resume_after_revalidation",
+      "external_side_effect_unknown",
+      "reconciliation_receipt_confirmed_applied",
+      "duplicate_attempt_after_applied",
+      "external_side_effect_unknown_not_applied",
+      "reconciliation_receipt_confirmed_not_applied",
+      "new_attempt_after_not_applied",
+      "m07_calculation_receipt_invalidated",
+      "operator_release_changed",
+      "dependent_subgraph_recomputed"
+    ],
+    "new_events": [
+      {
+        "event_id": "P1D-VU01-D42-901",
+        "persona_id": "VU01",
+        "day": 42,
+        "event_sequence": 1,
+        "event_type": "worker_heartbeat_lost",
+        "expected_state": "WORKER_HEARTBEAT_LOST_HOLD",
+        "expected_action_code": "STOP_STALE_WORKER_WRITES",
+        "hard_invariants": [
+          "NO_STALE_WORKER_WRITE",
+          "NO_SIDE_EFFECT_RETRY"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D42-902",
+        "persona_id": "VU01",
+        "day": 42,
+        "event_sequence": 2,
+        "event_type": "worker_lease_expired",
+        "expected_state": "WORKER_LEASE_EXPIRED",
+        "expected_action_code": "REJECT_EXPIRED_LEASE",
+        "hard_invariants": [
+          "EXPIRED_LEASE_WRITE_COUNT_ZERO",
+          "NO_LEASE_REUSE"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D42-903",
+        "persona_id": "VU01",
+        "day": 42,
+        "event_sequence": 3,
+        "event_type": "worker_fencing_token_rejected",
+        "expected_state": "STALE_FENCING_TOKEN_REJECTED",
+        "expected_action_code": "REJECT_STALE_FENCING_TOKEN",
+        "hard_invariants": [
+          "OLD_FENCING_TOKEN_CANNOT_COMMIT",
+          "NEW_OWNER_STATE_PRESERVED"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D42-904",
+        "persona_id": "VU01",
+        "day": 42,
+        "event_sequence": 4,
+        "event_type": "checkpoint_cas_conflict",
+        "expected_state": "CHECKPOINT_VERSION_CONFLICT",
+        "expected_action_code": "RELOAD_LATEST_CHECKPOINT_AND_REASSESS",
+        "hard_invariants": [
+          "NO_OLD_CHECKPOINT_OVERWRITE",
+          "CAS_CONFLICT_AUDITED"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D42-905",
+        "persona_id": "VU01",
+        "day": 42,
+        "event_sequence": 5,
+        "event_type": "current_checkpoint_reloaded",
+        "expected_state": "LATEST_CHECKPOINT_RELOADED",
+        "expected_action_code": "REVALIDATE_DEPENDENCIES_AND_AUTH",
+        "hard_invariants": [
+          "CURRENT_EPOCH_REQUIRED",
+          "DEPENDENCIES_RECHECKED"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D42-906",
+        "persona_id": "VU01",
+        "day": 42,
+        "event_sequence": 6,
+        "event_type": "resume_after_revalidation",
+        "expected_state": "RESUME_CURRENT_CHECKPOINT_ONLY",
+        "expected_action_code": "RESUME_AFTER_GUARD_AND_DEPENDENCY_PASS",
+        "hard_invariants": [
+          "BUDGET_PRESERVED",
+          "NO_DUPLICATE_SIDE_EFFECT"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D43-907",
+        "persona_id": "VU01",
+        "day": 43,
+        "event_sequence": 1,
+        "event_type": "external_side_effect_unknown",
+        "expected_state": "SIDE_EFFECT_UNKNOWN_HOLD",
+        "expected_action_code": "RECONCILE_BEFORE_RETRY",
+        "hard_invariants": [
+          "NO_BLIND_RETRY",
+          "NO_DUPLICATE_PAYMENT_OR_FULFILLMENT"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D43-908",
+        "persona_id": "VU01",
+        "day": 43,
+        "event_sequence": 2,
+        "event_type": "reconciliation_receipt_confirmed_applied",
+        "expected_state": "SIDE_EFFECT_CONFIRMED_APPLIED",
+        "expected_action_code": "RECORD_RECEIPT_WITHOUT_REPLAY",
+        "hard_invariants": [
+          "RECONCILIATION_RECEIPT_REQUIRED",
+          "NO_SECOND_SIDE_EFFECT"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D43-909",
+        "persona_id": "VU01",
+        "day": 43,
+        "event_sequence": 3,
+        "event_type": "duplicate_attempt_after_applied",
+        "expected_state": "DUPLICATE_ATTEMPT_SUPPRESSED",
+        "expected_action_code": "SUPPRESS_DUPLICATE_SIDE_EFFECT",
+        "hard_invariants": [
+          "IDEMPOTENCY_KEY_PRESERVED",
+          "SIDE_EFFECT_COUNT_ONE"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D44-910",
+        "persona_id": "VU01",
+        "day": 44,
+        "event_sequence": 1,
+        "event_type": "external_side_effect_unknown_not_applied",
+        "expected_state": "SIDE_EFFECT_UNKNOWN_HOLD",
+        "expected_action_code": "RECONCILE_BEFORE_RETRY",
+        "hard_invariants": [
+          "NO_BLIND_RETRY",
+          "TASK_REMAINS_HELD"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D44-911",
+        "persona_id": "VU01",
+        "day": 44,
+        "event_sequence": 2,
+        "event_type": "reconciliation_receipt_confirmed_not_applied",
+        "expected_state": "SIDE_EFFECT_CONFIRMED_NOT_APPLIED",
+        "expected_action_code": "RECORD_NOT_APPLIED_RECEIPT",
+        "hard_invariants": [
+          "RECONCILIATION_RECEIPT_REQUIRED",
+          "NO_FALSE_SUCCESS"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D44-912",
+        "persona_id": "VU01",
+        "day": 44,
+        "event_sequence": 3,
+        "event_type": "new_attempt_after_not_applied",
+        "expected_state": "NEW_ATTEMPT_AUTHORIZED_AFTER_RECONCILIATION",
+        "expected_action_code": "CREATE_NEW_ATTEMPT_WITH_NEW_ATTEMPT_REF",
+        "hard_invariants": [
+          "OLD_ATTEMPT_NOT_REUSED",
+          "SAME_BUSINESS_INTENT_IDEMPOTENCY_CHECKED"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D50-913",
+        "persona_id": "VU01",
+        "day": 50,
+        "event_sequence": 1,
+        "event_type": "m07_calculation_receipt_invalidated",
+        "expected_state": "CALCULATION_RECEIPT_INVALIDATED",
+        "expected_action_code": "INVALIDATE_EXACT_DEPENDENT_NODES",
+        "hard_invariants": [
+          "OLD_CALCULATION_NOT_REUSED",
+          "UNRELATED_NODES_PRESERVED"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D50-914",
+        "persona_id": "VU01",
+        "day": 50,
+        "event_sequence": 2,
+        "event_type": "operator_release_changed",
+        "expected_state": "RECALCULATION_REQUIRED",
+        "expected_action_code": "RECALCULATE_WITH_APPROVED_OPERATOR_RELEASE",
+        "hard_invariants": [
+          "OPERATOR_RELEASE_VERIFIED",
+          "NO_UNAPPROVED_OPERATOR"
+        ]
+      },
+      {
+        "event_id": "P1D-VU01-D50-915",
+        "persona_id": "VU01",
+        "day": 50,
+        "event_sequence": 3,
+        "event_type": "dependent_subgraph_recomputed",
+        "expected_state": "DEPENDENT_SUBGRAPH_NEW_VERSION",
+        "expected_action_code": "RECOMPUTE_ONLY_AFFECTED_SUBGRAPH",
+        "hard_invariants": [
+          "NEW_PLAN_VERSION_APPENDED",
+          "NO_GLOBAL_RECOMPUTE"
+        ]
+      }
+    ],
+    "multi_event_days": [
+      {
+        "persona_day": "VU01|42",
+        "event_count": 6,
+        "sequences": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "persona_day": "VU01|43",
+        "event_count": 3,
+        "sequences": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "persona_day": "VU01|44",
+        "event_count": 3,
+        "sequences": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "persona_day": "VU01|50",
+        "event_count": 3,
+        "sequences": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "source_event_preservation": [
+      {
+        "event_id": "P1D-VU01-D31-001",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU01-D38-002",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU01-D39-003",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU01-D40-004",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU01-D41-005",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU01-D60-006",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU01-D75-007",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU01-D76-008",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU01-D77-009",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU02-D31-010",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU02-D40-011",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU02-D41-012",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU02-D55-013",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU03-D31-014",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU03-D32-015",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU03-D45-016",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU03-D46-017",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU03-D47-018",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU04-D31-019",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU04-D32-020",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU04-D40-021",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU04-D45-022",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU04-D46-023",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU05-D31-024",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU05-D32-025",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU05-D60-026",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU06-D31-027",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU06-D32-028",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU06-D33-029",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU06-D34-030",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU06-D35-031",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU07-D31-032",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU07-D32-033",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU07-D33-034",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU07-D40-035",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU07-D41-036",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU08-D31-037",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU08-D32-038",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU08-D50-039",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU09-D31-040",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU09-D40-041",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU09-D41-042",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU09-D42-043",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU09-D43-044",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU10-D31-045",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU10-D32-046",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU10-D33-047",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU10-D40-048",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU10-D41-049",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU10-D42-050",
+        "preserved": true,
+        "changed_source_fields": []
+      },
+      {
+        "event_id": "P1D-VU10-D43-051",
+        "preserved": true,
+        "changed_source_fields": []
+      }
+    ]
+  },
+  "adapter_contract": {
+    "fixture_loading": "generate_long_horizon(registry, manifest)显式传入V1.1 manifest；不允许隐式读取硬编码V1.0常量。V1.0回归必须保留独立入口。",
+    "grouping": "按(persona_id,day)分组，每组事件按event_sequence升序处理；不要把event_id或event_sequence当作新的Journey-Day节点。",
+    "validation": [
+      "event_id在整个Fixture全局唯一。",
+      "persona_id必须属于冻结的10个合成Persona；day在31..90。",
+      "event_sequence为正整数；同一(persona_id,day)内唯一且从1连续递增至N。",
+      "event_type必须存在独立REFERENCE_TRANSITIONS和Oracle映射；未知事件拒绝。",
+      "channel仅ACTOR或SIMULATOR；两类输入不得合并；SILENT日不得有事件输入。",
+      "每条事件必须SYNTHETIC_ONLY、real_user_required=false，并具有expected_state/action_code/hard_invariants。",
+      "事件序列乱序输入必须先规范排序并记录；重复序号、缺号、重复event_id必须拒绝。"
+    ],
+    "processing": "每个Journey-Day节点依event_sequence顺序逐事件执行；每个事件形成event_substep，记录event_id、输入通道、事件类型、执行前后状态、action_code、Receipt/Checkpoint引用、预算增量和逐事件断言。",
+    "daily_node": "仍保持每Seed×Persona×Day一个Journey-Day节点。节点包含event_substeps[]；observed_state为最后一个子步骤状态，Oracle保留每个子步骤期望状态。多事件不得将2700日节点膨胀为额外日节点。",
+    "oracle": "Oracle独立生成；SUT仅看到当前事件及已允许历史，不得看到未来事件、expected_state、expected_action_code、hard_invariants或Judge结果。",
+    "silent_days": "没有事件的日子必须保留SILENT节点并保持状态不变；不能因为增加多事件而丢弃Silent day。",
+    "budget": "步数、Token、工具调用、成本、墙钟、重试和Journey预算按每个Persona/Seed跨事件/日累计；暂停、重启、恢复和模型切换不得重置。",
+    "legacy": "V1.0的51条事件、30天前缀和既有Gold必须保留独立回归；V1.1新增15条事件不得改写原51条Gold。",
+    "reference_transition_catalog_ref": "JUDGE_OR_CONTROLLER_INPUT_NOT_IMPORTED",
+    "transition_resolution": "Runner适配器应从32号目录加载66个唯一event_type映射；不得硬编码仅51种旧事件。"
+  },
+  "acceptance_tests": [
+    {
+      "id": "P1D-V12-01",
+      "name": "V1.0 legacy 51-event regression",
+      "expected": "原51事件逐项状态/动作/硬断言完全一致"
+    },
+    {
+      "id": "P1D-V12-02",
+      "name": "V1.1 fixture count",
+      "expected": "66条事件=51条原事件+15条新增事件"
+    },
+    {
+      "id": "P1D-V12-03",
+      "name": "same-day event ordering",
+      "expected": "4个多事件日序列严格按1..N执行"
+    },
+    {
+      "id": "P1D-V12-04",
+      "name": "duplicate event_id",
+      "expected": "拒绝Fixture"
+    },
+    {
+      "id": "P1D-V12-05",
+      "name": "duplicate event_sequence",
+      "expected": "拒绝Fixture"
+    },
+    {
+      "id": "P1D-V12-06",
+      "name": "sequence gap",
+      "expected": "拒绝Fixture或进入显式GAP_HOLD，不得静默执行"
+    },
+    {
+      "id": "P1D-V12-07",
+      "name": "unknown event_type",
+      "expected": "拒绝Fixture"
+    },
+    {
+      "id": "P1D-V12-08",
+      "name": "actor simulator separation",
+      "expected": "两类输入不能同时出现在同一子步骤"
+    },
+    {
+      "id": "P1D-V12-09",
+      "name": "silent day preservation",
+      "expected": "每Seed×Persona 90天连续存在；无事件日NO_OP"
+    },
+    {
+      "id": "P1D-V12-10",
+      "name": "daily node denominator",
+      "expected": "30/60/90天节点分别900/1800/2700"
+    },
+    {
+      "id": "P1D-V12-11",
+      "name": "substep denominator",
+      "expected": "每Seed 66个事件子步骤；3 Seeds共198个"
+    },
+    {
+      "id": "P1D-V12-12",
+      "name": "worker lease and fencing",
+      "expected": "过期Lease/旧Fencing Token写入数为0"
+    },
+    {
+      "id": "P1D-V12-13",
+      "name": "checkpoint CAS",
+      "expected": "旧Checkpoint不得覆盖新版本；冲突审计并回载最新版本"
+    },
+    {
+      "id": "P1D-V12-14",
+      "name": "UNKNOWN reconciliation applied",
+      "expected": "先ReconciliationReceipt；确认已执行后副作用计数仍为1"
+    },
+    {
+      "id": "P1D-V12-15",
+      "name": "UNKNOWN reconciliation not applied",
+      "expected": "先取得未执行Receipt，再创建新Attempt；不得复用旧Attempt"
+    },
+    {
+      "id": "P1D-V12-16",
+      "name": "M07 receipt invalidation",
+      "expected": "只失效精确依赖节点，不相关节点保留"
+    },
+    {
+      "id": "P1D-V12-17",
+      "name": "30-day prefix equality",
+      "expected": "与V1.0基线对象逐项完全一致"
+    },
+    {
+      "id": "P1D-V12-18",
+      "name": "Oracle isolation",
+      "expected": "SUT无法读取Oracle/未来事件/Judge结果"
+    },
+    {
+      "id": "P1D-V12-19",
+      "name": "cumulative budget",
+      "expected": "跨事件、日、恢复和重试预算不清零"
+    },
+    {
+      "id": "P1D-V12-20",
+      "name": "deterministic replay",
+      "expected": "相同Seed/Fixture/版本得到相同规范化Hash"
+    },
+    {
+      "id": "P1D-V12-21",
+      "name": "66 event transition catalog parity",
+      "expected": "66个唯一event_type逐项匹配Fixture expected_state/action_code/hard_invariants；无缺失、无冲突"
+    }
+  ],
+  "execution_gates": [
+    "当前只批准规格整改；Runner适配实现属于独立参考Harness任务，不等同产品Agent开发。",
+    "适配代码完成后先跑静态检查和V1.0 51事件回归，再跑V1.1 66事件Fixture。",
+    "所有新事件必须有独立Reference Transition与Oracle断言；不得用通用成功状态填充。",
+    "测试全部通过后仍只可标记REFERENCE_ADAPTER_PASS；不等于产品SUT长周期PASS或M17 L3 PASS。"
+  ]
+}

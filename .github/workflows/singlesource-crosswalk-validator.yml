@@ -1,0 +1,266 @@
+name: SingleSource Contract Crosswalk Validator
+
+on:
+  push:
+    branches:
+      - research/full-agent-technology-transfer-v1
+    paths:
+      - "00_权威合同_SingleSource/**"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_contract_crosswalk.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p0_bcd_eval_crosswalk.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p0a_python_schema_alignment.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/**"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/02_P0-B_*.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/03_P0-C_*.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/04_P0-D_*.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/12_P0-B_P0-C到M17独立断言完整映射表_V1.0候选版.json"
+      - "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/14_P0-B_M05Receipt候选Schema与待决字段说明_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/15_P0-C业务事件候选目录与CR拆分表_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_tool_execution_receipt.schema.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_tool_reconciliation_receipt.schema.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0c_business_event_candidates.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/17_P0-D_SyntheticActivationAdapter合成激活适配器设计与测试契约_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/18_P0-D四角色物理隔离与医学Oracle安全设计_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/19_P0-D_Judge只读RLS与不可变结果存储设计_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.contract.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_four_role_isolation.contract.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_judge_rls_result_store.contract.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1F详细设计与验收/**"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1增量能力与长期评测/**"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1ae_candidate_validator.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1ae_candidate_validation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1d_90day_synthetic_simulation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1d_90day_synthetic_simulation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1b_dependency_invalidation_reference.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1b_dependency_invalidation_reference.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1e_analysis_reference.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1e_analysis_reference.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1c_capability_router_reference.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1c_capability_router_reference.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/06_P1-F_个人健康上下文检索工程规格与合成验收_V0.1候选版.md"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_contract_validator.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1f_contract_validation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_mock_runtime.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1f_mock_runtime.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_release_gate_static.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/21_P0-B_M05Receipt正式合同决议提案与Owner签核表_V1.0.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/22_P0-C_15业务事件Owner与消费者签核总表_V1.0.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0c_event_owner_consumer_signoff_register.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0a_owner_cr_signoff_register.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_receipt_owner_signoff_register.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p1f_pg16_reference_evidence.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p1f_combined_reference_coverage.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/23_七项收口执行报告与开发准入清单_V1.0.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/release_readiness_gate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0_release_gate_synthetic_harness.sql"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0_release_gate_pg16.py"
+      - ".github/workflows/singlesource-crosswalk-validator.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "00_权威合同_SingleSource/**"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_contract_crosswalk.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p0_bcd_eval_crosswalk.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p0a_python_schema_alignment.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/**"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/02_P0-B_*.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/03_P0-C_*.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/04_P0-D_*.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/12_P0-B_P0-C到M17独立断言完整映射表_V1.0候选版.json"
+      - "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/14_P0-B_M05Receipt候选Schema与待决字段说明_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/15_P0-C业务事件候选目录与CR拆分表_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_tool_execution_receipt.schema.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_tool_reconciliation_receipt.schema.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0c_business_event_candidates.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/17_P0-D_SyntheticActivationAdapter合成激活适配器设计与测试契约_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/18_P0-D四角色物理隔离与医学Oracle安全设计_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/19_P0-D_Judge只读RLS与不可变结果存储设计_V0.1.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.contract.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_four_role_isolation.contract.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_judge_rls_result_store.contract.candidate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1F详细设计与验收/**"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P1增量能力与长期评测/**"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1ae_candidate_validator.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1ae_candidate_validation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1d_90day_synthetic_simulation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1d_90day_synthetic_simulation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1b_dependency_invalidation_reference.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1b_dependency_invalidation_reference.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1e_analysis_reference.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1e_analysis_reference.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1c_capability_router_reference.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1c_capability_router_reference.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/06_P1-F_个人健康上下文检索工程规格与合成验收_V0.1候选版.md"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_contract_validator.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1f_contract_validation.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_mock_runtime.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_p1f_mock_runtime.py"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/test_release_gate_static.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/21_P0-B_M05Receipt正式合同决议提案与Owner签核表_V1.0.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/22_P0-C_15业务事件Owner与消费者签核总表_V1.0.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0c_event_owner_consumer_signoff_register.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0a_owner_cr_signoff_register.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0b_m05_receipt_owner_signoff_register.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p1f_pg16_reference_evidence.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p1f_combined_reference_coverage.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/23_七项收口执行报告与开发准入清单_V1.0.md"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/release_readiness_gate.json"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0_release_gate_synthetic_harness.sql"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0_release_gate_pg16.py"
+      - ".github/workflows/singlesource-crosswalk-validator.yml"
+permissions:
+  contents: read
+
+jobs:
+  contract-crosswalk-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install JSON Schema validator for candidate contract checks
+        run: |
+          python -m pip install --disable-pip-version-check jsonschema==4.23.0
+
+      - name: Validate P0-A24 global inventory coverage
+        run: |
+          python "00_权威合同_SingleSource/validate_p0a_global_crosswalk_inventory.py"
+
+      - name: Validate P0-A Python and JSON Schema field alignment
+        run: |
+          python "00_权威合同_SingleSource/validate_p0a_python_schema_alignment.py"
+
+      - name: Run validator unit tests
+        run: |
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
+            -p "test_contract_crosswalk.py" -v
+
+      - name: Run P0-B/P0-C/P0-D M17 crosswalk tests
+        run: |
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
+            -p "test_p0_bcd_eval_crosswalk.py" -v
+
+      - name: Run P0-A Python and JSON Schema alignment tests
+        run: |
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
+            -p "test_p0a_python_schema_alignment.py" -v
+
+      - name: Run P1-F static candidate contract validation
+        run: |
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_contract_validator.py"
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
+            -p "test_p1f_contract_validation.py" -v
+
+      - name: Run P1-A to P1-E candidate asset validation
+        run: |
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1ae_candidate_validator.py"
+          python -m unittest discover -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" -p "test_p1ae_candidate_validation.py" -v
+
+      - name: Run P1-D 60/90-day synthetic long-horizon reference harness
+        run: |
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1d_90day_synthetic_simulation.py"
+          python -c "import json; json.load(open('p1d-90day-reference-report.json', encoding='utf-8'))"
+          python -m unittest discover -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" -p "test_p1d_90day_synthetic_simulation.py" -v
+
+      - name: Upload P1-D 60/90-day synthetic reference report
+        uses: actions/upload-artifact@v4
+        with:
+          name: p1d-60-90-day-reference-report
+          path: p1d-90day-reference-report.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Run P1-B hypothesis dependency invalidation reference tests
+        run: |
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1b_dependency_invalidation_reference.py"
+          python -c "import json; json.load(open('p1b-dependency-reference-report.json', encoding='utf-8'))"
+          python -m unittest discover -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" -p "test_p1b_dependency_invalidation_reference.py" -v
+
+      - name: Run P1-E deterministic health-data analysis reference tests
+        run: |
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1e_analysis_reference.py"
+          python -c "import json; json.load(open('p1e-analysis-reference-report.json', encoding='utf-8'))"
+          python -m unittest discover -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" -p "test_p1e_analysis_reference.py" -v
+
+      - name: Run P1-C dynamic capability routing reference tests
+        run: |
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1c_capability_router_reference.py"
+          python -c "import json; json.load(open('p1c-capability-router-reference-report.json', encoding='utf-8'))"
+          python -m unittest discover -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" -p "test_p1c_capability_router_reference.py" -v
+
+      - name: Upload P1-B/C/E synthetic reference reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: p1-bce-reference-reports
+          path: |
+            p1b-dependency-reference-report.json
+            p1c-capability-router-reference-report.json
+            p1e-analysis-reference-report.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Run P1-F L1 synthetic Owner-Port mock runtime acceptance
+        run: |
+          python "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests/p1f_mock_runtime.py" --output p1f-l1-mock-runtime-report.json
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
+            -p "test_p1f_mock_runtime.py" -v
+
+      - name: Run release-gate static regression tests
+        run: |
+          python -m unittest discover \
+            -s "04_方案编写工作区/20261102_架构优化升级与模块补齐/tests" \
+            -p "test_release_gate_static.py" -v
+
+      - name: Upload P1-F L1 mock runtime report
+        uses: actions/upload-artifact@v4
+        with:
+          name: p1f-l1-mock-runtime-report
+          path: p1f-l1-mock-runtime-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Generate read-only P0-A diagnostic report
+        shell: bash
+        run: |
+          set +e
+          python "00_权威合同_SingleSource/validate_contract_crosswalk.py" --format json > crosswalk-validation-report.json
+          validator_rc=$?
+          set -e
+          python -m json.tool crosswalk-validation-report.json > /dev/null
+          echo "Validator diagnostic exit code: ${validator_rc}"
+          echo "Exit codes 1/2/3 are expected while P0-A findings remain unresolved."
+
+      - name: Print P0-A finding summary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("crosswalk-validation-report.json").read_text(encoding="utf-8"))
+          print("Validator version:", report.get("version"))
+          print("Overall status:", report.get("overall_status"))
+          print("Summary:", json.dumps(report.get("summary", {}), ensure_ascii=False, sort_keys=True))
+          for finding in report.get("findings", []):
+              print(f"[{finding.get('status')}] {finding.get('code')}: {finding.get('title')}")
+          PY
+
+      - name: Upload diagnostic report
+        uses: actions/upload-artifact@v4
+        with:
+          name: singlesource-crosswalk-validation-report
+          path: crosswalk-validation-report.json
+          if-no-files-found: error
+          retention-days: 14

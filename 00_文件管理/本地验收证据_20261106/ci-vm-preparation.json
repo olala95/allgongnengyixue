@@ -1,0 +1,119 @@
+{
+  "scope": "ISOLATED_HYPERV_CI_VM_PREPARATION",
+  "verification": {
+    "status": "PREPARATION_CHECKS_PASS_NOT_DEPLOYED",
+    "checks": [
+      {
+        "check": "NoCloud ISO retains exact root user-data/meta-data/network-config",
+        "status": "PASS"
+      },
+      {
+        "check": "Dedicated key-only user, no password sudo, no host mounts or private credentials in seed",
+        "status": "PASS"
+      },
+      {
+        "check": "Bootstrap and pre-job shell syntax",
+        "status": "PASS"
+      },
+      {
+        "check": "Approved owner PR34 accepted",
+        "status": "PASS"
+      },
+      {
+        "check": "Fork rejected before checkout",
+        "status": "PASS"
+      },
+      {
+        "check": "Non-owner actor rejected",
+        "status": "PASS"
+      },
+      {
+        "check": "Judge or another repository rejected",
+        "status": "PASS"
+      },
+      {
+        "check": "Unapproved branch rejected",
+        "status": "PASS"
+      },
+      {
+        "check": "Other PR number rejected",
+        "status": "PASS"
+      },
+      {
+        "check": "Owner dispatch on approved branch accepted",
+        "status": "PASS"
+      },
+      {
+        "check": "Owner dispatch on main rejected",
+        "status": "PASS"
+      },
+      {
+        "check": "Python optimization cannot disable access checks",
+        "status": "PASS"
+      },
+      {
+        "check": "SQL-only API gate one-file",
+        "status": "PASS"
+      },
+      {
+        "check": "SQL-only API gate denied",
+        "status": "PASS"
+      },
+      {
+        "check": "SQL-only API gate ambiguous",
+        "status": "PASS"
+      },
+      {
+        "check": "SQL-only API gate not-found",
+        "status": "PASS"
+      },
+      {
+        "check": "All six checkout steps disable persisted credentials",
+        "status": "PASS"
+      },
+      {
+        "check": "No base-tree or full-history fetch remains",
+        "status": "PASS"
+      }
+    ],
+    "check_count": 18,
+    "hyperv_restart_required": true,
+    "vm_boot": "NOT_RUN",
+    "runner_registered": false,
+    "remote_ci": "NOT_RUN",
+    "conversion_verified": true,
+    "actionlint": "1.7.12 PASS"
+  },
+  "image": {
+    "source_url": "https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img",
+    "source_sha256": "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94",
+    "vhdx_sha256": "68e66a68487329fbe9881aa5508b52df253d9460443aee12fb7f5f82607ae24f",
+    "seed_sha256": "358ae59bf564c81808fbb38ffe0c5e7ec1a1e037f9e0026e9c25491961dfad05",
+    "conversion_verified_by_qemu_compare": true,
+    "host_folders_shared": false,
+    "private_key_in_seed": false,
+    "judge_assets_in_seed": false,
+    "runner_registration": "NOT_RUN",
+    "hyperv_boot": "NOT_RUN_PENDING_RESTART"
+  },
+  "hyperv_install": {
+    "restart_needed": true,
+    "status": "ENABLED",
+    "automatic_restart": false
+  },
+  "planned_vm": {
+    "name": "fm-ci-ubuntu2404",
+    "cpu": 4,
+    "startup_memory_gb": 8,
+    "dynamic_memory_gb": [
+      4,
+      12
+    ],
+    "dynamic_disk_gb": 64,
+    "host_folders_shared": false
+  },
+  "actual_vm_created": false,
+  "runner_registered": false,
+  "real_ci_pass": false,
+  "private_judge_oracle_read": false
+}

@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_id": "P1-CROSSFILE-CONSISTENCY-PATCH-LEDGER",
+  "version": "1.2-candidate",
+  "title": "P1-A至P1-F跨文件合同一致性修正与Owner决议增补",
+  "meta": {
+    "status": "PATCH_PLAN_CREATED_OLD_BASELINE_FILES_NOT_YET_REWRITTEN",
+    "branch": "p1/v1.2-remediation-20261105",
+    "execution_status": "NOT_RUN"
+  },
+  "canonical_terms": {
+    "external_dependency": "DependencyRef",
+    "dag_node_edge": "PlanEdge",
+    "dependency_snapshot": "PlanGraphSnapshot",
+    "external_dependency_storage": "PlanNode.dependency_refs[]",
+    "dag_edge_storage": "PlanGraphSnapshot.edges[]",
+    "forbidden_term_as_runtime_model": "DependencyEdge",
+    "invariant": "不创建第二Dependency对象、第二Dependency表或第二Plan状态机。"
+  },
+  "active_stale_reference_patches": [
+    {
+      "file": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/09_P1-A至P1-F_Owner决议与CR提交包_V1.0.md",
+      "line": 25,
+      "old": "DependencyEdge字段、PlanGraphSnapshot序列化",
+      "replacement": "DependencyRef字段、PlanNode.dependency_refs序列化、PlanEdge字段、PlanGraphSnapshot.edges序列化；不得创建DependencyEdge实体或第二Dependency表。",
+      "reason": "与M04候选运行时和14号合同一致。"
+    },
+    {
+      "file": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/11_P1-A至P1-F方案规格收口与Codex准入审查_V1.0.md",
+      "line": 18,
+      "old": "DependencyEdge、事件源、失效算法、Hypothesis/Plan追加、并发恢复",
+      "replacement": "DependencyRef/PlanEdge、事件源、失效算法、Hypothesis/Plan追加、并发恢复。",
+      "reason": "移除旧运行时对象名称。"
+    },
+    {
+      "file": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/11_P1-A至P1-F方案规格收口与Codex准入审查_V1.0.md",
+      "line": 43,
+      "old": "P1-B的DependencyEdge首期属于M04不可变PlanGraphSnapshot",
+      "replacement": "P1-B首期由PlanGraphSnapshot.nodes[].dependency_refs保存DependencyRef；PlanGraphSnapshot.edges保存PlanEdge；不存在独立DependencyEdge对象或第二Dependency表。",
+      "reason": "纠正外部依赖与DAG边混淆。"
+    },
+    {
+      "file": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/11_P1-A至P1-F方案规格收口与Codex准入审查_V1.0.md",
+      "line": 61,
+      "old": "M04-CR-06：DependencyEdge、PlanGraphSnapshot、Hypothesis/Plan版本事务。",
+      "replacement": "M04-CR-06：PlanGraphSnapshot、PlanNode.dependency_refs/DependencyRef、PlanEdge、Hypothesis/Plan版本追加与原子事务边界。",
+      "reason": "与候选运行时合同一致。"
+    }
+  ],
+  "historical_references_to_preserve": [
+    {
+      "file": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/12_第一轮独立审查整改报告与关闭台账_V1.1.md",
+      "line": 22,
+      "reason": "这是对历史问题的描述，不是当前合同，不应篡改历史审查记录。"
+    }
+  ],
+  "new_owner_decisions": [
+    {
+      "id": "P1A-OD-04",
+      "owners": [
+        "A01",
+        "M04",
+        "F01 Source Owner",
+        "各Executor Owner"
+      ],
+      "decision": "确认47条原子动作的权威Action Registry、Owner Port、Schema/Release/Receipt；裁决6条候选执行器匹配和其余未映射项。",
+      "default": "未批准映射保持UNMAPPED且不可执行。"
+    },
+    {
+      "id": "P1B-OD-05",
+      "owners": [
+        "M04",
+        "M00 DEV04",
+        "15类事件Source Owner",
+        "真实Consumer Owner"
+      ],
+      "decision": "批准现有枚举映射、动态Selector、候选DependencyKind是否复用/CR、15类Payload/aggregate/version/sequence/consumer/ACK/重放。",
+      "default": "未批准的候选枚举不得进入运行时字段，事件不注册、不订阅。"
+    },
+    {
+      "id": "P1C-OD-04",
+      "owners": [
+        "A02",
+        "M04",
+        "8个Domain Owner",
+        "QA"
+      ],
+      "decision": "逐场景批准C0/C1静态路由、Capability Release、ScopeGrant、并行只读组、Manifest Hash和B0固定。",
+      "default": "无批准Release/ScopeGrant/Manifest时不可调用，不运行正式消融。"
+    },
+    {
+      "id": "P1D-OD-03",
+      "owners": [
+        "M04",
+        "M00 DEV05",
+        "M05",
+        "M07",
+        "M17",
+        "QA"
+      ],
+      "decision": "批准Runner multi-event adapter、event substep Oracle、Worker Lease/Fencing、Checkpoint CAS、UNKNOWN/ReconciliationReceipt和累计预算。",
+      "default": "Runner适配通过前V1.1 Fixture保持NOT_RUN。"
+    },
+    {
+      "id": "P1E-OD-12",
+      "owners": [
+        "M07",
+        "M00 Migration Owner",
+        "QA"
+      ],
+      "decision": "裁决idempotency_key承载、telemetry_aggregate输出Schema、Decimal(38,12)舍入/溢出和Receipt字段映射。",
+      "default": "不擅自扩展DTO、不静默舍入/截断、不执行DDL。"
+    },
+    {
+      "id": "P1F-OD-11",
+      "owners": [
+        "M17",
+        "M00",
+        "Security/Privacy",
+        "QA",
+        "相关Source Owner"
+      ],
+      "decision": "裁决17条PARTIAL补充断言、2条GAP断言、18个合成Fixture/Oracle和Pack 9场景族注册方式。",
+      "default": "不修改官方Registry；PHR场景全部维持候选NOT_RUN。"
+    }
+  ],
+  "global_supersession_rules": [
+    "本V1.2包是候选整改增量，不覆盖V1.0/V1.1历史证据，不代表Owner/CR批准。",
+    "Codex若执行静态规格检查，必须以V1.2索引和20-26号文件为当前候选输入；旧V1.0/1.1文件只作历史来源。",
+    "所有Owner决议编号仅为候选跟踪ID，不是正式CR编号；不得虚构CR号或签核人。",
+    "M17官方eval_design_registry.json不得由本轮修改。"
+  ]
+}

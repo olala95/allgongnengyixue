@@ -1,0 +1,108 @@
+{
+  "scope": "M16_SOURCE_GOVERNANCE_FOLLOWUP",
+  "source_checks": {
+    "status": "PASS",
+    "checks": [
+      {
+        "check": "contracts",
+        "exit_code": 0,
+        "status": "PASS",
+        "test_count": 627,
+        "log": "contracts.log"
+      },
+      {
+        "check": "gdec04",
+        "exit_code": 0,
+        "status": "PASS",
+        "test_count": 65,
+        "log": "gdec04.log"
+      },
+      {
+        "check": "runtime",
+        "exit_code": 0,
+        "status": "PASS",
+        "test_count": 29,
+        "log": "runtime.log"
+      },
+      {
+        "check": "synthetic-package-isolation",
+        "exit_code": 0,
+        "status": "PASS",
+        "test_count": 9,
+        "log": "synthetic-package-isolation.log"
+      },
+      {
+        "check": "layout-manifest-safety",
+        "exit_code": 0,
+        "status": "PASS",
+        "test_count": null,
+        "log": "layout-manifest-safety.log"
+      },
+      {
+        "check": "m16-base-invariant",
+        "exit_code": 0,
+        "status": "PASS",
+        "test_count": null,
+        "log": "m16-base-invariant.log"
+      },
+      {
+        "check": "m16-source-governance",
+        "exit_code": 0,
+        "status": "PASS",
+        "test_count": null,
+        "log": "m16-source-governance.log"
+      }
+    ],
+    "base_ref": "14a2412613e828a48bfff8388e2332b38216c894",
+    "database_desktop_history_and_real_identity_checks": "SEPARATE_EVIDENCE_REQUIRED"
+  },
+  "source_guard_and_conversion_probes": {
+    "status": "PASS",
+    "checks": [
+      {
+        "probe": "Approved C accepted in development scope",
+        "status": "PASS"
+      },
+      {
+        "probe": "Production authority escalation rejected",
+        "status": "PASS"
+      },
+      {
+        "probe": "Unapproved section 15 promotion rejected",
+        "status": "PASS"
+      },
+      {
+        "probe": "Source drift rejected",
+        "status": "PASS"
+      },
+      {
+        "probe": "Historical DOCX drift rejected",
+        "status": "PASS"
+      },
+      {
+        "probe": "Parallel editable DOCX rejected",
+        "status": "PASS"
+      },
+      {
+        "probe": "One-way conversion preserves all visible source text and source SHA256",
+        "status": "PASS"
+      },
+      {
+        "probe": "Source directory output rejected",
+        "status": "PASS"
+      },
+      {
+        "probe": "Existing review copy overwrite rejected",
+        "status": "PASS"
+      }
+    ],
+    "check_count": 9,
+    "render_review": "NOT_RUN_MISSING_LIBREOFFICE",
+    "generated_docx_published": false
+  },
+  "unit_tests_rerun": 730,
+  "sql_changed": false,
+  "prior_pg16_evidence_still_scoped_to_unchanged_sql": true,
+  "remote_ci": "NOT_RUN_BILLING_BLOCKED",
+  "real_oracle_acl": "FAIL_EXCESS_PRIVILEGE"
+}

@@ -1,0 +1,14 @@
+BEGIN
+DO
+              set_config              
+--------------------------------------
+ 10000000-0000-4000-8000-000000000001
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+DO
+DO
+ROLLBACK
+Prepared 7 database assertions completed and rolled back.

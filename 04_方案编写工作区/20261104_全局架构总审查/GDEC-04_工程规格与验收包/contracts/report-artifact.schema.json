@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fm:gdec04:report-artifact:v1",
+  "title": "ReportArtifactVersion Candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artifact_ref",
+    "artifact_version_ref",
+    "tenant_ref",
+    "subject_ref",
+    "source_actor_ref",
+    "source_module",
+    "media_type",
+    "byte_size",
+    "sha256",
+    "object_locator_ref",
+    "received_at",
+    "purpose_ref",
+    "consent_ref",
+    "authorization_epoch",
+    "artifact_state"
+  ],
+  "properties": {
+    "artifact_ref": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "artifact_version_ref": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160
+    },
+    "tenant_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "subject_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "source_actor_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "received_by_actor_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "source_module": {
+      "const": "M02-R"
+    },
+    "media_type": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120
+    },
+    "byte_size": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "object_locator_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "client_recorded_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "purpose_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "consent_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "authorization_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "artifact_state": {
+      "enum": [
+        "RECEIVED",
+        "QUARANTINED",
+        "SCANNING",
+        "READY_FOR_PARSE",
+        "PARSING",
+        "PARSED",
+        "NEEDS_REVIEW",
+        "FAILED",
+        "REJECTED",
+        "WITHDRAWN",
+        "SUPERSEDED"
+      ]
+    },
+    "source_report_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 160
+    },
+    "institution_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 160
+    },
+    "report_date_precision": {
+      "enum": [
+        "SECOND",
+        "MINUTE",
+        "DATE",
+        "MONTH",
+        "YEAR",
+        "UNKNOWN"
+      ]
+    },
+    "sample_date_precision": {
+      "enum": [
+        "SECOND",
+        "MINUTE",
+        "DATE",
+        "MONTH",
+        "YEAR",
+        "UNKNOWN"
+      ]
+    },
+    "retention_policy_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 160
+    }
+  }
+}

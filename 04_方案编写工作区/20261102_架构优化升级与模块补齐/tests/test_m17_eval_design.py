@@ -33,13 +33,17 @@ class DesignTests(unittest.TestCase):
   ids={x['assertion_id'] for x in D['assertions']}
   for x in D['cases']:self.assertTrue(set(x['assertion_ids'])<=ids)
  def test_25_assertion_groups(self):self.assertEqual(len({x['assertion_id'] for x in D['assertions']}),25)
- def test_synthetic_activation_gap_remains_open(self):self.assertEqual(next(x for x in D['open_gates'] if x['id']=='G-EVAL-03')['status'],'OPEN_NOT_APPROVED')
+ def test_synthetic_activation_gap_remains_open(self):
+  self.assertEqual(next(x for x in D['open_gates'] if x['id']=='G-EVAL-03')['status'],'CONTRACT_REGISTERED_VU01_NOT_RUN')
+  self.assertEqual(D['runtime_status'],'NOT_IMPLEMENTED')
  def test_sql_is_read_only_template(self):
   text=(A/'judge_read_queries.sql').read_text(encoding='utf-8');self.assertIn('PREPARED_NOT_RUN',text)
   import re
   code='\n'.join(x for x in text.splitlines() if not x.lstrip().startswith('--'))
   self.assertFalse(re.search(r'\b(INSERT|UPDATE|DELETE|ALTER|DROP|CREATE|GRANT)\b',code,re.I))
- def test_oracle_source_not_in_public_support_bundle(self):self.assertFalse((A/'archive_oracle_private.json.txt').exists())
+ def test_oracle_source_not_in_public_support_bundle(self):
+  for pattern in ('oracle_'+'*.json','archive_oracle_'+'*','archive_agent_visible'+'*'):
+   self.assertFalse(list(A.rglob(pattern)))
 
 class WorkbookTests(unittest.TestCase):
  @classmethod

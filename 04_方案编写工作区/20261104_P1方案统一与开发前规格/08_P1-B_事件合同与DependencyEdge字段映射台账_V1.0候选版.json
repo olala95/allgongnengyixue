@@ -1,0 +1,1476 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "P1B-EVENT-OWNER-CONSUMER-CROSSWALK-01",
+  "title": "P1-B 15类事件与M00 Envelope/消费者/DependencyEdge字段映射台账",
+  "status": "EVENT_CONTRACT_CONFLICT_DISCOVERED_OWNER_REVIEW_REQUIRED_NOT_REGISTERED",
+  "project_phase": "PRE_DEVELOPMENT_SPECIFICATION_ONLY",
+  "branch": "p1/unified-specifications-v2",
+  "data_policy": "SYNTHETIC_ONLY",
+  "product_coding_started": false,
+  "source_files": [
+    {
+      "kind": "p0c",
+      "path": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0c_business_event_candidates.json",
+      "sha": "9b7189c8fd605f669aa08678a1428705d35ad137"
+    },
+    {
+      "kind": "reg",
+      "path": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0c_event_owner_consumer_signoff_register.json",
+      "sha": "3ca08785bc52e37354acc0c2f3b6d22c05e1b8cd"
+    },
+    {
+      "kind": "envelope",
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-envelope.schema.json",
+      "sha": "bd5684a632a9ae812b75122eeef560a91cacdebf"
+    },
+    {
+      "kind": "catalog",
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-catalog.candidate.yaml",
+      "sha": "fd2e73e1a80fec752ba2087f50c535c5f9dd20ad"
+    },
+    {
+      "kind": "cr",
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/09_CHANGE_CONTROL/CR-M00-DEC-04-draft.md",
+      "sha": "c88c56ee00d94a56a53342270a74af0465a18b98"
+    },
+    {
+      "kind": "core",
+      "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql",
+      "sha": "d11716f67d8395efebfc01d928af975aeb15052d"
+    }
+  ],
+  "p0c_event_catalog": {
+    "status": "PROPOSED_NOT_REGISTERED",
+    "envelope_ref": "M00 DEV04 event-envelope.schema.json (candidate; M00-DEC-04 pending)",
+    "event_count": 15,
+    "events": [
+      {
+        "event_type": "m01.authorization.barrier_raised",
+        "source_owner": "M01/AUTH04",
+        "authority_source": "m01_authorization_barriers; cancellation_signals",
+        "payload_fields": [
+          {
+            "name": "subject_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "authorization_epoch",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "barrier_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "scope_fingerprint",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "effective_at",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m01.consent.revoked",
+        "source_owner": "M01/AUTH03/AUTH04",
+        "authority_source": "m01_consents; revocation propagation",
+        "payload_fields": [
+          {
+            "name": "consent_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "consent_version",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "authorization_epoch",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "purpose_scope",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m01.authorization.scope_changed",
+        "source_owner": "M01/AUTH02/AUTH03",
+        "authority_source": "relationship; eligibility; policy; scope changes",
+        "payload_fields": [
+          {
+            "name": "source_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "source_version",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "authorization_epoch",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "scope_fingerprint",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m02.fact.lifecycle_changed",
+        "source_owner": "M02/FACT01/FACT02",
+        "authority_source": "m02_fact_lifecycle_events; fact_heads",
+        "payload_fields": [
+          {
+            "name": "fact_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "fact_version_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "lifecycle_action",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "decision_eligible",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "source_hash",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m02.fact.conflict_changed",
+        "source_owner": "M02/FACT04",
+        "authority_source": "conflict_tickets; conflict_members; conflict_decisions",
+        "payload_fields": [
+          {
+            "name": "conflict_ticket_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "ticket_version",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "state",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "affected_fact_refs",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m08.rule.release_published",
+        "source_owner": "M08",
+        "authority_source": "m08_rule_releases; seals",
+        "payload_fields": [
+          {
+            "name": "release_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "manifest_hash",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "release_version",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m08.rule.release_revoked",
+        "source_owner": "M08",
+        "authority_source": "m08_release_revocations",
+        "payload_fields": [
+          {
+            "name": "release_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "revocation_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "rule_high_watermark",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m16.knowledge.release_published",
+        "source_owner": "M16",
+        "authority_source": "m16_knowledge_releases; release_seals",
+        "payload_fields": [
+          {
+            "name": "knowledge_release_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "graph_release_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "manifest_hash",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m16.knowledge.release_revoked",
+        "source_owner": "M16",
+        "authority_source": "m16_release_revocations",
+        "payload_fields": [
+          {
+            "name": "release_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "revocation_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "source_refs",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m16.evidence.source_withdrawn",
+        "source_owner": "M16",
+        "authority_source": "evidence_sources; curation; revocation",
+        "payload_fields": [
+          {
+            "name": "source_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "source_version",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "affected_release_refs",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m17.credential.revoked",
+        "source_owner": "M17",
+        "authority_source": "m17_credential_revocations",
+        "payload_fields": [
+          {
+            "name": "credential_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "credential_version",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "scope",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "effective_at",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m17.review_decision.revoked",
+        "source_owner": "M17",
+        "authority_source": "m17_decision_revocations",
+        "payload_fields": [
+          {
+            "name": "decision_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "decision_version",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "plan_version_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "revocation_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m05.server.paused",
+        "source_owner": "M05",
+        "authority_source": "Server Registry manifest",
+        "payload_fields": [
+          {
+            "name": "server_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "server_version",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "reason_code",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "effective_at",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m05.tool_binding.revoked",
+        "source_owner": "M05",
+        "authority_source": "ToolBinding manifest",
+        "payload_fields": [
+          {
+            "name": "tool_binding_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "binding_version",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "revocation_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      },
+      {
+        "event_type": "m04.capability.release_changed",
+        "source_owner": "M04 Registry Owner",
+        "authority_source": "Domain/Analysis Capability manifest",
+        "payload_fields": [
+          {
+            "name": "capability_ref",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "capability_version",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "release_hash",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          },
+          {
+            "name": "status",
+            "type_hint": "OWNER_TO_CONFIRM",
+            "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+          }
+        ],
+        "source_transactional_outbox_required": true,
+        "handler_external_network_allowed": false,
+        "event_approval_status": "PENDING_CR",
+        "consumer_inventory_status": "NOT_SCANNED",
+        "execution_status": "NOT_RUN"
+      }
+    ]
+  },
+  "consumer_discovery": {
+    "global_approval": {
+      "source_owner_cr_required": true,
+      "m00_dev04_contract_approval_required": true,
+      "every_real_consumer_owner_signoff_required": true,
+      "security_privacy_signoff_required": true,
+      "qa_m17_signoff_required": true,
+      "production_registration_allowed": false,
+      "owner_signatures": [],
+      "cr_approvals": [],
+      "rule": "Candidate consumer domains are scan targets only. Do not register any consumer or event until repository evidence and accountable Owner signatures are recorded."
+    },
+    "discovery": {
+      "status": "PARTIAL_SCAN_DEV04_CATALOG_COMPLETE_FULL_REPOSITORY_SCAN_REQUIRED",
+      "dev04_catalog_scan": {
+        "status": "COMPLETE",
+        "catalog_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-catalog.candidate.yaml",
+        "subscription_registry_path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/subscription-registry.example.yaml",
+        "domain_events_registered": 0,
+        "test_events_registered": 1,
+        "test_consumers_registered": 1,
+        "production_consumers_registered": 0,
+        "finding": "DEV04 candidate catalog contains only m00.test.echo and m00.test.audit-consumer. Its comments explicitly state domain events require source-owner approved contracts and CR. None of the 15 P0-C domain candidates are registered there.",
+        "production_allowlist_changed": false
+      },
+      "full_repository_port_handler_scan": {
+        "status": "NOT_RUN",
+        "required_sources": [
+          "module Port/API contracts",
+          "dependency manifests",
+          "subscription/config registries",
+          "event handlers",
+          "tests",
+          "deployment manifests"
+        ],
+        "reason": "DEV04 catalog evidence is available, but this does not prove that no handler or implicit consumer exists elsewhere in the repository."
+      },
+      "no_consumer_found_policy": "Record NO_CONSUMER_FOUND with scan evidence; do not invent a subscriber.",
+      "source_spec_scan": {
+        "status": "PARTIAL_SELECTED_SPEC_SCAN_COMPLETE",
+        "files": [
+          "03_模块方案/M01_身份与授权/AUTH03_同意策略与授权/M01-AUTH03-Consent兼容CR前置HOLD裁决补充_V1.0.md",
+          "03_模块方案/M04_动态决策与领域能力/04_A02动态领域能力与共享循证能力架构补充规格_V0.2.md",
+          "03_模块方案/M00_工程底座/DEV05_异步任务/M00-DEV05与M04-CR-06跨边界持久化裁决补充规格_V1.0.md",
+          "03_模块方案/M05_工具治理与MCP接入/01_M05统一工具治理与MCP接入工程规格_V0.1.md",
+          "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-catalog.candidate.yaml",
+          "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/subscription-registry.example.yaml"
+        ],
+        "exact_p0c_event_name_mentions_found": 0,
+        "finding": "Selected source specifications describe generic Outbox/Inbox, ConsumerGuard, DEV04 handler boundary and event/ACK approval prerequisites, but do not define or register any of the 15 exact P0-C event names or approved subscribers.",
+        "limitation": "This is a selected-spec scan only. It is not a complete scan of every repository blob, generated source, runtime handler, deployment manifest or hidden configuration.",
+        "full_repository_port_handler_scan": "NOT_RUN"
+      }
+    },
+    "events": [
+      {
+        "event_type": "m01.authorization.barrier_raised",
+        "candidate_consumer_domains": [
+          {
+            "module": "M02/M03 ReadPorts",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M04 Task Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M05 Last-Sink Guard",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M11 Plan Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M17 Review Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m01.consent.revoked",
+        "candidate_consumer_domains": [
+          {
+            "module": "M02/M03 ReadPorts",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M04 Task Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M05 Tool Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M11 Plan Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M17 Review Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m01.authorization.scope_changed",
+        "candidate_consumer_domains": [
+          {
+            "module": "M02/M03 ReadPorts",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M04 Task Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M05 Last-Sink Guard",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M11 Plan Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M17 Review Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m02.fact.lifecycle_changed",
+        "candidate_consumer_domains": [
+          {
+            "module": "M03 Projection/Trend",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M04 Dependency Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M11 Plan Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M17 Review Evidence",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m02.fact.conflict_changed",
+        "candidate_consumer_domains": [
+          {
+            "module": "M03 Projection/Trend",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M04 Dependency Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M11 Plan Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M17 Review Evidence",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m08.rule.release_published",
+        "candidate_consumer_domains": [
+          {
+            "module": "M04 Rule Router",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M11 Plan Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M17 Review Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m08.rule.release_revoked",
+        "candidate_consumer_domains": [
+          {
+            "module": "M04 In-flight Task Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M11 Plan Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M17 Review Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m16.knowledge.release_published",
+        "candidate_consumer_domains": [
+          {
+            "module": "M04 Evidence Retrieval",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M11 Plan Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M17 Review Evidence",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m16.knowledge.release_revoked",
+        "candidate_consumer_domains": [
+          {
+            "module": "M04 Retrieval Cache/Task Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M11 Plan Evidence",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M17 Review Evidence",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m16.evidence.source_withdrawn",
+        "candidate_consumer_domains": [
+          {
+            "module": "M04 Evidence Retrieval",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M11 Plan Evidence",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M17 Review Evidence",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m17.credential.revoked",
+        "candidate_consumer_domains": [
+          {
+            "module": "M11 Professional Review",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M04 Task Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M05 Professional Tool Guard",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m17.review_decision.revoked",
+        "candidate_consumer_domains": [
+          {
+            "module": "M11 Plan Release/Execution",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M04 Dependent Task Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "User-facing Status Projection",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m05.server.paused",
+        "candidate_consumer_domains": [
+          {
+            "module": "M04 Tool Router/Task Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M00 Service Registry/Operations",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m05.tool_binding.revoked",
+        "candidate_consumer_domains": [
+          {
+            "module": "M04 Tool Router/Task Runtime",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M00 Tool Registry/Audit",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      },
+      {
+        "event_type": "m04.capability.release_changed",
+        "candidate_consumer_domains": [
+          {
+            "module": "M04 Planner/Runtime Cache",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M11 Capability-dependent Plan",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          },
+          {
+            "module": "M17 Capability Review Evidence",
+            "discovery_status": "UNVERIFIED_CANDIDATE",
+            "evidence_ref": null,
+            "consumer_owner": null,
+            "read_port": null,
+            "ack_contract": null,
+            "notes": "Candidate scan target only; not an approved subscription."
+          }
+        ]
+      }
+    ]
+  },
+  "m00_dev04": {
+    "event_envelope_schema": {
+      "id": "urn:precision-agent:m00:event-envelope:v1",
+      "status": "CANDIDATE_REQUIRES_M00_DEC_04",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_type",
+        "aggregate_id",
+        "aggregate_version",
+        "sequence_no",
+        "occurred_at",
+        "trace_id",
+        "payload"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "event_type": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "pattern": "^[a-z][a-z0-9_.-]+$"
+        },
+        "schema_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "aggregate_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "aggregate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "aggregate_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sequence_no": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "correlation_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        },
+        "causation_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        },
+        "trace_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "payload": {
+          "type": "object",
+          "maxProperties": 30
+        }
+      },
+      "payload_schema_requirement": "event-catalog entry must bind an event-specific payload_schema; current envelope only caps payload at maxProperties=30"
+    },
+    "candidate_catalog": {
+      "path": "03_模块方案/M00_工程底座/DEV04_可靠事件/M00-DEV04_可靠事件系统_Codex正式开发包_V1.0/03_CONTRACTS/event-catalog.candidate.yaml",
+      "registered_domain_event_count": 0,
+      "registered_test_event_count": 1,
+      "registered_events": [
+        "m00.test.echo"
+      ],
+      "registered_test_consumers": [
+        "m00.test.audit-consumer"
+      ],
+      "production_consumers": 0,
+      "statement": "The catalog explicitly says domain events are not registered and require source-owner contract plus CR."
+    },
+    "delivery_semantics": {
+      "guarantee": "AT_LEAST_ONCE",
+      "end_to_end_exactly_once": false,
+      "inbox_receipt_unique_key": [
+        "consumer_name",
+        "event_id"
+      ],
+      "ordering": "per aggregate sequence_no; gap waits, stale does not run side effects",
+      "handler_transaction": "database_only",
+      "handler_external_network_allowed": false,
+      "outbox": "source business state and Outbox must commit in the same DB transaction",
+      "subscription": "static registry; production subscription changes require approved CR and explicit start/backfill cursor",
+      "no_subscriber": "must not silently mark PUBLISHED; approved BLOCKED or FAILED+DLQ policy",
+      "dead_letter_replay": "production replay disabled until identity/audit and owner reconciliation gates pass"
+    },
+    "gates": {
+      "G1": "DEV03 real release evidence",
+      "G2": "M00-DEC-03 lock/backoff approval",
+      "G3": "M00-DEC-04 event envelope/idempotency approval",
+      "G4": "actual migration/schema/data preflight",
+      "G5": "file modification whitelist",
+      "m00_dec_04_status": "DRAFT_NOT_APPROVED",
+      "cr_status": "DRAFT_NOT_APPROVED",
+      "runtime_or_ddl_allowed": false
+    }
+  },
+  "single_source_candidate_conflict": {
+    "source": "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql",
+    "candidate_tables": {
+      "m00_event_identity": [
+        "tenant_id",
+        "event_id",
+        "producer",
+        "payload_hash",
+        "occurred_at"
+      ],
+      "m00_outbox": [
+        "tenant_id",
+        "event_id",
+        "occurred_at",
+        "aggregate_ref",
+        "aggregate_version",
+        "event_type",
+        "schema_version",
+        "producer",
+        "aggregate_type",
+        "aggregate_id",
+        "sequence_no",
+        "trace_id",
+        "correlation_id",
+        "causation_id",
+        "payload"
+      ]
+    },
+    "candidate_emitter": {
+      "function": "fm_v14.emit_local_event",
+      "payload_fields": [
+        "object_ref",
+        "aggregate_version",
+        "reason_code"
+      ],
+      "event_type_emitted_by_fact_trigger": "m02.health_fact.accepted",
+      "sequence_no_source": "same input v as aggregate_version",
+      "trigger": "facts_outbox AFTER INSERT ON m02_health_facts",
+      "warning": "This is a candidate SQL contract, not proof of deployed runtime."
+    },
+    "conflicts": [
+      "m02.health_fact.accepted is emitted by candidate SQL but is not registered in M00 DEV04 candidate event catalog and is not one of the 15 P0-C candidate event types.",
+      "P0-C m02.fact.lifecycle_changed is not the same event as m02.health_fact.accepted; do not silently rename or merge semantics.",
+      "candidate SQL payload allowlist permits only object_ref, aggregate_version, cancellation_epoch, reason_code; P0-C event candidates require different event-specific fields such as consent_ref, authorization_epoch, fact_version_ref, conflict_ticket_ref, release_ref and credential_ref.",
+      "candidate SQL sets sequence_no equal to aggregate_version; DEV04 ordering requires a producer-owned per-aggregate sequence_no and separately carries aggregate_version. Same aggregate version may emit more than one event, so this equivalence is not safe without Owner proof.",
+      "SQL storage includes tenant_id and aggregate_ref while JSON Envelope does not; trusted tenant context/storage-to-envelope mapping must be approved."
+    ],
+    "resolution": "M00/M02 Source Owners must reconcile through CR/ADR after actual DEV03/PG16 baseline inspection; do not execute or rewrite candidate SQL in P1-B."
+  },
+  "dependency_edge_candidate": {
+    "storage": "immutable PlanGraphSnapshot.edges inside m04_task_plan_versions.plan_graph_snapshot",
+    "standalone_table_allowed": false,
+    "fields": [
+      "edge_ref",
+      "consumer_node_ref",
+      "dependency_kind",
+      "source_owner",
+      "source_object_type",
+      "source_ref",
+      "source_version_ref",
+      "required_status",
+      "invalidation_policy",
+      "freshness_policy_ref",
+      "purpose_scope_ref",
+      "evidence_receipt_refs",
+      "dependency_fingerprint"
+    ],
+    "known_dependency_kind_candidates": [
+      "FACT",
+      "FACT_CONFLICT",
+      "KNOWLEDGE_RELEASE",
+      "SOURCE_STATUS",
+      "RULE_RELEASE",
+      "CALCULATION_RECEIPT",
+      "AUTHORIZATION_EPOCH",
+      "GOAL",
+      "PREFERENCE",
+      "PLAN_VERSION",
+      "EXTERNAL_RECEIPT"
+    ],
+    "unresolved": [
+      "typed source_version_ref semantics per source owner (UUID, release ref, receipt ref, epoch, monotonic sequence)",
+      "M17 credential/review-decision and M05 tool-binding/M04 capability events mapping to dependency_kind/source_object_type",
+      "canonical JSON serialization and dependency_fingerprint hash algorithm",
+      "required_status and invalidation_policy allowed values and per-kind mapping",
+      "how dependency edge proves exact tenant/subject/purpose scope",
+      "how a consumer node is bound to a source and receipt without cross-owner ambiguity"
+    ]
+  },
+  "missing_event_sources": [
+    {
+      "source": "M07",
+      "gap": "operator release change / CalculationReceipt revoke or invalidation",
+      "decision": "event vs pre-execution/recovery ReadPort revalidation"
+    },
+    {
+      "source": "M11",
+      "gap": "GoalVersion / HealthPlanVersion changed or revoked",
+      "decision": "event vs ReadPort revalidation"
+    },
+    {
+      "source": "M05",
+      "gap": "ReconciliationReceipt UNKNOWN -> executed/not-executed",
+      "decision": "event vs authoritative Receipt lookup"
+    },
+    {
+      "source": "M03",
+      "gap": "projection mapping Release/source_version_vector changed",
+      "decision": "event vs M02 source event plus M03 read-time validation"
+    },
+    {
+      "source": "M04",
+      "gap": "TaskPlanVersion/Checkpoint internal changes",
+      "decision": "M04 local event only or M00 distributed event"
+    }
+  ],
+  "owner_decisions": [
+    {
+      "id": "P1B-OD-03",
+      "owners": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17"
+      ],
+      "topic": "M00 Envelope, SingleSource m00_outbox storage columns, tenant context and payload Schema parity; reconcile m02.health_fact.accepted conflict",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "id": "P1B-OD-04",
+      "owners": [
+        "each event Source Owner",
+        "M00"
+      ],
+      "topic": "aggregate_type/id, aggregate_version and sequence_no generation, strict ordering, multiple events per version and tenant isolation",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "id": "P1B-OD-05",
+      "owners": [
+        "each event Source Owner",
+        "all candidate Consumer Owners",
+        "M00"
+      ],
+      "topic": "consumer_name, handler, Owner ReadPort, ACK meaning, retry/DLQ/backfill and signoff for every subscription",
+      "status": "UNVERIFIED_CANDIDATE"
+    },
+    {
+      "id": "P1B-OD-06",
+      "owners": [
+        "M04",
+        "M00"
+      ],
+      "topic": "durable M00 Inbox -> M04 PEV/Worker post-commit handoff, ACK timing, recovery and idempotency",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "id": "P1B-OD-07",
+      "owners": [
+        "M07",
+        "M11",
+        "M05",
+        "M03",
+        "M04",
+        "M00"
+      ],
+      "topic": "missing event sources and event-vs-owner-readback choices",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "id": "P1B-OD-08",
+      "owners": [
+        "each Source Owner",
+        "M00",
+        "Security_Privacy"
+      ],
+      "topic": "event-specific payload field types, schema versions, allowlists, privacy and compatibility",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "id": "P1B-OD-09",
+      "owners": [
+        "M04",
+        "all dependency Source Owners"
+      ],
+      "topic": "DependencyEdge schema, source_version typing, dependency_kind coverage and canonical fingerprint hashing",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "id": "P1B-OD-10",
+      "owners": [
+        "M00",
+        "M02"
+      ],
+      "topic": "candidate m02.health_fact.accepted trigger disposition versus M00 allowlist and P0-C m02.fact.lifecycle_changed",
+      "status": "DESIGN_REQUIRED"
+    },
+    {
+      "id": "P1B-OD-11",
+      "owners": [
+        "M00 DEV04",
+        "M00 DEV03",
+        "DB Owner"
+      ],
+      "topic": "G1-G5, M00-DEC-03/04, actual migration baseline, event registry and production enablement",
+      "status": "BLOCKED_M00_GATES"
+    }
+  ],
+  "contract_tests": [
+    "P1B-EVT-01_envelope_mapping",
+    "P1B-EVT-02_business_event_allowlist",
+    "P1B-EVT-03_producer_identity",
+    "P1B-EVT-04_aggregate_version_and_sequence",
+    "P1B-EVT-05_multiple_events_same_aggregate_version",
+    "P1B-EVT-06_payload_privacy_allowlist",
+    "P1B-EVT-07_consumer_registration",
+    "P1B-EVT-08_database_only_handler_boundary",
+    "P1B-EVT-09_durable_M04_handoff",
+    "P1B-EVT-10_owner_readport_reconciliation",
+    "P1B-EVT-11_authorization_barrier_and_revocation",
+    "P1B-EVT-12_all_consumer_signoffs"
+  ],
+  "acceptance": {
+    "existing_p1b_reference_scenarios": 10,
+    "existing_p1b_reference_tests": 14,
+    "existing_reference_result": "PASS_REFERENCE_ONLY_UNCHANGED",
+    "new_contract_checks": 12,
+    "new_contract_checks_status": "NOT_RUN",
+    "p0c_candidate_business_events": 15,
+    "m00_dev04_registered_business_events": 0,
+    "m00_dev04_registered_test_events": 1,
+    "production_consumers": 0,
+    "full_repository_port_handler_scan": "NOT_RUN",
+    "real_m04_dependency_runtime": "NOT_IMPLEMENTED"
+  },
+  "prohibitions": [
+    "no product code",
+    "no production DDL",
+    "no production event registration",
+    "no real patient data",
+    "no external network inside M00 Inbox Handler",
+    "no M00-generated business aggregate version or sequence",
+    "no silent exactly-once claim",
+    "no unapproved consumer registration",
+    "no event payload PHI or report text"
+  ]
+}

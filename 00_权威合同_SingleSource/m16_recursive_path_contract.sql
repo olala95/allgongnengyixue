@@ -110,7 +110,7 @@ BEGIN
    RAISE EXCEPTION 'M16_DUPLICATE_RELATION_CODE';
  END IF;
 
- IF NOT fm_v14.m16_release_active(p_tenant_id,p_release_ref) THEN
+ IF NOT fm_v14.m16_release_queryable(p_tenant_id,p_release_ref) THEN
    RETURN jsonb_build_object(
      'status','WAIT_RELEASE','complete',false,
      'truncation_reason',NULL,'paths','[]'::jsonb

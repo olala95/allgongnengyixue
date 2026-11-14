@@ -1,0 +1,100 @@
+[
+  {
+    "pr": 2,
+    "head_sha": "7e8aad8796aa05c9e7a7d6ca6744069016e91f35",
+    "base": "main",
+    "changed_files": 150,
+    "selection": "selected scope; see local integration report"
+  },
+  {
+    "pr": 3,
+    "head_sha": "7722318f7f71d80d6e184d64a443c525b1755250",
+    "base": "main",
+    "changed_files": 32,
+    "selection": "research and workbook migrated via PR24; repaired workbook and scripts locally"
+  },
+  {
+    "pr": 9,
+    "head_sha": "e59d9c7f35ef5c9631f7567f4af00b5dfc83f7d1",
+    "base": "main",
+    "changed_files": 38,
+    "selection": "overview retained; GDEC implementation selected from PR23"
+  },
+  {
+    "pr": 16,
+    "head_sha": "ada43c77ff2cef7c5222c844f9066c49a5dc3a5d",
+    "base": "cleanup/20261105-singlesource-physical-consolidation",
+    "changed_files": 4,
+    "selection": "selected scope; see local integration report"
+  },
+  {
+    "pr": 17,
+    "head_sha": "8e683124f89e0360d65a73b2d3424db863117880",
+    "base": "main",
+    "changed_files": 135,
+    "selection": "selected scope; see local integration report"
+  },
+  {
+    "pr": 21,
+    "head_sha": "a9b28b4a4be39594fc104df8fef23c9910b11f52",
+    "base": "cleanup/20261105-singlesource-physical-consolidation",
+    "changed_files": 6,
+    "selection": "selected scope; see local integration report"
+  },
+  {
+    "pr": 22,
+    "head_sha": "b99cc55c70816368658de1d6ab0ec49e165a5894",
+    "base": "cleanup/20261105-singlesource-physical-consolidation",
+    "changed_files": 9,
+    "selection": "research overlaps PR24; retained unique navigation and task-mapping changes"
+  },
+  {
+    "pr": 23,
+    "head_sha": "e29b062da69309815ef320a12cee6723c3bd8818",
+    "base": "cleanup/20261105-singlesource-physical-consolidation",
+    "changed_files": 32,
+    "selection": "selected scope; see local integration report"
+  },
+  {
+    "pr": 24,
+    "head_sha": "294e1537d13677fe404940f13a726e7613ecadec",
+    "base": "cleanup/20261105-singlesource-physical-consolidation",
+    "changed_files": 18,
+    "selection": "selected scope; see local integration report"
+  },
+  {
+    "pr": 27,
+    "head_sha": "30a73ad60b8fb54057dd3fdc09fe3876e13c7ff6",
+    "base": "cleanup/20261105-singlesource-physical-consolidation",
+    "changed_files": 5,
+    "selection": "same-scope Outbox alternative; selected PR28"
+  },
+  {
+    "pr": 28,
+    "head_sha": "2809345fc4e911017ac29e464fee8c2567e274d0",
+    "base": "cleanup/20261105-singlesource-physical-consolidation",
+    "changed_files": 5,
+    "selection": "selected scope; see local integration report"
+  },
+  {
+    "pr": 30,
+    "head_sha": "7dd9c92a83acabc33aed352c4e6beeefad451e36",
+    "base": "fix/issue-26-minimal-outbox-checks",
+    "changed_files": 7,
+    "selection": "selected scope; see local integration report"
+  },
+  {
+    "pr": 32,
+    "head_sha": "4e4adc312f3f47362bb13af93f685f6d1b74f878",
+    "base": "cleanup/20261105-singlesource-physical-consolidation",
+    "changed_files": 7,
+    "selection": "selected scope; see local integration report"
+  },
+  {
+    "pr": 33,
+    "head_sha": "fd2eba4b11da7990916a7d813b30c59ef8071f8e",
+    "base": "cleanup/20261105-singlesource-physical-consolidation",
+    "changed_files": 6,
+    "selection": "selected scope; see local integration report"
+  }
+]

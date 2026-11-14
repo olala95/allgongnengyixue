@@ -1,0 +1,60 @@
+BEGIN
+DO
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+              set_config              |              set_config              |    set_config     |   set_config   |              set_config              | set_config | set_config |    set_config    |      set_config       |   set_config    
+--------------------------------------+--------------------------------------+-------------------+----------------+--------------------------------------+------------+------------+------------------+-----------------------+-----------------
+ 00000000-0000-4000-8000-000000000001 | 00000000-0000-4000-8000-000000000011 | synthetic-actor-a | SYNTHETIC_TEST | 00000000-0000-4000-8000-000000000033 | 1          | 1          | synthetic-policy | synthetic-eligibility | synthetic-trace
+(1 row)
+
+SET
+DO
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+DO
+SET
+DO
+SET
+DO
+              set_config              
+--------------------------------------
+ 00000000-0000-4000-8000-000000000002
+(1 row)
+
+DO
+              set_config              |              set_config              
+--------------------------------------+--------------------------------------
+ 00000000-0000-4000-8000-000000000001 | 00000000-0000-4000-8000-000000000022
+(1 row)
+
+DO
+              set_config              |    set_config     
+--------------------------------------+-------------------
+ 00000000-0000-4000-8000-000000000011 | synthetic-actor-b
+(1 row)
+
+DO
+    set_config     
+-------------------
+ synthetic-actor-a
+(1 row)
+
+SET
+ revoke_consent 
+----------------
+              2
+(1 row)
+
+DO
+SET
+DO
+SET
+DO
+ROLLBACK
+                                     result                                     
+--------------------------------------------------------------------------------
+ 16 synthetic PG16 assertions completed; concurrency/extensions remain separate
+(1 row)
+

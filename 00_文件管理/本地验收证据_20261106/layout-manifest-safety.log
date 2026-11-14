@@ -1,0 +1,2 @@
+STATIC_PASS: 51 manifest files, 25 SingleSource JSON files, 45 Python files, 8 SQL files, 716 indexed files, 765 local links
+No PG16 execution, full Git-history scan, ACL test or M17 four-role runtime test is implied.

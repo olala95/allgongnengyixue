@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-06",
+  "candidate_base_pr": 17,
+  "candidate_base_sha": "8e683124f89e0360d65a73b2d3424db863117880",
+  "local_engineering_validation": "PASS",
+  "main_merge_readiness": "HOLD",
+  "python_suites": {
+    "contracts": 627,
+    "gdec04_static_and_reference": 65,
+    "runtime_candidate": 29,
+    "synthetic_package_isolation": 9,
+    "p0_p1_pg16_and_reference": 97
+  },
+  "total_python_tests": 827,
+  "postgresql": {
+    "version": "16.15",
+    "environment": "DISPOSABLE_LOCAL_SYNTHETIC_ONLY",
+    "canonical_regression_scripts": 6,
+    "concurrency_groups": 3,
+    "gdec04_candidate_regression": "PASS"
+  },
+  "workbook": {
+    "static_checks": 38,
+    "static_status": "PASS_STATIC",
+    "wps_open_recalculate_save_close_reopen": "PASS",
+    "tasks": 43,
+    "ev_rows": 129,
+    "formulas": 248,
+    "owner_confirmed": 0,
+    "approval_status": "HOLD_OWNER_CR_APPROVAL"
+  },
+  "reference_900_node_judge": "PASS_SYNTHETIC_REFERENCE_ONLY",
+  "m16_active_gate_unchanged_from_pr17_base": true,
+  "m16_active_gate_matches_main": false,
+  "external_conditions": [
+    {
+      "condition": "Issue11 StageA2/full-history/remote refs and caches/actual separated identity ACL",
+      "status": "NOT_RUN"
+    },
+    {
+      "condition": "Actual four-role container isolation on dedicated infrastructure",
+      "status": "NOT_RUN_DOCKER_LINUX_ENGINE_UNAVAILABLE"
+    },
+    {
+      "condition": "GitHub hosted CI or dedicated Runner execution on final uploaded commit",
+      "status": "NOT_CONFIRMED"
+    },
+    {
+      "condition": "Required Owner/CR and independent professional signoffs",
+      "status": "NOT_APPROVED_UNCHANGED"
+    },
+    {
+      "condition": "Issue20 M16 gate decision and main baseline reconciliation",
+      "status": "CR_NOT_APPROVED"
+    }
+  ],
+  "limitations": "Local synthetic contracts and reference harnesses do not establish product runtime, official M17 registration, private Oracle ACL, clinical approval or production readiness."
+}

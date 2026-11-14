@@ -1,5 +1,7 @@
 # Judge真值隔离：Stage A / Stage A2复核记录 V1.0
 
+> **历史审计记录（2026-11-05至11-06快照）：** 本文的refs数量、分支/PR路径扫描和历史对象结论是对应日期的快照，不代表2026-11-07 PR #34整合后的最新远端历史审计。Stage A2全历史对象扫描、650项成员保全和获批Stage B仍未关闭；当前准入状态以[15号主线合并准入进展](15_主线合并准入进展_20261107.md)及[16号分支/PR全量复核](16_分支PR全量复核与工程补充_20261107.md)为准。不得把本记录的树级扫描等同于全历史对象清理。
+
 - 日期：2026-11-05
 - 仓库：olala95/allgongnengyixue
 - 状态：P0 OPEN / HOLD
@@ -40,8 +42,8 @@ Stage A直接路径检查通过，但导入归档的二进制分块仍然可达�
 
 | 卷 | 分块路径 | 数量 | 其中包含已知受限成员 |
 |---|---|---:|---:|
-| 03 | codex-import-03-000.bin 至 codex-import-03-007.bin | 8 | 6 |
-| 05 | codex-import-05-000.bin 至 codex-import-05-008.bin | 9 | 1 |
+| 03 | JUDGE_PRIVATE_SOURCE_07 至 JUDGE_PRIVATE_SOURCE_08 | 8 | 6 |
+| 05 | JUDGE_PRIVATE_SOURCE_09 至 JUDGE_PRIVATE_SOURCE_10 | 9 | 1 |
 | 合计 | — | 17 | 7 |
 
 这17个分块对象在原始镜像全部引用、已核对的远端main历史、Stage A镜像全部引用及其main历史中均可达。虽然7条受限路径和已知Blob已从Stage A普通Git文件历史中移除，但仍可通过这些归档分块重建，因此Stage A不能判定为历史清理PASS。

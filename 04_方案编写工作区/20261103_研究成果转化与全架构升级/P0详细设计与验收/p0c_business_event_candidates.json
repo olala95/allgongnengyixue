@@ -1,0 +1,581 @@
+{
+  "schema_version": "candidate-inventory-v0.1",
+  "decision_id": "P0C-BUSINESS-EVENT-CATALOG-CANDIDATE-01",
+  "status": "PROPOSED_NOT_REGISTERED",
+  "scope": "Candidate source-owned business event inventory derived from P0-C section 4. Not an approved DEV04 event catalog and not a production allowlist.",
+  "envelope_ref": "M00 DEV04 event-envelope.schema.json (candidate; M00-DEC-04 pending)",
+  "event_count": 15,
+  "events": [
+    {
+      "event_type": "m01.authorization.barrier_raised",
+      "source_owner": "M01/AUTH04",
+      "authority_source": "m01_authorization_barriers; cancellation_signals",
+      "payload_fields": [
+        {
+          "name": "subject_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "authorization_epoch",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "barrier_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "scope_fingerprint",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "effective_at",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m01.consent.revoked",
+      "source_owner": "M01/AUTH03/AUTH04",
+      "authority_source": "m01_consents; revocation propagation",
+      "payload_fields": [
+        {
+          "name": "consent_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "consent_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "authorization_epoch",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "purpose_scope",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m01.authorization.scope_changed",
+      "source_owner": "M01/AUTH02/AUTH03",
+      "authority_source": "relationship; eligibility; policy; scope changes",
+      "payload_fields": [
+        {
+          "name": "source_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "source_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "authorization_epoch",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "scope_fingerprint",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m02.fact.lifecycle_changed",
+      "source_owner": "M02/FACT01/FACT02",
+      "authority_source": "m02_fact_lifecycle_events; fact_heads",
+      "payload_fields": [
+        {
+          "name": "fact_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "fact_version_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "lifecycle_action",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "decision_eligible",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "source_hash",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m02.fact.conflict_changed",
+      "source_owner": "M02/FACT04",
+      "authority_source": "conflict_tickets; conflict_members; conflict_decisions",
+      "payload_fields": [
+        {
+          "name": "conflict_ticket_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "ticket_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "state",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "affected_fact_refs",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m08.rule.release_published",
+      "source_owner": "M08",
+      "authority_source": "m08_rule_releases; seals",
+      "payload_fields": [
+        {
+          "name": "release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "manifest_hash",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "release_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m08.rule.release_revoked",
+      "source_owner": "M08",
+      "authority_source": "m08_release_revocations",
+      "payload_fields": [
+        {
+          "name": "release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "revocation_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "rule_high_watermark",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m16.knowledge.release_published",
+      "source_owner": "M16",
+      "authority_source": "m16_knowledge_releases; release_seals",
+      "payload_fields": [
+        {
+          "name": "knowledge_release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "graph_release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "manifest_hash",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m16.knowledge.release_revoked",
+      "source_owner": "M16",
+      "authority_source": "m16_release_revocations",
+      "payload_fields": [
+        {
+          "name": "release_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "revocation_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "source_refs",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m16.evidence.source_withdrawn",
+      "source_owner": "M16",
+      "authority_source": "evidence_sources; curation; revocation",
+      "payload_fields": [
+        {
+          "name": "source_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "source_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "affected_release_refs",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m17.credential.revoked",
+      "source_owner": "M17",
+      "authority_source": "m17_credential_revocations",
+      "payload_fields": [
+        {
+          "name": "credential_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "credential_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "scope",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "effective_at",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m17.review_decision.revoked",
+      "source_owner": "M17",
+      "authority_source": "m17_decision_revocations",
+      "payload_fields": [
+        {
+          "name": "decision_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "decision_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "plan_version_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "revocation_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m05.server.paused",
+      "source_owner": "M05",
+      "authority_source": "Server Registry manifest",
+      "payload_fields": [
+        {
+          "name": "server_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "server_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "reason_code",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "effective_at",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m05.tool_binding.revoked",
+      "source_owner": "M05",
+      "authority_source": "ToolBinding manifest",
+      "payload_fields": [
+        {
+          "name": "tool_binding_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "binding_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "revocation_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    },
+    {
+      "event_type": "m04.capability.release_changed",
+      "source_owner": "M04 Registry Owner",
+      "authority_source": "Domain/Analysis Capability manifest",
+      "payload_fields": [
+        {
+          "name": "capability_ref",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "capability_version",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "release_hash",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        },
+        {
+          "name": "status",
+          "type_hint": "OWNER_TO_CONFIRM",
+          "classification": "OPAQUE_REF_VERSION_HASH_OR_CONTROL_METADATA"
+        }
+      ],
+      "payload_schema_ref": null,
+      "schema_version": null,
+      "consumer_candidates": [],
+      "consumer_inventory_status": "NOT_SCANNED",
+      "event_approval_status": "PENDING_CR",
+      "execution_status": "NOT_RUN",
+      "source_transactional_outbox_required": true,
+      "handler_external_network_allowed": false,
+      "real_user_required": false,
+      "note": "Payload types, consumer list, ordering, idempotency and exact schema must be approved by the source Owner and M00 DEV04; no PHI, full report, medication text, Prompt or credentials."
+    }
+  ],
+  "approval": {
+    "status": "PENDING_SOURCE_OWNER_AND_M00_CR",
+    "owner_signatures": [],
+    "required_approvers": [
+      "each source module Owner",
+      "M00 DEV04 Owner",
+      "all registered consumer Owners",
+      "M17/QA",
+      "Security/Privacy"
+    ]
+  },
+  "global_rules": {
+    "event_payload_must_exclude": [
+      "PHI",
+      "patient name",
+      "phone number",
+      "full health report",
+      "diagnosis narrative",
+      "full medication text",
+      "full Prompt",
+      "access token",
+      "credential secret"
+    ],
+    "source_change_and_outbox_same_transaction": true,
+    "consumer_idempotency_key": "consumer_name + event_id",
+    "enforce_aggregate_version_and_sequence": true,
+    "handler_may_call_external_network": false,
+    "unknown_schema_or_untrusted_source": "BLOCKED_OR_DLQ",
+    "event_notification_is_not_authoritative_state": "always reread source Owner Port before safety-critical action",
+    "event_version_ordering": "only compare within the same source aggregate and version domain"
+  },
+  "runtime_status": {
+    "registered_in_dev04": false,
+    "pg16_not_run": true,
+    "consumer_e2e_not_run": true
+  }
+}

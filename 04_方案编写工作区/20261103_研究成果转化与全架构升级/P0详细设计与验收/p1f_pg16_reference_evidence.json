@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "P1F-PG16-REFERENCE-EVIDENCE",
+  "status": "REFERENCE_PASS_NOT_OFFICIAL_M17_ACCEPTANCE",
+  "run_id": 41819684377,
+  "run_url": "https://github.com/olala95/allgongnengyixue/actions/runs/41819684377",
+  "postgres_version": "16.15",
+  "tests_passed": 6,
+  "tests_failed": 0,
+  "synthetic_only": true,
+  "real_user_data_used": false,
+  "official_m17_registry_modified": false,
+  "official_scenario_status_changed": false,
+  "scenario_crosswalk": [
+    {
+      "scenario_id": "P1F-PHR-013",
+      "reference_status": "REFERENCE_PASS",
+      "covered_assertions": [
+        "authorized subject reads only own facts",
+        "cross-subject and cross-tenant query returns zero rows"
+      ],
+      "uncovered_official_requirements": [
+        "actual M02 Owner ReadPort",
+        "formal AUTH03/AUTH04 approved principal mapping",
+        "M17 official scenario registration"
+      ]
+    },
+    {
+      "scenario_id": "P1F-PHR-014",
+      "reference_status": "REFERENCE_PASS",
+      "covered_assertions": [
+        "database session_user binds principal context",
+        "read-port role cannot write facts",
+        "read-port role cannot read principal map"
+      ],
+      "uncovered_official_requirements": [
+        "production identity provider integration",
+        "formal Owner/CR approval",
+        "M17 official scenario registration"
+      ]
+    },
+    {
+      "scenario_id": "P1F-PHR-015",
+      "reference_status": "REFERENCE_PASS",
+      "covered_assertions": [
+        "unmapped principal denied",
+        "stale epoch principal denied",
+        "epoch advance blocks next read",
+        "last-sink context check denies after revocation"
+      ],
+      "uncovered_official_requirements": [
+        "real AUTH03/AUTH04 event/ACK propagation",
+        "actual M05 last-sink integration",
+        "race/failure/replay testing with approved Owners",
+        "M17 official scenario registration"
+      ]
+    }
+  ],
+  "test_cases": [
+    "test_authorized_subject_reads_only_own_synthetic_facts",
+    "test_cross_subject_and_cross_tenant_queries_return_zero_rows",
+    "test_unmapped_and_stale_epoch_principals_fail_closed",
+    "test_epoch_barrier_revocation_blocks_next_read_and_last_sink_check",
+    "test_synthetic_read_port_role_cannot_write_or_read_principal_map",
+    "test_principal_context_is_bound_to_database_session_user"
+  ],
+  "verdict_rule": "Do not convert REFERENCE_PASS into official P1-F scenario PASS. Official status remains NOT_RUN until real Owner Ports, AUTH03/AUTH04 CR, and M17 registration/evaluation are approved."
+}

@@ -309,24 +309,24 @@ class DeepPatches(unittest.TestCase):
         for name in ('TelemetryBatch','TelemetryAggregateProposal','LongitudinalChangeRequest','DeliveryEligibilityRequest','NextBestInvestigationOrder','AdherenceBarrierAssessment','L1PromptBudget','SBARReviewCard','ReviewRoutingRequest'):
             self.assertIn(name,schema['$defs'])
 
-    def test_all_docx_text_including_fourth_table_column_matches_markdown(self):
-        import re,zipfile,xml.etree.ElementTree as ET
-        root=Path(__file__).resolve().parents[1]
-        stems=['01_项目总控与唯一架构基线裁决清单_V1.4候选版','02_M02健康事实双时态主库与假设物理分表工程规格_V1.2候选版','03_M04复杂度三级路由与核心自主运行PEV架构设计_V1.2候选版']
-        normalize=lambda x:re.sub(r'\s+','',x).replace('`','').replace('**','')
-        for stem in stems:
-            parts=[]
-            for line in (root/(stem+'.md')).read_text(encoding='utf-8').splitlines():
-                line=re.sub(r'^#{1,6} +','',line)
-                line=re.sub(r'\[([^]]+)\]\([^)]+\)',r'\1',line)
-                if line.startswith('|'):
-                    cells=[x.strip() for x in line.strip('|').split('|')]
-                    if all(re.fullmatch(r':?-+:?',x) for x in cells):continue
-                    line=''.join(cells)
-                parts.append(line)
-            with zipfile.ZipFile(root/(stem+'.docx')) as z:body=ET.fromstring(z.read('word/document.xml'))
-            text=''.join(x.text or '' for x in body.iter('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t'))
-            self.assertEqual(normalize(''.join(parts)),normalize(text),stem)
+    def test_archived_docx_snapshots_and_current_markdown_are_preserved(self):
+        import hashlib, zipfile, xml.etree.ElementTree as ET
+        root=Path(__file__).resolve().parents[3]
+        snapshots=root/'90_归档与历史/20261102_交付包_DOCX快照'
+        sources=[
+            ('01_项目总控与唯一架构基线裁决清单_V1.4候选版', '01_项目总控'),
+            ('02_M02健康事实双时态主库与假设物理分表工程规格_V1.2候选版', '03_模块方案/M02_健康事实与HFG'),
+            ('03_M04复杂度三级路由与核心自主运行PEV架构设计_V1.2候选版', '03_模块方案/M04_动态决策与领域能力'),
+        ]
+        # DOCX is frozen historical evidence. Current candidate Markdown evolves.
+        expected={'01_项目总控与唯一架构基线裁决清单_V1.4候选版': '954b9ce396ab9dab99b6cc1e66d0224fd9e13ceba1d5b6f52afa1726566bc9ff', '02_M02健康事实双时态主库与假设物理分表工程规格_V1.2候选版': 'd3cb294e343e56686b1b09dfb6552e7f4cec9e66d2b152f9f398a56205e223e5', '03_M04复杂度三级路由与核心自主运行PEV架构设计_V1.2候选版': '4b7ab53be1d8b097a0f874a18ad49ba1259655630cdad600c6494f9e4baba76d'}
+        for stem, directory in sources:
+            source=snapshots/(stem+'.docx')
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), expected[stem])
+            with zipfile.ZipFile(source) as archive:
+                body=ET.fromstring(archive.read('word/document.xml'))
+            self.assertTrue(list(body.iter('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t')))
+            self.assertTrue((root/directory/(stem+'.md')).is_file())
 
 
 if __name__=='__main__':unittest.main(verbosity=2)

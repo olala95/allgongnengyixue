@@ -29,6 +29,11 @@ V1.2 Markdown是当前唯一持续维护的M02升级规格正文。对应DOCX排
 在CR/Owner批准、隔离数据库、真实PG16回归、RLS/并发/撤权验证及独立审查完成前，不得把候选SQL应用到现有业务数据库。合成Python检查、静态SQL检查和文件完整性校验不能替代真实PG16验收。
 
 
-## 2026-11-05工程补充状态
+## 2026-11-10 主规格第16节对账（仅同步现有状态）
 
-主规格第16节补齐SampleGroup/PanelGroup边界、样本身份与结果HMAC、规则版本锁、密钥轮换、重复/更正/冲突判定、SQL触发器合同及SG-001至SG-022验收。当前仍为候选设计；SampleGroup DDL尚未进入core_contracts.sql，KMS适配和PG16并发验收均为NOT_RUN，CR/Owner签核未完成。
+- **当前候选定义：** M02 V1.2 Markdown第16节已按R03-CR-01（Issue #18）统一采用 `ObservationGroup` / `ObservationGroupMember` 作为观察来源组与事实版本关系的候选命名；不再并行建设此前第16节拟议的 `SampleGroup` 物理主表和重复指纹账本。旧版SampleGroup设计仅作为历史候选追溯，不得再被当成当前实施合同。
+- **与PanelGroup的边界：** `PanelGroup`表示复合面板/动态曲线；`ObservationGroup`表示可核验的标本或采集事件等观察来源。重复报告、OCR重跑、同一标本多指标不得增加已验证组数；无法核验来源身份时保持 `UNVERIFIED`，不得据此放行M04的HIGH。
+- **当前机器合同事实（PR #34候选）：** 根级SingleSource的 `core_contracts.sql` 中 `m02_health_facts.source_context_kind` 已存在，默认 `UNKNOWN` 且带受控枚举CHECK；`core_schemas.py` 的 `FactVersion`、`core_contracts.schema.json`及字段Crosswalk均已对齐。这是Issue #18首个原子批次的**开发候选实现**，不是ObservationGroup已建表，也不是来源身份已核验。`source_context_ref`仍为OpaqueValue；现有SQL未因新增kind字段就具备 `m02_observation_groups`/Member、受控HMAC、规则版本锁或M04/M17受限读取Port。
+- **审批与验证分层：** [Issue #18](https://github.com/olala95/allgongnengyixue/issues/18)已由临时M02/M04/M17 Owner对DEC-18-01/02/03作 `PARTIAL_OWNER_APPROVED`（部分为带条件批准），并单独批准 `source_context_kind` 首批进入开发候选；**R03-CR-01整体仍OPEN、未获完整跨Owner实施授权**。ObserverGroup/Member、KMS/密钥轮换、DB/M00/Security/Privacy、HIGH重算及相关独立Judge/PG16仍保留阻断。本轮不得把该批准扩大解释为生产许可或所有新表的授权。旧SG-001至SG-022为SampleGroup历史验收目录，当前分组候选依第16.8节OGR-01至OGR-13及新获批测试审阅。
+
+**分支区别：** [PR #30](https://github.com/olala95/allgongnengyixue/pull/30)是首批source_context_kind独立Draft，但其base来自另一条Issue #26旧修复线；[PR #28](https://github.com/olala95/allgongnengyixue/pull/28)是已获准的Issue #26独立最小补丁。PR #34已经含有source_context_kind候选字段，不得因为PR标题不同而重复合并或让旧SQL覆盖现行SingleSource。上述批准、实现与验收状态必须分别追踪。

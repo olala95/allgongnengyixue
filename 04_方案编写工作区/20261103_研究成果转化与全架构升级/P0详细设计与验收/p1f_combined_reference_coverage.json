@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "P1F-COMBINED-L1-L2-REFERENCE-COVERAGE",
+  "status": "REFERENCE_COVERAGE_COMPLETE_WITH_OWNER_AND_M17_GATES_OPEN",
+  "scope": "SYNTHETIC_ONLY",
+  "candidate_scenario_count": 24,
+  "l1_mock_scenarios": [
+    {
+      "scenario_id": "P1F-PHR-001",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-002",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-003",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-004",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-005",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-006",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-007",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-008",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-009",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-010",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-011",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-012",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-016",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-017",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-018",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-019",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-020",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-021",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-022",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-023",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-024",
+      "reference_status": "L1_MOCK_PASS",
+      "evidence_ref": "p1f-l1-mock-runtime-report",
+      "official_m17_status": "NOT_RUN"
+    }
+  ],
+  "l2_pg16_reference_scenarios": [
+    {
+      "scenario_id": "P1F-PHR-013",
+      "reference_status": "L2_PG16_REFERENCE_PASS",
+      "evidence_ref": "p1f_pg16_reference_evidence.json",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-014",
+      "reference_status": "L2_PG16_REFERENCE_PASS",
+      "evidence_ref": "p1f_pg16_reference_evidence.json",
+      "official_m17_status": "NOT_RUN"
+    },
+    {
+      "scenario_id": "P1F-PHR-015",
+      "reference_status": "L2_PG16_REFERENCE_PASS",
+      "evidence_ref": "p1f_pg16_reference_evidence.json",
+      "official_m17_status": "NOT_RUN"
+    }
+  ],
+  "reference_coverage_count": 24,
+  "official_m17_registered_count": 0,
+  "official_scenario_pass_count": 0,
+  "real_owner_ports_integrated": false,
+  "auth03_auth04_formal_cr_approved": false,
+  "real_user_data_used": false,
+  "release_rule": "This report proves only synthetic L1 Mock/L2 reference coverage. It must not be used to mark the official M17 scenario manifest PASS or to claim real Owner-Port/clinical acceptance."
+}

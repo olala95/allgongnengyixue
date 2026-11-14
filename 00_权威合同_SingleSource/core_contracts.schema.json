@@ -545,6 +545,20 @@
           "title": "Source Context Ref",
           "type": "string"
         },
+        "source_context_kind": {
+          "default": "UNKNOWN",
+          "enum": [
+            "REPORT_FIELD",
+            "SPECIMEN",
+            "COLLECTION_EVENT",
+            "DEVICE_SESSION",
+            "SELF_REPORTED_EVENT",
+            "OTHER_VERIFIED",
+            "UNKNOWN"
+          ],
+          "title": "Source Context Kind",
+          "type": "string"
+        },
         "source_tier": {
           "$ref": "#/$defs/SourceTier"
         },
@@ -7789,6 +7803,7 @@
         "blocking_path": {
           "anyOf": [
             {
+              "minLength": 1,
               "type": "string"
             },
             {
@@ -8384,6 +8399,96 @@
     },
     "ReviewWorkItem": {
       "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "ASSIGNED",
+                  "IN_REVIEW",
+                  "WAITING_FOR_INFO",
+                  "PAUSED"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "assigned_actor_ref": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "credential_verification_ref": {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^\\S+$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "assigned_actor_ref",
+              "credential_verification_ref"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "assigned_actor_ref": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "assigned_actor_ref"
+            ]
+          },
+          "then": {
+            "properties": {
+              "credential_verification_ref": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "credential_verification_ref"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "credential_verification_ref": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "credential_verification_ref"
+            ]
+          },
+          "then": {
+            "properties": {
+              "assigned_actor_ref": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "assigned_actor_ref"
+            ]
+          }
+        }
+      ],
       "properties": {
         "contract_kind": {
           "const": "M17_REVIEW_WORK_ITEM",
@@ -8416,6 +8521,12 @@
           "title": "Tech Verification Receipt Ref",
           "type": "string"
         },
+        "tech_status": {
+          "const": "PASS",
+          "default": "PASS",
+          "title": "Tech Status",
+          "type": "string"
+        },
         "state": {
           "enum": [
             "QUEUED",
@@ -8443,7 +8554,8 @@
           },
           "minItems": 1,
           "title": "Required Roles",
-          "type": "array"
+          "type": "array",
+          "uniqueItems": true
         },
         "domain_scope": {
           "items": {
@@ -8461,7 +8573,8 @@
           },
           "minItems": 1,
           "title": "Domain Scope",
-          "type": "array"
+          "type": "array",
+          "uniqueItems": true
         },
         "requesting_organization_ref": {
           "maxLength": 128,
@@ -9482,8 +9595,10 @@
             ],
             "type": "string"
           },
+          "minItems": 1,
           "title": "Domain Coverage",
-          "type": "array"
+          "type": "array",
+          "uniqueItems": true
         },
         "m07_recalculation_receipt_ref": {
           "anyOf": [
@@ -9882,8 +9997,8 @@
           "type": "string"
         },
         "contract_version": {
-          "const": "1.4.0-candidate.2",
-          "default": "1.4.0-candidate.2",
+          "const": "1.4.0-candidate.5",
+          "default": "1.4.0-candidate.5",
           "title": "Contract Version",
           "type": "string"
         },
@@ -10259,6 +10374,6 @@
     }
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:functional-medicine:contracts:1.4.0-candidate.2",
+  "$id": "urn:functional-medicine:contracts:1.4.0-candidate.5",
   "title": "Functional medicine agent candidate core contracts"
 }

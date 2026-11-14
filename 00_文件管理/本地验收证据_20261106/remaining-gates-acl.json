@@ -1,0 +1,17 @@
+{
+  "repository": "olala95/allgongnengyixue-judge-private",
+  "probe": "REPOSITORY_PERMISSION_METADATA_ONLY",
+  "expected_codex": "DENY",
+  "observed_permissions": {
+    "admin": true,
+    "maintain": true,
+    "push": true,
+    "triage": true,
+    "pull": true
+  },
+  "result": "FAIL_EXCESS_PRIVILEGE",
+  "private_payload_read": false,
+  "judge_runner_read_only": "NOT_RUN",
+  "business_agent_deny": "NOT_RUN",
+  "scenario_controller_oracle_deny": "NOT_RUN"
+}

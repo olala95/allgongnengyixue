@@ -1,0 +1,71 @@
+name: M16 CR19 CR20 Synthetic Candidate Validation
+
+on:
+  pull_request:
+    paths:
+      - "04_方案编写工作区/20261107_M16门禁与哈希候选/**"
+      - "00_权威合同_SingleSource/**"
+      - ".github/workflows/m16-cr-candidate.yml"
+      - ".github/runner/**"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  candidate-pg16:
+    name: M16 ${{ matrix.suite }} real PG16 candidate
+    runs-on: ${{ fromJSON((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/local-main-readiness-20261106' && github.event.pull_request.user.login == github.repository_owner) && '["self-hosted","Linux","X64","fm-ci"]' || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [cr19, cr20]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: m16-ci-ephemeral-only
+          POSTGRES_DB: fm_v14_synthetic_m16cr20_ci
+        ports: ["5432/tcp"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fm_v14_synthetic_m16cr20_ci"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up hosted Python
+        if: runner.environment != 'self-hosted'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install hosted candidate test dependencies
+        if: runner.environment != 'self-hosted'
+        run: python -m pip install --disable-pip-version-check "psycopg[binary]==3.3.8" "pydantic==2.14.1"
+      - name: Verify test runtime dependencies
+        run: python -c "import sys,psycopg,pydantic; print(sys.version); print(psycopg.__version__); print(pydantic.__version__)"
+      - name: Run real synthetic PostgreSQL candidate validation
+        env:
+          M16_CR20_DATABASE_URL: postgresql://postgres:m16-ci-ephemeral-only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/fm_v14_synthetic_m16cr20_ci
+          M16_CR20_EVIDENCE: m16-candidate-evidence/cr20.json
+          M16_CR19_EVIDENCE: m16-candidate-evidence/cr19.json
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          mkdir -p m16-candidate-evidence
+          git rev-parse HEAD > m16-candidate-evidence/commit-sha.txt
+          python -B "04_方案编写工作区/20261107_M16门禁与哈希候选/test_${{ matrix.suite }}_pg16_candidate.py" \
+            2>&1 | tee m16-candidate-evidence/tests.log
+      - name: Preserve candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m16-${{ matrix.suite }}-pg16-candidate-${{ github.run_id }}
+          path: m16-candidate-evidence/
+          if-no-files-found: error
+          retention-days: 14

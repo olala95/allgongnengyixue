@@ -1,10 +1,17 @@
 {
   "baseline_release_ref": "ARCH-20261102-V1.4-CANDIDATE",
-  "contract_version": "1.4.0-candidate.2",
+  "contract_version": "1.4.0-candidate.5",
   "status": "PROPOSED_NOT_APPROVED",
   "sources": {
     "CR-FACT01-032": "OPEN_NOT_APPROVED",
-    "CR-M01-033": "OPEN_NOT_APPROVED"
+    "CR-M01-033": "OPEN_NOT_APPROVED",
+    "M04-CR-06": "OPEN_NOT_APPROVED",
+    "M00-DEV05-ADR-01": "OPEN_NOT_APPROVED",
+    "M01-AUTH03-COMPAT-01": "BLOCKED_BASELINE",
+    "P0-A-04-DEC-01": "OPEN_NOT_APPROVED",
+    "P0-A-05-DEC-01": "OPEN_NOT_APPROVED",
+    "M16-RETRIEVAL-ADR-01": "OPEN_NOT_APPROVED",
+    "P0-A-01-DEC-01": "PROPOSED_NOT_APPROVED"
   },
   "models": [
     "AccountRef",
@@ -107,19 +114,44 @@
   "sql_scope": "new fm_v14_synthetic_* DB and fm_v14 schema only",
   "files": [
     {
+      "path": "M16-RETRIEVAL-ADR-01_唯一检索扩展入口裁决提案_V1.0.md",
+      "bytes": 1155,
+      "sha256": "5cb4668c5abe5eb1a8cb2c27a9034320511d1cd441f89e92381eefcd13e20b5b"
+    },
+    {
+      "path": "README_契约使用与隔离运行.md",
+      "bytes": 6756,
+      "sha256": "6937ba8aaef761ebad52e1dde2c1e3f34397a96fb99b4b36ef3c55400dd793c2"
+    },
+    {
+      "path": "consent_compatibility_decision.json",
+      "bytes": 2287,
+      "sha256": "de2a829538e309465d405078fa89a9ca9653a610760db1d9087865d5eb38a840"
+    },
+    {
       "path": "core_contracts.schema.json",
-      "bytes": 273042,
-      "sha256": "0002e28f20841b1baedeca8466a56741cb749514699422b71add752369bb971a"
+      "bytes": 265572,
+      "sha256": "4db382b26f28a6f70876f78b620a7829b34e25ff7f6304b05716804e78dc3b29"
     },
     {
       "path": "core_contracts.sql",
-      "bytes": 169220,
-      "sha256": "0137940e78c7a312f307987516e72a4d720d41d1da271c6fdde07323e744564a"
+      "bytes": 172279,
+      "sha256": "6b645807a79eed6fcd535b15fa6575de48d8331e6bfac3a7e2226d575850e2e2"
     },
     {
       "path": "core_schemas.py",
-      "bytes": 89464,
-      "sha256": "61df99f0280655c14437546bb41e52e48e6d9ff3b42e7c3769077ec821c75d91"
+      "bytes": 89618,
+      "sha256": "1c60a1c24e478ac1548e5e07351f295a04f2b73d188e173f8f95082eeccba001"
+    },
+    {
+      "path": "cr032_object_ownership_decision.json",
+      "bytes": 2336,
+      "sha256": "b02e28fa6675eff5d053cc5affb48727dcc50fc60108c2ed54a7f24db3fb9e7f"
+    },
+    {
+      "path": "cr033_reconciliation.json",
+      "bytes": 11125,
+      "sha256": "99ba3b4db5a251638e665bb3713895b04f273f1c27e252f0d381411dd47cc07a"
     },
     {
       "path": "deep_patch_extensions.fragment.sql",
@@ -128,8 +160,8 @@
     },
     {
       "path": "deep_patch_field_crosswalk.json",
-      "bytes": 2291,
-      "sha256": "bb6e8dd6a22875d9c0e1105475e9bc32b9671a0c4333d4684851c79197ffab0b"
+      "bytes": 2342,
+      "sha256": "03e1f215821dd893bad1941fe1ba4a2e56b3ffa10804d98a8f10b254e5b72806"
     },
     {
       "path": "deep_patch_models.py",
@@ -140,6 +172,16 @@
       "path": "deep_patch_reference.py",
       "bytes": 11260,
       "sha256": "86bd978d446cf74cfce33cb9b5837959c160eb1bbd2b84daab2e68e7cb42fc88"
+    },
+    {
+      "path": "domain_capability_composition_decision.json",
+      "bytes": 1772,
+      "sha256": "45e7f6084f8dc170973e1d483917fedd2d4a1f947d65e55dfdefcb2e5e9ba946"
+    },
+    {
+      "path": "domain_capability_contract.schema.json",
+      "bytes": 5324,
+      "sha256": "bbfea3919b910317cc3c2e40e9a569a6f0c522416b93323590a0bc43945364d3"
     },
     {
       "path": "f01_v14_state_mapping.json",
@@ -153,13 +195,33 @@
     },
     {
       "path": "identity_field_crosswalk.json",
-      "bytes": 5755,
-      "sha256": "4cdc56f33822190e70bc9e6185e9dedbe29ca0da6b8d9c57dd0742cfc76ee346"
+      "bytes": 17086,
+      "sha256": "6aae21bd2786301f70fe84747f484b63926d07ba5ba701240f269ae5e694a0d0"
+    },
+    {
+      "path": "m00_dev05_worker_decision.json",
+      "bytes": 2204,
+      "sha256": "f4cd7a9c9f80938e0834cf42da4fda411189a674fe730f14fd77e459a0a246c5"
+    },
+    {
+      "path": "m00_dev05_worker_extensions.sql",
+      "bytes": 8202,
+      "sha256": "2a40cdf237a3c46644c44c93a26ca8b3ce1529d7f956897a351229b7d3f89e9e"
     },
     {
       "path": "m03_projection_field_map.json",
       "bytes": 4262,
       "sha256": "e06d1af4b04d7657f3ec03e17902860685080e1f8777d04433798bf59330f6cc"
+    },
+    {
+      "path": "m04_cr06_decision.json",
+      "bytes": 3478,
+      "sha256": "09eef5e86372bea8c64547e01e188ed3b44c95cb5b04313acedac58fa3854dfc"
+    },
+    {
+      "path": "m04_runtime_extensions.sql",
+      "bytes": 11621,
+      "sha256": "928629c826c1fee1c623b89d011275efecf0644c477ed54fd5a27171d7becdf2"
     },
     {
       "path": "m07_m09_m11_m17_reference.py",
@@ -182,19 +244,29 @@
       "sha256": "91bbd275424af0b7b902b43c4dfc1775d49713ae9a6340ec501e0cfcbf38e5ed"
     },
     {
+      "path": "m16_legacy_object_lifecycle_decision.json",
+      "bytes": 1750,
+      "sha256": "bb216ea5063bc09716bf54d26f584c5672a7b4a9eac2090dd224142aeacbff31"
+    },
+    {
       "path": "m16_m03_reference.py",
       "bytes": 16056,
       "sha256": "fef67e89b8ce5d22aa549c3aaa64bfa4992b5ee00ca847b505780401e8237890"
     },
     {
       "path": "m16_recursive_path_contract.sql",
-      "bytes": 10251,
-      "sha256": "3b37ead77949bcae4b141d9d759c6a00263dc0fdd936366a9b38655c62edcfbd"
+      "bytes": 10254,
+      "sha256": "34de7e8cf5fba9120aeaa8c739d2df7fc06a22c58e691995b9dac59260db38a0"
     },
     {
       "path": "m16_retrieval_extensions.sql",
       "bytes": 4607,
       "sha256": "7e658364f59bf6ef047f364b800bc527439333cc9b1b284cbbe8deb5fa9528d9"
+    },
+    {
+      "path": "m16_retrieval_owner_decision.json",
+      "bytes": 1258,
+      "sha256": "aad448b6dc73e4ba95e16577fc27bbc044cecdad72841c28b624b22aeefe2149"
     },
     {
       "path": "m16_synthetic_pathway_seed.json",
@@ -203,8 +275,23 @@
     },
     {
       "path": "ownership_registry.json",
-      "bytes": 38595,
-      "sha256": "ae4d92a415f97b949de08f28d61b1021cf51d99f70dbdd56bd688eacdad6f5b9"
+      "bytes": 52533,
+      "sha256": "24464d0dbd0a880d18cce8bfd7c023faf55f8bb742d83c040bea0d878f08183e"
+    },
+    {
+      "path": "p0a_change_impact_map.json",
+      "bytes": 12847,
+      "sha256": "bd06cf8f0fddcd66e9821d1be6ca10d463dbac9f4e456c36ca6f11729411b3fb"
+    },
+    {
+      "path": "p0a_global_contract_crosswalk.json",
+      "bytes": 688397,
+      "sha256": "725d1a64c90247d2c75d00ae669066b014fd7b73dd909986545d5c51a57e5337"
+    },
+    {
+      "path": "partition_ownership_inheritance.json",
+      "bytes": 1733,
+      "sha256": "406516068144466b5c4dfdbd6dc028bedcc2fff40b1527f5db10e115ba133335"
     },
     {
       "path": "policy_candidates.json",
@@ -212,24 +299,74 @@
       "sha256": "5a41e9c92f43a3d989f254abb5149eb3d1189f85637847299d0ab03a5c0c5d9d"
     },
     {
-      "path": "README_契约使用与隔离运行.md",
-      "bytes": 6756,
-      "sha256": "6937ba8aaef761ebad52e1dde2c1e3f34397a96fb99b4b36ef3c55400dd793c2"
+      "path": "projection_writer_decision.json",
+      "bytes": 14486,
+      "sha256": "00e5d6dd82e9de6932a993ae7a7b7ced2bae53f7a743281014eb8632beea976f"
     },
     {
       "path": "requirements-candidate.txt",
-      "bytes": 18,
-      "sha256": "57996aa5148e218646a38d798e6d36adb9cc4d4d162a3efc652bb08318245643"
+      "bytes": 55,
+      "sha256": "24c24d6a4ac00bff0ab1777c69029ec99284390b7f35303225ceeea35c45e2ef"
     },
     {
       "path": "retrieval_extensions.sql",
-      "bytes": 2327,
-      "sha256": "35d552ed032f5aac5409f58cd5edc03d3818b9493f6f9b76fd87fbdb90d1eb9d"
+      "bytes": 481,
+      "sha256": "413e275f135cffbe511e93a3eae9c9683b71e525459e5bd028a34a0dafb2a413"
+    },
+    {
+      "path": "runtime_candidate/README.md",
+      "bytes": 6754,
+      "sha256": "a96685c4e69330d894e2c076f0585eecc516486a65d612b3876fec5fc96d1baf"
+    },
+    {
+      "path": "runtime_candidate/__init__.py",
+      "bytes": 87,
+      "sha256": "1876ddd7646f92f3014111a56290cd0bbb068dab14bbf8ec46e252ff151f94c0"
+    },
+    {
+      "path": "runtime_candidate/m04_dependency_manager.py",
+      "bytes": 23249,
+      "sha256": "fd2c1aef4817f0501c64b1d8b2051e0289895770806c608f4025b5be0957c46d"
+    },
+    {
+      "path": "runtime_candidate/owner_port_bindings.candidate.json",
+      "bytes": 1475,
+      "sha256": "810ed0732b70b9c5cf12a880e69f149bf407a75cc5f8c71cda944b6c1d31568b"
+    },
+    {
+      "path": "runtime_candidate/owner_ports.py",
+      "bytes": 12077,
+      "sha256": "2dde877bd17891f7872abb206a99194a30ddd12b5eb80b9ded50c08da49ef5d8"
+    },
+    {
+      "path": "runtime_candidate/postgres_m04.py",
+      "bytes": 9229,
+      "sha256": "e9a75720a760e432c2c5d9133e2ef3a5500f0bb75531c13d77cc674ed27ed498"
+    },
+    {
+      "path": "runtime_candidate/tests/test_runtime_candidate.py",
+      "bytes": 29095,
+      "sha256": "9207ba2003c4fe892524d1f890c5468cab12fbd3a72d91161efd3ebad4518163"
     },
     {
       "path": "synthetic_dev_gate_approvals.json",
       "bytes": 8320,
       "sha256": "ffab2aff623f18f9b997713d091cd2e316106099ac0caba1ee6eae838ca7e68f"
+    },
+    {
+      "path": "validate_contract_crosswalk.py",
+      "bytes": 107910,
+      "sha256": "31714536154bc7ae43c07d8ddfee362e5b8641f9239cc60eb41da095ce7d2661"
+    },
+    {
+      "path": "validate_p0a_global_crosswalk_inventory.py",
+      "bytes": 8734,
+      "sha256": "51b78a463c5f502a9a3d6d8da65debd48fbe82564956461c6901a44bbd60ccb3"
+    },
+    {
+      "path": "validate_p0a_python_schema_alignment.py",
+      "bytes": 8943,
+      "sha256": "48b38b94f34fbd0d5e0381f1518623c3445baf4fa5ddec078a3a17635028a697"
     }
   ],
   "module_additions": {
@@ -292,5 +429,44 @@
   "deep_patch_reference": "deep_patch_reference.py",
   "deep_patch_validation": "../04_方案编写工作区/20261102_架构优化升级与模块补齐/deep_patches_验证结果.json",
   "pack00_gate_registration": "synthetic_dev_gate_approvals.json",
-  "pack00_f01_mapping": "f01_v14_state_mapping.json"
+  "pack00_f01_mapping": "f01_v14_state_mapping.json",
+  "decision_artifacts": [
+    {
+      "path": "cr032_object_ownership_decision.json",
+      "decision_id": "CR-FACT01-032",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "path": "cr033_reconciliation.json",
+      "decision_id": "CR-M01-033",
+      "status": "OPEN_NOT_APPROVED"
+    },
+    {
+      "path": "domain_capability_composition_decision.json",
+      "decision_id": "P0-A-05-DEC-01",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "path": "m04_cr06_decision.json",
+      "decision_id": "M04-CR-06",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "path": "m00_dev05_worker_decision.json",
+      "decision_id": "M00-DEV05-ADR-01",
+      "status": "PROPOSED_NOT_APPROVED"
+    },
+    {
+      "path": "consent_compatibility_decision.json",
+      "decision_id": "M01-AUTH03-COMPAT-01",
+      "status": "BLOCKED_BASELINE"
+    },
+    {
+      "path": "m16_retrieval_owner_decision.json",
+      "decision_id": "M16-RETRIEVAL-ADR-01",
+      "status": "PROPOSED_NOT_APPROVED"
+    }
+  ],
+  "resolution_revision": "P0-A01-A09-TECHNICAL-RESOLUTION-CANDIDATE-2026-11-04",
+  "resolution_note": "Technical mappings and fail-closed candidate decisions have been written. All Owner/CR approvals remain explicit and unapproved; no production migration or PG16 PASS is implied."
 }

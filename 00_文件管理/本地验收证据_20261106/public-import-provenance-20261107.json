@@ -1,0 +1,402 @@
+[
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/00_P1开发准入规格包总索引与状态_V1.0.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "7300014f17745c219856e8e87c8f83747d715b47",
+    "imported_blob": "5b526177e7c1cb80f29544632cfbffdd62fb8888",
+    "imported_bytes": 7647
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/01_P1-A_开发准入与NBA同预算实验规格_V1.0.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "4f32a8f3eac8c07b47e843ae2a2b8ddeda589e1c",
+    "imported_blob": "4f32a8f3eac8c07b47e843ae2a2b8ddeda589e1c",
+    "imported_bytes": 7391
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/02_P1-B_开发准入与M04依赖管理规格_V1.0.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "cbcd419d189d912c4b07a8c7835bf3f12877a286",
+    "imported_blob": "cbcd419d189d912c4b07a8c7835bf3f12877a286",
+    "imported_bytes": 9530
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/03_P1-C_开发准入与A02动态领域协作消融规格_V1.0.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "fb362b2a2bc8bc30b8b8e5e6f94c708753e87759",
+    "imported_blob": "fb362b2a2bc8bc30b8b8e5e6f94c708753e87759",
+    "imported_bytes": 7780
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/04_P1-D_开发准入与90天产品Agent仿真规格_V1.0.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "f361fe5612906e967989ccac2f98c7815935f0b7",
+    "imported_blob": "f361fe5612906e967989ccac2f98c7815935f0b7",
+    "imported_bytes": 7397
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/05_P1-E_开发准入与M03-M07真实接口规格_V1.0.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "610ac4fcd92dd80cac1ae1c6b830202dd65660e8",
+    "imported_blob": "610ac4fcd92dd80cac1ae1c6b830202dd65660e8",
+    "imported_bytes": 10054
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/06_P1-F_开发准入与M17正式注册规格_V1.0.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "ffcbc024fbbde8ab35758c7a5004224f8fd39433",
+    "imported_blob": "ffcbc024fbbde8ab35758c7a5004224f8fd39433",
+    "imported_bytes": 8228
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/07_Codex开发执行总合同与分批任务书_V1.0.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "1ab01275da6a4e5762088bc74c98fd7b802e375c",
+    "imported_blob": "1ab01275da6a4e5762088bc74c98fd7b802e375c",
+    "imported_bytes": 11841
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/08_P1-A至P1-F统一验收用例与证据追溯矩阵_V1.0.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "3c900a747eefd29556e795ac47aa36785aa0a14d",
+    "imported_blob": "5328b9c4bcb6622cd2fbdf3b8fd887802e277323",
+    "imported_bytes": 21955
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/09_P1-A至P1-F_Owner决议与CR提交包_V1.0.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "70452eb44dfa38fb42288b28af46c82bc02cb6a2",
+    "imported_blob": "70452eb44dfa38fb42288b28af46c82bc02cb6a2",
+    "imported_bytes": 12335
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/10_P1-A至P1-F_发布回滚与安全门禁_V1.0.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "d3ac7ace616a896e2d29415c989ac07479bc618b",
+    "imported_blob": "d3ac7ace616a896e2d29415c989ac07479bc618b",
+    "imported_bytes": 6206
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/11_P1-A至P1-F方案规格收口与Codex准入审查_V1.0.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "95ad0ed92de2cf32a7908eb2329bb6dcc6ce964a",
+    "imported_blob": "95ad0ed92de2cf32a7908eb2329bb6dcc6ce964a",
+    "imported_bytes": 11028
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/12_第一轮独立审查整改报告与关闭台账_V1.1.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "ec53e6850259c48fdcc1212c2966b288e09a0e17",
+    "imported_blob": "36e2f41c36dea2608ff9d9307549338e9e800d9e",
+    "imported_bytes": 6453
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/13_P1-A_47原子动作无损映射_V1.1.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "c87878535e75500337761896376a5c58724576ee",
+    "imported_blob": "c87878535e75500337761896376a5c58724576ee",
+    "imported_bytes": 144738
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/14_P1-B_M04统一依赖模型与版本映射合同_V1.1.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "bbf39ea0018282b3af970084b6a9c2169d34d381",
+    "imported_blob": "bbf39ea0018282b3af970084b6a9c2169d34d381",
+    "imported_bytes": 5837
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/15_P1-B_15类事件至M00Envelope逐字段映射_V1.1.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "857ab6357cc59f6c5c0121b4462573971c7f103a",
+    "imported_blob": "857ab6357cc59f6c5c0121b4462573971c7f103a",
+    "imported_bytes": 31244
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/16_P1-C_A02能力目录与C0-C4精确配置差异_V1.1.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "b98d776c82db50e42000afe5413ef3746691d230",
+    "imported_blob": "b98d776c82db50e42000afe5413ef3746691d230",
+    "imported_bytes": 11796
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/18_P1-E_M03-M07SingleSource字段映射_V1.1.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "ef1650be1c7c20149c00ba79ab6f31bb5dea1296",
+    "imported_blob": "ef1650be1c7c20149c00ba79ab6f31bb5dea1296",
+    "imported_bytes": 9944
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/19_P1-F_M17Registry适配器与场景追溯_V1.1.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "34b8a7576aa07df2c2c6c5a17baedfd3199c8298",
+    "imported_blob": "34b8a7576aa07df2c2c6c5a17baedfd3199c8298",
+    "imported_bytes": 36344
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/20_P1-A_47原子动作OwnerPort与执行器映射台账_V1.2.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "bc22ef154e3cef68a3c3d43b3474829b7cf0454b",
+    "imported_blob": "bc22ef154e3cef68a3c3d43b3474829b7cf0454b",
+    "imported_bytes": 96843
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/21_P1-B_15类事件枚举兼容与Owner裁决映射_V1.2.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "b599cd0a6b6371cc004c7657ffac5e7cb5eee942",
+    "imported_blob": "b599cd0a6b6371cc004c7657ffac5e7cb5eee942",
+    "imported_bytes": 32913
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/22_P1-C_C0-C1逐场景静态路由Manifest_V1.2.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "6f360316d2f03dfb5ef4d4cbfd3d74941b34552a",
+    "imported_blob": "6f360316d2f03dfb5ef4d4cbfd3d74941b34552a",
+    "imported_bytes": 60890
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/23_P1-C_Capability批准撤销与ScopeGrant门禁_V1.2.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "dff8f8d5401ccff5e3a2931079e61afcbff8a7a8",
+    "imported_blob": "dff8f8d5401ccff5e3a2931079e61afcbff8a7a8",
+    "imported_bytes": 5163
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/24_P1-D_Runner多事件适配与回归验收合同_V1.2.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "WITHHELD_PRIVATE_FINGERPRINT_REFERENCE",
+    "imported_blob": "39775a60c7f29773daf1c88d715d32c3217332eb",
+    "imported_bytes": 22502
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/25_P1-F_24场景与断言覆盖补齐台账_V1.2.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "WITHHELD_PRIVATE_FINGERPRINT_REFERENCE",
+    "imported_blob": "1d39c007e54f16f1aaa63410748887574f085d09",
+    "imported_bytes": 53251
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/26_P1-E_M03-M07接口差异与Owner决议台账_V1.2.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "f990194c1a3ee6a363610c2d76c3b060c28be152",
+    "imported_blob": "f990194c1a3ee6a363610c2d76c3b060c28be152",
+    "imported_bytes": 19868
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/27_P1-A至P1-F跨文件一致性修正与Owner决议增补_V1.2.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "b84405bea2e86df0b8cce87e0b24efe437a258e5",
+    "imported_blob": "b84405bea2e86df0b8cce87e0b24efe437a258e5",
+    "imported_bytes": 5897
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/28_P1开发准入规格包总索引与状态_V1.2.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "eae69e879bdd12d75a6057e48c48553b3ac3c7cc",
+    "imported_blob": "710efea91b0fcc736e6eb6c7aa8152eb74360d77",
+    "imported_bytes": 7686
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/29_P1-A至P1-F统一验收用例与证据追溯矩阵_V1.2.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "7bd7516144bb0e2dde881d9c00f6824d6a848e04",
+    "imported_blob": "1359bd46c721f19cd9dbd685c7c0a10e0df60bcb",
+    "imported_bytes": 28525
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1开发准入规格与Codex任务包/30_P1-A至P1-F_V1.2机器静态结构核验报告_V1.0.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "e0bd09c2c3ab9b953b1305eaeb0825ca94d9ed47",
+    "imported_blob": "e0bd09c2c3ab9b953b1305eaeb0825ca94d9ed47",
+    "imported_bytes": 6132
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1方案统一与开发前规格/00_P1-A至P1-F统一规格包索引与阅读顺序_V1.0.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "6dfcd5db4caeb57594804e19e544388d7ee4660e",
+    "imported_blob": "6dfcd5db4caeb57594804e19e544388d7ee4660e",
+    "imported_bytes": 7143
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1方案统一与开发前规格/01_P1-A至P1-F全链路统一架构与接口合同_V1.0候选版.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "887f7b616289428c814eb041ce9cf99bdf2b5176",
+    "imported_blob": "887f7b616289428c814eb041ce9cf99bdf2b5176",
+    "imported_bytes": 55644
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1方案统一与开发前规格/02_P1-A至P1-F统一实验协议与验收证据合同_V1.0候选版.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "82e8c3d7015713b8abe59e0921e958f8fcc0181d",
+    "imported_blob": "82e8c3d7015713b8abe59e0921e958f8fcc0181d",
+    "imported_bytes": 18753
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1方案统一与开发前规格/03_P1-A至P1-F跨模块依赖与Owner决策台账_V1.0候选版.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "367c5ff22198949817435b1ec14673bf675480b1",
+    "imported_blob": "367c5ff22198949817435b1ec14673bf675480b1",
+    "imported_bytes": 69112
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1方案统一与开发前规格/04_P1-E_M03-M07真实接口逐字段合同与差异裁决_V1.0候选版.md",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "d1088df857ef7ae616954e70b8d08d54d1ae0234",
+    "imported_blob": "d1088df857ef7ae616954e70b8d08d54d1ae0234",
+    "imported_bytes": 27017
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1方案统一与开发前规格/05_P1-E_M03-M07接口字段映射与合同差异台账_V1.0候选版.json",
+    "source_branch": "p1/v1.2-remediation-20261105",
+    "source_commit": "71a713d55c1b724a864e2eb58c3ac78e37b29316",
+    "source_blob": "e9bb30627c7bc3fbfea5b3038d6c636193449cfe",
+    "imported_blob": "e9bb30627c7bc3fbfea5b3038d6c636193449cfe",
+    "imported_bytes": 21033
+  },
+  {
+    "path": "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/R01-R03_整改实施记录.md",
+    "source_branch": "work/gdec04-r01-r03-20261106",
+    "source_commit": "cd075969ac43e72b538022a1532846ada5870321",
+    "source_blob": "cef3cc2ba5bda16f65ccb0779a9619fbd94e3040",
+    "imported_blob": "fbdd8ff4940d8eae0d3805a0d8da167f75987956",
+    "imported_bytes": 4348
+  },
+  {
+    "path": "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/R03_物理映射静态审计报告.md",
+    "source_branch": "work/gdec04-r01-r03-20261106",
+    "source_commit": "cd075969ac43e72b538022a1532846ada5870321",
+    "source_blob": "263cc556a3d93ebd108ad4d2e47da057c60b1be7",
+    "imported_blob": "a843574cdda2520e597a6089c317d7cd10a25103",
+    "imported_bytes": 3941
+  },
+  {
+    "path": "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/audit_gdec04_field_crosswalk.py",
+    "source_branch": "work/gdec04-r01-r03-20261106",
+    "source_commit": "cd075969ac43e72b538022a1532846ada5870321",
+    "source_blob": "78a64fd5b5bf149a0e15802b96c750e4218bf8c9",
+    "imported_blob": "52fdf70e65c74f5d302f52411e43dcd97cd85082",
+    "imported_bytes": 6946
+  },
+  {
+    "path": "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/gdec04_candidate_models.py",
+    "source_branch": "work/gdec04-r01-r03-20261106",
+    "source_commit": "cd075969ac43e72b538022a1532846ada5870321",
+    "source_blob": "e7b0868171fcde69b047e58a81cb6870afed86d9",
+    "imported_blob": "5d407a803318211c605da82aec0e0d0d0551df73",
+    "imported_bytes": 10583
+  },
+  {
+    "path": "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/prepare_gdec04_pg16_candidate.py",
+    "source_branch": "work/gdec04-r01-r03-20261106",
+    "source_commit": "cd075969ac43e72b538022a1532846ada5870321",
+    "source_blob": "e6dcac6e63c044e2b492c78b5516349c4baba870",
+    "imported_blob": "6e2b6a4378cdfde4caef166f1f5ddeee67b55a5d",
+    "imported_bytes": 2538
+  },
+  {
+    "path": "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests/r01_m00_outbox_table_candidate.sql",
+    "source_branch": "work/gdec04-r01-r03-20261106",
+    "source_commit": "cd075969ac43e72b538022a1532846ada5870321",
+    "source_blob": "07ce5305326eac890f74a4a25b2d43810465286e",
+    "imported_blob": "07ce5305326eac890f74a4a25b2d43810465286e",
+    "imported_bytes": 1144
+  },
+  {
+    "path": "04_方案编写工作区/20261104_全局架构总审查/GDEC-04_工程规格与验收包/tests/test_gdec04_candidate_models.py",
+    "source_branch": "work/gdec04-r01-r03-20261106",
+    "source_commit": "cd075969ac43e72b538022a1532846ada5870321",
+    "source_blob": "1512121e9d925595e8e537658c9dd28377647f98",
+    "imported_blob": "61be3f12bf9589e6936bd36ecd6d6cb7111302ab",
+    "imported_bytes": 4750
+  },
+  {
+    "path": "04_方案编写工作区/20261104_七大方向国际研究对标/12_R03_功能医学系统生物学推理与候选瓶颈定位算法工程规格_V0.1候选版.md",
+    "source_branch": "research/20261105-r03-system-biology-v0.1",
+    "source_commit": "41c2cd16c518a708bf15de5f1fe0cc5d90f88f00",
+    "source_blob": "59b20650bf47f13abf29fce0e0ea529c969303fe",
+    "imported_blob": "59b20650bf47f13abf29fce0e0ea529c969303fe",
+    "imported_bytes": 89800
+  },
+  {
+    "path": "04_方案编写工作区/20261104_七大方向国际研究对标/13_R03_三个P0_SingleSource精确变更补丁清单_V0.1候选版.md",
+    "source_branch": "research/20261105-r03-system-biology-v0.1",
+    "source_commit": "41c2cd16c518a708bf15de5f1fe0cc5d90f88f00",
+    "source_blob": "d05a2e0ae5505f9c9f627a789f372e64da1e0fa8",
+    "imported_blob": "d05a2e0ae5505f9c9f627a789f372e64da1e0fa8",
+    "imported_bytes": 93820
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1方案统一与开发前规格/06_P1-E_M03-M07_Owner决议单与CR提交准备包_V1.0候选版.md",
+    "source_branch": "p1/unified-specifications-v2",
+    "source_commit": "1bc005c9494bf657a8e31a165a178dc315b320f8",
+    "source_blob": "576c6f8d1b2d3ebae1893da25cd91ad0d135f0d7",
+    "imported_blob": "576c6f8d1b2d3ebae1893da25cd91ad0d135f0d7",
+    "imported_bytes": 13885
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1方案统一与开发前规格/07_P1-B_15类事件与消费者Owner决议单_V1.0候选版.md",
+    "source_branch": "p1/unified-specifications-v2",
+    "source_commit": "1bc005c9494bf657a8e31a165a178dc315b320f8",
+    "source_blob": "d5c75a93051bfa3ca348c75aab7be41909abf3c9",
+    "imported_blob": "d5c75a93051bfa3ca348c75aab7be41909abf3c9",
+    "imported_bytes": 21586
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1方案统一与开发前规格/08_P1-B_事件合同与DependencyEdge字段映射台账_V1.0候选版.json",
+    "source_branch": "p1/unified-specifications-v2",
+    "source_commit": "1bc005c9494bf657a8e31a165a178dc315b320f8",
+    "source_blob": "25d74cc365ade370c4e9085402a6fe148c0c7ce9",
+    "imported_blob": "25d74cc365ade370c4e9085402a6fe148c0c7ce9",
+    "imported_bytes": 54982
+  },
+  {
+    "path": "04_方案编写工作区/20261104_P1方案统一与开发前规格/09_P1-B_DependencyEdge_JSONSchema_V1.0候选版.json",
+    "source_branch": "p1/unified-specifications-v2",
+    "source_commit": "1bc005c9494bf657a8e31a165a178dc315b320f8",
+    "source_blob": "1514ec64084cd31871e072012229607e0a26d162",
+    "imported_blob": "1514ec64084cd31871e072012229607e0a26d162",
+    "imported_bytes": 7548
+  },
+  {
+    "path": "04_方案编写工作区/20261102_架构优化升级与模块补齐/10_国内外医疗智能体技术对标与架构升级裁决报告_V1.0候选版.md",
+    "source_branch": "research/adr-001-medical-agent-20261103",
+    "source_commit": "6bde7783dd8ba3cde091b1f61c8e15c0217ff55d",
+    "source_blob": "5a6589e18fce5aa3ec799fe72487d3b5d54bc6eb",
+    "imported_blob": "774c2569f2293558628c5240a5c21faef3f88432",
+    "imported_bytes": 64520
+  }
+]

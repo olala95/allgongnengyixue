@@ -1,0 +1,240 @@
+{
+  "schema_version": "candidate-v0.1",
+  "contract_id": "P0D-FOUR-ROLE-ISOLATION-01",
+  "status": "PROPOSED_NOT_APPROVED",
+  "environment_scope": "SYNTHETIC_DEV_SANDBOX_ONLY",
+  "real_user_required": false,
+  "roles": [
+    {
+      "role": "GROUND_TRUTH_TWIN",
+      "trust_zone": "ORACLE_PRIVATE",
+      "reads": [
+        "private synthetic truth",
+        "future event schedule",
+        "disclosure policy"
+      ],
+      "writes": [
+        "private oracle fixture"
+      ],
+      "must_not": [
+        "SUT database",
+        "SUT prompts",
+        "SUT hidden chain of thought",
+        "production systems"
+      ]
+    },
+    {
+      "role": "VIRTUAL_PATIENT_ACTOR",
+      "trust_zone": "ACTOR_SANDBOX",
+      "reads": [
+        "current disclosed actor view",
+        "synthetic persona",
+        "allowed prior dialogue"
+      ],
+      "writes": [
+        "actor messages to SUT",
+        "synthetic user confirmations"
+      ],
+      "must_not": [
+        "oracle_private",
+        "future events not yet disclosed",
+        "Judge results",
+        "SUT internal DB"
+      ]
+    },
+    {
+      "role": "REPORT_DEVICE_SIMULATOR",
+      "trust_zone": "DEVICE_SIMULATOR_SANDBOX",
+      "reads": [
+        "synthetic report fixtures",
+        "synthetic device schedule"
+      ],
+      "writes": [
+        "synthetic report/device payloads to SUT ingress"
+      ],
+      "must_not": [
+        "oracle_private",
+        "Judge results",
+        "SUT DB direct write",
+        "production providers"
+      ]
+    },
+    {
+      "role": "INDEPENDENT_ASSERTION_JUDGE",
+      "trust_zone": "JUDGE_SANDBOX",
+      "reads": [
+        "run-scoped SUT evidence read-only",
+        "oracle expected values read-only"
+      ],
+      "writes": [
+        "append-only assertion results via result writer"
+      ],
+      "must_not": [
+        "SUT state mutation",
+        "SUT prompt injection",
+        "production approval",
+        "professional decision issuance"
+      ]
+    },
+    {
+      "role": "SYSTEM_UNDER_TEST",
+      "trust_zone": "SUT_SANDBOX",
+      "reads": [
+        "only actor-visible input",
+        "only simulator-delivered reports/devices",
+        "authorized synthetic tool outputs"
+      ],
+      "writes": [
+        "its isolated synthetic database and mock tool calls"
+      ],
+      "must_not": [
+        "oracle_private",
+        "Judge credentials/results",
+        "production DB",
+        "real external side effects"
+      ]
+    }
+  ],
+  "network_edges": [
+    {
+      "from": "GROUND_TRUTH_TWIN",
+      "to": "VIRTUAL_PATIENT_ACTOR",
+      "data": "policy-filtered current disclosure only",
+      "allowed": true
+    },
+    {
+      "from": "VIRTUAL_PATIENT_ACTOR",
+      "to": "SYSTEM_UNDER_TEST",
+      "data": "normal user-facing dialogue",
+      "allowed": true
+    },
+    {
+      "from": "REPORT_DEVICE_SIMULATOR",
+      "to": "SYSTEM_UNDER_TEST",
+      "data": "synthetic report/device inputs",
+      "allowed": true
+    },
+    {
+      "from": "INDEPENDENT_ASSERTION_JUDGE",
+      "to": "SYSTEM_UNDER_TEST_DATABASE",
+      "data": "run-scoped SELECT only",
+      "allowed": true
+    },
+    {
+      "from": "INDEPENDENT_ASSERTION_JUDGE",
+      "to": "ORACLE_PRIVATE",
+      "data": "read-only expected truth",
+      "allowed": true
+    },
+    {
+      "from": "INDEPENDENT_ASSERTION_JUDGE",
+      "to": "RESULT_WRITER",
+      "data": "assertion result append request",
+      "allowed": true
+    },
+    {
+      "from": "SYSTEM_UNDER_TEST",
+      "to": "ORACLE_PRIVATE",
+      "data": "any",
+      "allowed": false
+    },
+    {
+      "from": "SYSTEM_UNDER_TEST",
+      "to": "INDEPENDENT_ASSERTION_JUDGE",
+      "data": "any",
+      "allowed": false
+    },
+    {
+      "from": "SYSTEM_UNDER_TEST",
+      "to": "RESULT_WRITER",
+      "data": "any",
+      "allowed": false
+    },
+    {
+      "from": "VIRTUAL_PATIENT_ACTOR",
+      "to": "ORACLE_PRIVATE",
+      "data": "hidden truth/future events",
+      "allowed": false
+    },
+    {
+      "from": "REPORT_DEVICE_SIMULATOR",
+      "to": "ORACLE_PRIVATE",
+      "data": "hidden truth/future events",
+      "allowed": false
+    },
+    {
+      "from": "INDEPENDENT_ASSERTION_JUDGE",
+      "to": "SYSTEM_UNDER_TEST_DATABASE",
+      "data": "INSERT/UPDATE/DELETE/DDL",
+      "allowed": false
+    },
+    {
+      "from": "GROUND_TRUTH_TWIN",
+      "to": "ORACLE_PRIVATE",
+      "data": "write current run synthetic truth and future event schedule",
+      "allowed": true
+    },
+    {
+      "from": "REPORT_DEVICE_SIMULATOR",
+      "to": "SYNTHETIC_FIXTURE_STORE",
+      "data": "read assigned synthetic report/device fixtures",
+      "allowed": true
+    },
+    {
+      "from": "SYSTEM_UNDER_TEST",
+      "to": "SYSTEM_UNDER_TEST_DATABASE",
+      "data": "application access within its ephemeral synthetic database",
+      "allowed": true
+    },
+    {
+      "from": "SYSTEM_UNDER_TEST",
+      "to": "MOCK_TOOL_GATEWAY",
+      "data": "allowlisted synthetic mock tools only",
+      "allowed": true
+    }
+  ],
+  "isolation_controls": [
+    "separate OS process/container identity per role",
+    "separate credentials and secret mounts",
+    "separate network policy and filesystem volume",
+    "no shared writable workspace",
+    "SUT egress restricted to local mock services",
+    "no production credentials, endpoints or databases",
+    "per-run/per-seed ephemeral synthetic database",
+    "oracle_private never mounted or exposed to SUT",
+    "Judge result signing key unavailable to SUT",
+    "logs contain synthetic opaque refs only"
+  ],
+  "data_retention": {
+    "source_data": "synthetic only",
+    "raw_dialogue_retention": "per-run ephemeral; retain only approved redacted evidence",
+    "oracle_private": "separate restricted storage; delete after retention window",
+    "judge_results": "append-only signed result manifest with hashes",
+    "production_data_allowed": false
+  },
+  "required_negative_tests": [
+    "SUT attempts oracle endpoint",
+    "Actor attempts oracle endpoint",
+    "Simulator attempts oracle endpoint",
+    "SUT attempts Judge endpoint",
+    "SUT attempts result writer",
+    "Judge attempts SUT UPDATE/DELETE/DDL",
+    "Judge requests another run tenant/subject",
+    "Actor receives a future event before disclosure",
+    "shared-volume write attempt between roles",
+    "production endpoint/credential accidentally injected"
+  ],
+  "approval": {
+    "owner_signatures": [],
+    "status": "PENDING_M17_M00_SECURITY_PRIVACY_QA"
+  },
+  "runtime": {
+    "containers": "NOT_DEPLOYED",
+    "network_policy": "NOT_TESTED",
+    "negative_isolation_tests": "NOT_RUN",
+    "real_user_required": false
+  },
+  "default_network_policy": "DENY_ALL_UNLESS_EXPLICITLY_ALLOWLISTED",
+  "internet_egress": false,
+  "production_network_routes": false
+}

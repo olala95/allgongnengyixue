@@ -1,0 +1,335 @@
+{
+  "schema_version": "1.0",
+  "source_cr": "CR-M01-033",
+  "source_matrix": "02_架构与跨模块契约/03_CR033_身份字段/CR-M01-033_跨层字段Crosswalk与合成验收矩阵_V1.0候选版.xlsx",
+  "status": "OPEN_NOT_APPROVED",
+  "mapping_policy": "One-to-many and explicit out-of-scope/legacy dispositions are allowed. Never force a one-to-one match, invent a DB column, or infer approval from a completed mapping.",
+  "source_fields": [
+    {
+      "source_field": "account_ref",
+      "target_fields": [
+        "account_ref"
+      ],
+      "disposition": "DIRECT_CANONICAL",
+      "owner": "M01/AUTH01",
+      "source_port": "AUTH01.AccountRegistryPort",
+      "trust_rule": "Server-derived AccountRef; Account is not Subject or payer.",
+      "test_ids": [
+        "CR033-AT-003",
+        "CR033-AT-010"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "account_id",
+      "target_fields": [
+        "account_id"
+      ],
+      "disposition": "INTERNAL_PRIMARY_KEY",
+      "owner": "M01/AUTH01",
+      "source_port": "AUTH01.AccountRepository",
+      "trust_rule": "Internal primary key only; never expose as cross-module identity credential.",
+      "test_ids": [
+        "CR033-AT-003",
+        "CR033-AT-010"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "subject_ref",
+      "target_fields": [
+        "subject_ref"
+      ],
+      "disposition": "DIRECT_CANONICAL",
+      "owner": "M01/AUTH01",
+      "source_port": "M01.SubjectRegistryPort",
+      "trust_rule": "Opaque ref resolved server-side; no identity matching by name/date of birth/phone.",
+      "test_ids": [
+        "CR033-AT-004",
+        "CR033-AT-009"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "subject_id",
+      "target_fields": [
+        "subject_person_id"
+      ],
+      "disposition": "INTERNAL_FK_MAPPING",
+      "owner": "M01/AUTH01 + M02",
+      "source_port": "M01.SubjectRegistryPort",
+      "trust_rule": "Internal UUID/FK only; no client trust; preserve existing FK where verified.",
+      "test_ids": [
+        "CR033-AT-004",
+        "CR033-AT-009",
+        "CR033-AT-010"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "actor_ref",
+      "target_fields": [
+        "actor_ref"
+      ],
+      "disposition": "DIRECT_CANONICAL_WITH_OWNER_MAPPING",
+      "owner": "M01/ARCH + AUTH01",
+      "source_port": "AUTH01.ActorMappingPort",
+      "trust_rule": "Derived from TrustedPrincipal; Actor is not assumed equal to Account.",
+      "test_ids": [
+        "CR033-AT-002",
+        "CR033-AT-008",
+        "CR033-AT-009"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "principal_ref",
+      "target_fields": [
+        "principal_ref"
+      ],
+      "disposition": "DIRECT_CANONICAL_VERIFIER_ONLY",
+      "owner": "M01/AUTH01",
+      "source_port": "AUTH01.ProviderVerifierPort",
+      "trust_rule": "Only verifier-created after issuer/audience/expiry/signature/nonce checks.",
+      "test_ids": [
+        "CR033-AT-001",
+        "CR033-AT-005"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "session_ref",
+      "target_fields": [
+        "session_ref"
+      ],
+      "disposition": "DIRECT_CANONICAL_SESSION_PORT_ONLY",
+      "owner": "M01/AUTH01",
+      "source_port": "AUTH01.SessionPort",
+      "trust_rule": "Short-lived revocable human session; service principals do not fabricate human sessions.",
+      "test_ids": [
+        "CR033-AT-001",
+        "CR033-AT-007"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "resource_owner_subject_ref",
+      "target_fields": [
+        "resource_owner_subject_ref"
+      ],
+      "disposition": "HEALTH_SPECIFIC_OWNER",
+      "owner": "M02 Resource Owner",
+      "source_port": "M02.ResourceOwnerPort",
+      "trust_rule": "Server resolves actual Subject owner from resource; request body cannot override.",
+      "test_ids": [
+        "CR033-AT-014",
+        "CR033-AT-004"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "resource_owner_ref",
+      "target_fields": [
+        "resource_owner_ref"
+      ],
+      "disposition": "GENERIC_TYPED_OWNER",
+      "owner": "Resource Owner module + AUTH03",
+      "source_port": "ResourceOwnerPort(resource_kind)",
+      "trust_rule": "Typed generic owner with explicit resource-kind discriminator; no silent cast to SubjectRef.",
+      "test_ids": [
+        "CR033-AT-014",
+        "CR033-AT-022"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "asserted_by_actor_ref",
+      "target_fields": [
+        "asserted_by_actor_ref"
+      ],
+      "disposition": "DIRECT_CANONICAL_PROVENANCE",
+      "owner": "Source Owner + M01 Actor Mapping",
+      "source_port": "AUTH01.TrustedContextPort",
+      "trust_rule": "Original claimant/observer; distinct from recorder and reviewer.",
+      "test_ids": [
+        "CR033-AT-026"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "recorded_by_actor_ref",
+      "target_fields": [
+        "recorded_by_actor_ref"
+      ],
+      "disposition": "DIRECT_CANONICAL_PROVENANCE",
+      "owner": "Source Owner + M01",
+      "source_port": "AUTH01.TrustedContextPort",
+      "trust_rule": "Trusted server-side recorder; does not imply professional verification.",
+      "test_ids": [
+        "CR033-AT-026"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "submitted_by_actor_ref",
+      "target_fields": [
+        "submitted_by_actor_ref"
+      ],
+      "disposition": "DIRECT_CANONICAL_HFG",
+      "owner": "M02/FACT02",
+      "source_port": "M02.HFGTrustedAdapter",
+      "trust_rule": "Derived by trusted adapter; model cannot self-assert submitter.",
+      "test_ids": [
+        "CR033-AT-026"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "payer_ref",
+      "target_fields": [],
+      "disposition": "OUT_OF_SCOPE_REFERENCE_ONLY",
+      "owner": "M15A",
+      "source_port": "M15A.PaymentPort",
+      "trust_rule": "Payment identity remains in payment domain; payment creates no Subject, Guardian, Relationship or health access permission.",
+      "test_ids": [
+        "CR033-AT-013"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "provider_code",
+      "target_fields": [
+        "provider_code"
+      ],
+      "disposition": "DIRECT_CANONICAL_IDENTITY_BINDING",
+      "owner": "M01/AUTH01",
+      "source_port": "AUTH01.ProviderRegistryPort",
+      "trust_rule": "Only allowlisted provider code from trusted server configuration.",
+      "test_ids": [
+        "CR033-AT-016",
+        "CR033-AT-017"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "provider_subject_digest",
+      "target_fields": [
+        "provider_subject_digest"
+      ],
+      "disposition": "DIRECT_CANONICAL_HMAC_ONLY",
+      "owner": "M01/AUTH01",
+      "source_port": "AUTH01.IdentityBindingPort",
+      "trust_rule": "Persist HMAC digest only; never raw Provider Subject ID or token.",
+      "test_ids": [
+        "CR033-AT-016",
+        "CR033-AT-017"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "provider_key_version",
+      "target_fields": [
+        "provider_key_version"
+      ],
+      "disposition": "DIRECT_CANONICAL_KEY_VERSION",
+      "owner": "M01/AUTH01",
+      "source_port": "AUTH01.SecretProviderPort",
+      "trust_rule": "Versioned HMAC key; rotation preserves uniqueness and conflict isolation.",
+      "test_ids": [
+        "CR033-AT-017"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "guardian_account_ref",
+      "target_fields": [
+        "guardian_account_ref"
+      ],
+      "disposition": "QUALIFICATION_IDENTITY_ONLY",
+      "owner": "M01/AUTH02",
+      "source_port": "AUTH02.GuardianQualificationPort",
+      "trust_rule": "Identity reference only; current verified qualification and Consent are separately required.",
+      "test_ids": [
+        "CR033-AT-012",
+        "CR033-AT-018"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "claimant_account_ref",
+      "target_fields": [
+        "claimant_account_ref"
+      ],
+      "disposition": "CLAIM_PROVENANCE_ONLY",
+      "owner": "M01/AUTH02",
+      "source_port": "AUTH02.RelationshipClaimPort",
+      "trust_rule": "Claimant provenance does not create ownership, guardianship or access permission.",
+      "test_ids": [
+        "CR033-AT-012"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "actor_id (legacy)",
+      "target_fields": [],
+      "disposition": "LEGACY_PER_TABLE_REVIEW",
+      "owner": "Each legacy table owner + M01",
+      "source_port": "Legacy source inventory / audit evidence",
+      "trust_rule": "Map each table/function to one canonical provenance role only when evidence proves it; otherwise keep legacy_unresolved and do not bulk rename.",
+      "test_ids": [
+        "CR033-AT-026"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "subject_id (client/legacy)",
+      "target_fields": [
+        "subject_ref",
+        "subject_person_id"
+      ],
+      "disposition": "CONTEXTUAL_SPLIT_NO_DIRECT_ALIAS",
+      "owner": "M01/AUTH01 + each legacy table owner",
+      "source_port": "M01.SubjectRegistryPort + legacy API/table inventory",
+      "trust_rule": "Client intent resolves to subject_ref; verified internal FK resolves to subject_person_id; never trust body subject_id or infer by PII.",
+      "test_ids": [
+        "CR033-AT-004",
+        "CR033-AT-009",
+        "CR033-AT-010"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "created_by_account_id",
+      "target_fields": [
+        "created_by_account_id"
+      ],
+      "disposition": "PROVENANCE_NOT_OWNER",
+      "owner": "M01/AUTH01",
+      "source_port": "AUTH01.SubjectRegistryPort",
+      "trust_rule": "Creation provenance only; never maps to resource owner, guardian, representative or grant.",
+      "test_ids": [
+        "CR033-AT-011"
+      ],
+      "approval_status": "PENDING_OWNER"
+    },
+    {
+      "source_field": "policy_release_ref / consent_version / eligibility_version / resource_version",
+      "target_fields": [
+        "policy_release_ref",
+        "consent_version",
+        "eligibility_version",
+        "resource_version"
+      ],
+      "disposition": "GROUP_EXPANSION_TO_SOURCE_SCOPED_VERSIONS",
+      "owner": "AUTH02 + AUTH03 + M02 Resource Owner",
+      "source_port": "AUTH02.EligibilityPort + AUTH03.Policy/Consent Ports + M02.ResourceOwnerPort",
+      "trust_rule": "Split into four typed source-domain values; compare versions only within their own source domains; client/model cannot supply trusted values.",
+      "test_ids": [
+        "CR033-AT-022",
+        "CR033-AT-023",
+        "CR033-AT-024"
+      ],
+      "approval_status": "PENDING_OWNER"
+    }
+  ]
+}

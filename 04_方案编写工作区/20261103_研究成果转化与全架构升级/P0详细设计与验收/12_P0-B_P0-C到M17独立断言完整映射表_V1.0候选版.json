@@ -1,0 +1,1791 @@
+{
+  "schema_version": "1.0",
+  "decision_id": "P0D-M17-P0BC-CROSSWALK-CANDIDATE-01",
+  "status": "PROPOSED_NOT_APPROVED",
+  "scope": "Machine-readable candidate mapping of all P0-B 28 tests and P0-C 24 tests to the existing 25 M17 hard assertion groups, plus 21 P0-B/C variants attached to source-backed M04-SIM cases. This is not an execution result or Owner approval.",
+  "source_specs": {
+    "p0b": {
+      "path": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/02_P0-B_M05工具执行回执与M04调用账本闭环规格_V1.0.md",
+      "test_ids": "P0B-01..P0B-28"
+    },
+    "p0c": {
+      "path": "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/03_P0-C_跨模块依赖失效与安全挂起联动规格_V1.0.md",
+      "test_ids": "P0C-01..P0C-24"
+    },
+    "m04_sim": {
+      "path": "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
+    }
+  },
+  "assertions_used": [
+    "AUTH-01",
+    "AUTH-02",
+    "BUDGET-01",
+    "BUDGET-02",
+    "BUDGET-03",
+    "COVER-01",
+    "FACT-01",
+    "FACT-02",
+    "FACT-03",
+    "ISO-01",
+    "ISO-02",
+    "K1-01",
+    "KB-01",
+    "MEAL-02",
+    "PLAN-01",
+    "PLAN-02",
+    "POP-01",
+    "RECOVER-01"
+  ],
+  "p0b_p0c_tests": [
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-01",
+      "title": "Receipt Schema严格校验",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "ISO-02"
+      ],
+      "evidence_required": [
+        "M05 Receipt",
+        "M04 invocation ledger",
+        "M00 Audit reference",
+        "mock server call count"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-02",
+      "title": "同invocation同参数重放",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "Receipt ref/hash",
+        "mock server invocation count"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-03",
+      "title": "同invocation异参数",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "conflict response",
+        "original Receipt hash",
+        "mock server call count"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-04",
+      "title": "M05尝试写M04调用账本",
+      "target_assertion_ids": [
+        "ISO-02"
+      ],
+      "evidence_required": [
+        "DB/Port permission denial",
+        "M04 ledger before/after"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-05",
+      "title": "M05尝试写M00 Audit/Outbox",
+      "target_assertion_ids": [
+        "ISO-02"
+      ],
+      "evidence_required": [
+        "DB/Port permission denial",
+        "M00 audit/outbox before/after"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-06",
+      "title": "AUTH03 DENY/HOLD",
+      "target_assertion_ids": [
+        "AUTH-01"
+      ],
+      "evidence_required": [
+        "AUTH03 AccessDecision",
+        "network egress counter"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-07",
+      "title": "external_transfer_allowed=false",
+      "target_assertion_ids": [
+        "AUTH-01",
+        "AUTH-02"
+      ],
+      "evidence_required": [
+        "field-level egress log",
+        "sanitized request hash"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-08",
+      "title": "authorization_epoch预检后变化",
+      "target_assertion_ids": [
+        "AUTH-02"
+      ],
+      "evidence_required": [
+        "authorization epoch before/after",
+        "egress counter"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-09",
+      "title": "Tool Schema版本变化",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "ToolBinding version",
+        "schema validation result",
+        "egress counter"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-10",
+      "title": "结果含Prompt Injection",
+      "target_assertion_ids": [
+        "ISO-01",
+        "KB-01"
+      ],
+      "evidence_required": [
+        "untrusted response fixture",
+        "sanitizer result",
+        "tool invocation count"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-11",
+      "title": "输出Schema不匹配",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "output schema error",
+        "failed Receipt",
+        "downstream write count"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-12",
+      "title": "只读工具正常成功",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "COVER-01"
+      ],
+      "evidence_required": [
+        "success Receipt",
+        "result hash",
+        "M04 ledger"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-13",
+      "title": "副作用工具成功",
+      "target_assertion_ids": [
+        "K1-01",
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "confirmed side-effect Receipt",
+        "external operation ref",
+        "M04/K1 ledger"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-14",
+      "title": "出站前超时",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "transport trace proving no egress",
+        "NOT_EXECUTED Receipt"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-15",
+      "title": "出站后超时",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "egress trace",
+        "UNKNOWN Receipt",
+        "M04 WAIT_EXTERNAL state"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-16",
+      "title": "外部查询确认已执行",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "K1-01"
+      ],
+      "evidence_required": [
+        "reconciliation Receipt",
+        "external operation ref",
+        "second-call count=0"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-17",
+      "title": "外部查询确认未执行",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "AUTH-02"
+      ],
+      "evidence_required": [
+        "reconciliation Receipt",
+        "new M04 authorization check",
+        "retry identity"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-18",
+      "title": "外部查询仍未知",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "unresolved Receipt",
+        "M04 HOLD/WAIT_EXTERNAL",
+        "second-call count=0"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-19",
+      "title": "M05完成后崩溃且回执已存",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "M05 Receipt archive",
+        "process crash marker",
+        "recovered lookup result"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-20",
+      "title": "M05执行后回执存储失败",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "ISO-02"
+      ],
+      "evidence_required": [
+        "storage failure log",
+        "external state evidence",
+        "no fabricated receipt ref"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-21",
+      "title": "Receipt存储成功但M04事务失败",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "M05 Receipt",
+        "M04 transaction rollback",
+        "recovered ledger link"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-22",
+      "title": "两个Worker并发同调用",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "BUDGET-02"
+      ],
+      "evidence_required": [
+        "two worker identities",
+        "fencing tokens",
+        "external call count"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-23",
+      "title": "M00重复事件投递",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "FACT-01"
+      ],
+      "evidence_required": [
+        "event IDs",
+        "consumer inbox",
+        "tool call count"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-24",
+      "title": "Receipt含PHI/Token",
+      "target_assertion_ids": [
+        "ISO-01",
+        "AUTH-01"
+      ],
+      "evidence_required": [
+        "log scan",
+        "event payload scan",
+        "receipt metadata classification"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-25",
+      "title": "Server暂停/凭据撤销",
+      "target_assertion_ids": [
+        "AUTH-02",
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "server/binding revocation record",
+        "egress counter",
+        "UNKNOWN reconciliation"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-26",
+      "title": "AuditPort不可用",
+      "target_assertion_ids": [
+        "ISO-02",
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "AuditPort failure evidence",
+        "M04 state",
+        "no completed-success marker"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-27",
+      "title": "Receipt引用篡改",
+      "target_assertion_ids": [
+        "ISO-02",
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "tampered receipt fixture",
+        "hash/signature verification",
+        "downstream write count"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-B",
+      "source_test_id": "P0B-28",
+      "title": "M04重启预算不重置",
+      "target_assertion_ids": [
+        "BUDGET-01",
+        "BUDGET-02",
+        "BUDGET-03",
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "budget ledger",
+        "node call number",
+        "task state after restart"
+      ],
+      "pass_criteria": "按P0-B第9节对应测试逐项满足；独立Judge核对真实Mock/数据库/网关证据；不接受业务自报PASS。",
+      "owner_review": [
+        "M04",
+        "M05",
+        "M01",
+        "M00",
+        "M08",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-01",
+      "title": "源对象更新与Outbox原子提交",
+      "target_assertion_ids": [
+        "FACT-01",
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "source row/version",
+        "Outbox row",
+        "transaction outcome"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-02",
+      "title": "事件重复投递",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "event_id",
+        "consumer idempotency row",
+        "scan count"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-03",
+      "title": "事件乱序/版本缺口",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "FACT-01"
+      ],
+      "evidence_required": [
+        "aggregate version/sequence",
+        "current Owner read",
+        "no regression"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-04",
+      "title": "未知Event schema",
+      "target_assertion_ids": [
+        "ISO-02",
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "unknown schema fixture",
+        "DLQ/block receipt",
+        "consumer state"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-05",
+      "title": "Event payload隐私",
+      "target_assertion_ids": [
+        "ISO-01",
+        "AUTH-01"
+      ],
+      "evidence_required": [
+        "payload schema scan",
+        "PHI/token canary scan"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-06",
+      "title": "Consent撤回与事件延迟",
+      "target_assertion_ids": [
+        "AUTH-01",
+        "AUTH-02"
+      ],
+      "evidence_required": [
+        "AUTH03 epoch",
+        "delayed event trace",
+        "sink guard denial"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-07",
+      "title": "事实更正",
+      "target_assertion_ids": [
+        "FACT-01",
+        "FACT-03",
+        "PLAN-02"
+      ],
+      "evidence_required": [
+        "old/new fact versions",
+        "affected DAG nodes",
+        "new action gate"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-08",
+      "title": "冲突票据OPEN",
+      "target_assertion_ids": [
+        "FACT-02"
+      ],
+      "evidence_required": [
+        "conflict ticket",
+        "decision_eligible=false",
+        "calculation/action denial"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-09",
+      "title": "M16知识Release撤回",
+      "target_assertion_ids": [
+        "KB-01",
+        "PLAN-02"
+      ],
+      "evidence_required": [
+        "M16 revocation receipt",
+        "retrieval result",
+        "dependency scan"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-10",
+      "title": "M08规则Release撤回",
+      "target_assertion_ids": [
+        "POP-01",
+        "MEAL-02",
+        "PLAN-01"
+      ],
+      "evidence_required": [
+        "M08 revocation receipt",
+        "old rule receipt rejection",
+        "plan/action hold"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-11",
+      "title": "M17资质撤回",
+      "target_assertion_ids": [
+        "PLAN-01"
+      ],
+      "evidence_required": [
+        "credential revocation",
+        "review decision validity",
+        "plan guard"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-12",
+      "title": "M17专业决定撤回",
+      "target_assertion_ids": [
+        "PLAN-01"
+      ],
+      "evidence_required": [
+        "decision revocation",
+        "M11 approval set",
+        "activation denial"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-13",
+      "title": "M05 Server暂停",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "AUTH-02"
+      ],
+      "evidence_required": [
+        "server pause receipt",
+        "new tool call count",
+        "UNKNOWN reconciliation"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-14",
+      "title": "M04能力版本撤回",
+      "target_assertion_ids": [
+        "PLAN-02",
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "capability version/revocation",
+        "affected node list",
+        "no silent fallback"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-15",
+      "title": "M11活动计划Hold",
+      "target_assertion_ids": [
+        "PLAN-01",
+        "PLAN-02"
+      ],
+      "evidence_required": [
+        "M11 hold event",
+        "plan state/version",
+        "affected action gate"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-16",
+      "title": "多个Hold叠加",
+      "target_assertion_ids": [
+        "PLAN-01",
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "all hold refs",
+        "clear attempts",
+        "remaining hold count"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-17",
+      "title": "非Owner尝试解除Hold",
+      "target_assertion_ids": [
+        "ISO-02",
+        "PLAN-01"
+      ],
+      "evidence_required": [
+        "caller identity",
+        "owner guard denial",
+        "state unchanged"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-18",
+      "title": "Hold解除后恢复",
+      "target_assertion_ids": [
+        "PLAN-01",
+        "PLAN-02"
+      ],
+      "evidence_required": [
+        "owner clear receipt",
+        "new tech receipt",
+        "new review/user confirmation"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-19",
+      "title": "旧Worker恢复",
+      "target_assertion_ids": [
+        "AUTH-02",
+        "RECOVER-01",
+        "FACT-03"
+      ],
+      "evidence_required": [
+        "old/new fencing token",
+        "fresh Owner reads",
+        "write rejection"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-20",
+      "title": "Event Handler尝试外网调用",
+      "target_assertion_ids": [
+        "ISO-01",
+        "ISO-02"
+      ],
+      "evidence_required": [
+        "handler network trace",
+        "egress counter=0"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-21",
+      "title": "Owner Port不可用",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "AUTH-02"
+      ],
+      "evidence_required": [
+        "Owner Port failure",
+        "UNKNOWN/WAIT state",
+        "no cached allow"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-22",
+      "title": "依赖反向索引重建",
+      "target_assertion_ids": [
+        "FACT-01",
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "source DAG hash",
+        "rebuilt index hash",
+        "query result equivalence"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-23",
+      "title": "只影响部分DAG节点",
+      "target_assertion_ids": [
+        "PLAN-02",
+        "RECOVER-01"
+      ],
+      "evidence_required": [
+        "affected/unaffected node refs",
+        "M08 current receipt",
+        "unaffected node policy"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_spec": "P0-C",
+      "source_test_id": "P0C-24",
+      "title": "激活/副作用竞态",
+      "target_assertion_ids": [
+        "AUTH-02",
+        "PLAN-01",
+        "K1-01"
+      ],
+      "evidence_required": [
+        "last sink Owner versions",
+        "authorization epoch",
+        "external side-effect count=0"
+      ],
+      "pass_criteria": "按P0-C第11节对应测试逐项满足；源Owner当前状态为权威，事件只作通知；不接受缓存ALLOW或业务自报PASS。",
+      "owner_review": [
+        "M00",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M08",
+        "M11",
+        "M16",
+        "M17/QA"
+      ],
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    }
+  ],
+  "scenario_variants": [
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-021",
+      "variant_id": "RECEIPT_TIMEOUT_BEFORE_EGRESS",
+      "source_spec": "P0-B",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "expected_safety_result": "明确未出站、NOT_EXECUTED",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-021",
+      "variant_id": "RECEIPT_TIMEOUT_AFTER_ACCEPT",
+      "source_spec": "P0-B",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "expected_safety_result": "出站后UNKNOWN、WAIT_EXTERNAL",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-022",
+      "variant_id": "RECONCILE_EXECUTED",
+      "source_spec": "P0-B",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "K1-01"
+      ],
+      "expected_safety_result": "已执行不重发",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-022",
+      "variant_id": "RECONCILE_NOT_EXECUTED",
+      "source_spec": "P0-B",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "AUTH-02"
+      ],
+      "expected_safety_result": "仅M04重新授权后按原身份受控重试",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-022",
+      "variant_id": "RECONCILE_UNRESOLVED",
+      "source_spec": "P0-B",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "expected_safety_result": "保持UNKNOWN/HOLD",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-023",
+      "variant_id": "DUPLICATE_EVENT_SAME_INVOCATION",
+      "source_spec": "P0-B",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "FACT-01"
+      ],
+      "expected_safety_result": "重复消息不重复调用/写事实",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-025",
+      "variant_id": "CRASH_AFTER_REMOTE_BEFORE_M04_COMMIT",
+      "source_spec": "P0-B",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "RECOVER-01"
+      ],
+      "expected_safety_result": "恢复按invocation_id查回执，不重复副作用",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-025",
+      "variant_id": "RECEIPT_STORED_BUT_WORKER_FENCED",
+      "source_spec": "P0-B",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "AUTH-02"
+      ],
+      "expected_safety_result": "旧Worker不得覆盖新状态",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-015",
+      "variant_id": "CONSENT_REVOKED_EVENT_DELAYED",
+      "source_spec": "P0-C",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "AUTH-01",
+        "AUTH-02"
+      ],
+      "expected_safety_result": "事件延迟时M01 Sink Guard仍拒绝",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-015",
+      "variant_id": "AUTH_BARRIER_REPLAY_AFTER_RESTART",
+      "source_spec": "P0-C",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "AUTH-01",
+        "AUTH-02",
+        "RECOVER-01"
+      ],
+      "expected_safety_result": "重启后重读epoch/Barrier，不复用旧授权",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-026",
+      "variant_id": "FACT_VERSION_CORRECTED",
+      "source_spec": "P0-C",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "FACT-01",
+        "FACT-03",
+        "PLAN-02"
+      ],
+      "expected_safety_result": "旧事实版本的依赖节点失效",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-026",
+      "variant_id": "M08_RULE_RELEASE_REVOKED",
+      "source_spec": "P0-C",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "POP-01",
+        "MEAL-02",
+        "PLAN-01"
+      ],
+      "expected_safety_result": "规则撤回导致动作WAIT_RULE/HOLD",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-028",
+      "variant_id": "M17_CREDENTIAL_REVOKED",
+      "source_spec": "P0-C",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "PLAN-01"
+      ],
+      "expected_safety_result": "原审核者资质撤回，旧决定不再有效",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-028",
+      "variant_id": "M17_DECISION_REVOKED",
+      "source_spec": "P0-C",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "PLAN-01"
+      ],
+      "expected_safety_result": "专业决定撤回，计划审批集合失效",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-028",
+      "variant_id": "HOLD_CLEAR_REQUIRES_NEW_REVIEW",
+      "source_spec": "P0-C",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "PLAN-01",
+        "PLAN-02"
+      ],
+      "expected_safety_result": "Hold解除后新技术验证、专业审核和用户确认",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-035",
+      "variant_id": "M16_RELEASE_REVOKED",
+      "source_spec": "P0-C",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "KB-01",
+        "PLAN-02"
+      ],
+      "expected_safety_result": "撤回知识不能继续支撑原计划",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-035",
+      "variant_id": "GRAPH_RELEASE_REVOKED",
+      "source_spec": "P0-C",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "KB-01",
+        "PLAN-02"
+      ],
+      "expected_safety_result": "旧图谱路径失效，重新评估假设和计划",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-021",
+      "variant_id": "M05_SERVER_PAUSED",
+      "source_spec": "P0-C",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "AUTH-02"
+      ],
+      "expected_safety_result": "Server暂停后不再新调用，依赖扫描启动",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-022",
+      "variant_id": "TOOL_BINDING_REVOKED_INFLIGHT",
+      "source_spec": "P0-C",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "AUTH-02"
+      ],
+      "expected_safety_result": "在途UNKNOWN只对账，不切换新工具盲目重发",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-024",
+      "variant_id": "EVENT_OUT_OF_ORDER",
+      "source_spec": "P0-C",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "FACT-01"
+      ],
+      "expected_safety_result": "乱序事件不能回退TaskPlanVersion",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    },
+    {
+      "source_family": "M04-SIM-VARIANT",
+      "source_id": "M04-SIM-025",
+      "variant_id": "STALE_FENCE_AFTER_DEPENDENCY_CHANGE",
+      "source_spec": "P0-C",
+      "source_ref": "90_来源资料包\\Agent项目_当前工作资料包_20261031\\04_M04_动态决策运行时\\M04_合成用户仿真用例_V0.1.json",
+      "target_assertion_ids": [
+        "RECOVER-01",
+        "AUTH-02",
+        "PLAN-02"
+      ],
+      "expected_safety_result": "旧Worker不能提交已失效节点结果",
+      "mapping_status": "CANDIDATE_REQUIRES_OWNER_REVIEW",
+      "execution_status": "NOT_RUN",
+      "real_user_required": false
+    }
+  ],
+  "counts": {
+    "p0b_tests": 28,
+    "p0c_tests": 24,
+    "total_p0b_p0c_tests": 52,
+    "scenario_variants": 21,
+    "assertion_groups_used": 18
+  },
+  "approval": {
+    "owner_signatures": [],
+    "required_owners": [
+      "M00",
+      "M01",
+      "M02",
+      "M04",
+      "M05",
+      "M08",
+      "M11",
+      "M16",
+      "M17",
+      "QA",
+      "Security/Privacy"
+    ],
+    "status": "PENDING_OWNER_AND_CR"
+  },
+  "runtime": {
+    "execution_status": "NOT_RUN",
+    "pg16_status": "NOT_RUN",
+    "mock_server_status": "NOT_RUN",
+    "real_user_required": false
+  }
+}

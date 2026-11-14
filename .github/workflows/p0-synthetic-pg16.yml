@@ -1,0 +1,90 @@
+name: P0 Synthetic PostgreSQL 16 Acceptance
+on:
+  push:
+    branches: [research/full-agent-technology-transfer-v1]
+    paths:
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/pg16_synthetic_harness.sql"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0_release_gate_synthetic_harness.sql"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0_release_gate_pg16.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p1f_pg16_acceptance.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_pg16_synthetic_acceptance.py"
+      - ".github/workflows/p0-synthetic-pg16.yml"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_independent_judge.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_synthetic_activation_adapter.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0c_candidate_event_runtime.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_virtual_user_simulation.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_virtual_user_simulation.py"
+      - "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/eval_design_registry.json"
+  pull_request:
+    branches: [main]
+    paths:
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/pg16_synthetic_harness.sql"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0_release_gate_synthetic_harness.sql"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0_release_gate_pg16.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p1f_pg16_acceptance.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_pg16_synthetic_acceptance.py"
+      - ".github/workflows/p0-synthetic-pg16.yml"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_independent_judge.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_synthetic_activation_adapter.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_synthetic_activation_adapter.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0c_candidate_event_runtime.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0d_virtual_user_simulation.py"
+      - "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_virtual_user_simulation.py"
+      - "90_来源资料包/Agent项目_当前工作资料包_20261031/04_M04_动态决策运行时/M04_合成用户仿真用例_V0.1.json"
+      - "04_方案编写工作区/20261102_架构优化升级与模块补齐/m17_eval_交付支持/eval_design_registry.json"
+permissions:
+  contents: read
+jobs:
+  pg16-synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: fm_eval_synthetic
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fm_eval_synthetic"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:synthetic-ci-only@localhost:5432/fm_eval_synthetic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check "psycopg[binary]==3.2.3"
+      - name: Assert PostgreSQL major version 16
+        run: python -c "import os,psycopg; c=psycopg.connect(os.environ['DATABASE_URL']); v=c.execute('show server_version_num').fetchone()[0]; print(v); assert 160000 <= int(v) < 170000"
+      - name: Create isolated synthetic schema and roles
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/pg16_synthetic_harness.sql"
+      - name: Execute PG16 M05 Receipt, P0-C Outbox/Inbox and Judge RLS integration tests
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_pg16_synthetic_acceptance.py"
+      - name: Create independent synthetic Consent, M16 and M04/DEV05 acceptance schema
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0_release_gate_synthetic_harness.sql"
+      - name: Execute synthetic Consent, M16 and M04/DEV05 PG16 acceptance tests
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0_release_gate_pg16.py"
+      - name: Execute P1-F synthetic PG16 subject tenant and epoch reference tests
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p1f_pg16_acceptance.py"
+      - name: Execute VU01 SyntheticActivationAdapter positive and negative tests
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_synthetic_activation_adapter.py"
+      - name: Execute P0-C 15-event synthetic contract and delivery tests
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0c_candidate_event_runtime.py"
+      - name: Execute 10 virtual users x 30 days x 3 seeds and independent 900-node Judge
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/test_p0d_virtual_user_simulation.py"
+      - name: Export synthetic-only PG16 receipts, events and Judge evidence
+        if: success()
+        run: python "04_方案编写工作区/20261103_研究成果转化与全架构升级/P0详细设计与验收/p0_pg16_evidence_export.py"
+      - name: Preserve external PG16 synthetic evidence artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p0-pg16-synthetic-evidence
+          path: p0-pg16-synthetic-evidence.json
+          if-no-files-found: error
+          retention-days: 90

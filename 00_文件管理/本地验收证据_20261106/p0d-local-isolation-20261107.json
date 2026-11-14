@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.1",
+  "date": "2026-11-07",
+  "execution": "DEDICATED_LINUX_VM_LOCAL_SYNTHETIC_CONTAINERS",
+  "status": "PASS_AFTER_REAL_LISTENER_AND_NETWORK_POLICY_FIX",
+  "supersedes": "Initial probes did not prove all targets listened and allowed SUT to reach Simulator once it listened",
+  "services": 12,
+  "role_probes": [
+    "PASS ground_truth: allowlist=1, denied=10, external_egress=DENY",
+    "PASS disclosure_broker: allowlist=2, denied=9, external_egress=DENY",
+    "PASS actor: allowlist=2, denied=9, external_egress=DENY",
+    "PASS simulator: allowlist=2, denied=9, external_egress=DENY",
+    "PASS sut: allowlist=3, denied=8, external_egress=DENY",
+    "PASS judge: allowlist=3, denied=8, external_egress=DENY",
+    "PASS result_writer_client: allowlist=1, denied=10, external_egress=DENY"
+  ],
+  "network_allow_targets": 14,
+  "network_deny_targets": 63,
+  "external_egress_denies": 7,
+  "default_deny_namespaces": 9,
+  "database_checks_passed": 67,
+  "source_sha256": {
+    "p0d_role_isolation.compose.yml": "02000b32daf886c06966984284becd273517a1b54460d1e05ef135471dd6f2ec",
+    "p0d_network_probe.py": "2f4de5dd9462a1c3cff78da93e7eff3eb931c46e2242cf0ced9fb39c7919d15f",
+    "p0d_verify_container_mounts.py": "64c2e3fce80ab614f84fa29d21db12ed795af748c68248b5dcc91e565d73d49f",
+    "p0d_database_probe.py": "21df7ee9ebe0dedac296e5779b56f4499c6ad9c08737f0552299f5e2e33816a6",
+    "p0d_apply_network_policy.py": "4a420dfb8217fca0907141b693d354b399b96685777e4b004404e17e235f3d33",
+    "p0d_network_guard.Dockerfile": "3d770acb2ed946f53e603cd66d75fcd9e7c7e645ba424a257564278b5b78e302"
+  },
+  "original_network_report_sha256": "78b1d59921ae9229e95fab1f7980ec386c7631186d5ffc587aee88dbedf3cd13",
+  "database_evidence_sha256": "0b6323b6e59c862ce65a8ae325df84fa3fa312cac47973803283a1c2b97800a4",
+  "network_policy_evidence_sha256": "f60f4509e940b011f8dde0e4914d6959495540c3889118c3b5a966923e4276bc",
+  "private_oracle_used": false,
+  "github_judge_identity_readonly_verified": false,
+  "history_cleanup_verified": false,
+  "final_remote_ci": "VERIFY_CURRENT_PR_CHECKS"
+}

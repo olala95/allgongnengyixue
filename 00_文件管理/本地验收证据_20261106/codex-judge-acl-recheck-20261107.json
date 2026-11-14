@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-11-07",
+  "probe_kind": "GITHUB_CONNECTOR_REPOSITORY_METADATA_ONLY",
+  "installation_id": 175142904,
+  "before": "FAIL_EXCESS_PRIVILEGE",
+  "user_action": "Owner removed Judge repository from this GitHub App installation and saved",
+  "after": {
+    "judge_listed_in_installation": false,
+    "judge_metadata_status": 404,
+    "main_metadata_status": 200
+  },
+  "result": "PASS_CODEX_REPOSITORY_METADATA_DENY",
+  "private_payload_requested": false,
+  "private_manifest_requested": false,
+  "limitations": [
+    "No Oracle or manifest content request was made",
+    "Does not attest independent Judge read-only access or other runtime identities",
+    "Does not prove historical objects or caches are clean"
+  ]
+}

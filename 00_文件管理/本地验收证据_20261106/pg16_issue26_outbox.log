@@ -1,0 +1,34 @@
+BEGIN
+DO
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+              set_config              |     set_config      |     set_config      
+--------------------------------------+---------------------+---------------------
+ 00000000-0000-4000-8000-000000000026 | synthetic-i26-actor | synthetic-i26-trace
+(1 row)
+
+SET
+DO
+RESET
+DO
+SET
+DO
+RESET
+ set_config | set_config | set_config 
+------------+------------+------------
+ 12         | 1          | 1
+(1 row)
+
+SET
+DO
+RESET
+DO
+ROLLBACK
+                                                                                result                                                                                
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ I26_PG16_PASS: DDL structure, M02 constraint preservation, least privilege, FORCE RLS, positive/negative, EventIdentity/Outbox/Inbox idempotency and atomic rollback
+(1 row)
+

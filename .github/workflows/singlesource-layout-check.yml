@@ -2,18 +2,107 @@ name: SingleSource layout, manifest and safety checks
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
+    inputs:
+      validation_suite:
+        description: 'Run on the dedicated fm-ci Runner; smoke first, then static or pg16'
+        required: true
+        default: smoke
+        type: choice
+        options:
+          - smoke
+          - static
+          - pg16
 
 permissions:
   contents: read
 
+# Owner-authored PR #34 uses the isolated fm-ci VM; forks keep the hosted route.
+# The original installer branch retains its explicit smoke/static/pg16 opt-in.
+# Before this workflow reaches the default branch, use the dedicated same-repository PR.
+# Its initial run is smoke only; runner:static and runner:pg16 labels opt into later suites.
+concurrency:
+  group: fm-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  runner-smoke:
+    name: Dedicated Linux Runner connectivity and prerequisites
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner) ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && contains(fromJSON('["ci/self-hosted-runner-20261106","codex/local-main-readiness-20261106"]'), github.head_ref) && github.event.pull_request.user.login == github.repository_owner)
+    runs-on: [self-hosted, Linux, X64, fm-ci]
+    timeout-minutes: 5
+    steps:
+      - name: Record real execution identity and verify tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'run_id=%s\nrun_attempt=%s\ncommit=%s\nrunner=%s\nos=%s\narch=%s\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" "$RUNNER_NAME" "$RUNNER_OS" "$RUNNER_ARCH"
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = X64
+          git --version
+          python3 --version
+          psql --version
+          pg_isready --version
+          test "$(docker info --format '{{.OSType}}')" = linux
+          docker version --format 'DockerClient={{.Client.Version}} DockerServer={{.Server.Version}}'
+          docker compose version
+      - name: Execute a disposable PostgreSQL 16 binary in a container
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(docker run --rm --network none postgres:16 postgres --version)"
+          printf '%s\n' "$version"
+          [[ "$version" == 'postgres (PostgreSQL) 16.'* ]]
+          printf 'RUNNER_SMOKE_PASS\n' | tee -a "$GITHUB_STEP_SUMMARY"
+          printf 'Scope: Runner/tool/container execution only; no DDL, Stage A2, M16 or M17 acceptance.\n' >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify ordinary CI token cannot access Judge repository metadata
+        env:
+          JOB_READ_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          def status(repository):
+              request = urllib.request.Request("https://api.github.com/repos/" + repository,
+                  headers={"Authorization": "Bearer " + os.environ["JOB_READ_TOKEN"],
+                           "Accept": "application/vnd.github+json"})
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      return response.status
+              except urllib.error.HTTPError as error:
+                  return error.code
+
+          main_status = status("olala95/allgongnengyixue")
+          judge_status = status("olala95/allgongnengyixue-judge-private")
+          if main_status != 200 or judge_status not in (403, 404):
+              raise SystemExit("CI_TOKEN_SCOPE_DENIED: main=" + str(main_status) + " judge_metadata=" + str(judge_status))
+          print(json.dumps({"main_repository_metadata": main_status, "judge_repository_metadata": judge_status,
+                            "ordinary_ci_token_scope": "PASS_METADATA_ONLY", "oracle_payload_requested": False}))
+          PY
+
   static-layout-manifest-security:
-    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'pull_request' &&
+       (!(github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/self-hosted-runner-20261106' && github.event.pull_request.user.login == github.repository_owner) ||
+        contains(github.event.pull_request.labels.*.name, 'runner:static'))) ||
+      (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && inputs.validation_suite == 'static')
+    runs-on: ${{ fromJSON((github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(fromJSON('["ci/self-hosted-runner-20261106","codex/local-main-readiness-20261106"]'), github.head_ref) && github.event.pull_request.user.login == github.repository_owner)) && '["self-hosted","Linux","X64","fm-ci"]' || '"ubuntu-latest"') }}
+    timeout-minutes: 20
     steps:
       - name: Checkout candidate
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Python
+        if: runner.environment != 'self-hosted'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -311,73 +400,47 @@ jobs:
           )
           print("No PG16 execution, full Git-history scan, ACL test or M17 four-role runtime test is implied.")
           PY
+      - name: Verify the approved M16 editable source and historical snapshots
+        run: python -B tools/check_m16_source.py
+      - name: Verify imported public P1 IDs, routes and closed execution gates
+        run: python -B tools/check_imported_p1_specs.py
+      - name: Test Judge preflight protocol with synthetic FakeApi only
+        run: python -B -m unittest discover -s .github/judge-reader -p 'test_*.py' -v
       - name: Run synthetic Python contract tests
         shell: bash
         run: |
           python -m pip install --disable-pip-version-check -r 00_权威合同_SingleSource/requirements-candidate.txt
           python -m unittest discover -s 04_方案编写工作区/20261102_架构优化升级与模块补齐/tests -p 'test_*.py' -v
 
+  pg16-self-hosted:
+    name: Synthetic PG16 acceptance on the dedicated Runner
+    needs: runner-smoke
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && inputs.validation_suite == 'pg16') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/self-hosted-runner-20261106' && github.event.pull_request.user.login == github.repository_owner &&
+       contains(github.event.pull_request.labels.*.name, 'runner:pg16'))
+    uses: ./.github/workflows/pg16-issue-26-acceptance.yml
+    with:
+      runner_target: self-hosted
+
   m16-production-gate-invariant:
-    runs-on: ubuntu-latest
+    # The exact CR20 development patch is approved; production and graph-only boundaries remain enforced.
+    if: >-
+      github.event_name == 'pull_request' &&
+      (!(github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'ci/self-hosted-runner-20261106' && github.event.pull_request.user.login == github.repository_owner) ||
+       contains(github.event.pull_request.labels.*.name, 'runner:static'))
+    runs-on: ${{ fromJSON((github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(fromJSON('["ci/self-hosted-runner-20261106","codex/local-main-readiness-20261106"]'), github.head_ref) && github.event.pull_request.user.login == github.repository_owner)) && '["self-hosted","Linux","X64","fm-ci"]' || '"ubuntu-latest"') }}
     steps:
       - name: Checkout candidate
         uses: actions/checkout@v4
-      - name: Fetch PR base commit only (no history)
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          git fetch --no-tags --depth=1 origin "$BASE_SHA"
-      # Issue #20 is CR_NOT_APPROVED. Until its implementation CR is approved,
-      # preserve the exact PR-base active gate. The CR implementation must replace
-      # this invariant with production-only active + graph-only queryable assertions.
-      - name: Ensure m16_release_active is unchanged from PR base while Issue 20 is pending
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        with:
+          persist-credentials: false
+      # Owner approved the fixed two-file CR20 patch for development/synthetic use.
+      # Keep a stronger production-only/graph-only invariant instead of removing it.
+      - name: Verify approved CR20 production gate, graph RLS and unchanged Embedding source
         shell: bash
         run: |
           python - <<'PY'
-          import os
-          import re
-          import subprocess
-          from pathlib import Path
-
-          def active_body(sql):
-              matches = re.findall(
-                  r"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.m16_release_active\s*\([^)]*\)[\s\S]*?AS \$\$([\s\S]*?)\$\$;",
-                  sql,
-                  flags=re.IGNORECASE,
-              )
-              assert len(matches) == 1, f"expected exactly one m16_release_active definition, found {len(matches)}"
-              return re.sub(r"\s+", " ", matches[0]).strip()
-
-          base_paths = (
-              "00_权威合同_SingleSource/core_contracts.sql",
-              "04_方案编写工作区/20261102_架构优化升级与模块补齐/00_统一代码契约_SingleSource/core_contracts.sql",
-          )
-          available = [
-              path for path in base_paths
-              if subprocess.run(
-                  ["git", "cat-file", "-e", f"{os.environ['BASE_SHA']}:{path}"],
-                  stdout=subprocess.DEVNULL,
-                  stderr=subprocess.DEVNULL,
-              ).returncode == 0
-          ]
-          assert len(available) == 1, (
-              f"expected exactly one SingleSource SQL path in PR base; found {available}"
-          )
-          base_sql = subprocess.check_output(
-              ["git", "show", f"{os.environ['BASE_SHA']}:{available[0]}"],
-              text=True,
-              encoding="utf-8",
-          )
-          candidate_sql = Path("00_权威合同_SingleSource/core_contracts.sql").read_text(encoding="utf-8")
-          assert active_body(candidate_sql) == active_body(base_sql), (
-              "BLOCKED: m16_release_active differs from PR base before explicit CR #20 Owner approval."
-          )
-          assert not re.search(r"CREATE(?: OR REPLACE)? FUNCTION\s+fm_v14\.m16_release_queryable\s*\(", candidate_sql, re.I), (
-              "BLOCKED: m16_release_queryable introduced before CR #20 approval."
-          )
-          print("M16_ACTIVE_UNCHANGED_FROM_BASE_PASS")
+          import runpy
+          runpy.run_path("tools/check_m16_cr20_gate.py", run_name="__main__")
           PY

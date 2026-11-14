@@ -1,6 +1,14 @@
 # 契约使用与隔离运行
 
-当前为1.4.0-candidate.2，仅用于方案审阅、静态检查和新建合成库。此目录不是生产应用、已批准迁移或完整认证服务。
+**当前对账（2026-11-10 / PR #34）：** 根级contract_manifest.json的contract_version为1.4.0-candidate.5，状态仍为PROPOSED_NOT_APPROVED；2026-11-02原始快照为1.4.0-candidate.2。本目录是开发/合成候选机器合同的唯一入口，不是main已批准迁移、生产服务或临床认证。请按当前精确Commit/Manifest和Owner/CR范围阅读，不能用旧候选SQL覆盖新版本。
+
+## 本文件旧执行说明的时点限制
+
+下方“本轮环境无psql/Docker”“PG16尚未执行”、2026-11-02测试命令和旧输出路径均为**初始交付时点**的执行说明。PR #34已有部分合成PG16候选测试的历史运行证据，但不能把那些PASS扩张为所有模块、当前README提交、M05/P0-C/独立Judge、生产或临床验收通过。具体参见[项目总控第14.1节](../01_项目总控/01_项目总控与唯一架构基线裁决清单_V1.4候选版.md)和[当前PR工程复核](../00_文件管理/16_分支PR全量复核与工程补充_20261107.md)。
+
+- **M02：** source_context_kind已在当前候选SQL/Python/JSON Schema中存在并默认UNKNOWN；ObservationGroup/Member、KMS/HMAC和HIGH重算仍未实施。Issue #18仅部分Owner批准与首原子批次实施授权。
+- **M16：** 检索扩展现行唯一候选入口为本目录m16_retrieval_extensions.sql；原retrieval_extensions.sql属于legacy，不按本文件旧段落执行。CR20只获准并应用于**开发/合成环境的图/BFS查询门禁**；RAG/Embedding/legacy读取仍为production-only，不能因此打开生产检索或HIGH。M16详情见m16_cr20_decision.json及m16_source_policy.json（位于03_模块方案/M16目录）。
+- **生成与验收：** 本文件中的旧PowerShell路径和原始运行环境记录不可作为当前可执行部署说明。除非有独立已批准的CR、精确源Blob、隔离数据库和明确验收计划，**不运行历史一键修订/DDL脚本，不连生产或已有业务数据库**。
 
 ## 单一来源关系
 
@@ -10,7 +18,7 @@
 - ownership_registry.json记录模块与formal slice的候选单写归属。SQL当前只示范模块级角色隔离，不证明FACT01/02/04切片权限已完成。
 - identity_field_crosswalk.json记录22项字段与边界；旧subject_id需逐表举证，不是全库改名。
 - policy_candidates.json仅保留用户TTL示例和来源权重，全部未批准、未启用。
-- retrieval_extensions.sql是单库检索扩展的独立能力门禁。它需要已安装、版本兼容、获准在public schema部署的vector及pg_search；缺依赖明确失败，不能自动换库。
+- m16_retrieval_extensions.sql是当前候选受控检索扩展入口；旧retrieval_extensions.sql是legacy历史候选，不应作为新部署入口。版本、Owner/CR、扩展安装及真实RLS/检索性能仍须单独批准和验证。
 
 Python源和SQL之间仍有物理存储列、服务端生成字段及Port字段差异；应看契约manifest及映射，不能假定一个请求模型直接等于一张表。完整Policy、Eligibility、Provider验证、列级义务、M11计划与M17审核业务不在此候选样例中实现。
 
