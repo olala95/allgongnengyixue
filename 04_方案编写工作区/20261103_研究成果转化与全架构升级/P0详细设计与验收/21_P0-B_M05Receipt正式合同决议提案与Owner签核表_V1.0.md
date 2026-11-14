@@ -60,7 +60,7 @@ PG16 Run #137与Run #138均在一次性PostgreSQL 16.15合成数据库执行，P
 
 ### 4.1 P0B-05与M04-CR候选唯一键的跨层差异（2026-11-10对账）
 
-**已核实的两种候选作用域不是等价表达：** 本文件P0B-05拟采用 `authorization_ref + authorization_epoch + tool_binding_ref + scope_fingerprint + idempotency_key`，是M05外部执行/副作用重放候选策略；[PR #35的M04-CR候选](https://github.com/olala95/allgongnengyixue/pull/35)第3.1节拟采用SQL `UNIQUE(tenant_id, task_id, turn_id, idempotency_key)`，约束的是M04任务内Invocation身份。当前根级SingleSource的`m04_tool_invocations`并不存在后一个独立UNIQUE。一个键的唯一性不能代替另一层的授权、Receipt/外部去重或UNKNOWN对账。
+**已核实的两种候选作用域不是等价表达：** 本文件P0B-05早期草案曾拟采用 `authorization_ref + authorization_epoch + tool_binding_ref + scope_fingerprint + idempotency_key` 作为M05外部执行/副作用重放身份；该旧候选现已由本文件P0B-05修订行及第4.1.1节的稳定`external_operation_key`建议取代，仍待Owner签核。[PR #35的M04-CR候选](https://github.com/olala95/allgongnengyixue/pull/35)第3.1节拟采用SQL `UNIQUE(tenant_id, task_id, turn_id, idempotency_key)`，约束的是M04任务内Invocation身份。当前根级SingleSource的`m04_tool_invocations`并不存在后一个独立UNIQUE。一个键的唯一性不能代替另一层的授权、Receipt/外部去重或UNKNOWN对账。
 
 | 待决合同层 | 必须回答的最小问题 | 批准前安全默认 |
 | --- | --- | --- |
