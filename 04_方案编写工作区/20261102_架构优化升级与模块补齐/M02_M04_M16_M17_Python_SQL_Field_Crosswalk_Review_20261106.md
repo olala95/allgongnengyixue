@@ -1628,3 +1628,68 @@ M17只批准消费端合同；M01 Guard、M03 MemoryView、M04 Runtime/Checkpoin
 **当前运行环境核验：** 当前执行容器无`psql`、`postgres`、`pg_ctl`、Docker或Podman二进制/服务；PR最新GitHub Actions Job亦未分配Runner（runner_id=0/null、steps为空、日志404）。因此本轮不能声称PG16真实验收或CI通过。PG16状态继续NOT_RUN，直至提供可运行的独立PG16实例或恢复真实Runner。
 
 **本节最终状态：** 四项CR范围内技术决议已记录；精确Patch Plan已列出；跨Owner签核仍PENDING；SingleSource目标Blob未生成；没有执行权威源修改或数据库迁移。
+
+
+### 14.11 五项跨模块合同决议同步（2026-11-14）
+
+本节与PR #16现有M03/M04统一架构规格第14节对齐。PR #16记录五项完整业务边界；本节只记录PR #21需要消费的字段映射和工程影响，不重复建立第二套合同。PR #16仍为Draft候选，详见 [PR #16](https://github.com/olala95/allgongnengyixue/pull/16)。
+
+**状态：TECHNICAL_DECISION_PROPOSED / CR_PENDING / NO_SINGLE_SOURCE_CHANGE / PG16_NOT_RUN。** 本节不是跨Owner签核，也不扩张2026-11-06临时单人Owner授权范围；M01/M03/M05/M00/DB/Security/Privacy/QA仍按各自职责审批。
+
+| 决议 | 唯一Owner/边界 | PR #21字段与工程影响 | 当前基线缺口 |
+|---|---|---|---|
+| M03/M02对象权属 | M02唯一持有健康事实及健康相关偏好；M03只持有经确认、获授权的非临床沟通/交互/服务语义偏好，并构建可重建MemoryView | 候选m03_semantic_memory_items版本对象；MemoryView仍保留M02 FactVersion引用和source_version_vector；不建立MemoryRelation权威表 | cleanup没有M03非临床语义源对象；ownership_registry需待CR补登记 |
+| M04业务意图身份 | M04拥有BusinessIntent；M11仍拥有正式GoalVersion | 候选m04_business_intents；m04_tasks增加intent_id/intent_version及tenant/subject复合FK；task_id、turn_id、intent_id各自独立 | 当前m04_tasks没有intent_id；没有m04_business_intents |
+| M05外部操作键/Receipt | M05唯一拥有外部操作身份、provider幂等键、ExecutionReceipt、UNKNOWN和ReconciliationReceipt | m05_external_operations + 单一追加式m05_receipts；M04本地UNIQUE(tenant,task,turn,idempotency_key)，M05外部UNIQUE(tenant,provider_account,operation_code,operation_scope_hash,idempotency_key)；同Key异Hash拒绝 | cleanup没有M05权威Operation/Receipt表；m04_tool_invocations.idempotency_key无UNIQUE |
+| M01执行/只读对账授权 | M01分别签发ExecutionAuthorization与operation-bound ReconciliationReadAuthorization | TOOL_EXECUTE/EXTERNAL_SIDE_EFFECT_EXECUTE与EXTERNAL_OPERATION_RECONCILIATION_READ必须分离；只读对账不能调用执行端点；撤权后无独立政策依据则RECONCILIATION_BLOCKED | 当前Consent scope/Guard没有完整operation-bound只读对账合同；直接UPDATE Consent的权限边界仍需收紧 |
+| M00事件失效/恢复 | M00拥有EventIdentity/Outbox/Inbox/投递/DLQ/Lease/Fencing；M04拥有Task/Checkpoint；M03拥有投影失效；M05拥有外部副作用对账 | 源Owner事务+Outbox；Inbox按(tenant,consumer,event_id)幂等；M03按source_version_vector回源；M04重新评估依赖；M00只恢复投递/租约 | 当前生产事件目录/订阅、事件不可变保护、Inbox/TaskWakeup/WorkAvailable原子恢复仍需Owner CR与真实验收 |
+
+#### 14.11.1 M04-C02幂等缺口的最终分层
+
+PR #21现有两组m04_tool_invocations UNIQUE仍然保留，分别用于当前调用身份和节点调用次数；它们不代表外部操作幂等。
+
+After候选分两层：
+
+1. M04本地Invocation：UNIQUE(tenant_id, task_id, turn_id, idempotency_key)，防止同一任务轮次重复创建同一逻辑调用。
+2. M05外部Operation：UNIQUE(tenant_id, provider_account_ref, operation_code, operation_scope_hash, idempotency_key)，防止跨Task/Turn恢复时重复创建外部操作。
+
+request_hash必须独立于idempotency_key。相同Key、相同Hash返回原Operation/Receipt；相同Key、不同Hash拒绝。provider_operation_id及provider_idempotency_key必须在provider/account范围内防止重复绑定。UNKNOWN只能走M05只读对账；不能由M04 Invocation或M00 Inbox Receipt代替M05 Receipt。
+
+#### 14.11.2 M04 Task与BusinessIntent字段映射
+
+| 对象 | Before | After候选 | Owner |
+|---|---|---|---|
+| BusinessIntent | 当前无独立持久化对象 | intent_id、intent_version、intent_kind、normalized_intent、intent_hash、origin_turn_id、source_message_ref、purpose、authorization_epoch、intent_state、supersedes_ref | M04 |
+| m04_tasks | task_id、task_version、turn_id及runtime字段 | 增加intent_id、intent_version；通过tenant/subject/intent/version复合FK引用BusinessIntent | M04 |
+| GoalVersion | M11正式目标版本 | 不改变；M04仅保存任务级GoalContract和GoalVersion引用 | M11 |
+
+#### 14.11.3 Receipt与M01授权合同
+
+- M05只建立一套外部Operation/Receipt权威账本；ExecutionReceipt与ReconciliationReceipt使用同一m05_receipts追加表，以receipt_kind区分。
+- M04 m04_tool_invocations.receipt_ref是引用，不复制Receipt正文；M00 m00_inbox.receipt_ref是消费确认，不代表外部操作成功。
+- M01执行授权必须绑定task/intent/operation/action/epoch；只读对账授权必须绑定既有operation_ref、provider和状态查询白名单。
+- 撤权后执行授权立即失效；只读对账仅在M01明确政策授权下继续，否则保持UNKNOWN并进入RECONCILIATION_BLOCKED。
+- M01 Consent撤销必须通过受控事务同时更新Consent版本、authorization_epoch、CancellationSignal和Outbox；应用角色不得绕过撤销命令直接修改状态。
+
+#### 14.11.4 M00失效与恢复合同
+
+1. 源Owner业务变更和Outbox同事务；源事务失败则两者整体回滚。
+2. Publisher失败重投原event_id；不生成新事件冒充旧事件。
+3. Inbox以(tenant,consumer,event_id)唯一；同Hash重复为no-op，异Hash为完整性冲突并隔离。
+4. Inbox Receipt、M04 TaskWakeup、WorkAvailable Outbox必须在批准的同一事务边界提交；失败整体回滚。
+5. M03事件只标记投影STALE；读取时必须核验source_version_vector，即使事件漏投也不能返回旧值作为当前值。
+6. M04事件只触发依赖重评估；必须重新读取Owner版本、M01 Guard和M08规则。
+7. M00负责Worker Lease/Fencing；M04负责Checkpoint CAS；M05负责外部UNKNOWN；三者不得合并成一张共享状态表。
+8. DLQ修复后按授权重放原event_id；外部副作用UNKNOWN不得由M00重投事件直接触发重发。
+
+#### 14.11.5 PR #21变更准入
+
+本节仅形成字段/Owner/约束候选。不得直接修改cleanup SingleSource。后续必须按独立CR分别完成：
+
+- M03/M02：非临床偏好与健康相关偏好的分类、M03最小对象和M02 HFG映射。
+- M04：BusinessIntent对象、版本规则、Task复合FK及本地Invocation唯一约束。
+- M05/M04/M00：外部Operation唯一键、Receipt唯一性、UNKNOWN与ReconciliationReceipt。
+- M01/M05：执行/只读对账授权、撤权后政策及Consent写入权限。
+- M00/M04/M03/M05：事件投递、投影失效、TaskWakeup、Checkpoint、Lease/Fencing和外部副作用恢复边界。
+
+所有正向、负向、并发、RLS、撤权和回滚测试当前均NOT_RUN。PR #21不得把候选合同、静态检查或PR #16文档内容记为PG16/权限验收PASS。
