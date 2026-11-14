@@ -760,11 +760,11 @@ M17Runtime读取必须由M04 Owner Port返回字段可用状态：BASE_AVAILABLE
 | 本文件4项M03/M04任务 | 已形成候选映射；EV-130—141；未写入工作簿 |
 | 11号V0.4工作簿 | 合并PR #3 P06-05后目标47任务/141验收；尚未生成，本轮禁止自动生成副本 |
 | SingleSource | 1.4.0-candidate.2；PR #17候选物理路径为仓库根目录`00_权威合同_SingleSource/`；仍PROPOSED_NOT_APPROVED |
-| M03 MemoryView正式合同 | NOT_APPROVED |
-| M03抽取/确认/纠正/可信度状态 | 已补候选逻辑合同；状态正交性已修订；NOT_APPROVED |
+| M03 MemoryView正式合同 | 技术边界已收口；正式Owner/CR签核PENDING |
+| M03抽取/确认/纠正/可信度状态 | 候选逻辑合同已补；M03非临床Semantic偏好源对象仍为CR_PENDING |
 | M03MemoryViewReadPort | 本PR提出完整Scope/白名单/回执/Hash候选合同；PR #21 M17矩阵尚未登记；CR/Owner审批前BLOCKED |
-| M02偏好Owner/字段 | UNRESOLVED |
-| M04 DecisionContext正式合同 | NOT_APPROVED |
+| M02健康相关偏好 / M03非临床偏好Owner | 技术边界已明确；字段/Port/物理DDL待CR签核 |
+| M04 DecisionContext正式合同 | NOT_APPROVED；BusinessIntent身份候选已明确归M04 |
 | TaskWakeup持久化 | UNRESOLVED |
 | M04-CR-06 / M00 DEC-03/04 | 未取得正式签核证据 |
 | 生产业务事件注册 | 本轮未新增；当前DEV04目录仅测试事件 |
@@ -775,4 +775,49 @@ M17Runtime读取必须由M04 Owner Port返回字段可用状态：BASE_AVAILABLE
 | Codex正式开发准入 | HOLD |
 | 生产发布 | NOT_READY |
 
-**最终结论：** 不增加新的项目总台账，也不重做P07-01、P07-02、P08-01和P09-04。通过P08-05、P08-06、P08-07、P09-06四个增量任务，把长期记忆、运行上下文、事件唤醒和90天长期验证纳入现有开发路线图。下一版唯一执行工作簿如经用户明确授权生成，应为V0.4：保留原32任务、13号新增10任务、PR #3 R7增补P06-05，再增加本文件4任务，共47任务/141条EV。V0.2与PR #3 V0.3原件均不得覆盖。所有任务仍需Owner/CR批准和分层验收，不因本文件完成而自动进入编码。
+**结论：** 不增加新的项目总台账，也不重做P07-01、P07-02、P08-01和P09-04。原P08-05、P08-06、P08-07、P09-06仍作为长期记忆、运行上下文、事件唤醒和90天长期验证的既有增量任务。2026-11-14新增五项跨模块技术裁决，具体对象/字段/状态/恢复边界见PR #16第14节，并已在PR #21第14.11节同步字段映射。该五项只形成CR候选，不写入V0.4工作簿、不生成新工作簿、不自动进入编码。下一版唯一执行工作簿如经用户明确授权生成，仍应按既定V0.4范围保留原32任务、13号新增10任务、PR #3 R7增补P06-05及本文件原4任务，共47任务/141条EV；不得把本轮五项未签核事项冒充已批准任务或验收。所有任务仍需Owner/CR批准和分层验收。
+
+
+## 13. 五项跨模块合同裁决的任务增量映射（2026-11-14）
+
+本节将PR #16第14节的技术裁决转为本开发任务台账的候选工作包。**不自动分配正式Pack/Task/EV编号，不写入11号V0.4工作簿，不代表Owner/CR批准。** 正式编号由现有台账流程分配。
+
+| 候选工作包 | 范围 | 责任Owner | 主要产物 | 关键验收 |
+|---|---|---|---|---|
+| X-M03-01 | M03/M02对象权属和偏好分流 | M03/M02/M01/Privacy/DB | M03非临床Semantic偏好对象候选；M02健康偏好HFG映射；Ownership Registry/Schema变更清单 | 非临床偏好只进入M03；健康事实/健康偏好只进入M02；未确认/未授权不持久化；来源版本可追溯 |
+| X-M04-01 | BusinessIntent身份持久化 | M04/M00/DB | m04_business_intents字段合同；m04_tasks intent_id/version复合FK；Python/Schema映射 | 一个intent关联多个task；意图修订追加版本；跨tenant/subject引用拒绝；task缺intent拒绝 |
+| X-M05-01 | 外部操作键与Receipt唯一性 | M05/M04/M00/DB/Security | m05_external_operations、m05_receipts、M04本地Invocation唯一约束、M05外部唯一键及UNKNOWN状态机 | 同Key同Hash幂等；同Key异Hash拒绝；并发单一Operation；Receipt/Provider ID唯一；UNKNOWN先对账 |
+| X-M01-01 | 执行授权与只读对账授权分离 | M01/M05/Privacy/DB/Security | ExecutionAuthorization、ReconciliationReadAuthorization、Consent撤销写入权限合同 | 只读授权不能执行；执行授权不能扩权读取；撤权后旧Epoch拒绝；无政策依据时对账BLOCKED且不重发 |
+| X-M00-01 | 事件失效、重投与恢复边界 | M00/M03/M04/M05/DB/QA | EventEnvelope、Outbox/Inbox不可变和幂等规则、TaskWakeup/WorkAvailable事务边界、DLQ与恢复矩阵 | 同Hash重复事件no-op；异Hash隔离；消费失败整体回滚；旧Fencing拒绝；事件漏投仍由来源版本检查发现STALE |
+
+### 13.1 依赖顺序
+
+1. 先签M03/M02对象权属和偏好分流，避免MemoryView把健康事实与非临床记忆混在一起。
+2. 再签M04 BusinessIntent身份及Task复合引用，供M05操作范围绑定稳定的intent_ref/operation_slot_ref。
+3. 再签M05外部操作键、Receipt唯一性和UNKNOWN状态机。
+4. M01同步批准执行授权、只读对账授权和撤权后的状态查询政策；不得由M05自行决定撤权后仍可读取。
+5. M00最后收口事件投递/消费/TaskWakeup/Worker恢复与M03/M04/M05的事务边界。
+6. 五个工作包按独立CR实施；任何一个Owner未签核，只能停留在候选规格和静态映射。
+
+### 13.2 统一验收门禁
+
+- Python模型与JSON Schema一致；SQL字段、复合FK、唯一约束、RLS、append-only和权限矩阵一致。
+- 正向、负向、边界、并发、撤权、事务回滚及跨tenant隔离测试必须逐项记录。
+- M05外部副作用测试使用合成Provider/Mock；不得调用真实支付、通知、医疗或用户服务。
+- M00/M04 Worker恢复使用合成任务和租约；不要求启动GitHub Runner，不把本地Runner工作列为方案完成条件。
+- PG16真实DDL/RLS/事务/并发结果未执行前，全部保持NOT_RUN；不得把静态文档审查或PR状态记为PASS。
+- 所有变更以cleanup唯一基线生成Before/After Patch Plan；未经CR批准不改SingleSource，不改main，不连接生产数据库。
+
+### 13.3 当前状态
+
+| 项目 | 当前状态 |
+|---|---|
+| 五项技术裁决 | 已写入PR #16第14节，并在PR #21第14.11节同步；TECHNICAL_DECISION_PROPOSED |
+| M03/M02正式Owner签核 | PENDING |
+| M04 BusinessIntent物理对象 | CR_PENDING / NOT_IN_SQL |
+| M05 Operation/Receipt物理对象 | CR_PENDING / NOT_IN_SQL |
+| M01两类授权与Consent权限收紧 | CR_PENDING / NOT_IN_SQL |
+| M00事件不可变、消费恢复和失效Port | CR_PENDING / NOT_IN_SQL |
+| 11号V0.4工作簿 | 不修改、不生成 |
+| SingleSource / main | NOT_MODIFIED |
+| PG16 / 并发 / 真实权限测试 | NOT_RUN |
