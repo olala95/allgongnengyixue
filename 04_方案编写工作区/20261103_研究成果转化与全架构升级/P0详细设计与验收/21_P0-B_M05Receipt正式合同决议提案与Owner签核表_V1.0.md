@@ -23,7 +23,7 @@ PG16 Run #137与Run #138均在一次性PostgreSQL 16.15合成数据库执行，P
 | P0B-02 Receipt身份 | invocation_id由M04预分配且在租户范围内唯一；receipt_ref由M05生成；不得由LLM/客户端构造可信身份 | M04、M05 | M01 | 待签 |
 | P0B-03 执行者身份 | actor_ref代表已验证人类Actor；service_ref代表注册工作负载；两者可同时存在仅表示受信服务代表已验证Actor执行；仅服务执行时actor_ref为空；至少一个身份必须存在 | M01、M05 | M00、安全 | 待签 |
 | P0B-04 授权上下文 | 每次执行绑定authorization_ref、authorization_epoch、purpose、policy_ref、scope_fingerprint；PUBLIC调用也必须使用M01批准的显式公共授权上下文，不允许省略字段或伪造subject | M01 | M04、M05 | 待签 |
-| P0B-05 幂等键域 | 唯一域建议为authorization_ref + authorization_epoch + tool_binding_ref + scope_fingerprint + idempotency_key；同键同canonical_args_hash返回原Receipt；同键异hash必须冲突拒绝 | M05 | M01、M04、M00 | 待签 |
+| P0B-05 外部操作身份与幂等键域 | **修订建议（取代本行旧候选，仍待签）：** M05外部操作身份按tenant + subject + 稳定且版本无关的provider_operation_namespace + M04提供的operation_intent_ref确定；M05生成/分配的external_operation_key须首次生成后持久化并跨Task/Turn/Worker/授权epoch重用。authorization_ref、authorization_epoch、scope_fingerprint、task_id、turn_id、Worker、trace_id及tool/adapter版本只作为调用证据/元数据，不参与外部键重生成；同键同canonical_args_hash复用/查询原操作，同键异hash冲突拒绝。M04任务内idempotency_key是另一层键，不与外部键混用 | M05、M04 | M01、M00、Security/Privacy | 待签 |
 | P0B-06 状态轴 | transport_status、protocol_status、tool_status、side_effect_status分别表达，不互相推导；SUCCEEDED必须满足传输、协议、清洗、Schema、副作用确认及结束时间约束 | M05 | M04、QA | 待签 |
 | P0B-07 UNKNOWN | 任何外部副作用结果未知时原Receipt不可变，reconciliation_status保持PENDING/UNRESOLVED；不得盲目重发不可逆副作用 | M05 | M04、M01、M00 | 待签 |
 | P0B-08 对账链 | 每次对账新增ReconciliationReceipt；original_receipt_ref与invocation_id必须匹配；attempt_no从1连续递增；supersedes只能指向同一原始Receipt的上一条有效记录；不更新原Receipt | M05 | M04、QA | 待签 |
@@ -78,7 +78,9 @@ PG16 Run #137与Run #138均在一次性PostgreSQL 16.15合成数据库执行，P
 | 层级 | 要识别的对象 | 推荐身份与作用域 | 同键冲突/重放语义 |
 |---|---|---|---|
 | M04 Invocation | 一次Agent任务中的工具调用账本记录 | 保留PR #35候选 `UNIQUE(tenant_id, task_id, turn_id, idempotency_key)`；该key绑定subject、tool/binding、tool_version、canonical_args_hash及调用节点 | 同键同内容返回原Invocation；同键异工具、异主体、异参数或异版本返回`IDEMPOTENCY_KEY_REUSE_CONFLICT`，不得发起M05调用。现有canonical_args唯一约束冲突也必须读取并比较原记录，不可把SQL冲突当作Receipt成功 |
-| M05外部操作 | 一笔可能产生外部副作用的业务意图 | 单独定义稳定的`external_operation_key`；推荐以租户、稳定Provider/Tool Binding命名空间和**首次创建后跨重试/跨Task/Turn沿用的operation intent key**确定。可用M05受控HMAC生成外部键；不得纳入`authorization_ref`、`authorization_epoch`或动态`scope_fingerprint` | 同一业务意图在新Worker、新Turn或新Task恢复时沿用同一外部键；同键同canonical_args_hash只能复用/查询既有操作，不得再产生一次副作用；同键异参必须拒绝并进入冲突审查 |
+| M05外部操作 | 一笔可能产生外部副作用的业务意图 | 单独定义稳定的`external_operation_key`；推荐以tenant、subject、稳定且版本无关的`provider_operation_namespace`和M04提供的`operation_intent_ref`确定。Provider账户/逻辑操作类型属于命名空间；Adapter、ToolBinding和协议版本仅记入Receipt，不参与同一业务操作键的重生成。可用M05受控HMAC派生，但首次生成后必须持久化并跨密钥轮换保持原值；不得纳入`authorization_ref`、`authorization_epoch`、动态`scope_fingerprint`、task/turn/worker/trace | 同一业务意图在新Worker、新Turn或新Task恢复时沿用同一外部键；同键同canonical_args_hash只能复用/查询既有操作，不得再产生一次副作用；同键异参必须拒绝并进入冲突审查。Provider账户或操作语义发生实质变化时HOLD并人工裁决，不得悄悄换命名空间重发 |
+
+**P0B-05旧候选的处理：** 原`authorization_ref + authorization_epoch + tool_binding_ref + scope_fingerprint + idempotency_key`组合会因授权版本或Binding版本变化而改变外部键，不能保证同一业务意图跨Task/Turn/Worker保持单一副作用身份。上表After建议替代该旧候选；这是技术建议的修订，不是机器签核或Owner批准。授权变化仍必须阻止未获许可的新副作用，但不得把它转化为一笔新的外部操作身份。
 
 **字段命名建议：** M04继续使用`idempotency_key`表达任务内Invocation重放身份；M05候选Receipt中的同名字段建议改为或明确别名为`external_operation_key`，避免误认为二者具有相同作用域。`external_operation_key`是调用方提供给Provider的稳定去重身份；`external_operation_ref`是Provider执行后返回的外部操作引用；`receipt_ref`是M05签发的不可变回执引用，三者不能互换。若M04现有`idempotency_key`不能保证同一业务意图跨Task/Turn复用，则需由M04/M05 Owner决定在既有DTO中增加逻辑`operation_intent_ref`；不先建第二套Invocation/Receipt表。
 
