@@ -1715,6 +1715,8 @@ provider_operation_id及provider_idempotency_key必须在provider/account范围�
 
 当前manifest仍为1.4.0-candidate.2 / PROPOSED_NOT_APPROVED；SQL只用于新建合成fm_v14数据库。PR #17仍是Draft，故本计划不把候选SQL描述成生产基线或已批准合同。
 
+**Issue #26 / PR #28状态核对：** cleanup Before仍包含Outbox误置的12项M02 CHECK；该最小删除已在PR #28分支 fix/issue-26-outbox-check-minimal-v2 的HEAD a829fe4f1bd869199e87bb3a714c15774f4c6e7e实现，PR #28仍为Draft/open、base为上述cleanup HEAD、未合并。PR #28 SQL Blob为cee746fff9d5e865d9b90f0fcb5f8ebcaf36b633，静态核对Outbox已无M02字段引用、保留8项Outbox CHECK，M02原有约束仍存在；Manifest SQL SHA为d62475198552c29daa520e2918d99f190b1104d13dc814794df5b33253e40523。PR #28的PG16真实DDL/权限/并发验收仍NOT_RUN。后续M00 CR-E必须以PR #28修复后的内容为前置（stack到PR #28或待其集成后再分支），不得在cleanup旧Before上重复实现或意外重新引入12项误CHECK。
+
 ##### 14.12.1 M03/M02对象权属与偏好分流
 
 **Before（已核实）：**
@@ -1790,14 +1792,14 @@ provider_operation_id及provider_idempotency_key必须在provider/account范围�
 **Before（已核实）：**
 
 - m00_event_identity、m00_outbox、m00_inbox已存在；event_identity有append_only触发器。
-- m00_outbox建表语句混入metric_code、fact_type、lab_ref_low等仅属于m02_health_facts的CHECK，引用Outbox不存在字段，构成完整DDL的P0候选阻断。
+- cleanup基线m00_outbox曾混入metric_code、fact_type、lab_ref_low等仅属于m02_health_facts的12项CHECK，引用Outbox不存在字段，构成完整DDL的P0候选阻断；该12项删除已由PR #28独立实现但尚未合并。后续CR-E应以PR #28修复后的Outbox为After起点，不重复删除。
 - m00_inbox唯一键(tenant_id,consumer,event_id)已存在，但FK只绑定(tenant_id,event_id)，没有强制inbox.payload_hash等于event_identity.payload_hash。
 - fm_v14_m00当前对m00_outbox和m00_inbox均有全列UPDATE权；outbox缺少事件正文不可变保护，inbox缺少append-only保护。
 - 当前outbox只有delivery_state，尚无完整重试时间/尝试次数/错误码/租约字段；SingleSource没有M04 TaskWakeup或M00 Worker Lease/Fencing持久化对象。
 
 **After（候选）：**
 
-1. 首先从m00_outbox删除误复制的健康事实CHECK，原约束只保留在m02_health_facts。这是DDL P0修复，不扩张为M02重设计。
+1. 继承PR #28对m00_outbox误复制的12项健康事实CHECK的最小删除结果；确认m02_health_facts原12项约束完整保留。CR-E不得重复修改该12项删除，只处理下列尚未完成的事件完整性与恢复合同。
 2. event_identity增加可供复合FK引用的(tenant_id,event_id,payload_hash)唯一键；m00_inbox改用同三字段FK，确保同event_id异payload_hash直接拒绝。相同event_id/相同hash重复消费为no-op；异hash进入完整性隔离。
 3. m00_event_identity和m00_inbox均append-only；m00_outbox事件Envelope字段不可变，只允许M00通过受控函数更新delivery_state、attempt_count、next_attempt_at、last_error_code、lease_token/lease_until、delivered_at等投递元数据。撤销M00对Inbox的UPDATE权；Outbox仅授予投递字段级UPDATE。
 4. 重试状态为PENDING→IN_FLIGHT→DELIVERED；失败按有界退避进入RETRY_WAIT；超过策略进入DEAD_LETTER。修复后沿用原event_id和payload_hash重放，不创建新业务事件。
@@ -1809,14 +1811,14 @@ provider_operation_id及provider_idempotency_key必须在provider/account范围�
 
 | 文件 | Before | After候选 | 审批/顺序 |
 |---|---|---|---|
-| core_contracts.sql | 缺M03/M04/M05对象；M01授权宽；M00 Outbox有误CHECK | 五项新增对象/约束/权限；先修Outbox误CHECK | 按五个独立CR，不一次性大补丁 |
+| core_contracts.sql | 缺M03/M04/M05对象；M01授权宽；cleanup Outbox Before有误CHECK | 五项新增对象/约束/权限；继承PR #28 Outbox最小修复，不重复删除12项CHECK | 按五个独立CR，不一次性大补丁 |
 | core_schemas.py | 无M03SemanticMemoryItem、M04BusinessIntent、M05Operation/Receipt、M01两类Authorization、M00事件/回执DTO | 增加冻结模型与跨字段校验 | Python源先于Schema |
 | core_contracts.schema.json | 由现有Python生成 | 只运行generate_contracts.py生成，不手工编辑 | Python/SQL映射审查后生成 |
 | ownership_registry.json | 无M03语义源对象、M04Intent、M05账本Owner | 登记M03/M04/M05唯一写入者；保持M02/M04/M00/M01既有Owner不漂移 | Owner签核后 |
 | m03_projection_field_map.json | communication preferences dictionary未决 | 明确转为独立M03SemanticMemoryReadPort，不伪装成档案字段 | M03/M02/M01确认后 |
 | contract_manifest.json | 无新增模型/表 | 同步models、module_additions、SQL/Python/Schema bytes与SHA | 所有源文件完成后最后更新 |
 
-CR依赖顺序：CR-A M03/M02偏好分类和对象Owner → CR-B M04 BusinessIntent及Task FK → CR-C M05 Operation/Receipt与M04 Invocation幂等 → CR-D M01执行/只读授权及撤权权限 → CR-E M00 Outbox/Inbox/TaskWakeup/恢复边界。M01授权合同须在M05外部调用实现前签核；M00的P0误CHECK可作为独立最小修复，不等待整套DEV05。
+CR依赖顺序：CR-A M03/M02偏好分类和对象Owner → CR-B M04 BusinessIntent及Task FK → CR-D M01执行/只读授权及撤权权限（须在外部执行/对账实现前签核）→ CR-C M05 Operation/Receipt与M04 Invocation幂等 → CR-E M00 Outbox/Inbox/TaskWakeup/恢复边界。Issue #26的M00 Outbox 12项误CHECK最小删除已由PR #28单独实现，保持独立验收；CR-E只处理剩余事件完整性/恢复边界，并以PR #28修复后的SQL为前置。
 
 ##### 14.12.7 验收矩阵与当前状态
 
