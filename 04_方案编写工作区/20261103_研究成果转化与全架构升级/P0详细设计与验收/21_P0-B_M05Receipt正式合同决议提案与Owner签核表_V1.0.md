@@ -71,6 +71,30 @@ PG16 Run #137与Run #138均在一次性PostgreSQL 16.15合成数据库执行，P
 
 **建议的设计收敛次序（非批准）：** 先冻结同一业务意图的M04 Invocation身份与键稳定性，再冻结M05外部operation/Receipt去重映射；将当前M01 Guard作为每次执行前置判断，不允许权限epoch变化自动生成新的外部副作用；最后按Owner批准的两级约束做同键并发、异参、UNKNOWN、撤权、外部已执行但Receipt写入失败的合成验收。P0B-05、P0B-10、P0B-12与M04-CR-06/DEC-M04-06必须共同裁决，12项机器签核仍保持PENDING。
 
+### 4.1.1 双层幂等身份与授权版本隔离（2026-11-14；推荐裁决，未批准）
+
+本节把M04-CR候选与P0B-05进一步收敛为两个不同的身份合同。**不能把M04任务内调用去重键直接等同于M05外部副作用幂等键，也不能把授权版本变化作为同一外部操作生成新幂等键的理由。**
+
+| 层级 | 要识别的对象 | 推荐身份与作用域 | 同键冲突/重放语义 |
+|---|---|---|---|
+| M04 Invocation | 一次Agent任务中的工具调用账本记录 | 保留PR #35候选 `UNIQUE(tenant_id, task_id, turn_id, idempotency_key)`；该key绑定subject、tool/binding、tool_version、canonical_args_hash及调用节点 | 同键同内容返回原Invocation；同键异工具、异主体、异参数或异版本返回`IDEMPOTENCY_KEY_REUSE_CONFLICT`，不得发起M05调用。现有canonical_args唯一约束冲突也必须读取并比较原记录，不可把SQL冲突当作Receipt成功 |
+| M05外部操作 | 一笔可能产生外部副作用的业务意图 | 单独定义稳定的`external_operation_key`；推荐以租户、稳定Provider/Tool Binding命名空间和**首次创建后跨重试/跨Task/Turn沿用的operation intent key**确定。可用M05受控HMAC生成外部键；不得纳入`authorization_ref`、`authorization_epoch`或动态`scope_fingerprint` | 同一业务意图在新Worker、新Turn或新Task恢复时沿用同一外部键；同键同canonical_args_hash只能复用/查询既有操作，不得再产生一次副作用；同键异参必须拒绝并进入冲突审查 |
+
+**字段命名建议：** M04继续使用`idempotency_key`表达任务内Invocation重放身份；M05候选Receipt中的同名字段建议改为或明确别名为`external_operation_key`，避免误认为二者具有相同作用域。`external_operation_key`是调用方提供给Provider的稳定去重身份；`external_operation_ref`是Provider执行后返回的外部操作引用；`receipt_ref`是M05签发的不可变回执引用，三者不能互换。若M04现有`idempotency_key`不能保证同一业务意图跨Task/Turn复用，则需由M04/M05 Owner决定在既有DTO中增加逻辑`operation_intent_ref`；不先建第二套Invocation/Receipt表。
+
+**授权版本边界：** `authorization_ref`、`authorization_epoch`、`scope_fingerprint`必须保留在每次调用的授权证据/Receipt上下文中，但不参与稳定外部操作键的重新生成。每次新副作用仍必须由M01重新Guard；epoch或scope变化时先DENY/HOLD，不得因换epoch产生新外部键。原操作为UNKNOWN时，只能在M01批准的只读Reconciliation purpose/Port下查询原操作；若该读取也未获授权，继续UNKNOWN/HOLD，不得重发。Provider不支持幂等且不能可靠查询状态的不可逆工具，不允许自动重试。
+
+**最小验收向量（全部合成）：**
+
+1. 同一tenant/task/turn/key与相同tool/version/hash并发提交，只产生一个M04 Invocation。
+2. 同一M04 key改主体、工具、版本或args hash，返回冲突且M05调用次数为0。
+3. 同一业务意图跨Worker重启、重规划、Task/Turn变化，M05仍得到同一个external_operation_key；已执行操作只返回/查询原结果。
+4. 同一external_operation_key但不同canonical_args_hash，M05拒绝，不覆盖原Receipt。
+5. 外部执行后本地断网或Receipt写入失败，恢复后仍使用原external_operation_key并先对账，不产生第二次副作用。
+6. authorization_epoch/scope_fingerprint变化，外部键保持不变；M01拒绝新副作用，只有单独获批的只读对账可继续。
+7. 新的、明确独立的用户业务意图才生成新operation intent key；不得仅因新Task、新Turn、新Worker或模型重试就生成新键。
+
+**Owner裁决责任：** M04确认本地key的生成者、稳定期及跨Task/Turn复用；M05确认外部key派生、Provider命名空间和Receipt Archive唯一约束；M01确认执行与只读对账分别适用的Guard；M00确认审计/事件不承担业务幂等权威；Security/Privacy确认HMAC密钥、日志与留存；QA/M17确认上述正负向和并发验收。P0B-05/08/10/12与M04-CR候选须联合裁决。**本节是推荐After，不是Owner签核；当前12项机器签核仍保持PENDING。**
 ### 4.2 两份候选Receipt JSON Schema与根级SQL的实际差异（2026-11-10静态核对）
 
 本次逐项读取 `p0b_m05_tool_execution_receipt.schema.candidate.json` 与 `p0b_m05_tool_reconciliation_receipt.schema.candidate.json`，并与PR #34根级`core_contracts.sql`的`m04_tool_invocations`比较。下表仅列可复核的**Schema/业务语义差异**，不是新增已批准字段；两份Schema都仍是P0-B隔离候选。
