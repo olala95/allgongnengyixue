@@ -116,6 +116,42 @@ ALTER TABLE fm_v14.m04_tool_invocations
 - authorization_epoch变化时，M01重新Guard并拒绝未经许可的新副作用；原UNKNOWN只能在单独获批的只读Reconciliation purpose/Port下查询，且始终沿用原external_operation_key。无法保证Provider幂等或可靠查询的不可逆工具不得自动重试。
 
 新增合成验收：同一operation_intent_ref跨task/turn与Worker重启保持相同外部键；同键异hash拒绝；新epoch不生成新外部键；原UNKNOWN只对账不重发；明确的新用户意图才分配新operation_intent_ref。上述均未执行，状态NOT_RUN。
+## 3.3 M03/M04/M05跨模块上下文与稳定业务操作身份
+
+本节与PR #34的[M03跨模块合同第10节](../../03_模块方案/M03_纵向患者状态与个人档案/06_M03纵向患者状态模型与个人档案读投影工程规格_V1.0候选版.md)、[M05主规格第9.1.2—9.1.3节](../../03_模块方案/M05_工具治理与MCP接入/01_M05统一工具治理与MCP接入工程规格_V0.1.md)及[P0-B签核提案第4.1.1节](../20261103_研究成果转化与全架构升级/P0详细设计与验收/21_P0-B_M05Receipt正式合同决议提案与Owner签核表_V1.0.md)对齐。以下均为联合候选合同，不代表Owner批准。
+
+### A. M03输入边界
+
+- M04可按当前M01 Guard读取M03 `PersonProfileProjection`和`MemoryView`，作为受限用户背景/任务上下文；不得将其当成M02健康事实主库、M02 FACT05任务事实快照、M01授权凭证或M11正式计划。
+- 临床事实和高影响证据必须回到M02授权Read Port及精确`fact_version_ref`；需要固定任务输入时使用M02 FACT05 FactSnapshot候选。HIGH门禁仍依赖M02 VERIFIED ObservationGroup、规则版本和M08安全门禁，不能从M03摘要、偏好或投影推导观察组数。
+- M04拥有DecisionContext、Working Memory、预算、DAG、ExecutionAttempt与Checkpoint。Checkpoint可记录最小M03/M02来源引用、版本向量和Hash，不复制整份MemoryView、PersonProfileProjection或健康事实正文。恢复时回源并重新Guard。
+- 非临床跨任务偏好Owner/确认Port尚未批准；M04只可在当前任务临时上下文中按明确有效期使用。临床偏好/过敏/药物/症状等健康陈述转M02/HFG。M03不默认拥有第二份Preference/Memory主记录。
+- M03来源或投影变化事件只有在P0-C正式注册、Owner与消费者签核后才能用于生产失效通知；事件只触发M04依赖重算，不直接修改M04任务状态或预算。未注册前，恢复/关键动作仍须主动读取源Owner并重新Guard。
+
+### B. M04业务意图身份与M05外部键
+
+**当前缺口：** 根级`m04_tasks`和`m04_tool_invocations`均未显示一个可跨Task/Turn持久沿用的`operation_intent_ref`。M04候选`idempotency_key`唯一约束只在`tenant/task/turn`范围，不能独立保证同一业务意图跨新Task仍复用外部操作身份。
+
+1. **M04生成并拥有`operation_intent_ref`。** 在M04把用户请求归一为一个明确的业务副作用意图、准备创建ActionIntent/PlanNode时生成opaque引用；同一意图的重规划、Task/Turn续接、Worker重启、模型切换和传输重试必须沿用原引用。只有明确独立的新业务意图才生成新引用。
+2. **持久化落点待CR。** 当前SQL/DTO尚无该字段。M04 Owner应优先把它纳入既有Task intake / ActionIntent / PlanNode的逻辑合同和持久化上下文；精确列/字段位置、迁移及Manifest映射须在M04 CR中另行裁决。不得用task_id、turn_id、node_ref或trace_id冒充；不得因此新增第二Invocation表。没有可靠原引用时HOLD，不猜测为新意图。
+3. **M04本地调用键保持局部作用域。** `idempotency_key`仍绑定tenant/task/turn及主体、工具Binding、版本、参数Hash和调用节点；新Task/Turn可拥有新的本地Invocation键，但同一外部业务意图必须继续携带相同`operation_intent_ref`。
+4. **M05生成稳定外部键。** M05按`tenant + subject + provider_operation_namespace + operation_intent_ref`生成或分配`external_operation_key`。`provider_operation_namespace`应标识稳定Provider账户/租户空间和逻辑操作类型，不随ToolBinding、Adapter、MCP协议或代码版本变化。M05首次生成后必须在经批准的Receipt Archive/去重存储中持久化实际键；密钥轮换不得改变已存在的外部键。
+5. **授权与幂等分离。** `authorization_ref`、`authorization_epoch`、`scope_fingerprint`、task/turn、Worker/lease、trace及tool/adapter版本不参与外部键重生成。每次新副作用仍须M01当前Guard；epoch/scope变化时DENY/HOLD，不得换新键绕过原UNKNOWN。原UNKNOWN只允许在单独获批的只读Reconciliation purpose/Port下使用原键查询。
+6. **Receipt责任边界。** M05签发不可变ToolExecutionReceipt及追加式ReconciliationReceipt；M04只在自己的Invocation/Checkpoint中持有`receipt_ref`和受控状态投影，不复制Receipt正文；M05不得写M04调用账本。`external_operation_ref`是Provider返回引用，不是`external_operation_key`。
+
+### C. 必须新增到联合验收的向量（NOT_RUN）
+
+| ID | 场景 | 预期 |
+|---|---|---|
+| M04-M03-01 | M04从M03读取MemoryView/ProfileProjection | 仅作为只读上下文；临床事实回到M02；当前M01 Guard有效 |
+| M04-M03-02 | M03来源变化/撤权/偏好撤回 | 事件仅触发依赖重算；M04恢复时重新Guard和回源，不复制旧内容 |
+| M04-M05-01 | 同一operation_intent_ref跨Task/Turn/Worker重启 | M05始终复用同一external_operation_key |
+| M04-M05-02 | 同一外部键、canonical_args_hash不同 | 冲突拒绝；不产生第二次副作用 |
+| M04-M05-03 | authorization_epoch或scope变化 | 外部键不变；新副作用先经M01 Guard，未授权则HOLD |
+| M04-M05-04 | 外部操作已执行但Receipt写入失败 | 恢复后用原外部键先对账，不重发副作用 |
+| M04-M05-05 | Provider/账户/操作语义发生实质变化 | 不静默生成新命名空间重发；HOLD并要求Owner裁决 |
+
+**本节不授权修改SingleSource SQL/Python/JSON Schema/Manifest，不授权新增物理表或生产Receipt Archive。** M04/M05/M01/M00/Security/Privacy Owner联合批准并形成CR前，`operation_intent_ref`字段映射、P0B-05外部键方案和所有新增验收均保持PROPOSED_NOT_APPROVED / NOT_RUN。
 ## 4. 变更 C：HIGH 观察组计数不得由调用方自报
 
 ### 4.1 当前缺陷
